@@ -1,269 +1,175 @@
-<div class="landing-page">
-  <div class="landing-shell">
-    <header class="landing-topbar">
-      <a routerLink="/" class="landing-brand">
-        <span class="landing-brand__mark">AF</span>
-        <div class="landing-brand__copy landing-grid-stack">
-          <strong>ArgFit UI</strong>
-          <small>Adaptive Angular framework</small>
-        </div>
+<a class="skip-link" href="#portal-main">Skip to content</a>
+<header class="portal-header">
+  <div class="portal-container portal-header__inner">
+    <a class="portal-brand" routerLink="/">
+      <span class="portal-brand__mark" aria-hidden="true">AF</span>
+      <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
+    </a>
+
+    <nav class="portal-navigation" aria-label="Main navigation">
+      <a routerLink="/overview">Documentation</a>
+      <a routerLink="/components">Components</a>
+      <a href="/storybook/">Storybook <af-icon name="external-link" size="xs" /></a>
+    </nav>
+
+    <div class="portal-header__actions">
+      <a class="portal-search" routerLink="/search" aria-label="Search documentation">
+        <af-icon name="search" size="sm" /><span>Search</span>
       </a>
+      <button
+        class="portal-icon-button"
+        type="button"
+        [attr.aria-label]="theme.isDarkTheme() ? 'Switch to light theme' : 'Switch to dark theme'"
+        (click)="theme.toggleTheme()"
+      >
+        <span class="theme-icon" [class.theme-icon--moon]="theme.isDarkTheme()" aria-hidden="true"></span>
+      </button>
+      <a class="portal-github" href="https://github.com/joshuacba08/argfit-ui">
+        GitHub <af-icon name="external-link" size="xs" />
+      </a>
+      <details class="portal-mobile-nav">
+        <summary aria-label="Open navigation"><af-icon name="menu" size="md" /></summary>
+        <nav aria-label="Mobile navigation">
+          <a routerLink="/overview">Documentation</a>
+          <a routerLink="/components">Components</a>
+          <a href="/storybook/">Storybook</a>
+          <a href="https://github.com/joshuacba08/argfit-ui">GitHub</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
 
-      <nav class="landing-nav" aria-label="Landing sections">
-        <a href="#attributes">Attributes</a>
-        <a href="#spotlight">Spotlight</a>
-        <a href="#docs">Docs</a>
-        <a routerLink="/overview" class="landing-nav__cta">Open documentation</a>
-      </nav>
-    </header>
-
-    <section class="landing-hero" id="home">
-      <div class="landing-hero__copy landing-grid-stack">
-        <div class="landing-pill-row">
-          <af-badge tone="success" dot>Angular 21</af-badge>
-          <af-badge tone="primary">adaptive first</af-badge>
-          <af-badge tone="accent">PrimeNG + Ionic internal</af-badge>
-          <af-badge tone="neutral">enterprise workflows</af-badge>
+<main id="portal-main" tabindex="-1">
+  <section class="portal-hero" aria-labelledby="portal-heading">
+    <div class="portal-container portal-hero__inner">
+      <div class="portal-hero__copy">
+        <a class="package-link" routerLink="/quickstart">
+          <span class="package-link__dot" aria-hidden="true"></span>
+          <code>&#64;argfit-ui/adaptive</code>
+          <af-icon name="chevron-right" size="xs" />
+        </a>
+        <h1 id="portal-heading">One Angular UI.<br /><span>Every screen.</span></h1>
+        <p>Build dashboards, forms, and workflows for desktop and mobile with a single component API.</p>
+        <div class="portal-actions">
+          <a class="portal-action portal-action--primary" routerLink="/quickstart">
+            Get started <af-icon name="arrow-right" size="sm" />
+          </a>
+          <a class="portal-action portal-action--secondary" routerLink="/components">Browse components</a>
         </div>
-
-        <div class="landing-hero__headline landing-grid-stack">
-          <span class="landing-eyebrow">Adaptive Angular documentation</span>
-          <h1>ArgFit UI</h1>
-          <p class="landing-hero__subhead">
-            A dark-first component system for dashboards, workflow boards, dense forms and adaptive product shells.
-            One semantic API, two renderer paths and a documentation experience built for serious implementation work.
-          </p>
-        </div>
-
-        <p class="landing-lead">
-          ArgFit UI is not a showcase of disconnected widgets. It is a premium adaptive framework for serious product surfaces,
-          with a guarded public contract, strong renderer boundaries and a documentation platform that explains the system like a product.
+        <p class="portal-hero__facts">
+          <span>Angular 21</span><span>{{ componentCount }} components</span><span>MIT licensed</span>
         </p>
-
-        <div class="landing-action-row">
-          <a routerLink="/overview" class="landing-action landing-action--primary">Enter documentation</a>
-          <a href="#attributes" class="landing-action">See framework attributes</a>
-          <a href="#spotlight" class="landing-action landing-action--ghost">Watch the operating model</a>
-        </div>
-
-        <div class="landing-metric-grid landing-grid-stack" aria-label="Framework metrics">
-          @for (metric of proofMetrics; track metric.label) {
-            <div class="landing-metric-card">
-              <strong>{{ metric.value }}</strong>
-              <span>{{ metric.label }}</span>
-              <small>{{ metric.detail }}</small>
-            </div>
-          }
-        </div>
       </div>
 
-      <div class="landing-hero__visual">
-        <div class="landing-stage">
-          <div class="landing-stage__grid" aria-hidden="true"></div>
-
-          <af-card variant="panel" tone="primary" class="landing-card landing-card--hero landing-motion-block">
-            <header afCardHeader>
-              <div>
-                <span afCardEyebrow>Desktop control tower</span>
-                <h2 afCardTitle>Premium operating surface</h2>
-              </div>
-            </header>
-            <div afCardContent class="landing-stack">
-              <div class="landing-shell-mock landing-grid-stack">
-                <div class="landing-shell-mock__sidebar">
-                  <span class="landing-shell-mock__brand">AF</span>
-                  <div class="landing-shell-mock__rail landing-grid-stack">
-                    @for (item of shellRail; track item) {
-                      <span>{{ item }}</span>
-                    }
-                  </div>
-                </div>
-
-                <div class="landing-shell-mock__body landing-grid-stack">
-                  <div class="landing-shell-mock__topbar">
-                    <div class="landing-shell-mock__search">Workspace</div>
-                    <div class="landing-shell-mock__status">runtime</div>
-                  </div>
-
-                  <div class="landing-shell-mock__metrics landing-grid-stack">
-                    @for (metric of shellMetrics; track metric.label) {
-                      <div class="landing-shell-mock__metric">
-                        <span>{{ metric.label }}</span>
-                        <strong>{{ metric.value }}</strong>
-                        <small>{{ metric.trend }}</small>
-                      </div>
-                    }
-                  </div>
-
-                  <div class="landing-shell-mock__grid landing-grid-stack">
-                    <div class="landing-chart-mock">
-                      <div class="landing-chart-mock__header">
-                        <span>Adaptive analytics</span>
-                        <strong>High-signal dashboard</strong>
-                      </div>
-                      <div class="landing-chart-mock__bars" aria-hidden="true">
-                        <span style="height: 34%"></span>
-                        <span style="height: 52%"></span>
-                        <span style="height: 68%"></span>
-                        <span style="height: 58%"></span>
-                        <span style="height: 82%"></span>
-                        <span style="height: 72%"></span>
-                      </div>
-                      <div class="landing-chart-mock__line" aria-hidden="true"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </af-card>
-
-          <af-card variant="panel" tone="primary" class="landing-card landing-card--workflow landing-motion-block">
-            <header afCardHeader>
-              <div>
-                <span afCardEyebrow>Workflow panel</span>
-                <h3 afCardTitle>Execution board</h3>
-              </div>
-            </header>
-            <div afCardContent class="landing-board-mock landing-grid-stack">
-              @for (column of workflowColumns; track column.title) {
-                <div class="landing-board-mock__column">
-                  <div class="landing-board-mock__header">
-                    <span>{{ column.title }}</span>
-                    <af-badge [tone]="column.tone">{{ column.count }}</af-badge>
-                  </div>
-                  <div class="landing-board-mock__stack landing-grid-stack">
-                    @for (item of column.items; track item) {
-                      <div class="landing-board-mock__card">{{ item }}</div>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          </af-card>
-
-          <af-card variant="panel" tone="primary" class="landing-card landing-card--mobile landing-motion-block">
-            <header afCardHeader>
-              <div>
-                <span afCardEyebrow>Mobile sheet</span>
-                <h3 afCardTitle>Adaptive task sheet</h3>
-              </div>
-            </header>
-            <div afCardContent class="landing-mobile-mock landing-grid-stack">
-              <div class="landing-mobile-mock__screen landing-grid-stack">
-                <div class="landing-mobile-mock__handle"></div>
-                <div class="landing-mobile-mock__hero">
-                  <span>Field workflow</span>
-                  <strong>Field task</strong>
-                </div>
-                <div class="landing-mobile-mock__list landing-grid-stack">
-                  @for (moment of mobileMoments; track moment) {
-                    <div class="landing-mobile-mock__item">{{ moment }}</div>
-                  }
-                </div>
-              </div>
-            </div>
-          </af-card>
-        </div>
-      </div>
-    </section>
-
-    <section class="landing-section landing-grid-stack" id="attributes">
-      <div class="landing-attributes-layout">
-        <div class="landing-attributes-intro landing-grid-stack">
-          <div class="landing-section__header landing-grid-stack">
-            <span class="landing-eyebrow">Framework attributes</span>
-            <h2>What makes ArgFit UI different</h2>
-            <p>
-              A robust UI framework needs more than components. It needs a coherent contract, renderer discipline,
-              product-grade workflows and documentation that explains why the system exists.
-            </p>
+      <section class="portal-demo" aria-labelledby="portal-demo-title">
+        <div class="portal-demo__titlebar">
+          <span class="workspace-mark" aria-hidden="true"><af-icon name="activity" size="md" /></span>
+          <div class="portal-demo__title">
+            <h2 id="portal-demo-title">Training overview</h2>
+            <p>Sample team data</p>
           </div>
-
-          <div class="landing-attributes-proof landing-grid-stack" aria-label="Framework proof points">
-            @for (item of trustStrip; track item.label) {
-              <div class="landing-attributes-proof__item">
-                <strong>{{ item.label }}</strong>
-                <span>{{ item.detail }}</span>
-              </div>
+          <div class="demo-periods" role="group" aria-label="Training period">
+            @for (option of periods; track option.id) {
+              <button type="button" [attr.aria-pressed]="period() === option.id" (click)="period.set(option.id)">
+                {{ option.label }}
+              </button>
             }
           </div>
         </div>
 
-        <div class="landing-feature-grid landing-feature-grid--attributes landing-grid-stack">
-          @for (highlight of highlights; track highlight.title; let index = $index) {
-            <af-card
-              variant="panel"
-              tone="primary"
-              class="landing-card landing-card--attribute"
-              [class.landing-card--attribute-featured]="index === 0"
-            >
-            <header afCardHeader>
-              <div>
-                <span class="landing-highlight-icon">
-                  <af-icon [name]="highlight.icon" size="lg" tone="primary" />
-                </span>
-                <span afCardEyebrow>{{ highlight.eyebrow }}</span>
-                <h3 afCardTitle>{{ highlight.title }}</h3>
-              </div>
-            </header>
-            <div afCardContent class="landing-stack landing-stack--feature">
-              <ul class="landing-highlight-list">
-                @for (bullet of highlight.bullets; track bullet) {
-                  <li>{{ bullet }}</li>
-                }
-              </ul>
-            </div>
-            </af-card>
-          }
-        </div>
-      </div>
-    </section>
-
-    <section class="landing-section landing-grid-stack" id="spotlight">
-      <div class="landing-section__header landing-grid-stack">
-        <span class="landing-eyebrow">Workflow spotlight</span>
-        <h2>Built around real product surfaces</h2>
-        <p>
-          The framework is biased toward enterprise use cases: dashboards, workflow boards, overlays,
-          shell navigation and dense forms that need to look premium and behave predictably.
-        </p>
-      </div>
-
-      <div class="landing-scenario-grid landing-grid-stack">
-        @for (scenario of scenarios; track scenario.title) {
-          <div class="landing-scenario-card">
-            <strong>{{ scenario.title }}</strong>
-            <p>{{ scenario.summary }}</p>
-            <span>{{ scenario.outcome }}</span>
+        <div class="portal-demo__metrics" aria-live="polite">
+          <div class="demo-metric"><span>Sessions</span><strong>{{ training().sessions }}</strong></div>
+          <div class="demo-metric"><span>Distance</span><strong>{{ training().distance }}</strong></div>
+          <div class="demo-metric demo-metric--goal">
+            <span>Goal reached</span><strong>{{ training().goal }}%</strong>
+            <af-progress size="sm" tone="success" [value]="training().goal" ariaLabel="Training goal reached" />
           </div>
-        }
-      </div>
+        </div>
 
-      <div class="landing-spotlight-row landing-grid-stack" aria-label="Featured framework surfaces">
-        @for (component of featuredComponents; track component.slug) {
-          <a [routerLink]="component.route" class="landing-spotlight-chip">
-            <span>{{ component.name }}</span>
-            <small>{{ component.family }}</small>
-          </a>
-        }
-      </div>
-    </section>
+        <figure class="demo-chart">
+          <figcaption>
+            <span>Training load</span>
+            <span class="demo-chart__legend"><i aria-hidden="true"></i> Load index</span>
+          </figcaption>
+          <div class="demo-chart__plot">
+            <div class="demo-chart__scale" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
+            <ul class="demo-chart__bars" aria-label="Training load by interval">
+              @for (bar of training().bars; track bar.label) {
+                <li>
+                  <div class="demo-chart__column">
+                    <span class="demo-chart__bar" [style.height.%]="bar.value"></span>
+                  </div>
+                  <span class="demo-chart__label">{{ bar.label }}<span class="visually-hidden"> {{ bar.value }} of 100</span></span>
+                </li>
+              }
+            </ul>
+          </div>
+        </figure>
 
-    <section class="landing-section landing-section--cta landing-grid-stack" id="docs">
-      <div class="landing-section__header landing-grid-stack">
-        <span class="landing-eyebrow">Documentation entry</span>
-        <h2>Move from framework story into implementation details</h2>
-        <p>
-          The documentation area already reads like a framework platform: onboarding, components, APIs, guides,
-          release contract and direct deep links for serious consumers.
-        </p>
-      </div>
+        <div class="portal-demo__foot">
+          <af-badge tone="success" dot>Team ready</af-badge>
+          <a routerLink="/components/progress">Explore Progress <af-icon name="arrow-right" size="xs" /></a>
+        </div>
+      </section>
+    </div>
+  </section>
 
-      <div class="landing-action-row">
-        <a routerLink="/overview" class="landing-action landing-action--primary">Open documentation</a>
-        <a routerLink="/components" class="landing-action">Browse components</a>
-        <a routerLink="/quickstart" class="landing-action landing-action--ghost">Start the quickstart</a>
+  <section class="portal-section portal-container" aria-labelledby="portal-components">
+    <div class="portal-section__head">
+      <div>
+        <h2 id="portal-components">Components in practice</h2>
+        <p>Explore examples and the public API for each component.</p>
       </div>
-    </section>
+      <a class="portal-text-link" routerLink="/components">View all components <af-icon name="arrow-right" size="sm" /></a>
+    </div>
+    <div class="portal-catalog">
+      @for (component of featuredComponents; track component.slug) {
+        <a class="catalog-card" [routerLink]="component.route">
+          <span class="catalog-card__icon"><af-icon [name]="component.icon" size="lg" /></span>
+          <div><h3>{{ component.label }}</h3><p>{{ component.detail }}</p></div>
+          <af-icon class="catalog-card__arrow" name="arrow-right" size="sm" />
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="portal-section portal-section--resources portal-container" aria-label="Getting started resources">
+    <article class="portal-resource">
+      <div class="resource-icon" aria-hidden="true"><af-icon name="file-text" size="lg" /></div>
+      <h2>Try it in your Angular app</h2>
+      <p>Install the packages, set up the ArgFit providers, and import your first component.</p>
+      <div class="portal-terminal">
+        <pre><code>{{ installCommand }}</code></pre>
+        <button class="portal-icon-button" type="button" (click)="copyInstallCommand()" aria-label="Copy install command" [title]="copyStatus()">
+          <af-icon [name]="copyStatus() === 'Copied' ? 'check' : 'copy'" size="sm" />
+        </button>
+        <span class="portal-terminal__status" role="status">{{ copyStatus() === 'Copy' ? '' : copyStatus() }}</span>
+      </div>
+      <a class="portal-text-link" routerLink="/quickstart">Read the quickstart <af-icon name="arrow-right" size="sm" /></a>
+    </article>
+
+    <article class="portal-resource portal-resource--storybook">
+      <div class="resource-icon" aria-hidden="true"><af-icon name="zap" size="lg" /></div>
+      <h2>Storybook and MCP</h2>
+      <p>Try components in isolation. Connect an MCP client to look up their public API, find examples, and validate usage.</p>
+      <div class="resource-links">
+        <a class="portal-text-link" href="/storybook/">Open Storybook <af-icon name="external-link" size="sm" /></a>
+        <a class="portal-text-link" [href]="storybookMcp">Read the MCP guide <af-icon name="external-link" size="sm" /></a>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="portal-footer">
+  <div class="portal-container portal-footer__inner">
+    <a class="portal-brand" routerLink="/">
+      <span class="portal-brand__mark" aria-hidden="true">AF</span><span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
+    </a>
+    <nav aria-label="Footer navigation">
+      <a routerLink="/guides">Guides</a>
+      <a routerLink="/release">Releases</a>
+      <a href="https://github.com/joshuacba08/argfit-ui">GitHub</a>
+    </nav>
   </div>
-</div>
+</footer>

@@ -154,17 +154,16 @@ app-docs-layout {
 }
 
 .docs-shell__sidebar {
-  backdrop-filter: blur(8px);
   background: var(--docs-sidebar-bg);
   border-inline-end: 1px solid var(--docs-sidebar-border);
   box-shadow: none;
   display: grid;
-  gap: var(--af-space-3);
+  gap: 1rem;
   height: 100svh;
   max-height: 100svh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--af-space-3);
+  padding: 1rem;
   position: sticky;
   top: 0;
   align-content: start;
@@ -176,7 +175,7 @@ app-docs-layout {
   gap: var(--af-space-4);
   min-width: 0;
   overflow-x: hidden;
-  padding: var(--af-space-4);
+  padding: 1.25rem clamp(1.25rem, 3.4vw, 3.5rem);
 }
 
 /* Cards wrapping wide/scrollable content (e.g. API tables) must let their
@@ -211,8 +210,9 @@ app-docs-layout {
 }
 
 .docs-shell__title {
-  color: var(--af-text-main);
-  font-size: var(--af-text-xl);
+  color: var(--portal-text);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .docs-shell__topbar-heading {
@@ -279,7 +279,6 @@ app-docs-layout {
 .docs-page__header,
 .docs-stack,
 .docs-search-panel,
-.docs-search-panel__header,
 .docs-search-field,
 .docs-quick-results,
 .docs-component-nav,
@@ -310,21 +309,21 @@ app-docs-layout {
 .docs-brand {
   align-items: center;
   display: flex;
-  gap: var(--af-space-3);
+  gap: 10px;
   text-decoration: none;
 }
 
 .docs-brand__mark {
   align-items: center;
-  background: linear-gradient(135deg, var(--af-primary), color-mix(in srgb, var(--af-accent) 78%, white 8%));
-  border-radius: var(--af-radius-lg);
-  color: var(--af-primary-contrast);
+  background: var(--portal-accent);
+  border-radius: 9px;
+  color: var(--portal-on-accent);
   display: inline-flex;
-  font-size: var(--af-text-sm);
+  font-size: .78rem;
   font-weight: var(--af-font-weight-bold);
-  height: 36px;
+  height: 33px;
   justify-content: center;
-  width: 36px;
+  width: 33px;
 }
 
 .docs-brand__copy strong,
@@ -392,19 +391,13 @@ app-docs-layout {
 
 .docs-nav__link {
   align-items: baseline;
-  color: inherit;
+  color: var(--portal-muted);
   display: flex;
   gap: 0.4rem;
   padding: 0.4rem 0.6rem;
   text-decoration: none;
-}
-
-.docs-nav__link .docs-nav__eyebrow {
-  display: none;
-}
-
-.docs-nav__link.is-active .docs-nav__eyebrow {
-  display: inline;
+  font-size: .88rem;
+  font-weight: 570;
 }
 
 .docs-search-result,
@@ -462,7 +455,7 @@ app-docs-layout {
 
 .docs-nav__link:hover,
 .docs-component-nav__link:hover {
-  background: color-mix(in srgb, var(--af-primary) 8%, transparent);
+  background: var(--portal-panel-hover);
   border-color: transparent;
 }
 
@@ -498,17 +491,11 @@ app-docs-layout {
   padding: 0.55rem 0.78rem;
 }
 
-.docs-search-hint {
-  color: var(--af-text-soft);
-  font-size: var(--af-text-xs);
-}
-
 .docs-search-result__meta {
   display: block;
 }
 
-.docs-shell__intro .docs-pill-row,
-.docs-search-hint {
+.docs-shell__intro .docs-pill-row {
   display: none;
 }
 
@@ -530,9 +517,15 @@ app-docs-layout {
   display: none;
 }
 
-.docs-nav__link.is-active {
-  background: color-mix(in srgb, var(--af-primary) 10%, transparent);
-  border-color: transparent;
+.docs-nav__link.is-active,
+.docs-component-nav__link.is-active {
+  background: var(--portal-accent-soft);
+  border-color: var(--portal-accent-border);
+  color: var(--portal-accent-ink);
+}
+
+.docs-nav__link.is-active strong {
+  color: inherit;
 }
 
 .docs-nav__description,
@@ -1319,7 +1312,7 @@ pre {
 .docs-components-hero {
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--af-primary) 10%, transparent), transparent 38%),
-    linear-gradient(180deg, var(--docs-bg-start), var(--docs-bg-end));
+    linear-gradient(180deg, var(--portal-bg), var(--portal-inset));
   border: 1px solid color-mix(in srgb, var(--af-primary) 18%, var(--af-border-soft));
   border-radius: var(--af-radius-xl, 24px);
   box-shadow: 0 12px 28px rgba(1, 9, 17, 0.12);
@@ -1944,13 +1937,15 @@ pre {
     overflow-y: auto;
     position: fixed;
     transform: translateX(-100%);
-    transition: transform 220ms ease;
+    transition: transform 220ms ease, visibility 220ms;
+    visibility: hidden;
     width: min(86vw, 340px);
     z-index: 40;
   }
 
   .docs-shell__sidebar.is-open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .docs-shell__backdrop {

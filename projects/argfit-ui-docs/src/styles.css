@@ -5,41 +5,73 @@
 @import '@ionic/angular/css/typography.css';
 @import '@ionic/angular/css/display.css';
 
+@font-face {
+  font-family: 'Zalando Sans Expanded';
+  src: url('/fonts/zalando-sans-expanded-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Outfit';
+  src: url('/fonts/outfit-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 * {
   box-sizing: border-box;
 }
 
 :root {
-  --docs-bg-glow: color-mix(in srgb, var(--af-primary, #2599d5) 4%, transparent);
-  --docs-bg-start: color-mix(in srgb, var(--af-bg-main, #0a1628) 82%, #020712);
-  --docs-bg-end: color-mix(in srgb, var(--af-bg-main, #0a1628) 74%, #020712);
-  --docs-sidebar-bg: color-mix(in srgb, var(--af-bg-elevated, #0f1d32) 94%, transparent);
-  --docs-sidebar-border: color-mix(in srgb, var(--af-primary, #2599d5) 8%, var(--af-border-soft, rgba(37, 153, 213, 0.06)));
-  --docs-surface-bg: color-mix(in srgb, var(--af-bg-surface, #0f1d32) 84%, transparent);
-  --docs-elevated-bg: color-mix(in srgb, var(--af-bg-main, #0a1628) 74%, transparent);
-  --docs-soft-bg: color-mix(in srgb, var(--af-bg-main, #0a1628) 88%, transparent);
-  --docs-shadow: 0 10px 24px rgba(1, 9, 17, 0.14);
-  --docs-page-overlay: linear-gradient(transparent, transparent);
+  --portal-bg: var(--af-bg-main);
+  --portal-panel: var(--af-bg-surface);
+  --portal-panel-hover: var(--af-bg-interactive);
+  --portal-inset: var(--af-bg-main);
+  --portal-text: var(--af-text-main);
+  --portal-muted: var(--af-text-muted);
+  --portal-dim: var(--af-text-soft);
+  --portal-border: var(--af-border);
+  --portal-border-strong: var(--af-border-strong);
+  --portal-accent: var(--af-primary);
+  --portal-accent-hover: var(--af-primary-hover);
+  --portal-accent-ink: var(--af-accent);
+  --portal-on-accent: var(--af-primary-contrast);
+  --portal-accent-soft: var(--af-primary-soft);
+  --portal-accent-border: var(--af-border-strong);
+  --portal-glow: color-mix(in srgb, var(--af-primary) 14%, transparent);
+  --portal-chart-top: var(--af-chart-accent);
+  --portal-chart-bottom: var(--af-chart-scale-2);
+  --portal-shadow: var(--af-shadow-xl);
+
+  --docs-sidebar-bg: var(--portal-inset);
+  --docs-sidebar-border: var(--portal-border);
+  --docs-surface-bg: var(--portal-panel);
+  --docs-elevated-bg: var(--portal-panel);
+  --docs-soft-bg: var(--portal-inset);
+  --docs-shadow: var(--af-card-shadow);
 }
 
 :root[data-theme='light'] {
-  --docs-bg-glow: color-mix(in srgb, var(--af-primary) 4%, transparent);
-  --docs-bg-start: color-mix(in srgb, var(--af-bg-main) 46%, white);
-  --docs-bg-end: color-mix(in srgb, var(--af-bg-main) 78%, white);
-  --docs-sidebar-bg: color-mix(in srgb, var(--af-bg-elevated) 92%, transparent);
-  --docs-sidebar-border: color-mix(in srgb, var(--af-text-main) 10%, transparent);
-  --docs-surface-bg: color-mix(in srgb, var(--af-bg-surface) 96%, transparent);
-  --docs-elevated-bg: color-mix(in srgb, var(--af-bg-elevated) 92%, transparent);
-  --docs-soft-bg: color-mix(in srgb, var(--af-bg-main) 72%, white);
-  --docs-shadow: 0 10px 24px rgba(16, 42, 67, 0.08);
-  --docs-page-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0));
+  --portal-accent-ink: var(--af-color-primary-600);
+  --portal-shadow: var(--af-card-shadow);
 }
 
 html {
-  background:
-    var(--docs-page-overlay),
-    radial-gradient(circle at 72% 0%, var(--docs-bg-glow), transparent 24%),
-    linear-gradient(180deg, var(--docs-bg-start) 0%, var(--docs-bg-end) 100%);
+  background: var(--portal-bg);
   height: 100%;
   min-height: 100%;
   overflow-x: hidden;

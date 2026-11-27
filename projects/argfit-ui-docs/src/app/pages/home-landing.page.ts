@@ -1,211 +1,79 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
-import {
-    AfBadge,
-    AfCard,
-    AfCardContentDirective,
-    AfCardEyebrowDirective,
-    AfCardHeaderDirective,
-    AfCardTitleDirective,
-} from '@argfit-ui/adaptive';
-
+import { AfBadge, AfProgress } from '@argfit-ui/adaptive';
+import { AfThemeService, type AfIconName } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
-import type { AfIconName } from '@argfit-ui/core';
 
 import { PRODUCTIVE_COMPONENT_DOCS } from '../docs-data';
 
-interface LandingHighlight {
-  readonly eyebrow: string;
-  readonly title: string;
-  readonly bullets: readonly string[];
-  readonly icon: AfIconName;
-}
+const FEATURES = [
+  { slug: 'data-table', label: 'Data table', icon: 'table', detail: 'Browse, sort and filter structured data.' },
+  { slug: 'select', label: 'Select', icon: 'list', detail: 'Search and select from local or remote options.' },
+  { slug: 'kanban', label: 'Kanban', icon: 'kanban', detail: 'Organize work into stages and swimlanes.' },
+  { slug: 'dialog', label: 'Dialog', icon: 'panel-top', detail: 'Present actions and forms in a focused overlay.' },
+  { slug: 'page-shell', label: 'Page shell', icon: 'layout-dashboard', detail: 'Compose navigation and content for adaptive layouts.' },
+  { slug: 'progress', label: 'Progress', icon: 'activity', detail: 'Show measurable progress or an in-flight task.' },
+] as const satisfies readonly { slug: string; label: string; icon: AfIconName; detail: string }[];
 
-interface LandingScenario {
-  readonly title: string;
-  readonly summary: string;
-  readonly outcome: string;
-}
+const PERIODS = [
+  { id: 'week', label: '7 days' },
+  { id: 'month', label: '30 days' },
+] as const;
 
-interface LandingProofMetric {
-  readonly value: string;
-  readonly label: string;
-  readonly detail: string;
-}
+type Period = typeof PERIODS[number]['id'];
 
-interface LandingStripItem {
-  readonly label: string;
-  readonly detail: string;
-}
-
-interface LandingShellMetric {
-  readonly label: string;
-  readonly value: string;
-  readonly trend: string;
-}
-
-interface LandingWorkflowColumn {
-  readonly title: string;
-  readonly count: string;
-  readonly tone: 'primary' | 'accent' | 'success';
-  readonly items: readonly string[];
-}
+const TRAINING_DATA = {
+  week: {
+    sessions: 28,
+    distance: '172 km',
+    goal: 82,
+    bars: [
+      { label: 'Mon', value: 40 }, { label: 'Tue', value: 66 }, { label: 'Wed', value: 51 },
+      { label: 'Thu', value: 83 }, { label: 'Fri', value: 69 }, { label: 'Sat', value: 96 },
+      { label: 'Sun', value: 57 },
+    ],
+  },
+  month: {
+    sessions: 114,
+    distance: '681 km',
+    goal: 91,
+    bars: [
+      { label: 'Week 1', value: 62 }, { label: 'Week 2', value: 81 },
+      { label: 'Week 3', value: 74 }, { label: 'Week 4', value: 94 },
+    ],
+  },
+} as const;
 
 @Component({
   selector: 'app-home-landing-page',
-  imports: [
-    RouterLink,
-    AfBadge,
-    AfCard,
-    AfCardContentDirective,
-    AfCardEyebrowDirective,
-    AfCardHeaderDirective,
-    AfCardTitleDirective,
-    AfIconComponent,
-  ],
+  imports: [RouterLink, AfIconComponent, AfBadge, AfProgress],
   templateUrl: './home-landing.page.html',
   styleUrl: './home-landing.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeLandingPageComponent {
-  protected readonly proofMetrics: readonly LandingProofMetric[] = [
-    {
-      value: String(PRODUCTIVE_COMPONENT_DOCS.length),
-      label: 'stable components',
-      detail: 'Forms, overlays, analytics, shell and workflow surfaces under one semantic language.',
-    },
-    {
-      value: '5',
-      label: 'package layers',
-      detail: 'Clear architecture from vendor-agnostic runtime to adaptive orchestration and renderer internals.',
-    },
-    {
-      value: '1',
-      label: 'product contract',
-      detail: 'A single adaptive contract across desktop density and touch-first execution.',
-    },
-  ];
+  protected readonly theme = inject(AfThemeService);
+  protected readonly componentCount = PRODUCTIVE_COMPONENT_DOCS.length;
+  protected readonly featuredComponents = FEATURES.flatMap((feature) => {
+    const component = PRODUCTIVE_COMPONENT_DOCS.find(({ slug }) => slug === feature.slug);
+    return component ? [{ ...feature, route: component.route }] : [];
+  });
+  protected readonly storybookMcp = '/storybook/?path=/docs/getting-started-ai-mcp--docs';
+  protected readonly installCommand = [
+    'pnpm add @argfit-ui/core @argfit-ui/primitives @argfit-ui/adaptive',
+    'pnpm add @argfit-ui/desktop @argfit-ui/mobile @argfit-ui/chart-runtime',
+  ].join('\n');
+  protected readonly periods = PERIODS;
+  protected readonly period = signal<Period>('week');
+  protected readonly training = computed(() => TRAINING_DATA[this.period()]);
+  protected readonly copyStatus = signal('Copy');
 
-  protected readonly trustStrip: readonly LandingStripItem[] = [
-    {
-      label: 'Framework, not wrappers',
-      detail: 'ArgFit owns the contract, not the vendor components.',
-    },
-    {
-      label: 'Enterprise-ready surfaces',
-      detail: 'Dashboards, workflow, forms, overlays and data-heavy views.',
-    },
-    {
-      label: 'Adaptive by design',
-      detail: 'Desktop and mobile behavior paths without splitting the API.',
-    },
-    {
-      label: 'Documentation as platform',
-      detail: 'Landing, catalog, API, guides and release posture in a dedicated app.',
-    },
-  ];
-
-  protected readonly highlights: readonly LandingHighlight[] = [
-    {
-      eyebrow: 'Adaptive contract',
-      title: 'One semantic API across desktop and mobile',
-      bullets: [
-        'Adaptive-first imports through @argfit-ui/adaptive',
-        'Desktop density without a second component API',
-        'Touch-first behavior paths without vendor branching',
-      ],
-      icon: 'zap',
-    },
-    {
-      eyebrow: 'Vendor boundary',
-      title: 'PrimeNG and Ionic stay internal',
-      bullets: [
-        'Core remains vendor-agnostic',
-        'Desktop and mobile packages stay secondary',
-        'Public APIs stay semantic and stable',
-      ],
-      icon: 'filter',
-    },
-    {
-      eyebrow: 'System design',
-      title: 'Token-driven theming and dark-first posture',
-      bullets: [
-        'Dark-first visual baseline',
-        'No hardcoded vendor selectors',
-        'Theme and platform runtime at bootstrap',
-      ],
-      icon: 'grid-2x2',
-    },
-    {
-      eyebrow: 'Operational discipline',
-      title: 'Release gates protect the contract',
-      bullets: ['release:production:check', 'Regression guard coverage', 'Monorepo build integrity'],
-      icon: 'circle-check',
-    },
-  ];
-
-  protected readonly scenarios: readonly LandingScenario[] = [
-    {
-      title: 'Dense desktop dashboards',
-      summary: 'Analytics surfaces, data tables and shell navigation for staff-facing operational products.',
-      outcome: 'High-signal views without exposing PrimeNG internals.',
-    },
-    {
-      title: 'Touch-first task flows',
-      summary: 'Mobile-friendly overlays, drawers, forms and segmented interactions that still speak the same API.',
-      outcome: 'One framework across field and office contexts.',
-    },
-    {
-      title: 'Workflow and hierarchy',
-      summary: 'Kanban, tree, timeline and selection surfaces shaped for real product operations rather than toy demos.',
-      outcome: 'Enterprise workflows stay inside the ArgFit design system.',
-    },
-  ];
-
-  protected readonly shellMetrics: readonly LandingShellMetric[] = [
-    { label: 'Runtime', value: 'Auto', trend: 'adaptive' },
-    { label: 'Ready', value: '94%', trend: 'checks' },
-    { label: 'Flow', value: '12', trend: 'boards' },
-  ];
-
-  protected readonly shellRail: readonly string[] = [
-    'Adaptive shell',
-    'Dense analytics',
-    'Semantic forms',
-    'Workflow board',
-  ];
-
-  protected readonly workflowColumns: readonly LandingWorkflowColumn[] = [
-    {
-      title: 'Queued',
-      count: '08',
-      tone: 'primary',
-      items: ['Regional rollout', 'Device sync', 'Recovery review'],
-    },
-    {
-      title: 'Active',
-      count: '05',
-      tone: 'accent',
-      items: ['Shell adaptation', 'Field flow polish', 'Coach dashboard'],
-    },
-    {
-      title: 'Validated',
-      count: '11',
-      tone: 'success',
-      items: ['A11y baseline', 'Release gate', 'Theme runtime'],
-    },
-  ];
-
-  protected readonly mobileMoments: readonly string[] = [
-    'Same contract across drawer, dialog and task flows.',
-    'Touch-first editing without forking the public API surface.',
-    'Platform-aware rendering controlled by runtime, not app duplication.',
-  ];
-
-  protected readonly architectureSteps: readonly string[] = [];
-
-  protected readonly featuredComponents = PRODUCTIVE_COMPONENT_DOCS.filter((component) =>
-    new Set(['AfButton', 'AfDialog', 'AfDataTable', 'AfPageShell', 'AfKanban']).has(component.name),
-  );
+  protected async copyInstallCommand(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.installCommand);
+      this.copyStatus.set('Copied');
+    } catch {
+      this.copyStatus.set('Copy failed');
+    }
+  }
 }

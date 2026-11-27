@@ -13,10 +13,9 @@
   >
     <div class="docs-shell__sidebar-head">
       <a routerLink="/" class="docs-brand">
-        <span class="docs-brand__mark">AF</span>
+        <span class="docs-brand__mark" aria-hidden="true">AF</span>
         <div class="docs-brand__copy">
-          <strong>ArgFit UI Docs</strong>
-          <small>Productive 2.0 platform</small>
+          <strong>ArgFit UI</strong>
         </div>
       </a>
 
@@ -31,26 +30,19 @@
     </div>
 
     <section class="docs-search-panel" aria-label="Documentation search">
-      <div class="docs-search-panel__header">
-        <span class="docs-nav__eyebrow">Search</span>
-        <strong>Search docs</strong>
-      </div>
-
       <div class="docs-search-field">
         <input
           #searchBox
           class="docs-search-input"
           type="search"
           [value]="searchQuery()"
-          placeholder="Search component, package or guide"
+          placeholder="Search docs"
           aria-label="Search documentation"
           (input)="updateSearch(searchBox.value)"
           (keyup.enter)="openSearch()"
         />
         <button type="button" class="docs-search-button" (click)="openSearch()">Go</button>
       </div>
-
-      <p class="docs-search-hint">Try AfButton, data table, adaptive or theming.</p>
 
       @if (quickSearchResults().length > 0) {
         <div class="docs-quick-results" aria-label="Quick search results">
@@ -65,25 +57,26 @@
       }
     </section>
 
-    <nav class="docs-nav">
+    <nav class="docs-nav" aria-label="Documentation sections">
       @for (item of navItems; track item.route) {
         <a
           [routerLink]="item.route"
           routerLinkActive="is-active"
           [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
           class="docs-nav__link"
         >
-          <span class="docs-nav__eyebrow">{{ item.eyebrow }}</span>
           <strong>{{ item.label }}</strong>
         </a>
       }
+      <a href="/storybook/" class="docs-nav__link">Storybook</a>
+      <a href="/storybook/?path=/docs/getting-started-ai-mcp--docs" class="docs-nav__link">MCP guide</a>
     </nav>
 
     @if (isComponentsSection()) {
       <section class="docs-component-nav" aria-label="Component navigation">
         <div class="docs-component-nav__header">
-          <span class="docs-nav__eyebrow">{{ componentNavEyebrow() }}</span>
-          <strong>Component navigation</strong>
+          <strong>Component index</strong>
         </div>
 
         <div class="docs-component-nav__list">
@@ -91,7 +84,7 @@
             <div class="docs-component-nav__group">
               <span class="docs-nav__eyebrow">{{ group.family }} · {{ group.components.length }}</span>
               @for (component of group.components; track component.slug) {
-                <a [routerLink]="component.route" class="docs-component-nav__link">
+                <a [routerLink]="component.route" routerLinkActive="is-active" ariaCurrentWhenActive="page" class="docs-component-nav__link">
                   <span>{{ component.name }}</span>
                   <small>{{ component.category }}</small>
                 </a>
@@ -121,17 +114,15 @@
           <span></span><span></span><span></span>
         </button>
 
-        <div>
-          <span class="docs-kicker">Documentation</span>
-          <h1 class="docs-shell__title">ArgFit UI</h1>
-        </div>
+        <p class="docs-shell__title">Documentation</p>
       </div>
 
       <div class="docs-shell__controls">
-        <div class="docs-platform-toggle" aria-label="Platform preview controls">
+        <div class="docs-platform-toggle" role="group" aria-label="Platform preview controls">
           <button
             type="button"
             [class.is-active]="platform.preference() === 'auto'"
+            [attr.aria-pressed]="platform.preference() === 'auto'"
             (click)="setPlatform('auto')"
           >
             Auto
@@ -139,6 +130,7 @@
           <button
             type="button"
             [class.is-active]="platform.preference() === 'desktop'"
+            [attr.aria-pressed]="platform.preference() === 'desktop'"
             (click)="setPlatform('desktop')"
           >
             Desktop
@@ -146,6 +138,7 @@
           <button
             type="button"
             [class.is-active]="platform.preference() === 'mobile'"
+            [attr.aria-pressed]="platform.preference() === 'mobile'"
             (click)="setPlatform('mobile')"
           >
             Mobile
@@ -153,7 +146,7 @@
         </div>
 
         <button type="button" class="docs-theme-toggle" (click)="toggleTheme()">
-          Theme: {{ theme.currentThemeName() }}
+          {{ theme.isDarkTheme() ? 'Light mode' : 'Dark mode' }}
         </button>
       </div>
     </header>

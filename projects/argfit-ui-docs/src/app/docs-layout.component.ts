@@ -60,9 +60,6 @@ export class DocsLayoutComponent {
       components: group.components.filter((component) => matches.has(component.name)),
     })).filter((group) => group.components.length > 0);
   });
-  protected readonly componentNavEyebrow = computed(() =>
-    this.searchQuery().trim().length > 0 ? 'Filtered by search' : 'Stable 1.0 components',
-  );
   private readonly syncSearchQuery = effect(() => {
     this.searchQuery.set(this.routeSearchQuery());
   });
