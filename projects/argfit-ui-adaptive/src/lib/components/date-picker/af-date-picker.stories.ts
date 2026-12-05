@@ -37,6 +37,6 @@ export const Default: Story = {
   },
 };
 export const Error: Story = {
-  args: { ...Default.args, value: '', errorText: 'Selecciona una fecha válida.', required: true },
+  args: { ...Default.args, value: '', errorText: 'Seleccioná una fecha válida.', required: true },
 };
 export const Disabled: Story = { args: { ...Default.args, disabled: true } };

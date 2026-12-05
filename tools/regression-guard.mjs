@@ -470,8 +470,9 @@ expectIncludes('angular.json', [
 ]);
 
 expectIncludes('projects/argfit-ui-docs/src/app/app.html', [
-  'ArgFit UI Docs',
-  'Productive 2.0 platform',
+  'class="docs-brand"',
+  'href="/storybook/"',
+  'getting-started-ai-mcp--docs',
   'Search docs',
   'Component navigation',
   'Browse full catalog',
@@ -487,22 +488,20 @@ expectIncludes('projects/argfit-ui-docs/src/app/app.routes.ts', [
 ]);
 
 expectIncludes('projects/argfit-ui-docs/src/app/pages/home-landing.page.html', [
-  'Adaptive Angular documentation',
-  'Framework attributes',
-  'Enter documentation',
-  'Desktop control tower',
-  'Workflow panel',
-  'Mobile sheet',
+  'id="portal-heading"',
+  'aria-label="Mobile navigation"',
+  'routerLink="/quickstart"',
+  'routerLink="/components"',
+  '[href]="storybookMcp"',
+  'copyInstallCommand()',
 ]);
 
 expectIncludes('projects/argfit-ui-docs/src/app/pages/home-landing.page.ts', [
   'HomeLandingPageComponent',
-  'Adaptive contract',
-  'AfPageShell',
-  'release:production:check',
-  'proofMetrics',
-  'workflowColumns',
-  'architectureSteps',
+  'PRODUCTIVE_COMPONENT_DOCS',
+  'featuredComponents',
+  'installCommand',
+  'getting-started-ai-mcp--docs',
 ]);
 
 expectIncludes('projects/argfit-ui-docs/src/app/pages/docs-components.page.ts', [

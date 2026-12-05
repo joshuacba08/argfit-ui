@@ -4,13 +4,15 @@
 
 .af-multi-select-mobile__field {
   display: grid;
-  gap: var(--af-space-2);
+  gap: var(--af-space-1_5);
 }
 
 .af-multi-select-mobile__label {
-  color: var(--af-text-main);
-  font-size: var(--af-text-sm);
-  font-weight: var(--af-font-weight-semibold);
+  color: var(--af-text-soft, var(--af-text-muted));
+  font-size: var(--af-text-xs);
+  font-weight: var(--af-font-weight-medium);
+  letter-spacing: var(--af-tracking-wide);
+  line-height: var(--af-line-height-tight);
   margin: 0;
 }
 

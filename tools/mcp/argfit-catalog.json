@@ -2,10 +2,10 @@
   "schemaVersion": "1.0.0",
   "library": {
     "name": "ArgFit UI",
-    "version": "2.3.0",
-    "gitSha": "48fd7847a8c2",
-    "generatedAt": "2026-10-01T03:36:41+09:00",
-    "sourceDigest": "2f4bd9f138b0dd7eb11a653a01a294a406d5ffc05d2d2f18fcc7d107317f6839",
+    "version": "2.4.0",
+    "gitSha": "5ef12ef3e5dc",
+    "generatedAt": "2026-11-27T08:11:52-03:00",
+    "sourceDigest": "b30ace3467804150b02abcff8e5d5931aee5a4be93ca2d7bce444424790da3f4",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -6854,7 +6854,7 @@
       "title": "Data/Kanban",
       "category": "Data",
       "status": "documented",
-      "description": "Tablero adaptativo de columnas y tarjetas con reordenamiento y eventos semánticos.",
+      "description": "Tablero adaptativo de columnas y tarjetas con reordenamiento y eventos semánticos. Usá labels para personalizar acciones y contador, y emptyState para la columna vacía. El pie usa los datos de la tarjeta o el slot afKanbanCardFooter.",
       "platforms": [
         "desktop",
         "mobile"
@@ -6959,7 +6959,7 @@
             "name": "emptyState",
             "type": "AfKanbanEmptyState",
             "required": false,
-            "defaultValue": "DEFAULT_EMPTY_STATE",
+            "defaultValue": "AF_KANBAN_DEFAULT_EMPTY_STATE",
             "description": "",
             "deprecated": false
           },
@@ -6969,6 +6969,14 @@
             "required": false,
             "defaultValue": "[]",
             "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "labels",
+            "type": "AfKanbanLabels",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>Personaliza los textos de las acciones y el contador del tablero.</p>\n",
             "deprecated": false
           },
           {
@@ -7041,13 +7049,18 @@
           "id": "data-kanban--readonly",
           "name": "Readonly",
           "url": "/storybook/?path=/story/data-kanban--readonly"
+        },
+        {
+          "id": "data-kanban--textos-personalizados",
+          "name": "TextosPersonalizados",
+          "url": "/storybook/?path=/story/data-kanban--textos-personalizados"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/data-kanban--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfKanban } from '@argfit-ui/adaptive';",
-        "template": "<af-kanban [title]=\"title\" [columns]=\"columns\" [cards]=\"cards\" [density]=\"density\" [allowReorder]=\"allowReorder\" [allowCrossColumnMove]=\"allowCrossColumnMove\" [readonly]=\"readonly\" (cardClick)=\"cardClick($event)\" (cardMove)=\"cardMove($event)\" />"
+        "template": "<af-kanban [title]=\"title\" [columns]=\"columns\" [cards]=\"cards\" [density]=\"density\" [labels]=\"labels\" [emptyState]=\"emptyState ?? defaultEmptyState\" [allowReorder]=\"allowReorder\" [allowCrossColumnMove]=\"allowCrossColumnMove\" [readonly]=\"readonly\" (cardClick)=\"cardClick($event)\" (cardMove)=\"cardMove($event)\" (addCard)=\"addCard($event)\" />"
       }
     },
     {

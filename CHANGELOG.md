@@ -2,6 +2,23 @@
 
 All notable changes to ArgFit UI are documented here.
 
+## 2.4.0
+
+### Added
+
+- Kanban accepts `labels` for the board and column actions and singular and plural card counts. The shared defaults use generic card terminology. Use `emptyState` for custom empty copy and supply card metadata or a footer template when needed.
+- Linear chart axes accept `integerTicks: true` for counts. Specify it on the affected axis to keep the scale of other axes and normalized histograms.
+
+### Fixed
+
+- Panels, fieldsets and scroll panels retain projected content in either responsive renderer.
+- The default date prompt uses voseo and select labels use the same placement and typography on desktop and mobile.
+- The official MCP endpoint initializes over Streamable HTTP. The npm server links to the public Storybook from a clean STDIO installation.
+
+### Release
+
+- All seven packages use `2.4.0` with matching internal peers.
+
 ## 2.3.0
 
 ### Added

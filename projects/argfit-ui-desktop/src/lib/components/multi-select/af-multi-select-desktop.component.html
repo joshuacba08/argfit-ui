@@ -1,6 +1,6 @@
 <div class="af-multi-select-desktop__field">
   @if (label(); as labelText) {
-    <p class="af-multi-select-desktop__label">
+    <p class="af-multi-select-desktop__label" [id]="labelId()">
       {{ labelText }}
       @if (required()) {
         <span class="af-multi-select-desktop__required" aria-hidden="true">*</span>
@@ -15,6 +15,8 @@
     [dismissible]="true"
     [closeOnBackdrop]="true"
     [closeOnEscape]="true"
+    [triggerLabelledBy]="labelledBy()"
+    [triggerDescribedBy]="errorText() ? errorId() : helperText() ? hintId() : undefined"
     [triggerTemplate]="triggerTemplate"
     [contentTemplate]="contentTemplate"
     (openChange)="onOpenChange($event)"
@@ -31,7 +33,6 @@
   <div
     class="af-multi-select-desktop__trigger-shell"
     [attr.id]="resolvedInputId()"
-    [attr.aria-describedby]="errorText() ? errorId() : helperText() ? hintId() : null"
     [attr.aria-invalid]="errorText() ? 'true' : null"
     [attr.aria-required]="required() ? 'true' : null"
   >
@@ -47,7 +48,7 @@
         </div>
       }
 
-      <span class="af-multi-select-desktop__summary" [attr.data-placeholder]="selectedCount() === 0 ? '' : null"
+      <span class="af-multi-select-desktop__summary" [id]="summaryId()" [attr.data-placeholder]="selectedCount() === 0 ? '' : null"
         [attr.data-visually-hidden]="triggerPreview().length > 0 ? '' : null">
         {{ summaryText() }}
       </span>

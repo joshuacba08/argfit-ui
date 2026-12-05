@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import { AfFieldsetComponent } from './af-fieldset.component';
 
@@ -34,6 +34,9 @@ export default meta;
 type Story = StoryObj<AfFieldsetComponent>;
 
 export const Default: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Los controles relacionados se proyectan dentro del fieldset.')).toBeVisible();
+  },
   args: {
     legend: 'Preferencias de convocatoria',
     description: 'Configura cómo se avisará al jugador.',

@@ -33,28 +33,35 @@ genera ejemplos verificables y valida snippets, pero nunca modifica el proyecto 
 
 ## Conectar
 
-### Desarrollo local
+### Por URL
 
-```bash
-pnpm mcp
+Usá el endpoint oficial con un cliente compatible con Streamable HTTP. El servidor
+expone el catálogo público y acepta conexiones sin token.
+
+```text
+https://argfit-ui.oroyajs.com/mcp
 ```
 
-### Conectar ArgFit UI a Codex
-
-Desde otro repositorio, registra el paquete publicado como servidor STDIO:
+En Codex, registralo con este comando.
 
 ```bash
-codex mcp add argfit-ui -- npx -y @argfit-ui/mcp
+codex mcp add argfit-ui --url https://argfit-ui.oroyajs.com/mcp
 ```
 
-Comprueba la conexión con `codex mcp list`. En Codex CLI o en la app de escritorio también
-puedes escribir `/mcp` para ver el servidor y sus herramientas activas. Codex CLI, la extensión
-IDE y la app de escritorio comparten la configuración del mismo host.
+En VS Code, agregá un servidor HTTP desde la configuración de MCP e ingresá la misma URL.
+[Guía de configuración de VS Code](https://code.visualstudio.com/docs/agent-customization/mcp-servers#_add-a-server-by-url-or-command).
 
-El repositorio incluye configuraciones portables en `.mcp.json`, `.cursor/mcp.json` y
-`.codex/config.toml`. Todas ejecutan el mismo comando desde la raíz, sin rutas personales.
+### Como proceso local
 
-Para instalar el servidor publicado en otro repositorio:
+Usá Node.js 22 o superior. Un cliente compatible con STDIO puede iniciar el paquete
+publicado desde cualquier carpeta.
+
+```bash
+npx -y @argfit-ui/mcp
+```
+
+Para registrarlo en Codex, usá `codex mcp add argfit-ui -- npx -y @argfit-ui/mcp`.
+Para un cliente que configura servidores STDIO con `mcpServers`, copiá este ejemplo.
 
 ```json
 {
@@ -67,15 +74,13 @@ Para instalar el servidor publicado en otro repositorio:
 }
 ```
 
-### Clientes remotos
+El paquete devuelve enlaces al Storybook oficial. Podés indicar otra instancia con
+`ARGFIT_STORYBOOK_ORIGIN`. Para contribuir al repositorio usá `pnpm mcp` desde su raíz.
 
-Usa el endpoint Streamable HTTP del portal desplegado:
+### Verificar la conexión
 
-```text
-https://<dominio-de-argfit-ui>/mcp
-```
-
-No requiere token en la primera versión y sólo expone conocimiento público de la librería.
+Pedile al agente que consulte `AfSelect` con `get_component`. Abrí el enlace a su
+documentación y usá `validate_usage` para revisar un ejemplo de tu aplicación.
 
   </section>
 

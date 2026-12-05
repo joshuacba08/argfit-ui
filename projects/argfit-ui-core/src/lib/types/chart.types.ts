@@ -289,6 +289,8 @@ export interface AfChartAxis {
   readonly min?: number;
   readonly max?: number;
   readonly scale?: AfChartAxisScale;
+  /** Usa marcas enteras en un eje lineal de conteos. Los límites explícitos se redondean hacia afuera. */
+  readonly integerTicks?: boolean;
   /** Líneas de grilla propias del eje. Útil apagarlas en el eje secundario. */
   readonly splitLine?: boolean;
 }

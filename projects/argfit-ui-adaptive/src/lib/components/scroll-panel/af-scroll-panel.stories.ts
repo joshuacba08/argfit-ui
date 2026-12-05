@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import { AfScrollPanelComponent } from './af-scroll-panel.component';
 
@@ -34,6 +34,9 @@ export default meta;
 type Story = StoryObj<AfScrollPanelComponent>;
 
 export const Default: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Observación 01 · Buen rendimiento en presión alta.')).toBeVisible();
+  },
   args: {
     ariaLabel: 'Historial de observaciones',
     direction: 'vertical',

@@ -1,15 +1,16 @@
 <div class="af-select-mobile__field">
+  @if (label(); as labelText) {
+    <label class="af-select-mobile__label" [attr.for]="resolvedSelectId()">
+      {{ labelText }}
+      @if (required()) {
+        <span class="af-select-mobile__required" aria-hidden="true">*</span>
+      }
+    </label>
+  }
+
   @if (searchable()) {
     <!-- Ionic no filtra dentro de `ion-select`: con búsqueda se cambia de control por
          un disparador y una hoja, el mismo patrón que los selectores de fecha y hora. -->
-    @if (label(); as labelText) {
-      <label class="af-select-mobile__standalone-label" [attr.for]="resolvedSelectId()">
-        {{ labelText }}
-        @if (required()) {
-          <span class="af-select-mobile__required" aria-hidden="true">*</span>
-        }
-      </label>
-    }
 
     <button
       type="button"
@@ -36,14 +37,14 @@
       [value]="value()"
       [disabled]="disabled()"
       [name]="name() ?? undefined"
-      [label]="renderedLabel()"
+      [label]="label()"
       labelPlacement="stacked"
+      [attr.required]="required() ? '' : null"
       [placeholder]="placeholder() ?? undefined"
       fill="outline"
       interface="alert"
       [interfaceOptions]="interfaceOptions()"
       [attr.aria-invalid]="error() ? 'true' : null"
-      [attr.aria-required]="required() ? 'true' : null"
       [attr.aria-describedby]="describedBy()"
       [attr.aria-label]="label() ? null : placeholder() ?? name() ?? null"
       (ionChange)="onChange($event)"

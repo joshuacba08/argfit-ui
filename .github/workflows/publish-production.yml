@@ -6,9 +6,9 @@ on:
       release_tag:
         description: Production tag to publish
         required: true
-        default: v2.3.0
+        default: v2.4.0
       publish_confirmation:
-        description: Type publish-production-v2.3.0 to continue
+        description: Type publish-production-v2.4.0 to continue
         required: true
   push:
     tags:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   publish-production:
     name: Publish production packages
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout tagged release

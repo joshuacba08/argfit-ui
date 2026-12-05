@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { IonDatetime } from '@ionic/angular/standalone';
 
-import type { AfDatePickerDensity, AfDatePickerSize } from '@argfit-ui/core';
+import { AF_DATE_PICKER_PLACEHOLDER, type AfDatePickerDensity, type AfDatePickerSize } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { AfDialogMobileComponent } from '../dialog/af-dialog-mobile.component';
@@ -61,7 +61,8 @@ export class AfDatePickerMobileComponent {
   protected readonly resolvedInputId = computed(() => this.inputId() ?? this.defaultInputId);
   protected readonly labelId = computed(() => `${this.resolvedInputId()}-label`);
   protected readonly ariaLabelledBy = computed(() => (this.label() ? this.labelId() : null));
-  protected readonly ariaLabel = computed(() => (this.label() ? null : this.placeholder() ?? 'Selecciona una fecha'));
+  protected readonly resolvedPlaceholder = computed(() => this.placeholder() ?? AF_DATE_PICKER_PLACEHOLDER);
+  protected readonly ariaLabel = computed(() => (this.label() ? null : this.resolvedPlaceholder()));
   protected readonly hintId = computed(() => `${this.resolvedInputId()}-hint`);
   protected readonly errorId = computed(() => `${this.resolvedInputId()}-error`);
   protected readonly modalId = computed(() => `${this.resolvedInputId()}-dialog`);
@@ -70,7 +71,7 @@ export class AfDatePickerMobileComponent {
     const normalizedValue = this.normalizeDatetimeValue(this.value());
 
     if (!normalizedValue) {
-      return this.placeholder() ?? 'Selecciona una fecha';
+      return this.resolvedPlaceholder();
     }
 
     return this.formatDisplayValue(normalizedValue);

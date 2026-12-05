@@ -190,15 +190,6 @@ export class AfSelectMobileComponent implements OnDestroy {
   protected readonly hintId = computed(() => `${this.resolvedSelectId()}-hint`);
   protected readonly errorId = computed(() => `${this.resolvedSelectId()}-error`);
   protected readonly effectiveState = computed<AfValidationState>(() => (this.error() ? 'error' : this.state()));
-  protected readonly renderedLabel = computed(() => {
-    const label = this.label();
-
-    if (!label) {
-      return undefined;
-    }
-
-    return this.required() ? `${label} *` : label;
-  });
   protected readonly describedBy = computed(() => {
     if (this.error()) {
       return this.errorId();

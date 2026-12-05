@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import type { ArgfitCatalog, CatalogComponent, VersionNotice } from './types.js';
 
+export const PUBLIC_STORYBOOK_ORIGIN = 'https://argfit-ui.oroyajs.com';
+
 const catalogUrl = new URL('../argfit-catalog.json', import.meta.url);
 
 export function loadCatalog(): ArgfitCatalog {

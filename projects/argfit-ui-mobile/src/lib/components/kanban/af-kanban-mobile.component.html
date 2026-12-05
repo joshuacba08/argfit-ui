@@ -6,11 +6,11 @@
       @if (title()) {
         <h3 class="af-kanban-mobile__title">{{ title() }}</h3>
       }
-      <span class="af-kanban-mobile__summary">{{ cards().length }} rutinas</span>
+      <span class="af-kanban-mobile__summary">{{ cards().length }} {{ cards().length === 1 ? (labels()?.cardSingular ?? defaultLabels.cardSingular) : (labels()?.cardPlural ?? defaultLabels.cardPlural) }}</span>
     </div>
 
     <button class="af-kanban-mobile__add-board" type="button" [disabled]="disabled() || readonly()" (click)="onBoardAdd()">
-      Nueva rutina
+      {{ labels()?.addBoard ?? defaultLabels.addBoard }}
     </button>
   </header>
 
@@ -84,10 +84,16 @@
                 @if (cardTemplate()) {
                   <ng-container [ngTemplateOutlet]="cardTemplate()" [ngTemplateOutletContext]="cardContext(card, column, index)" />
                 } @else {
-                  <div class="af-kanban-mobile__card-top-row">
-                    <span class="af-kanban-mobile__card-category">{{ card.category ?? 'Rutina' }}</span>
-                    <span class="af-kanban-mobile__card-priority">{{ priorityLabel(card.priority) }}</span>
-                  </div>
+                  @if (card.category || card.priority) {
+                    <div class="af-kanban-mobile__card-top-row">
+                      @if (card.category) {
+                        <span class="af-kanban-mobile__card-category">{{ card.category }}</span>
+                      }
+                      @if (card.priority) {
+                        <span class="af-kanban-mobile__card-priority">{{ priorityLabel(card.priority) }}</span>
+                      }
+                    </div>
+                  }
 
                   <strong class="af-kanban-mobile__card-title">{{ card.title }}</strong>
 
@@ -95,19 +101,27 @@
                     <p class="af-kanban-mobile__card-description">{{ card.description }}</p>
                   }
 
-                  <div class="af-kanban-mobile__card-meta-row">
-                    <span>{{ card.assigneeName ?? card.assigneeInitials ?? 'ArgFit' }}</span>
-                    <span>{{ card.dateLabel ?? 'Hoy' }}</span>
-                  </div>
+                  @if (card.assigneeName || card.assigneeInitials || card.dateLabel) {
+                    <div class="af-kanban-mobile__card-meta-row">
+                      @if (card.assigneeName || card.assigneeInitials) {
+                        <span>{{ card.assigneeName ?? card.assigneeInitials }}</span>
+                      }
+                      @if (card.dateLabel) {
+                        <span>{{ card.dateLabel }}</span>
+                      }
+                    </div>
+                  }
                 }
               </div>
 
               <footer class="af-kanban-mobile__card-footer">
                 @if (cardFooterTemplate()) {
                   <ng-container [ngTemplateOutlet]="cardFooterTemplate()" [ngTemplateOutletContext]="cardFooterContext(card, column)" />
-                } @else {
+                } @else if (card.metricLabel || card.meta || card.badge) {
                   <div class="af-kanban-mobile__card-metric-row">
-                    <span>{{ card.metricLabel ?? card.meta ?? 'Workflow' }}</span>
+                    @if (card.metricLabel ?? card.meta; as metricLabel) {
+                      <span>{{ metricLabel }}</span>
+                    }
                     @if (card.badge) {
                       <span class="af-kanban-mobile__card-badge">{{ card.badge.label }}</span>
                     }
@@ -126,7 +140,7 @@
         </div>
 
         <button class="af-kanban-mobile__column-add" type="button" [disabled]="disabled() || readonly() || column.disabled" (click)="onColumnAdd(column)">
-          Agregar rutina
+          {{ labels()?.addColumn ?? defaultLabels.addColumn }}
         </button>
       </section>
     }

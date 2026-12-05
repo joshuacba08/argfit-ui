@@ -43,7 +43,7 @@
     [attr.id]="modalId()"
     [open]="open()"
     size="sm"
-    [title]="label() ?? placeholder() ?? 'Selecciona una fecha'"
+    [title]="label() ?? resolvedPlaceholder()"
     [ariaDescribedBy]="describedBy() ?? undefined"
     presentation="sheet"
     closeLabel="Cerrar calendario"

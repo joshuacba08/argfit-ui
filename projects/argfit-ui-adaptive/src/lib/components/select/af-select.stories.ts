@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import type { AfFormOption, AfSelectLoadMoreEvent } from '@argfit-ui/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { expect } from 'storybook/test';
 import { AfSelectComponent } from './af-select.component';
 
 const INFINITE_OPTIONS: readonly AfFormOption[] = Array.from({ length: 120 }, (_, index) => ({
@@ -140,6 +141,12 @@ const DEFAULT_OPTIONS = [
 ];
 
 export const Primary: Story = {
+  play: async ({ canvasElement }) => {
+    const label = canvasElement.querySelector('.af-select-desktop__label, .af-select-mobile__label');
+    if (!label) throw new Error('Select is missing its visible field label.');
+    await expect(label).toBeVisible();
+    await expect(label).toHaveTextContent('Select an option');
+  },
   args: {
     options: DEFAULT_OPTIONS,
     label: 'Select an option',

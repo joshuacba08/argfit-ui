@@ -2,6 +2,11 @@
   "buildCommand": "pnpm build:portal",
   "outputDirectory": "dist/argfit-ui-docs/browser",
   "installCommand": "pnpm install --frozen-lockfile",
+  "functions": {
+    "api/mcp.mjs": {
+      "includeFiles": "tools/mcp/argfit-catalog.json"
+    }
+  },
   "rewrites": [
     {
       "source": "/mcp",

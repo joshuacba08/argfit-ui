@@ -488,10 +488,12 @@ function axisDomain(axis: AfChartAxis | undefined): Record<string, unknown> {
   if (!axis) {
     return {};
   }
+  const integerTicks = axis.integerTicks && axis.scale !== 'log';
   return {
     ...(axis.scale === 'log' ? { type: 'log', logBase: 10 } : {}),
-    ...(axis.min !== undefined ? { min: axis.min } : {}),
-    ...(axis.max !== undefined ? { max: axis.max } : {}),
+    ...(integerTicks ? { minInterval: 1 } : {}),
+    ...(axis.min !== undefined ? { min: integerTicks ? Math.floor(axis.min) : axis.min } : {}),
+    ...(axis.max !== undefined ? { max: integerTicks ? Math.ceil(axis.max) : axis.max } : {}),
     ...(axis.name ? { name: axis.name } : {}),
   };
 }
@@ -944,8 +946,8 @@ function buildCartesianOption(
     nameLocation: 'end',
     nameGap: 12,
     nameTextStyle: { ...nameTextStyle, align: 'left' },
-    ...axisDomain(isHorizontal ? ctx.xAxis : ctx.yAxis),
   };
+  const primaryValueAxis = { ...valueAxis, ...axisDomain(isHorizontal ? ctx.xAxis : ctx.yAxis) };
   const secondaryValueAxis = {
     ...valueAxis,
     // La grilla del eje derecho se apaga: dos rejillas con escalas distintas se cruzan y
@@ -985,12 +987,12 @@ function buildCartesianOption(
     title: titleOption(ctx, tokens),
     toolbox: toolboxOption(ctx, tokens),
     tooltip: tooltipOption(ctx, tokens),
-    xAxis: isHorizontal ? valueAxis : categoryAxis,
+    xAxis: isHorizontal ? primaryValueAxis : categoryAxis,
     yAxis: isHorizontal
       ? categoryAxis
       : hasSecondaryAxis
-        ? [valueAxis, secondaryValueAxis]
-        : valueAxis,
+        ? [primaryValueAxis, secondaryValueAxis]
+        : primaryValueAxis,
     series,
   } satisfies EChartsCoreOption;
 }

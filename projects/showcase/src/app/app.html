@@ -456,6 +456,8 @@
                   [cards]="alphaKanbanCards()"
                   [filters]="alphaKanbanFilters()"
                   [activeFilter]="alphaKanbanActiveFilter()"
+                  [labels]="{ addBoard: 'Nueva rutina', addColumn: 'Agregar rutina', cardSingular: 'rutina', cardPlural: 'rutinas' }"
+                  [emptyState]="{ title: 'Sin rutinas', description: 'Ajustá los filtros o agregá una rutina a esta columna.' }"
                   title="Workflow de rutinas"
                   ariaLabel="Kanban beta plus para workflow de rutinas"
                   (cardMove)="applyAlphaKanbanMove($event)"

@@ -72,6 +72,7 @@ export const FormField: Story = {
     const icon = renderer?.querySelector('.af-multi-select-desktop__caret svg, .af-multi-select-mobile__caret svg');
     await expect(renderer).not.toBeNull();
     await expect(trigger).not.toBeNull();
+    if (trigger) await expect(trigger).toHaveAccessibleName(/Secciones del informe/);
     await expect(icon).not.toBeNull();
     await expect(Math.abs((trigger?.getBoundingClientRect().width ?? 0) - (renderer?.getBoundingClientRect().width ?? 0))).toBeLessThan(2);
   },
