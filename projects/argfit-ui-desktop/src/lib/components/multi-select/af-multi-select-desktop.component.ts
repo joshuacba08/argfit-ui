@@ -60,6 +60,9 @@ export class AfMultiSelectDesktopComponent {
   readonly clear = output<void>();
 
   protected readonly resolvedInputId = computed(() => this.inputId() ?? this.defaultInputId);
+  protected readonly labelId = computed(() => `${this.resolvedInputId()}-label`);
+  protected readonly summaryId = computed(() => `${this.resolvedInputId()}-summary`);
+  protected readonly labelledBy = computed(() => this.label() ? `${this.labelId()} ${this.summaryId()}` : undefined);
   protected readonly hintId = computed(() => `${this.resolvedInputId()}-hint`);
   protected readonly errorId = computed(() => `${this.resolvedInputId()}-error`);
   protected readonly triggerPreview = computed(() => this.selectedLabels().slice(0, 2));

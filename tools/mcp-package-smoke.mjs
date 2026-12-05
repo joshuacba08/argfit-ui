@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -14,74 +15,116 @@ const { Client } = await import(pathToFileURL(
 const { StdioClientTransport } = await import(pathToFileURL(
   workspaceRequire.resolve('@modelcontextprotocol/sdk/client/stdio.js'),
 ).href);
-const stagedPackage = join(repositoryRoot, 'dist', 'argfit-ui-mcp');
-const temporaryRoot = await mkdtemp(join(tmpdir(), 'argfit-ui-mcp-npx-'));
-const packageDirectory = join(temporaryRoot, 'package');
-const consumerDirectory = join(temporaryRoot, 'consumer');
+const { StreamableHTTPClientTransport } = await import(pathToFileURL(
+  workspaceRequire.resolve('@modelcontextprotocol/sdk/client/streamableHttp.js'),
+).href);
 
-try {
-  await mkdir(packageDirectory, { recursive: true });
-  await mkdir(consumerDirectory, { recursive: true });
+const [mode, target, expectedVersion] = process.argv.slice(2);
+const publicOrigin = 'https://argfit-ui.oroyajs.com';
 
-  const pack = runNpm([
-    'pack',
-    stagedPackage,
-    '--pack-destination',
-    packageDirectory,
-    '--json',
-  ], repositoryRoot);
-  const [{ filename }] = JSON.parse(pack.stdout);
-  const tarball = join(packageDirectory, filename);
+if (mode === '--url' && target) {
+  const url = new URL(target);
+  await verify(new StreamableHTTPClientTransport(url), expectedVersion, url.origin, true);
+} else if (mode === '--published' && target) {
+  await verifyPackage(target);
+} else if (!mode) {
+  await verifyPackage();
+} else {
+  throw new Error('Usage: node tools/mcp-package-smoke.mjs [--published VERSION | --url URL [VERSION]]');
+}
 
-  runNpm([
-    'install',
-    '--ignore-scripts',
-    '--no-audit',
-    '--no-fund',
-    '--prefix',
-    consumerDirectory,
-    tarball,
-  ], repositoryRoot);
-
-  const installedManifest = JSON.parse(await readFile(
-    join(consumerDirectory, 'node_modules', '@argfit-ui', 'mcp', 'package.json'),
-    'utf8',
-  ));
-  const npx = npmExecutable('npx', ['--no-install', 'argfit-ui-mcp']);
-  const transport = new StdioClientTransport({
-    command: npx.command,
-    args: npx.args,
-    cwd: consumerDirectory,
-    stderr: 'pipe',
-  });
-  const client = new Client({ name: 'argfit-ui-mcp-package-smoke', version: '1.0.0' });
+async function verifyPackage(publishedVersion) {
+  const temporaryRoot = await mkdtemp(join(tmpdir(), 'argfit-ui-mcp-npx-'));
+  const consumerDirectory = join(temporaryRoot, 'consumer');
 
   try {
-    await client.connect(transport);
-    const tools = await client.listTools();
-    if (tools.tools.length !== 6) {
-      throw new Error(`Expected 6 tools from the packed package, received ${tools.tools.length}.`);
+    await mkdir(consumerDirectory);
+    let source = `@argfit-ui/mcp@${publishedVersion}`;
+    if (!publishedVersion) {
+      const stagedPackage = join(repositoryRoot, 'dist', 'argfit-ui-mcp');
+      const pack = runNpm(['pack', stagedPackage, '--pack-destination', temporaryRoot, '--json'], repositoryRoot);
+      const [{ filename }] = JSON.parse(pack.stdout);
+      source = join(temporaryRoot, filename);
     }
+
+    runNpm([
+      'install', '--ignore-scripts', '--no-audit', '--no-fund', '--fetch-retries=0',
+      '--prefix', consumerDirectory, ...(publishedVersion ? ['--cache', join(temporaryRoot, 'npm-cache')] : []),
+      source,
+    ], consumerDirectory);
+    const installedManifest = JSON.parse(await readFile(
+      join(consumerDirectory, 'node_modules', '@argfit-ui', 'mcp', 'package.json'),
+      'utf8',
+    ));
+    if (publishedVersion) assert.equal(installedManifest.version, publishedVersion);
+
+    const npx = npmExecutable('npx', ['--no-install', 'argfit-ui-mcp']);
+    await verify(new StdioClientTransport({
+      command: npx.command,
+      args: npx.args,
+      cwd: consumerDirectory,
+      env: { ARGFIT_STORYBOOK_ORIGIN: '' },
+      stderr: 'pipe',
+    }), installedManifest.version, publicOrigin, Boolean(publishedVersion));
+  } finally {
+    await rm(temporaryRoot, { recursive: true, force: true });
+  }
+}
+
+async function verify(transport, version, storybookOrigin, openStorybook) {
+  const client = new Client({ name: 'argfit-ui-mcp-smoke', version: '1.0.0' });
+  const requestOptions = { timeout: 15_000 };
+
+  try {
+    await client.connect(transport, requestOptions);
+    const { tools } = await client.listTools(undefined, requestOptions);
+    assert.equal(tools.length, 6);
+    assert.ok(tools.some(({ name }) => name === 'get_component'));
+    assert.ok(tools.some(({ name }) => name === 'validate_usage'));
+
     const result = await client.callTool({
       name: 'get_component',
-      arguments: { component: 'AfSelect', version: installedManifest.version },
-    });
-    if (result.isError || JSON.stringify(result).includes('AfSelectComponent') === false) {
-      throw new Error('The packed MCP did not return the AfSelect public contract.');
+      arguments: { component: 'AfSelect', version },
+    }, undefined, requestOptions);
+    assert.ok(!result.isError, JSON.stringify(result.content));
+    const { component, catalog } = result.structuredContent;
+    assert.equal(component.className, 'AfSelectComponent');
+    if (version) assert.equal(catalog.version, version);
+    const docsUrl = new URL(component.docsUrl);
+    assert.equal(docsUrl.origin, storybookOrigin);
+    assert.match(docsUrl.pathname, /^\/storybook(?:\/|$)/);
+
+    if (openStorybook) {
+      const response = await fetch(docsUrl, { signal: AbortSignal.timeout(15_000) });
+      assert.ok(response.ok, `Storybook returned HTTP ${response.status}.`);
+      assert.match(response.headers.get('content-type') ?? '', /text\/html/);
+      await response.body?.cancel();
+
+      const docsId = docsUrl.searchParams.get('path')?.split('/').at(-1);
+      const index = await fetch(new URL('index.json', docsUrl), { signal: AbortSignal.timeout(15_000) });
+      assert.ok(index.ok, `Storybook index returned HTTP ${index.status}.`);
+      assert.equal((await index.json()).entries?.[docsId]?.type, 'docs');
     }
+
+    const validation = await client.callTool({
+      name: 'validate_usage',
+      arguments: { snippet: '<af-select [options]="options" [searchable]="true" />', version },
+    }, undefined, requestOptions);
+    assert.ok(!validation.isError, JSON.stringify(validation.content));
+    assert.equal(validation.structuredContent?.valid, true, JSON.stringify(validation.structuredContent));
+
+    const transportName = transport instanceof StdioClientTransport ? 'STDIO' : 'Streamable HTTP';
+    console.log(`ArgFit UI MCP ${transportName} passed (${catalog.version}): ${tools.length} tools, get_component, validate_usage, ${docsUrl.href}.`);
   } finally {
     await client.close();
   }
-
-  console.log(`ArgFit UI MCP npx package smoke passed (${installedManifest.version}).`);
-} finally {
-  await rm(temporaryRoot, { recursive: true, force: true });
 }
 
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
+    timeout: 90_000,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   if (result.status !== 0) {

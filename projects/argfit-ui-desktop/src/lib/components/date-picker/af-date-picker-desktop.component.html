@@ -15,7 +15,7 @@
       [ngModel]="valueAsDate()"
       [ngModelOptions]="{ standalone: true }"
       [name]="name() ?? ''"
-      [placeholder]="placeholder() ?? 'Selecciona una fecha'"
+      [placeholder]="resolvedPlaceholder()"
       [ariaLabelledBy]="ariaLabelledBy()"
       [ariaLabel]="ariaLabel()"
       [attr.aria-describedby]="describedBy()"

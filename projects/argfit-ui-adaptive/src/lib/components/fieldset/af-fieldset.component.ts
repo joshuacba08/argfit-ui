@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
 import { AfPlatformService, type AfSectionDensity, type AfSurfaceTone } from '@argfit-ui/core';
@@ -6,7 +7,7 @@ import { AfFieldsetMobileComponent } from '@argfit-ui/mobile';
 
 @Component({
   selector: 'af-fieldset',
-  imports: [AfFieldsetDesktopComponent, AfFieldsetMobileComponent],
+  imports: [AfFieldsetDesktopComponent, AfFieldsetMobileComponent, NgTemplateOutlet],
   templateUrl: './af-fieldset.component.html',
   styleUrl: './af-fieldset.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

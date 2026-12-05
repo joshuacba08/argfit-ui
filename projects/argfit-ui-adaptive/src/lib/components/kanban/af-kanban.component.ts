@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 
 import {
+    AF_KANBAN_DEFAULT_EMPTY_STATE,
     AfPlatformService,
     type AfKanbanAddCardEvent,
     type AfKanbanCard,
@@ -21,6 +22,7 @@ import {
     type AfKanbanColumnHeaderTemplate,
     type AfKanbanDensity,
     type AfKanbanEmptyState,
+    type AfKanbanLabels,
     type AfKanbanEmptyTemplate,
     type AfKanbanFilter,
     type AfKanbanFilterChange,
@@ -31,11 +33,6 @@ import { AfKanbanMobileComponent } from '@argfit-ui/mobile';
 
 import { AfKanbanCardDirective } from './af-kanban-card.directive';
 import { AfKanbanCardFooterDirective, AfKanbanColumnHeaderDirective, AfKanbanEmptyDirective } from './af-kanban-slots.directive';
-
-const DEFAULT_EMPTY_STATE: AfKanbanEmptyState = {
-  title: 'Sin rutinas',
-  description: 'Ajusta filtros o agrega una nueva rutina para llenar esta columna.',
-};
 
 @Component({
   selector: 'af-kanban',
@@ -60,7 +57,9 @@ export class AfKanbanComponent {
   readonly allowReorder = input(true, { transform: booleanAttribute });
   readonly allowCrossColumnMove = input(true, { transform: booleanAttribute });
   readonly density = input<AfKanbanDensity>('comfortable');
-  readonly emptyState = input<AfKanbanEmptyState>(DEFAULT_EMPTY_STATE);
+  readonly emptyState = input<AfKanbanEmptyState>(AF_KANBAN_DEFAULT_EMPTY_STATE);
+  /** Personaliza los textos de las acciones y el contador del tablero. */
+  readonly labels = input<AfKanbanLabels>();
 
   readonly cardMove = output<AfKanbanMoveEvent>();
   readonly cardClick = output<AfKanbanCardClickEvent>();

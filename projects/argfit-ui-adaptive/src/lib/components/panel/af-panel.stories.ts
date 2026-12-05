@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import { AfPanelComponent } from './af-panel.component';
 
@@ -34,6 +34,9 @@ export default meta;
 type Story = StoryObj<AfPanelComponent>;
 
 export const Default: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Clasificación, rendimiento y disponibilidad.')).toBeVisible();
+  },
   args: {
     eyebrow: 'Temporada 2026/27',
     heading: 'Objetivos del equipo',

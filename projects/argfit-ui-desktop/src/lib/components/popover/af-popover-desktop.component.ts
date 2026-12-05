@@ -52,6 +52,8 @@ export class AfPopoverDesktopComponent {
   readonly closeOnEscape = input(true, { transform: booleanAttribute });
   readonly ariaLabel = input<string | undefined>(undefined);
   readonly closeLabel = input('Cerrar popover');
+  readonly triggerLabelledBy = input<string>();
+  readonly triggerDescribedBy = input<string>();
   readonly triggerTemplate = input<TemplateRef<unknown> | null>(null);
   readonly contentTemplate = input<TemplateRef<unknown> | null>(null);
 

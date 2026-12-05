@@ -6,6 +6,8 @@ export type AfDatePickerDensity = 'compact' | 'comfortable';
 
 export type AfDatePickerValue = string;
 
+export const AF_DATE_PICKER_PLACEHOLDER = 'Seleccioná una fecha';
+
 /**
  * Inclusive period between two civil dates, both `YYYY-MM-DD`.
  *

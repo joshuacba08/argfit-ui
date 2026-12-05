@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
 import { AfPlatformService, type AfSectionDensity, type AfSurfaceTone } from '@argfit-ui/core';
@@ -6,7 +7,7 @@ import { AfPanelMobileComponent } from '@argfit-ui/mobile';
 
 @Component({
   selector: 'af-panel',
-  imports: [AfPanelDesktopComponent, AfPanelMobileComponent],
+  imports: [AfPanelDesktopComponent, AfPanelMobileComponent, NgTemplateOutlet],
   templateUrl: './af-panel.component.html',
   styleUrl: './af-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -3,6 +3,15 @@
 Read-only Model Context Protocol server generated from the canonical ArgFit UI Storybook,
 public Angular API and design tokens.
 
+## Streamable HTTP
+
+Point a compatible MCP client to [https://argfit-ui.oroyajs.com/mcp](https://argfit-ui.oroyajs.com/mcp).
+The public endpoint requires no token.
+
+## STDIO
+
+Install Node.js 22 or newer and register this launch command in your MCP client.
+
 ```bash
 npx -y @argfit-ui/mcp
 ```
@@ -11,6 +20,8 @@ For local development inside this repository use `pnpm mcp`. The server exposes 
 search, exact API lookup, composition recommendations, canonical usage generation, static
 usage validation and token lookup. It never writes consumer files or invents undocumented APIs.
 
-The remote Streamable HTTP endpoint is deployed with the ArgFit UI portal at `/mcp`.
-Complete client setup and the source-of-truth workflow live in Storybook under
-**Getting Started / AI & MCP**.
+Verify either connection with `get_component` for `AfSelect`, then run `validate_usage`
+on one of your snippets. The installed server links to the public Storybook by default.
+Set `ARGFIT_STORYBOOK_ORIGIN` when you use a different Storybook deployment.
+
+[Client setup and usage guide](https://argfit-ui.oroyajs.com/storybook/?path=/docs/getting-started-ai-mcp--docs).

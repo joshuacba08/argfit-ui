@@ -4,6 +4,8 @@
   tabindex="0"
   aria-haspopup="dialog"
   [attr.aria-expanded]="open()"
+  [attr.aria-labelledby]="triggerLabelledBy()"
+  [attr.aria-describedby]="triggerDescribedBy()"
   (click)="onTriggerClick($event)"
   (keydown)="onTriggerKeydown($event)"
 >

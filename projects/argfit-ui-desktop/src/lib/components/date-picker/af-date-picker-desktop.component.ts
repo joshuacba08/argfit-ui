@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { DatePicker } from 'primeng/datepicker';
 
 import {
+    AF_DATE_PICKER_PLACEHOLDER,
     afCalendarCivilDate,
     afCalendarParseCivilDate,
     AfThemeService,
@@ -65,7 +66,8 @@ export class AfDatePickerDesktopComponent {
   protected readonly resolvedInputId = computed(() => this.inputId() ?? this.defaultInputId);
   protected readonly labelId = computed(() => `${this.resolvedInputId()}-label`);
   protected readonly ariaLabelledBy = computed(() => (this.label() ? this.labelId() : undefined));
-  protected readonly ariaLabel = computed(() => (this.label() ? undefined : this.placeholder() ?? 'Selecciona una fecha'));
+  protected readonly resolvedPlaceholder = computed(() => this.placeholder() ?? AF_DATE_PICKER_PLACEHOLDER);
+  protected readonly ariaLabel = computed(() => (this.label() ? undefined : this.resolvedPlaceholder()));
   protected readonly hintId = computed(() => `${this.resolvedInputId()}-hint`);
   protected readonly errorId = computed(() => `${this.resolvedInputId()}-error`);
   protected readonly describedBy = computed(() => {

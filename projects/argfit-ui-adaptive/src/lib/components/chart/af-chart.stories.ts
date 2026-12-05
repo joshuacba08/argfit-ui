@@ -782,7 +782,7 @@ export const Histograma: Story = {
     title: 'Distribución de altura de CMJ',
     series: AF_CHART_CMJ_SERIES,
     xAxis: { name: 'altura de CMJ (cm)', ...AF_CHART_CMJ_RANGE },
-    yAxis: { name: 'n.º de saltos' },
+    yAxis: { name: 'n.º de saltos', integerTicks: true },
     thresholds: [
       { value: AF_CHART_CMJ_MEAN, axis: 'x', tone: 'primary', label: 'media' },
       { value: AF_CHART_CMJ_P10, axis: 'x', tone: 'warning', label: 'P10' },
@@ -907,7 +907,7 @@ export const Pareto: Story = {
     title: 'Causas de baja',
     categories: AF_CHART_PARETO_CAUSES,
     series: AF_CHART_PARETO_SERIES,
-    yAxis: { name: 'episodios' },
+    yAxis: { name: 'episodios', integerTicks: true },
     secondaryAxis: { name: '%', min: 0, max: 100 },
     thresholds: [{ value: 80, role: 'secondary', tone: 'warning', label: '80%' }],
     height: 320,

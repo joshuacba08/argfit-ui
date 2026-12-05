@@ -55,6 +55,25 @@ export interface AfKanbanEmptyState {
   readonly description?: string;
 }
 
+export interface AfKanbanLabels {
+  readonly addBoard?: string;
+  readonly addColumn?: string;
+  readonly cardSingular?: string;
+  readonly cardPlural?: string;
+}
+
+export const AF_KANBAN_DEFAULT_LABELS: Readonly<Required<AfKanbanLabels>> = {
+  addBoard: 'Nueva tarjeta',
+  addColumn: 'Agregar tarjeta',
+  cardSingular: 'tarjeta',
+  cardPlural: 'tarjetas',
+};
+
+export const AF_KANBAN_DEFAULT_EMPTY_STATE: AfKanbanEmptyState = {
+  title: 'Sin tarjetas',
+  description: 'Ajustá los filtros o agregá una tarjeta a esta columna.',
+};
+
 export interface AfKanbanMoveEvent<TCard extends AfKanbanCard = AfKanbanCard> {
   readonly cards: readonly TCard[];
   readonly card: TCard;

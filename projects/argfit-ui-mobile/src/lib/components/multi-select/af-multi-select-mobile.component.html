@@ -1,6 +1,6 @@
 <div class="af-multi-select-mobile__field">
   @if (label(); as labelText) {
-    <p class="af-multi-select-mobile__label">
+    <p class="af-multi-select-mobile__label" [id]="labelId()">
       {{ labelText }}
       @if (required()) {
         <span class="af-multi-select-mobile__required" aria-hidden="true">*</span>
@@ -12,6 +12,7 @@
     type="button"
     class="af-multi-select-mobile__trigger"
     [attr.id]="resolvedInputId()"
+    [attr.aria-labelledby]="labelledBy()"
     [disabled]="disabled()"
     [attr.aria-describedby]="errorText() ? errorId() : helperText() ? hintId() : null"
     [attr.aria-invalid]="errorText() ? 'true' : null"
@@ -30,7 +31,7 @@
         </span>
       }
 
-      <span class="af-multi-select-mobile__summary" [attr.data-placeholder]="selectedCount() === 0 ? '' : null"
+      <span class="af-multi-select-mobile__summary" [id]="summaryId()" [attr.data-placeholder]="selectedCount() === 0 ? '' : null"
         [attr.data-visually-hidden]="triggerPreview().length > 0 ? '' : null">{{ summaryText() }}</span>
     </span>
 

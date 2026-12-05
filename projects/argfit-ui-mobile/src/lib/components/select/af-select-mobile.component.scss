@@ -6,7 +6,7 @@
 
 .af-select-mobile__field {
   display: grid;
-  gap: var(--af-space-1);
+  gap: var(--af-space-1_5);
 }
 
 .af-select-mobile__select {
@@ -34,11 +34,8 @@
 }
 
 .af-select-mobile__select::part(label) {
-  color: var(--af-text-soft, var(--af-text-muted));
-  font-size: 10px;
-  font-weight: var(--af-font-weight-semibold);
-  letter-spacing: var(--af-tracking-wider);
-  text-transform: uppercase;
+  /* Keep the label available to the Ionic trigger while rendering it above the field. */
+  display: none;
 }
 
 .af-select-mobile__select::part(text),
@@ -81,10 +78,6 @@
 .af-select-mobile[data-state='error'] .af-select-mobile__select {
   --border-color: var(--af-danger);
   --highlight-color-focused: var(--af-danger);
-}
-
-.af-select-mobile[data-state='error'] .af-select-mobile__select::part(label) {
-  color: var(--af-danger);
 }
 
 .af-select-mobile[data-disabled] .af-select-mobile__select {
@@ -197,14 +190,14 @@ ion-alert.af-select-mobile__overlay .alert-button {
    por un disparador y una hoja. Todos los objetivos táctiles respetan los 44 px
    que exige §20. */
 
-.af-select-mobile__standalone-label {
+.af-select-mobile__label {
   color: var(--af-text-soft, var(--af-text-muted));
   display: inline-flex;
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-medium);
   gap: var(--af-space-1);
   letter-spacing: var(--af-tracking-wide);
-  margin-bottom: var(--af-space-1);
+  line-height: var(--af-line-height-tight);
 }
 
 .af-select-mobile__required {
