@@ -14,3 +14,9 @@ Do not add new component documentation to `projects/argfit-ui-docs`. Keep storie
 MDX beside the adaptive component, expose vendor-neutral APIs, validate desktop/mobile
 and dark/light, and run the checks required by the workflow before declaring the work
 complete.
+
+## Delivery branches
+
+When verified ArgFit UI work is complete, integrate it into `develop` and verify
+that `origin/develop` contains the delivery. Remove the merged branches created
+for that delivery. Preserve unrelated branches and worktrees with pending changes.
