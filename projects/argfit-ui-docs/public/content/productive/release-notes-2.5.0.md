@@ -38,4 +38,6 @@ npx -y @argfit-ui/mcp@2.5.0
 
 Call `get_release_notes` without arguments to read the connected version's notes. To list the changes since 2.4.0, pass `{"fromVersion":"2.4.0","version":"2.5.0"}`. The adaptive and MCP npm packages also include the changelog.
 
+The MCP tarball is approximately 84 KiB with the bundled changelog and release history. Its package budget is 90,500 bytes.
+
 [MCP client setup](https://argfit-ui.oroyajs.com/storybook/?path=/docs/getting-started-ai-mcp--docs)
