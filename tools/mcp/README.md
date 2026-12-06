@@ -18,10 +18,13 @@ npx -y @argfit-ui/mcp
 
 For local development inside this repository use `pnpm mcp`. The server exposes component
 search, exact API lookup, composition recommendations, canonical usage generation, static
-usage validation and token lookup. It never writes consumer files or invents undocumented APIs.
+usage validation, release notes and token lookup. It never writes consumer files or invents undocumented APIs.
 
 Verify either connection with `get_component` for `AfSelect`, then run `validate_usage`
 on one of your snippets. The installed server links to the public Storybook by default.
 Set `ARGFIT_STORYBOOK_ORIGIN` when you use a different Storybook deployment.
+
+Call `get_release_notes` without arguments for the server version, or pass
+`{"fromVersion":"2.4.0","version":"2.5.0"}` to compare those releases.
 
 [Client setup and usage guide](https://argfit-ui.oroyajs.com/storybook/?path=/docs/getting-started-ai-mcp--docs).

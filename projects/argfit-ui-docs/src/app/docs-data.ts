@@ -184,7 +184,7 @@ export const DOCS_NAV_ITEMS: readonly DocsNavItem[] = [
     route: '/overview',
     label: 'Overview',
     eyebrow: 'Start here',
-    description: 'Product posture, framework map and the stable 1.3.3 contract.',
+    description: 'Supported packages, framework structure and the stable API.',
   },
   {
     route: '/quickstart',
@@ -282,10 +282,10 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
   {
     title: 'Release',
     route: '/release',
-    sourcePath: 'docs/productive/release-notes-2.2.0.md',
-    summary: 'Global commands and generic entity collections arrive in AfCommandPalette.',
+    sourcePath: 'docs/productive/release-notes-2.5.0.md',
+    summary: 'Responsive layout fixes, Spanish controls and release notes in MCP.',
     badge: 'ship',
-    bullets: ['Declarative command configuration', 'Entity collections and providers', 'Contextual action flows'],
+    bullets: ['Keyboard-friendly desktop time picker', 'Mobile layout fixes', 'MCP release history'],
   },
 ];
 
@@ -416,7 +416,7 @@ export const PRODUCTIVE_GUIDE_CARDS: readonly ProductiveGuideCard[] = [
   guideCard({
     title: 'Accessibility posture',
     sourcePath: 'docs/productive/accessibility.md',
-    summary: 'Focus, keyboard, live-region and mobile disclosure rules for the stable 1.3.3 contract.',
+    summary: 'Focus, keyboard, live-region and mobile disclosure rules for the stable API.',
     bullets: ['WCAG AA baseline', 'Dialog and drawer focus return', 'Severity-driven feedback semantics'],
   }),
   guideCard({
@@ -466,7 +466,7 @@ export const PRODUCTIVE_GUIDE_CARDS: readonly ProductiveGuideCard[] = [
     title: 'Production release checklist',
     sourcePath: 'docs/productive/release-checklist.md',
     summary: 'Final pre-tag checks for version alignment, docs, workflow publish and recovery.',
-    bullets: ['2.2.0 metadata', 'release:production:check', 'latest dist-tag verification'],
+    bullets: ['Aligned package versions', 'release:production:check', 'latest dist-tag verification'],
   }),
   guideCard({
     title: 'Support policy',
@@ -505,7 +505,7 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
   releaseAsset({
     title: 'Production release checklist',
     sourcePath: 'docs/productive/release-checklist.md',
-    summary: 'The final checklist for 2.2.0 metadata, docs, tagging, npm latest and recovery posture.',
+    summary: 'The final checklist for package metadata, docs, tagging, npm latest and MCP verification.',
   }),
   releaseAsset({
     title: 'Support policy',
@@ -513,9 +513,14 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
     summary: 'Support window, security maintenance, dependency update and deprecation process for 2.x.',
   }),
   releaseAsset({
-    title: 'Release notes',
+    title: 'Release notes for 2.5.0',
+    sourcePath: 'docs/productive/release-notes-2.5.0.md',
+    summary: 'Responsive layouts, Spanish control labels and MCP release history.',
+  }),
+  releaseAsset({
+    title: 'Release notes for 2.2.0',
     sourcePath: 'docs/productive/release-notes-2.2.0.md',
-    summary: 'The canonical 2.2.0 release notes and production publish posture.',
+    summary: 'Global commands and generic entity collections in AfCommandPalette.',
   }),
 ];
 

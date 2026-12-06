@@ -380,9 +380,9 @@ expectIncludes('docs/productive/release-operations.md', [
 
 expectIncludes('docs/productive/release-checklist.md', [
   'Production Release Checklist',
-  '2.2.0',
+  productionVersion,
   'pnpm release:production:check',
-  'v2.2.0',
+  `v${productionVersion}`,
   'latest',
   'dist/production-tarballs/',
 ]);
@@ -409,8 +409,8 @@ expectIncludes('docs/productive/quickstart.md', [
   'Productive Quickstart',
   'pnpm release:production:check',
   '@argfit-ui/adaptive',
-  '2.2.0',
-  './release-notes-2.2.0.md',
+  productionVersion,
+  `./release-notes-${productionVersion}.md`,
 ]);
 
 expectIncludes('docs/productive/components.md', [
@@ -755,10 +755,10 @@ for (const packageReadme of [
   'projects/argfit-ui-adaptive/README.md',
 ]) {
   expectIncludes(packageReadme, [
-    '2.2.0',
+    productionVersion,
     '## Install',
     '## Productive Docs',
-    'docs/productive/release-notes-2.2.0.md',
+    `docs/productive/release-notes-${productionVersion}.md`,
   ]);
 }
 

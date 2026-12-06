@@ -2,14 +2,12 @@
 
 This document defines the release operations policy for the productive `2.x` line.
 
-The source manifests, publishable package manifests and production packaging flow are aligned to stable `2.2.0` metadata. Production packages publish only through the `latest` npm dist-tag.
+The source manifests and production packages use the same stable version. Production packages publish through the `latest` npm dist-tag.
 
 ## Branch And Tag Strategy
 
-- `main` is the integration branch and the source of truth for productive release candidates.
-- Use short-lived `release/<version>` branches only when a production release needs final stabilization after feature work has stopped.
-- Use short-lived `hotfix/<version>` branches for urgent production patches that start from the latest supported production tag.
-- Merge release and hotfix branches back to `main` after the release is tagged.
+- Integrate finished work into `develop` and remove delivery branches once merged.
+- Open the stable release pull request from `develop` to `main`. Tag the verified release commit on `main` and synchronize `develop` with it.
 - Production tags use annotated semver tags without prerelease identifiers, such as `v2.2.0` or `v2.2.1`.
 - Alpha, beta and Beta+ tags stay on their dedicated prerelease workflows and must not use the production publish workflow.
 
@@ -52,7 +50,7 @@ Patch releases (`2.0.x`) are for compatible fixes as defined in [semver policy](
 Use this procedure for a production patch:
 
 1. Confirm the issue affects the supported production line and does not require a breaking API change.
-2. Create a `hotfix/<version>` branch from the latest supported production tag or from `main` if `main` already contains the required production baseline.
+2. Confirm `develop` contains the required production baseline and integrate the fix there.
 3. Add or update focused tests, smoke coverage or docs that prove the fix.
 4. Update package versions and internal `@argfit-ui/*` peer dependencies to the patch version.
 5. Update `CHANGELOG.md` with the patch entry before tagging.
