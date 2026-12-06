@@ -928,6 +928,34 @@ export const BarrasCienPorCiento: Story = {
   },
 };
 
+export const SegmentosAngostos: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'En barras apiladas horizontales, los valores aparecen solo si caben en su segmento. Los datos siguen disponibles en el tooltip y la tabla. En ambos tipos de barra apilada, las regiones numéricas ocultan su rótulo si no cabe en la banda.',
+      },
+    },
+  },
+  args: {
+    type: 'stacked-horizontal-bar',
+    categories: ['Sesión'],
+    series: [
+      { name: 'Bloque principal', data: [812] },
+      ...Array.from({ length: 59 }, (_, index) => ({ name: `Tramo ${index + 1}`, data: [23] })),
+    ],
+    xAxis: { name: 'Carga (UA)', min: 0, max: 2250 },
+    regions: [
+      { axis: 'x', from: 0, to: 300, label: 'Bajo' },
+      { axis: 'x', from: 300, to: 600, label: 'Medio' },
+      { axis: 'x', from: 600, to: 620, label: 'Zona reducida' },
+      { axis: 'x', from: 620, to: 2250, label: 'Alto' },
+    ],
+    legend: false,
+    height: 160,
+    pointSelect: fn(),
+  },
+};
+
 /* ── Set IV · Volumétricos y tipos poco convencionales ─────────────── */
 
 /**

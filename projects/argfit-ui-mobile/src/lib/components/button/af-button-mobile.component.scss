@@ -1,6 +1,7 @@
 :host {
   display: inline-flex;
   vertical-align: middle;
+  width: var(--af-button-content-width, auto);
 }
 
 :host(.af-button-host-full) {
@@ -25,6 +26,12 @@
   margin: 0;
   min-height: var(--af-button-height-lg);
   text-transform: none;
+  width: var(--af-button-content-width, auto);
+}
+
+.af-button-mobile__content {
+  flex: var(--af-button-content-flex, 0 1 auto);
+  text-align: var(--af-button-content-align, inherit);
 }
 
 .af-button-mobile::part(native) {

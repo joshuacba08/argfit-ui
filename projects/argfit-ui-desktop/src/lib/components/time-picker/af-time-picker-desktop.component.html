@@ -6,10 +6,13 @@
         <span class="af-time-picker-desktop__required" aria-hidden="true">*</span>
       }
     </label>
+  } @else {
+    <span [id]="panelLabelId()" hidden>Elegir hora</span>
   }
 
   <div class="af-time-picker-desktop__control">
     <p-datepicker
+      afPickerOverlayEscape
       #picker
       class="af-time-picker-desktop__picker"
       [inputId]="resolvedInputId()"
@@ -37,6 +40,7 @@
       [showClear]="!required() && !readonly()"
       [fluid]="true"
       inputStyleClass="af-time-picker-desktop__input"
+      [pt]="{ panel: { 'aria-labelledby': panelLabelId() } }"
       panelStyleClass="af-time-picker-desktop__overlay"
       [appendTo]="'body'"
       [unstyled]="true"

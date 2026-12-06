@@ -59,7 +59,7 @@ export interface AfCalendarEvent {
   readonly date: string;
   /** Hora de pared `HH:mm`. Ignorada cuando `kind` es `all-day`. */
   readonly start: string;
-  /** Hora de pared `HH:mm`, **exclusiva**. Ignorada cuando `kind` es `all-day`. */
+  /** Hora de pared exclusiva. Si es anterior al inicio, termina al día siguiente. Ignorada en `all-day`. */
   readonly end: string;
   readonly kind: AfCalendarEventKind;
   /** Fin civil exclusivo de un evento all-day. Por defecto, `date + 1 día`. */
@@ -125,8 +125,16 @@ export interface AfCalendarLabels {
   readonly next: string;
   readonly allDay: string;
   readonly noEvents: string;
-  /** Plantilla de overflow de mes; `{count}` se reemplaza por el número. */
+  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */
   readonly moreTemplate: string;
+  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */
+  readonly beforeTimeTemplate?: string;
+  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */
+  readonly afterTimeTemplate?: string;
+  /** Describe un bloque cuyo inicio queda fuera del rango visible. */
+  readonly startsBeforeGrid?: string;
+  /** Describe un bloque cuyo fin queda fuera del rango visible. */
+  readonly endsAfterGrid?: string;
   readonly nowIndicator: string;
   readonly moveMode: string;
   /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */

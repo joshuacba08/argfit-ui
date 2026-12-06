@@ -1,15 +1,15 @@
 # @argfit-ui/desktop
 
-Desktop renderer package for ArgFit UI `2.5.1`.
+Desktop renderer package for ArgFit UI `2.6.0`.
 
 This package contains desktop-oriented implementations backed by PrimeNG internally while keeping ArgFit public APIs vendor-independent. Application consumers should normally import components from `@argfit-ui/adaptive` instead of this renderer package.
 
-This package participates in the current `2.5.1` production contract.
+This package participates in the current `2.6.0` production contract.
 
 ## Install
 
 ```bash
-pnpm add @argfit-ui/core@2.5.1 @argfit-ui/primitives@2.5.1 @argfit-ui/chart-runtime@2.5.1 @argfit-ui/desktop@2.5.1
+pnpm add @argfit-ui/core@2.6.0 @argfit-ui/primitives@2.6.0 @argfit-ui/chart-runtime@2.6.0 @argfit-ui/desktop@2.6.0
 pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 primeng@^21.1.8 echarts@^6.1.0
 ```
 
@@ -30,7 +30,7 @@ import { AfButton, AfCard, AfInput } from '@argfit-ui/adaptive';
 - [Quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md)
 - [Public API](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/public-api.md)
 - [Components](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/components.md)
-- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-2.5.1.md)
+- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-2.6.0.md)
 - [Migration beta/Beta+ to 1.0](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/migration-beta-to-1-0.md)
 
 ## Build

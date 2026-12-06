@@ -7,7 +7,7 @@ The MCP also accepts calls that omit arguments for tools with no required inputs
 ## Desktop controls
 
 - The time picker shows hours and minutes side by side. Use Tab to move between controls and the arrow keys to adjust each value.
-- The date picker opens without a bottom button bar.
+- The time-only panel opens without a bottom button bar. The date picker offers Today and Clear actions.
 - Configure Spanish labels for the desktop date picker, time picker and select at application bootstrap.
 
 ```ts

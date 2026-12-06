@@ -112,6 +112,8 @@ export class AfCalendarComponent {
   readonly density = input<AfCalendarDensity>('comfortable');
   readonly firstDay = input<AfCalendarWeekday>(1);
   readonly hiddenDays = input<readonly AfCalendarWeekday[]>([]);
+  /** Maximum number of all-day events initially visible per column. */
+  readonly allDayMaxRows = input(3);
   readonly minTime = input('07:00');
   readonly maxTime = input('22:00');
   readonly nowIndicator = input(true, { transform: booleanAttribute });

@@ -8,6 +8,7 @@ import {
   BoxplotChart,
   CandlestickChart,
   CustomChart,
+  type CustomSeriesOption,
   FunnelChart,
   GaugeChart,
   GraphChart,
@@ -41,6 +42,7 @@ import {
   VisualMapComponent,
 } from 'echarts/components';
 import * as echarts from 'echarts/core';
+import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 
 import type {
@@ -109,6 +111,7 @@ export function ensureEchartsRegistered(): void {
     MarkAreaComponent,
     MarkLineComponent,
     MarkPointComponent,
+    LabelLayout,
     CanvasRenderer,
   ]);
   registered = true;
@@ -522,7 +525,7 @@ function markAreaOption(
         {
           [key]: region.from,
           itemStyle: { color: withAlpha(color, 0.08) },
-          label: region.label
+          label: region.label && !usesFittedRegionLabel(ctx.type, region)
             ? {
                 show: true,
                 formatter: region.label,
@@ -536,6 +539,76 @@ function markAreaOption(
         { [key]: region.to },
       ];
     }),
+  };
+}
+
+function stackedValueAxis(type: AfChartType): 'x' | 'y' | undefined {
+  if (type === 'stacked-horizontal-bar') return 'x';
+  if (type === 'stacked-bar') return 'y';
+  return undefined;
+}
+
+function usesFittedRegionLabel(type: AfChartType, region: AfChartRegion): boolean {
+  return region.axis === stackedValueAxis(type) &&
+    typeof region.from === 'number' && typeof region.to === 'number';
+}
+
+/** Paints numeric region labels only when they fit the visible band. */
+function stackedRegionLabels(
+  ctx: AfChartBuildContext,
+  tokens: ChartTokens,
+  hasSecondaryAxis: boolean,
+): CustomSeriesOption | undefined {
+  const axis = stackedValueAxis(ctx.type);
+  const regions = ctx.regions?.filter((region) => region.label && usesFittedRegionLabel(ctx.type, region));
+  if (!axis || !regions?.length) return undefined;
+
+  const fontSize = ctx.mobile ? 9 : 10;
+  const font = `${fontSize}px ${tokens.fontFamily}`;
+  const yAxisIndex = hasSecondaryAxis && ctx.regions?.some((region) => region.role === 'secondary') ? 1 : 0;
+  return {
+    type: 'custom',
+    name: '',
+    silent: true,
+    animation: false,
+    tooltip: { show: false },
+    coordinateSystem: 'cartesian2d',
+    yAxisIndex,
+    encode: { x: -1, y: -1 },
+    z: 2,
+    data: regions.map((_, index) => index),
+    renderItem: (params, api) => {
+      const region = regions[params.dataIndex];
+      const text = region?.label;
+      if (!text || typeof region.from !== 'number' || typeof region.to !== 'number' ||
+          params.coordSys?.type !== 'cartesian2d') return;
+      const grid = params.coordSys as { x: number; y: number; width: number; height: number; type: string };
+      const position = (value: number): number =>
+        axis === 'x' ? api.coord([value, 0])[0] : api.coord([0, value])[1];
+      const from = position(region.from);
+      const to = position(region.to);
+      const gridStart = axis === 'x' ? grid.x : grid.y;
+      const gridEnd = gridStart + (axis === 'x' ? grid.width : grid.height);
+      const start = Math.max(gridStart, Math.min(from, to));
+      const end = Math.min(gridEnd, Math.max(from, to));
+      const center = (start + end) / 2;
+      const width = axis === 'x' ? end - start : grid.width;
+      const height = axis === 'y' ? end - start : grid.height;
+      const labelRect = echarts.format.getTextRect(text, font);
+      if (width < labelRect.width + 6 || height < labelRect.height + 4) return;
+      return {
+        type: 'text',
+        style: {
+          text,
+          font,
+          fill: tokens.label,
+          x: axis === 'x' ? center : grid.x + grid.width / 2,
+          y: axis === 'x' ? grid.y + 2 : center,
+          align: 'center',
+          verticalAlign: axis === 'x' ? 'top' : 'middle',
+        },
+      };
+    },
   };
 }
 
@@ -888,11 +961,18 @@ function buildCartesianOption(
               color: tokens.tooltipText,
               fontFamily: tokens.fontFamily,
               fontSize: 9,
-              // Los tramos estrechos se dejan sin rótulo: una cifra que no cabe en su
-              // segmento se desborda sobre el vecino y se le atribuye a él.
+              position: 'inside',
+              overflow: 'truncate',
+              ellipsis: '',
               formatter: (params: { readonly value: number }) =>
-                params.value >= 6 ? String(params.value) : '',
+                Number.isFinite(params.value) && params.value !== 0 ? String(params.value) : '',
             }
+          : undefined,
+        labelLayout: isStackedHorizontal
+          ? ({ rect, labelRect }: { rect: { width: number; height: number }; labelRect: { width: number; height: number } }) =>
+              rect.width < labelRect.width + 4 || rect.height < labelRect.height + 2
+                ? { width: 0 }
+                : {}
           : undefined,
       };
     }
@@ -931,6 +1011,7 @@ function buildCartesianOption(
 
   series.push(...bandSeries(ctx, doc, tokens, hasSecondaryAxis));
   attachDecorations(series, ctx, doc, tokens);
+  const regionLabels = stackedRegionLabels(ctx, tokens, hasSecondaryAxis);
 
   const nameTextStyle = axisNameStyle(ctx, tokens);
   const valueAxis = {
@@ -947,7 +1028,11 @@ function buildCartesianOption(
     nameGap: 12,
     nameTextStyle: { ...nameTextStyle, align: 'left' },
   };
-  const primaryValueAxis = { ...valueAxis, ...axisDomain(isHorizontal ? ctx.xAxis : ctx.yAxis) };
+  const primaryValueAxis = {
+    ...valueAxis,
+    ...(isStackedHorizontal ? { axisLabel: { ...axisLabel, hideOverlap: true } } : {}),
+    ...axisDomain(isHorizontal ? ctx.xAxis : ctx.yAxis),
+  };
   const secondaryValueAxis = {
     ...valueAxis,
     // La grilla del eje derecho se apaga: dos rejillas con escalas distintas se cruzan y
@@ -993,7 +1078,7 @@ function buildCartesianOption(
       : hasSecondaryAxis
         ? [primaryValueAxis, secondaryValueAxis]
         : primaryValueAxis,
-    series,
+    series: regionLabels ? [...series, regionLabels] : series,
   } satisfies EChartsCoreOption;
 }
 

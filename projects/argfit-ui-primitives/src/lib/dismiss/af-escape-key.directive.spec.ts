@@ -49,6 +49,15 @@ describe('AfEscapeKeyDirective', () => {
     expect(fixture.componentInstance.escapeCount).toBe(1);
   });
 
+  it('ignores Escape already handled by an inner overlay', () => {
+    const fixture = TestBed.createComponent(AfEscapeKeyHostComponent);
+    fixture.detectChanges();
+    const child = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    child.addEventListener('keydown', (event) => event.preventDefault(), { once: true });
+    child.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(fixture.componentInstance.escapeCount).toBe(0);
+  });
+
   it('ignores other keys', () => {
     const fixture = TestBed.createComponent(AfEscapeKeyHostComponent);
     fixture.detectChanges();

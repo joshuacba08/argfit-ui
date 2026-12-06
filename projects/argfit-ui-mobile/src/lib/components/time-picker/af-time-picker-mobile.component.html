@@ -47,7 +47,7 @@
     [attr.id]="modalId()"
     [open]="open()"
     size="sm"
-    [title]="label() ?? placeholder() ?? 'Selecciona una hora'"
+    [title]="label()?.trim() || 'Elegir hora'"
     [ariaDescribedBy]="describedBy() ?? undefined"
     presentation="sheet"
     closeLabel="Cerrar selector de hora"

@@ -31,6 +31,7 @@ import {
   afCalendarEventsOn,
   afCalendarInteractionAnnouncement,
   afCalendarKeyboardDelta,
+  afCalendarBoundaryGroups,
   afCalendarLayoutDay,
   afCalendarLongDate,
   afCalendarMinutesToPixels,
@@ -131,6 +132,9 @@ export interface AfCalendarMobileStripDay {
 }
 
 export interface AfCalendarMobileBlock {
+  readonly startsBeforeGrid?: boolean;
+  readonly endsAfterGrid?: boolean;
+  readonly rangeHint?: string;
   readonly event: AfCalendarEvent;
   readonly topPx: number;
   readonly heightPx: number;
@@ -151,6 +155,7 @@ export interface AfCalendarMobileColumn {
   readonly ariaLabel: string;
   readonly isToday: boolean;
   readonly allDay: readonly AfCalendarEvent[];
+  readonly boundaryGroups?: ReturnType<typeof afCalendarBoundaryGroups>;
   readonly blocks: readonly AfCalendarMobileBlock[];
   readonly nowOffsetPx: number | null;
 }
@@ -209,6 +214,7 @@ export class AfCalendarMobileComponent {
   readonly timeZone = input.required<string>();
   readonly density = input<AfCalendarDensity>('touch');
   readonly firstDay = input<AfCalendarWeekday>(1);
+  readonly allDayMaxRows = input(3);
   readonly minTime = input('07:00');
   readonly maxTime = input('22:00');
   readonly nowIndicator = input(true, { transform: booleanAttribute });
@@ -406,6 +412,11 @@ export class AfCalendarMobileComponent {
     );
   });
 
+  protected readonly visibleAllDayRows = computed(() => {
+    const rows = this.allDayMaxRows();
+    return Number.isFinite(rows) ? Math.max(0, Math.floor(rows)) : 3;
+  });
+
   protected readonly columns = computed<readonly AfCalendarMobileColumn[]>(() => {
     const labels = this.labels();
     const bounds = this.bounds();
@@ -419,6 +430,7 @@ export class AfCalendarMobileComponent {
 
     return Array.from({ length: span }, (_, index) => {
       const date = afCalendarAddDays(this.anchorDate(), index);
+      const dayEvents = afCalendarEventsOn(events, date);
       const isToday = date === today;
       const showNow =
         this.nowIndicator() &&
@@ -432,8 +444,13 @@ export class AfCalendarMobileComponent {
         dayNumber: String(Number(date.slice(8, 10))),
         ariaLabel: afCalendarLongDate(date, labels),
         isToday,
-        allDay: afCalendarEventsOn(events, date).filter((event) => event.kind === 'all-day'),
-        blocks: afCalendarLayoutDay(afCalendarEventsOn(events, date), bounds).map((laid) => {
+        allDay: dayEvents.filter((event) => event.kind === 'all-day'),
+        boundaryGroups: afCalendarBoundaryGroups(dayEvents, bounds, labels),
+        blocks: afCalendarLayoutDay(dayEvents, bounds).map((laid) => {
+          const rangeHint = [
+            laid.startsBeforeGrid ? labels.startsBeforeGrid ?? 'Empieza antes del horario visible' : '',
+            laid.endsAfterGrid ? labels.endsAfterGrid ?? 'Termina después del horario visible' : '',
+          ].filter(Boolean).join(', ');
           const heightPx = afCalendarMinutesToPixels(laid.durationMinutes, slot);
           return {
             event: laid.event,
@@ -442,7 +459,10 @@ export class AfCalendarMobileComponent {
             leftPercent: (laid.column / laid.columns) * 100,
             widthPercent: 100 / laid.columns,
             compact: heightPx < COMPACT_BLOCK_PX,
-            ariaLabel: this.eventAriaLabel(laid.event),
+            startsBeforeGrid: laid.startsBeforeGrid,
+            endsAfterGrid: laid.endsAfterGrid,
+            rangeHint,
+            ariaLabel: [this.eventAriaLabel(laid.event), rangeHint].filter(Boolean).join(', '),
             icon: this.eventIcon(laid.event),
             movable: this.editable() && !LOCKED_STATES.has(laid.event.state ?? 'normal'),
             dragging: state?.eventId === laid.event.id && state.active,
@@ -455,6 +475,10 @@ export class AfCalendarMobileComponent {
       };
     });
   });
+
+  protected readonly hasBoundaryGroups = computed(() =>
+    this.columns().some((column) => Boolean(column.boundaryGroups?.length)),
+  );
 
   protected readonly nowLabel = computed(() => afCalendarToHhMm(this.now()));
 

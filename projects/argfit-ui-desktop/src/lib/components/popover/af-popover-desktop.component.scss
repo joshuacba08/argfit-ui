@@ -210,6 +210,11 @@
 .af-popover-desktop__panel[data-variant='actions'] .af-popover-desktop__body > * {
   display: grid;
   gap: var(--af-space-1);
-  justify-items: start;
+  justify-items: stretch;
   min-width: 0;
+}
+
+.af-popover-desktop__panel[data-variant='actions'] af-button {
+  --af-button-content-width: 100%;
+  --af-button-content-justify: flex-start;
 }

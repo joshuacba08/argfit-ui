@@ -252,6 +252,7 @@ const meta: Meta<AfCalendarComponent> = {
       description: 'Primer día de la semana. 0 es domingo.',
     },
     minTime: { control: 'text', description: 'Primer minuto visible de la grilla.' },
+    allDayMaxRows: { control: { type: 'number', min: 0, step: 1 }, description: 'Eventos de día completo visibles antes de expandir el excedente.' },
     maxTime: { control: 'text', description: 'Último minuto visible, exclusivo.' },
     height: { control: 'text' },
     nowIndicator: { control: 'boolean' },
@@ -320,6 +321,7 @@ const meta: Meta<AfCalendarComponent> = {
         [firstDay]="firstDay"
         [hiddenDays]="hiddenDays"
         [minTime]="minTime"
+        [allDayMaxRows]="allDayMaxRows"
         [maxTime]="maxTime"
         [nowIndicator]="nowIndicator"
         [showToolbar]="showToolbar"
@@ -366,6 +368,7 @@ const DEFAULT_ARGS = {
   firstDay: 1 as const,
   hiddenDays: [] as const,
   minTime: '07:00',
+  allDayMaxRows: 3,
   maxTime: '20:00',
   nowIndicator: true,
   showToolbar: true,
@@ -434,6 +437,30 @@ export const Default: Story = {
 export const Day: Story = {
   name: 'Día',
   args: { ...DEFAULT_ARGS, view: 'day' },
+};
+
+export const HorariosConExcedente: Story = {
+  args: {
+    ...DEFAULT_ARGS,
+    minTime: '06:00',
+    maxTime: '22:00',
+    eventActivate: fn(),
+    events: [
+      { id: 'overnight', date: ANCHOR, title: 'Sesión nocturna', kind: 'timed', start: '23:45', end: '01:45', colorToken: 'training' },
+      { id: 'extended', date: ANCHOR, title: 'Jornada extendida', kind: 'timed', start: '00:00', end: '23:59', colorToken: 'video' },
+      ...Array.from({ length: 15 }, (_, index): AfCalendarEvent => ({
+        id: `all-day-${index + 1}`, date: ANCHOR, title: `Actividad ${index + 1}`,
+        kind: 'all-day', start: '00:00', end: '24:00', colorToken: 'neutral',
+      })),
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: /Jornada extendida.*00:00.*23:59.*Empieza antes.*Termina después/ })).toBeVisible();
+    const excess = canvas.getByText('+12 más', { exact: true });
+    await expect(excess).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: /Actividad 15/ })).not.toBeInTheDocument();
+    await expect(canvas.getByText('Después de las 22:00 (1)', { exact: true })).toBeVisible();
+  },
 };
 
 export const ThreeDay: Story = {
