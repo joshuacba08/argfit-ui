@@ -2,10 +2,10 @@
   "schemaVersion": "1.0.0",
   "library": {
     "name": "ArgFit UI",
-    "version": "2.5.1",
-    "gitSha": "47ce89a2a0c3",
-    "generatedAt": "2026-12-06T07:22:23-03:00",
-    "sourceDigest": "320763e093b68f6de234e9b316544463695482226f1f20c478a223b889513f2f",
+    "version": "2.6.0",
+    "gitSha": "f8cef6a2961e",
+    "generatedAt": "2026-12-06T07:32:01-03:00",
+    "sourceDigest": "d1a379cec405287b5dbfacbd040d6197e69c414f97e4f29ffdc04f3c05fe77e8",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -13944,8 +13944,8 @@
   ],
   "releaseNotes": [
     {
-      "version": "unreleased",
-      "markdown": "### Added\n\n- Calendar groups timed events outside the visible hours and offers a keyboard-accessible expansion for all-day rows. Use `allDayMaxRows` to set the initially visible rows per column.\n\n### Fixed\n\n- Desktop date and time picker panels consume Escape before enclosing overlays can close. The time picker dialog announces its field label or “Elegir hora.”\n- Input counters reserve space for four-digit values in narrow desktop columns.\n- Stacked horizontal bar labels and numeric region labels fit within the space available to them.\n- Action popover buttons fill their rows and align their contents to the start."
+      "version": "2.6.0",
+      "markdown": "Improves calendar visibility, keyboard dismissal and narrow layouts across desktop and mobile.\n\n### Added\n\n- Calendar groups timed events outside the visible hours and offers a keyboard-accessible expansion for all-day rows. Use `allDayMaxRows` to set the initially visible rows per column.\n\n### Fixed\n\n- Desktop date and time picker panels consume Escape before enclosing overlays can close. The time picker dialog announces its field label or “Elegir hora.”\n- Input counters reserve space for four-digit values in narrow desktop columns.\n- Stacked horizontal bar labels and numeric region labels fit within the space available to them.\n- Action popover buttons fill their rows and align their contents to the start.\n\n### Release\n\n- All seven packages use `2.6.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
     },
     {
       "version": "2.5.1",

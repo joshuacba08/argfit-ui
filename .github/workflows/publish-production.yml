@@ -6,7 +6,7 @@ on:
       release_tag:
         description: Production tag to publish
         required: true
-        default: v2.5.1
+        default: v2.6.0
       publish_confirmation:
         description: Type publish-production-<release_tag> to continue
         required: true

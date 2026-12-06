@@ -2,7 +2,9 @@
 
 All notable changes to ArgFit UI are documented here.
 
-## Unreleased
+## 2.6.0
+
+Improves calendar visibility, keyboard dismissal and narrow layouts across desktop and mobile.
 
 ### Added
 
@@ -14,6 +16,10 @@ All notable changes to ArgFit UI are documented here.
 - Input counters reserve space for four-digit values in narrow desktop columns.
 - Stacked horizontal bar labels and numeric region labels fit within the space available to them.
 - Action popover buttons fill their rows and align their contents to the start.
+
+### Release
+
+- All seven packages use `2.6.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`.
 
 ## 2.5.1
 
