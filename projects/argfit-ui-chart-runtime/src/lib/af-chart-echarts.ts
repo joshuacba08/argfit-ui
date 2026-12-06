@@ -1028,7 +1028,11 @@ function buildCartesianOption(
     nameGap: 12,
     nameTextStyle: { ...nameTextStyle, align: 'left' },
   };
-  const primaryValueAxis = { ...valueAxis, ...axisDomain(isHorizontal ? ctx.xAxis : ctx.yAxis) };
+  const primaryValueAxis = {
+    ...valueAxis,
+    ...(isStackedHorizontal ? { axisLabel: { ...axisLabel, hideOverlap: true } } : {}),
+    ...axisDomain(isHorizontal ? ctx.xAxis : ctx.yAxis),
+  };
   const secondaryValueAxis = {
     ...valueAxis,
     // La grilla del eje derecho se apaga: dos rejillas con escalas distintas se cruzan y

@@ -362,6 +362,8 @@
 .af-calendar-mobile__allday-lane {
   border-left: 1px solid var(--af-calendar-grid-line);
   display: flex;
+  flex-direction: column;
+  gap: var(--af-space-1);
   min-height: 44px;
   padding: var(--af-space-1);
 }
@@ -704,4 +706,5 @@
   color: var(--af-text-main);
   font-family: var(--af-font-mono);
   line-height: var(--af-leading-tight);
+  white-space: normal;
 }
