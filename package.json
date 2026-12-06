@@ -1,6 +1,6 @@
 {
   "name": "argfit-ui",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "scripts": {
     "ng": "ng",
     "start": "pnpm build:libs && ng serve",

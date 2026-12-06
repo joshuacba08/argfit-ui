@@ -6,7 +6,7 @@ on:
       release_tag:
         description: Production tag to publish
         required: true
-        default: v2.5.0
+        default: v2.5.1
       publish_confirmation:
         description: Type publish-production-<release_tag> to continue
         required: true
@@ -140,6 +140,11 @@ jobs:
             }
           }
           NODE
+
+      - name: Verify the tagged MCP version at the official endpoint
+        env:
+          PACKAGE_VERSION: ${{ steps.release.outputs.package_version }}
+        run: node tools/mcp-package-smoke.mjs --url https://argfit-ui.oroyajs.com/mcp "$PACKAGE_VERSION"
 
       - name: Verify npm authentication
         run: |

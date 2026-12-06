@@ -39,7 +39,7 @@ import { DocsCodeBlockComponent } from '../shared/code-block.component';
         Stable releases align the seven npm packages, public documentation and MCP server.
       </p>
       <div class="docs-pill-row">
-        <af-badge tone="success">2.5.0 stable</af-badge>
+        <af-badge tone="success">2.5.1 stable</af-badge>
         <af-badge tone="success">release:production:check</af-badge>
       </div>
     </div>

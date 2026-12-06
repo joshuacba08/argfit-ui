@@ -115,6 +115,7 @@ async function verify(transport, version, storybookOrigin, openStorybook) {
 
     const release = await client.callTool({ name: 'get_release_notes' }, undefined, requestOptions);
     assert.ok(!release.isError, JSON.stringify(release.content));
+    assert.equal(release.structuredContent?.version, catalog.version);
     assert.ok(release.structuredContent?.releases?.[0]?.markdown);
 
     const transportName = transport instanceof StdioClientTransport ? 'STDIO' : 'Streamable HTTP';

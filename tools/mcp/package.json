@@ -1,6 +1,6 @@
 {
   "name": "@argfit-ui/mcp",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Read-only MCP server for discovering, composing and validating ArgFit UI usage.",
   "keywords": [
     "argfit-ui",
@@ -63,7 +63,7 @@
     "inspect": "pnpm dlx @modelcontextprotocol/inspector@2.1.0 node dist/cli.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.4.3"
   },
   "devDependencies": {

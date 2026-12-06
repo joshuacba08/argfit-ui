@@ -2,6 +2,18 @@
 
 All notable changes to ArgFit UI are documented here.
 
+## 2.5.1
+
+Stable npm release with the responsive layout, Spanish control and MCP improvements from 2.5.0.
+
+### Fixed
+
+- The MCP SDK now accepts tool calls with omitted arguments when the tool has no required inputs. This makes `get_release_notes` work without arguments over Streamable HTTP and STDIO.
+
+### Release
+
+- All seven packages use `2.5.1` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`.
+
 ## 2.5.0
 
 Improves responsive layouts and Spanish controls, and exposes release notes through MCP.
@@ -21,7 +33,7 @@ Improves responsive layouts and Spanish controls, and exposes release notes thro
 
 ### Release
 
-- All seven packages use `2.5.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`.
+- The tagged build was deployed for verification. npm publication stopped before any packages were published. Its changes ship in 2.5.1.
 
 ## 2.4.0
 

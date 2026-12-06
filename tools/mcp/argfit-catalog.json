@@ -2,10 +2,10 @@
   "schemaVersion": "1.0.0",
   "library": {
     "name": "ArgFit UI",
-    "version": "2.5.0",
-    "gitSha": "35d6d150f641",
-    "generatedAt": "2026-12-05T23:04:01-03:00",
-    "sourceDigest": "ef88a4eb3e403d153365b2f1caf6187a9764b0b4206cb84a5a39144bf3a8aae9",
+    "version": "2.5.1",
+    "gitSha": "879f35eda637",
+    "generatedAt": "2026-12-05T23:33:45-03:00",
+    "sourceDigest": "731e288a3ad30ab46889445a0caa63f12502397b4ec52187ff11a159d7a49df6",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -13916,8 +13916,12 @@
   ],
   "releaseNotes": [
     {
+      "version": "2.5.1",
+      "markdown": "Stable npm release with the responsive layout, Spanish control and MCP improvements from 2.5.0.\n\n### Fixed\n\n- The MCP SDK now accepts tool calls with omitted arguments when the tool has no required inputs. This makes `get_release_notes` work without arguments over Streamable HTTP and STDIO.\n\n### Release\n\n- All seven packages use `2.5.1` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
+    },
+    {
       "version": "2.5.0",
-      "markdown": "Improves responsive layouts and Spanish controls, and exposes release notes through MCP.\n\n### Added\n\n- Configure Spanish desktop control labels with `provideArgfitUi({ locale: 'es' })`.\n- Use `sidebarLabels` on `AfPageShell` to customize the desktop navigation toggle and use `variant=\"actions\"` on `AfPopover` for a column of actions.\n- The adaptive and MCP packages include this changelog. The MCP tool `get_release_notes` can show a version or compare two recorded versions.\n\n### Fixed\n\n- The desktop time picker presents hours and minutes in one keyboard-operable panel. The desktop date picker no longer shows a button bar.\n- Projected page headings retain their styling in the mobile shell.\n- Mobile charts honor an explicit height, and input counters keep their numeric value visible in narrow columns.\n- Analytics card slot attributes work with only the `AfAnalyticsCard` import.\n\n### Release\n\n- All seven packages use `2.5.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
+      "markdown": "Improves responsive layouts and Spanish controls, and exposes release notes through MCP.\n\n### Added\n\n- Configure Spanish desktop control labels with `provideArgfitUi({ locale: 'es' })`.\n- Use `sidebarLabels` on `AfPageShell` to customize the desktop navigation toggle and use `variant=\"actions\"` on `AfPopover` for a column of actions.\n- The adaptive and MCP packages include this changelog. The MCP tool `get_release_notes` can show a version or compare two recorded versions.\n\n### Fixed\n\n- The desktop time picker presents hours and minutes in one keyboard-operable panel. The desktop date picker no longer shows a button bar.\n- Projected page headings retain their styling in the mobile shell.\n- Mobile charts honor an explicit height, and input counters keep their numeric value visible in narrow columns.\n- Analytics card slot attributes work with only the `AfAnalyticsCard` import.\n\n### Release\n\n- The tagged build was deployed for verification. npm publication stopped before any packages were published. Its changes ship in 2.5.1."
     },
     {
       "version": "2.4.0",
