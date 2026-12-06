@@ -19,6 +19,8 @@ for (const file of ['argfit-catalog.json', 'README.md', 'LICENSE']) {
   cpSync(resolve(sourceRoot, file), resolve(outputRoot, file));
 }
 
+cpSync(resolve(workspaceRoot, 'CHANGELOG.md'), resolve(outputRoot, 'CHANGELOG.md'));
+
 const manifest = JSON.parse(readFileSync(resolve(sourceRoot, 'package.json'), 'utf8'));
 delete manifest.scripts;
 delete manifest.devDependencies;

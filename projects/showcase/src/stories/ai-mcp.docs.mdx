@@ -96,9 +96,14 @@ documentación y usá `validate_usage` para revisar un ejemplo de tu aplicación
     <tr><td><code>recommend_components</code></td><td>Propone una composición sin absorber lógica de negocio.</td></tr>
     <tr><td><code>generate_usage</code></td><td>Genera imports y markup canónico; no escribe archivos.</td></tr>
     <tr><td><code>validate_usage</code></td><td>Detecta APIs inválidas, vendors directos, colores propios y tokens desconocidos.</td></tr>
+    <tr><td><code>get_release_notes</code></td><td>Consulta las notas de una versión o los cambios entre <code>fromVersion</code> y <code>version</code>.</td></tr>
     <tr><td><code>get_design_tokens</code></td><td>Consulta los tokens públicos por tema y familia.</td></tr>
   </tbody>
 </table>
+
+`get_release_notes` sin argumentos devuelve las notas de la versión del servidor.
+Para ver los cambios desde 2.4.0, llamá a la herramienta con
+`{"fromVersion":"2.4.0","version":"2.5.0"}`.
 
 Los componentes históricos sin historia aparecen como `legacy-undocumented`. El MCP permite
 descubrirlos explícitamente, pero no los recomienda ni inventa ejemplos para ellos.

@@ -1,7 +1,7 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { ɵAF_CHART_RUNTIME_LOADER_DESKTOP as DESKTOP_RUNTIME_LOADER } from '@argfit-ui/desktop/chart';
 import { ɵAF_CHART_RUNTIME_LOADER_MOBILE as MOBILE_RUNTIME_LOADER } from '@argfit-ui/mobile/chart';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { AfChartComponent } from '../../../../chart/src/lib/af-chart.component';
 import {
@@ -1099,5 +1099,24 @@ export const RosaDeNightingale: Story = {
     legend: false,
     height: 340,
     pointSelect: fn(),
+  },
+};
+
+export const AlturaCompacta: Story = {
+  args: {
+    type: 'horizontal-bar',
+    title: 'Sesiones por semana',
+    categories: ['Sesiones'],
+    series: [{ name: 'Sesiones', data: [2] }],
+    xAxis: { integerTicks: true },
+    height: 120,
+    legend: false,
+    pointSelect: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const chart = canvasElement.querySelector<HTMLElement>('.af-chart-mobile__canvas');
+    if (chart) {
+      await expect(chart.getBoundingClientRect().height).toBe(120);
+    }
   },
 };

@@ -10,6 +10,7 @@
 
   <div class="af-time-picker-desktop__control">
     <p-datepicker
+      #picker
       class="af-time-picker-desktop__picker"
       [inputId]="resolvedInputId()"
       [ngModel]="valueAsDate()"
@@ -32,13 +33,15 @@
       iconDisplay="input"
       [showOnFocus]="!readonly()"
       [readonlyInput]="true"
-      [showButtonBar]="true"
+      [showButtonBar]="false"
       [showClear]="!required() && !readonly()"
       [fluid]="true"
       inputStyleClass="af-time-picker-desktop__input"
       panelStyleClass="af-time-picker-desktop__overlay"
       [appendTo]="'body'"
       [unstyled]="true"
+      (onShow)="onOverlayShow($event, picker)"
+      (onClose)="onOverlayClose()"
       (ngModelChange)="onModelChange($event)"
       (focus)="onFocus()"
       (blur)="onBlur()"

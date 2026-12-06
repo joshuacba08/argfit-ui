@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { AfInputCountComponent } from './af-input-count.component';
 
@@ -19,7 +19,7 @@ const meta: Meta<AfInputCountComponent> = {
     },
     docs: {
       description: {
-        component: 'Entrada numérica con acciones incrementales y límites explícitos.',
+        component: 'Entrada numérica con acciones incrementales y límites explícitos. En contenedores angostos reserva espacio para el número y reduce el ancho de los botones.',
       },
     },
   },
@@ -30,7 +30,7 @@ const meta: Meta<AfInputCountComponent> = {
   },
   render: (args) => ({
     props: args,
-    template: `<af-input-count [label]="label" [helperText]="helperText" [value]="value" [min]="min" [max]="max" [step]="step" [unit]="unit" [disabled]="disabled" (valueChange)="valueChange($event)" />`,
+    template: `<af-input-count [label]="label" [helperText]="helperText" [value]="value" [min]="min" [max]="max" [step]="step" [precision]="precision ?? 0" [errorText]="errorText" [unit]="unit" [disabled]="disabled" (valueChange)="valueChange($event)" />`,
   }),
 };
 
@@ -50,5 +50,26 @@ export const Default: Story = {
 };
 
 export const WithError: Story = {
-  args: { errorText: 'La convocatoria no puede superar 23 jugadores.', value: 24 },
+  args: { ...Default.args, errorText: 'La convocatoria no puede superar 23 jugadores.', value: 24 },
+};
+
+export const DosColumnas: Story = {
+  render: () => ({
+    template: `
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--af-space-2);width:min(100%,338px)">
+        <af-input-count label="Series" [value]="120" />
+        <af-input-count label="Carga" [value]="0" [precision]="1" [step]="0.1" />
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const values = Array.from(canvasElement.querySelectorAll<HTMLInputElement>('input'));
+    await expect(values.map((value) => value.value)).toEqual(['120', '0.0']);
+    for (const value of values.filter((input) => input.closest('af-input-count-mobile'))) {
+      await expect(value.clientWidth).toBeGreaterThanOrEqual(48);
+      const increment = value.closest('.af-input-count-mobile__control')?.querySelector('[data-action="increment"]');
+      if (!increment) throw new Error('Falta el botón de incremento.');
+      await expect(value.getBoundingClientRect().right).toBeLessThanOrEqual(increment.getBoundingClientRect().left);
+    }
+  },
 };

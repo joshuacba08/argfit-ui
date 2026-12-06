@@ -277,10 +277,11 @@ function validateDocsShape() {
     ['docs/productive/semver-policy.md', ['Productive Semver Policy', 'Deprecation Policy']],
     ['docs/productive/release-operations.md', ['Productive Release Operations', 'Branch And Tag Strategy', 'npm Publish Process', 'Patch Release Procedure', 'Changelog Policy', 'publish-production.yml', 'NPM_TOKEN', 'latest']],
     ['docs/productive/support-policy.md', ['Productive Support Policy', 'Support Window', 'Security And Dependency Update Policy', 'Deprecation Process', '1.x']],
-    ['docs/productive/release-checklist.md', ['Production Release Checklist', '2.2.0', 'pnpm release:production:check', 'v2.2.0', 'latest']],
+    ['docs/productive/release-checklist.md', ['Production Release Checklist', PRODUCTION_VERSION, 'pnpm release:production:check', `v${PRODUCTION_VERSION}`, 'latest']],
     ['docs/productive/release-notes-2.2.0.md', ['Release Notes: 2.2.0', 'latest', 'pnpm release:production:check', 'dist/production-tarballs/']],
     ['docs/productive/migration-1-to-2.md', ['@argfit-ui/adaptive/chart', '@argfit-ui/chart-runtime']],
-    ['CHANGELOG.md', ['## 2.2.0', 'latest', 'pnpm release:production:check']],
+    [`docs/productive/release-notes-${PRODUCTION_VERSION}.md`, [`# ArgFit UI ${PRODUCTION_VERSION}`, 'latest']],
+    ['CHANGELOG.md', [`## ${PRODUCTION_VERSION}`, 'latest', 'pnpm release:production:check']],
   ]) {
     const absolutePath = resolve(repoRoot, filePath);
 

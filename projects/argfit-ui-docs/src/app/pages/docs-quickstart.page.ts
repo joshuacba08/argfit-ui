@@ -39,15 +39,15 @@ const REQUIREMENTS: ReadonlyArray<{ readonly label: string; readonly value: stri
 ];
 
 const INSTALL_COMMANDS = [
-  'pnpm add @argfit-ui/core @argfit-ui/primitives @argfit-ui/adaptive',
-  'pnpm add @argfit-ui/desktop @argfit-ui/mobile',
+  'pnpm add @argfit-ui/core@2.5.0 @argfit-ui/primitives@2.5.0 @argfit-ui/adaptive@2.5.0',
+  'pnpm add @argfit-ui/desktop@2.5.0 @argfit-ui/mobile@2.5.0 @argfit-ui/chart-runtime@2.5.0',
 ].join('\n');
 
 const STEPS: readonly QuickstartStep[] = [
   {
     index: 1,
     title: 'Install the framework packages',
-    summary: 'Keep every @argfit-ui/* package aligned to the same version. Renderer packages stay opt-in but ship as part of the contract.',
+    summary: 'Use the same version for the adaptive package and its peers.',
     code: INSTALL_COMMANDS,
     codeLanguage: 'bash',
     codeFilename: 'terminal',
@@ -121,7 +121,7 @@ const NEXT_STEPS = [
       <span class="docs-kicker">Get started</span>
       <h1>Quickstart</h1>
       <p class="docs-page__lead">
-        Bootstrap an Angular 21 standalone application against the stable ArgFit UI 1.3.3 contract in four steps.
+        Set up an Angular 21 standalone application with ArgFit UI.
         Keep imports adaptive-first and validate the productive gate before shipping.
       </p>
       <div class="docs-pill-row">

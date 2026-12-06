@@ -36,7 +36,7 @@ describe('ArgFit MCP Streamable HTTP transport', () => {
 
     await client.connect(transport);
     const tools = await client.listTools();
-    expect(tools.tools).toHaveLength(6);
+    expect(tools.tools).toHaveLength(7);
     const result = await client.callTool({
       name: 'get_component',
       arguments: { component: 'AfSelect' },

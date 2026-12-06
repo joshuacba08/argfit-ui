@@ -2,10 +2,10 @@
   "schemaVersion": "1.0.0",
   "library": {
     "name": "ArgFit UI",
-    "version": "2.4.0",
-    "gitSha": "5ef12ef3e5dc",
-    "generatedAt": "2026-11-27T08:11:52-03:00",
-    "sourceDigest": "b30ace3467804150b02abcff8e5d5931aee5a4be93ca2d7bce444424790da3f4",
+    "version": "2.5.0",
+    "gitSha": "35d6d150f641",
+    "generatedAt": "2026-12-05T23:04:01-03:00",
+    "sourceDigest": "ef88a4eb3e403d153365b2f1caf6187a9764b0b4206cb84a5a39144bf3a8aae9",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -137,7 +137,7 @@
       "title": "Data/AnalyticsCard",
       "category": "Data",
       "status": "documented",
-      "description": "Superficie de analítica con cabecera, estados de carga y contenido proyectado.",
+      "description": "Superficie de analítica con cabecera, estados de carga y contenido proyectado. Los atributos afAnalyticsCardActions, afAnalyticsCardMetrics, afAnalyticsCardLegend y afAnalyticsCardFooter funcionan importando solo AfAnalyticsCard. El grupo AF_ANALYTICS_CARD_SLOT_DIRECTIVES sigue disponible para código existente.",
       "platforms": [
         "desktop",
         "mobile"
@@ -281,7 +281,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfAnalyticsCard } from '@argfit-ui/adaptive';",
-        "template": "<af-analytics-card [title]=\"title\" [subtitle]=\"subtitle\" [state]=\"state\" [tone]=\"tone\" [variant]=\"variant\"><p>La carga media aumentó un 8% respecto a la semana anterior.</p></af-analytics-card>"
+        "template": "<af-analytics-card [title]=\"title\" [subtitle]=\"subtitle\" [state]=\"state\" [tone]=\"tone\" [variant]=\"variant\"><p afAnalyticsCardMetrics>8% de aumento</p><p>La carga media aumentó un 8% respecto a la semana anterior.</p></af-analytics-card>"
       }
     },
     {
@@ -2939,7 +2939,7 @@
             "type": "number | undefined",
             "required": false,
             "defaultValue": "undefined",
-            "description": "",
+            "description": "<p>Altura del lienzo en píxeles. Un valor explícito prevalece sobre el mínimo automático.</p>\n",
             "deprecated": false
           },
           {
@@ -3387,6 +3387,11 @@
           "id": "data-chart--rosa-de-nightingale",
           "name": "RosaDeNightingale",
           "url": "/storybook/?path=/story/data-chart--rosa-de-nightingale"
+        },
+        {
+          "id": "data-chart--altura-compacta",
+          "name": "AlturaCompacta",
+          "url": "/storybook/?path=/story/data-chart--altura-compacta"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/data-chart--docs",
@@ -4651,7 +4656,7 @@
       "title": "Components/Forms/DatePicker",
       "category": "Forms",
       "status": "documented",
-      "description": "Civil-date input with consistent desktop and mobile behavior.",
+      "description": "Selector de fecha civil. La opción locale de provideArgfitUi permite usar el calendario de escritorio en español.",
       "platforms": [
         "desktop",
         "mobile"
@@ -6499,7 +6504,7 @@
       "title": "Components/Forms/InputCount",
       "category": "Forms",
       "status": "documented",
-      "description": "Entrada numérica con acciones incrementales y límites explícitos.",
+      "description": "Entrada numérica con acciones incrementales y límites explícitos. En contenedores angostos reserva espacio para el número y reduce el ancho de los botones.",
       "platforms": [
         "desktop",
         "mobile"
@@ -6702,13 +6707,18 @@
           "id": "components-forms-inputcount--with-error",
           "name": "WithError",
           "url": "/storybook/?path=/story/components-forms-inputcount--with-error"
+        },
+        {
+          "id": "components-forms-inputcount--dos-columnas",
+          "name": "DosColumnas",
+          "url": "/storybook/?path=/story/components-forms-inputcount--dos-columnas"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-forms-inputcount--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfInputCount } from '@argfit-ui/adaptive';",
-        "template": "<af-input-count [label]=\"label\" [helperText]=\"helperText\" [value]=\"value\" [min]=\"min\" [max]=\"max\" [step]=\"step\" [unit]=\"unit\" [disabled]=\"disabled\" (valueChange)=\"valueChange($event)\" />"
+        "template": "<af-input-count [label]=\"label\" [helperText]=\"helperText\" [value]=\"value\" [min]=\"min\" [max]=\"max\" [step]=\"step\" [precision]=\"precision ?? 0\" [errorText]=\"errorText\" [unit]=\"unit\" [disabled]=\"disabled\" (valueChange)=\"valueChange($event)\" />"
       }
     },
     {
@@ -8080,7 +8090,7 @@
       "title": "Patterns/Layout/PageShell",
       "category": "Patterns",
       "status": "documented",
-      "description": "Shell adaptativo para navegación, cabecera, contenido y tabs móviles.",
+      "description": "Shell adaptativo para navegación, cabecera, contenido y tabs móviles. Usá sidebarLabels para personalizar el botón de navegación de escritorio.",
       "platforms": [
         "desktop",
         "mobile"
@@ -8121,7 +8131,7 @@
             "name": "ariaLabel",
             "type": "string",
             "required": false,
-            "defaultValue": "'Navegacion principal'",
+            "defaultValue": "'Navegación principal'",
             "description": "",
             "deprecated": false
           },
@@ -8195,6 +8205,14 @@
             "required": false,
             "defaultValue": "false",
             "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "sidebarLabels",
+            "type": "AfSidebarLabels",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>Textos del botón de navegación de escritorio.</p>\n",
             "deprecated": false
           },
           {
@@ -8289,7 +8307,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfPageShell } from '@argfit-ui/adaptive';",
-        "template": "<af-page-shell [title]=\"title\" [subtitle]=\"subtitle\" [navItems]=\"navItems\" [mobileTabs]=\"mobileTabs\" [activeItem]=\"activeItem\" [activeTab]=\"activeTab\" [showSearch]=\"showSearch\" [variant]=\"variant\" (navItemSelected)=\"navItemSelected($event)\"><strong afPageShellBrand>ArgFit</strong><section><h2>Jugadores</h2><p>Contenido principal de la pantalla.</p></section></af-page-shell>"
+        "template": "<af-page-shell [title]=\"title\" [subtitle]=\"subtitle\" [navItems]=\"navItems\" [mobileTabs]=\"mobileTabs\" [activeItem]=\"activeItem\" [activeTab]=\"activeTab\" [sidebarLabels]=\"sidebarLabels\" [collapsed]=\"collapsed\" [showSearch]=\"showSearch\" [variant]=\"variant\" (navItemSelected)=\"navItemSelected($event)\"><strong afPageShellBrand>ArgFit</strong><section><h1>Fuerza tren inferior con énfasis en cadena posterior</h1><p>Contenido principal de la pantalla.</p></section></af-page-shell>"
       }
     },
     {
@@ -8965,7 +8983,7 @@
       "title": "Components/Overlays/Popover",
       "category": "Overlays",
       "status": "documented",
-      "description": "Overlay contextual anclado a un trigger proyectado.",
+      "description": "Overlay contextual que se ajusta a su contenido. La variante actions presenta un grupo breve de botones alineado al inicio.",
       "platforms": [
         "desktop",
         "mobile"
@@ -9057,6 +9075,14 @@
             "defaultValue": "'neutral'",
             "description": "",
             "deprecated": false
+          },
+          {
+            "name": "variant",
+            "type": "AfPopoverVariant",
+            "required": false,
+            "defaultValue": "'default'",
+            "description": "<p>Presenta las acciones sobre una sola columna alineada al inicio.</p>\n",
+            "deprecated": false
           }
         ],
         "outputs": [
@@ -9112,13 +9138,18 @@
           "id": "components-overlays-popover--closed",
           "name": "Closed",
           "url": "/storybook/?path=/story/components-overlays-popover--closed"
+        },
+        {
+          "id": "components-overlays-popover--acciones",
+          "name": "Acciones",
+          "url": "/storybook/?path=/story/components-overlays-popover--acciones"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-overlays-popover--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfPopover } from '@argfit-ui/adaptive';",
-        "template": "<af-popover [open]=\"open\" [title]=\"title\" [placement]=\"placement\" [tone]=\"tone\" (openChange)=\"openChange($event)\"><button afPopoverTrigger type=\"button\">Abrir acciones</button><div afPopoverContent><button type=\"button\">Ver perfil</button><button type=\"button\">Editar dorsal</button></div></af-popover>"
+        "template": "<af-popover [open]=\"open\" [title]=\"title\" [placement]=\"placement\" [tone]=\"tone\" [variant]=\"variant ?? 'default'\" (openChange)=\"openChange($event)\">\n        <ng-template afPopoverTrigger><span>Abrir acciones</span></ng-template>\n        <ng-template afPopoverContent>\n          <div style=\"min-width:15rem\">\n            <af-button variant=\"ghost\" icon=\"calendar\">Editar horario</af-button>\n            <af-button variant=\"ghost\" icon=\"copy\">Duplicar sesión</af-button>\n          </div>\n        </ng-template>\n      </af-popover>"
       }
     },
     {
@@ -10977,7 +11008,7 @@
       "title": "Components/Forms/TimePicker",
       "category": "Forms",
       "status": "documented",
-      "description": "Selector adaptativo de hora que mantiene un valor público HH:mm.",
+      "description": "Selector adaptativo de hora que mantiene un valor público HH:mm. La opción locale de provideArgfitUi permite usar textos de escritorio en español.",
       "platforms": [
         "desktop",
         "mobile"
@@ -11148,13 +11179,18 @@
           "id": "components-forms-timepicker--with-error",
           "name": "WithError",
           "url": "/storybook/?path=/story/components-forms-timepicker--with-error"
+        },
+        {
+          "id": "components-forms-timepicker--panel-de-hora",
+          "name": "PanelDeHora",
+          "url": "/storybook/?path=/story/components-forms-timepicker--panel-de-hora"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-forms-timepicker--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfTimePicker } from '@argfit-ui/adaptive';",
-        "template": "<af-time-picker [label]=\"label\" [helperText]=\"helperText\" [value]=\"value\" [min]=\"min\" [max]=\"max\" [minuteStep]=\"minuteStep\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />"
+        "template": "<af-time-picker [label]=\"label\" [helperText]=\"helperText\" [errorText]=\"errorText\" [value]=\"value\" [min]=\"min\" [max]=\"max\" [minuteStep]=\"minuteStep\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />"
       }
     },
     {
@@ -13876,6 +13912,88 @@
         "dark": "8px",
         "light": "8px"
       }
+    }
+  ],
+  "releaseNotes": [
+    {
+      "version": "2.5.0",
+      "markdown": "Improves responsive layouts and Spanish controls, and exposes release notes through MCP.\n\n### Added\n\n- Configure Spanish desktop control labels with `provideArgfitUi({ locale: 'es' })`.\n- Use `sidebarLabels` on `AfPageShell` to customize the desktop navigation toggle and use `variant=\"actions\"` on `AfPopover` for a column of actions.\n- The adaptive and MCP packages include this changelog. The MCP tool `get_release_notes` can show a version or compare two recorded versions.\n\n### Fixed\n\n- The desktop time picker presents hours and minutes in one keyboard-operable panel. The desktop date picker no longer shows a button bar.\n- Projected page headings retain their styling in the mobile shell.\n- Mobile charts honor an explicit height, and input counters keep their numeric value visible in narrow columns.\n- Analytics card slot attributes work with only the `AfAnalyticsCard` import.\n\n### Release\n\n- All seven packages use `2.5.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
+    },
+    {
+      "version": "2.4.0",
+      "markdown": "### Added\n\n- Kanban accepts `labels` for the board and column actions and singular and plural card counts. The shared defaults use generic card terminology. Use `emptyState` for custom empty copy and supply card metadata or a footer template when needed.\n- Linear chart axes accept `integerTicks: true` for counts. Specify it on the affected axis to keep the scale of other axes and normalized histograms.\n\n### Fixed\n\n- Panels, fieldsets and scroll panels retain projected content in either responsive renderer.\n- The default date prompt uses voseo and select labels use the same placement and typography on desktop and mobile.\n- The official MCP endpoint initializes over Streamable HTTP. The npm server links to the public Storybook from a clean STDIO installation.\n\n### Release\n\n- All seven packages use `2.4.0` with matching internal peers."
+    },
+    {
+      "version": "2.3.0",
+      "markdown": "### Added\n\n- `AfChatMessage` provides adaptive, accessible conversation surfaces with role, status, author and time labels.\n- `AfChatComposer` combines the documented textarea and button with a controlled draft value, busy state and submit event.\n- Storybook examples and MCP catalog entries describe both components for application consumers.\n\n### Release\n\n- All seven publishable packages move to `2.3.0`, with internal peer versions aligned exactly."
+    },
+    {
+      "version": "2.2.0",
+      "markdown": "Minor release that evolves `AfCommandPalette` into a global command system with generic entity collections.\n\n### Added\n\n- Declarative, JSON-compatible command configuration with modes, fuzzy ranking, context expressions, recent commands, providers, nested commands and sequential parameters.\n- Generic entity collections such as players, teams or documents, including direct `@alias` activation, accessible media cards and static or dynamic entity sources.\n- Contextual entity actions that combine JSON definitions with provider results and pass immutable collection/entity snapshots to application executors.\n- Public validation helpers, schema, registration providers, templates and service APIs for application-owned routing, exports and business actions.\n\n### Changed\n\n- `af-command-palette` is now the single global visual host backed by `AfCommandPaletteService`.\n- Storybook documentation and examples now cover the full architecture, playground, entity workflows and desktop/mobile states.\n\n### Fixed\n\n- Active-result focus and accessible listbox state remain synchronized across root commands, collections, entity results, actions and parameter steps.\n\n### Release\n\n- All seven publishable packages move to `2.2.0`, with internal peer versions aligned exactly.\n- Published under the `latest` dist-tag after `pnpm release:production:check` succeeds."
+    },
+    {
+      "version": "2.1.0",
+      "markdown": "Minor release that makes metric and analytics cards fill their container instead of their content.\n\n### Fixed\n\n- `AfMetricCard` and `AfAnalyticsCard` renderers now fill their host, so cards in the same grid row end up the same height regardless of how much text each one carries. `min-height` per `size` and `density` stays the floor.\n\n### Added\n\n- `fill` input on `AfMetricCard` and `AfAnalyticsCard` for containers that do not stretch the host on their own, such as a flex parent with `align-items: flex-start` or a parent with a fixed height.\n\n### Release\n\n- All seven publishable packages move to `2.1.0`, with internal peer versions aligned exactly.\n- Published under the `latest dist-tag` and validated through `pnpm release:production:check`."
+    },
+    {
+      "version": "2.0.0",
+      "markdown": "Major release that moves the advanced chart engine out of initial application assets.\n\n### Added\n\n- `@argfit-ui/adaptive/chart` as the supported application entry point for `AfChart` and `AfChartComponent`.\n- `@argfit-ui/chart-runtime` as a technical, lazy-loaded package shared by both renderers.\n- Accessible runtime error/retry UI and bundle guards built from production tarballs.\n\n### Changed\n\n- ECharts and ZRender load only when a browser chart is first rendered; `echarts-gl` remains a second lazy level for 3D charts.\n- Storybook and MCP snippets understand component-specific entry points.\n- Production publishing uses stable `v2.*.*` tags and the `latest` dist-tag.\n\n### Removed\n\n- `AfChart` and `AfChartComponent` from the root `@argfit-ui/adaptive` barrel. Consumers must import them from `@argfit-ui/adaptive/chart`.\n\n### Release\n\n- All seven publishable packages move to `2.0.0`, with internal peer versions aligned exactly.\n- Validated through `pnpm release:production:check`."
+    },
+    {
+      "version": "1.7.0",
+      "markdown": "Minor release focused on making multidimensional chart data easier to inspect\nand frequent chart actions easier to reach.\n\n### Added\n\n- Public `AfChartTableLayout` and `AfChartTableHeaders` contracts, exposed\n  through `AfChart` as `dataTableLayout` and `dataTableHeaders`.\n- Point-oriented accessible chart tables with one row per observation and\n  explicit label, X, Y and Z dimension headers.\n- `inlineActions` on `AfChartCard` for promoting frequent actions into the\n  header on both desktop and mobile renderers.\n- A canonical Storybook example for a bubble chart with a visible\n  observation table and inline data/image controls.\n\n### Changed\n\n- Accessible chart tables now select their layout automatically from the\n  shape of the data while retaining the existing series-oriented layout for\n  categorical and temporal charts.\n- Actions promoted to the `AfChartCard` header are removed from the overflow\n  menu to avoid duplicate controls.\n- The generated MCP catalog includes the new chart and chart-card inputs.\n\n### Release\n\n- All six publishable packages move to `1.7.0`, with internal peer versions\n  aligned exactly.\n- Validated through `pnpm release:production:check` and published with the\n  `latest` dist-tag."
+    },
+    {
+      "version": "1.6.0",
+      "markdown": "Minor release focused on adaptive data exploration, command discovery and a\nsubstantially broader chart contract.\n\n### Added\n\n- Public `AfChartCard` family across adaptive, desktop and mobile packages,\n  including actions, loading/empty/error states and responsive composition.\n- Public `AfCommandPalette` family with grouped commands, keyboard navigation,\n  filtering, accessible focus management and mobile fullscreen behavior.\n- New vendor-neutral chart contracts and ECharts renderers for advanced 2D,\n  statistical, relationship, geographic and optional WebGL-backed 3D views.\n- Storybook pattern stories for analytics panels and chart windows, plus\n  canonical MDX documentation for the two new component families.\n\n### Changed\n\n- The generated MCP catalog now exposes 70 documented adaptive components and\n  validates consumer snippets for the new command palette API.\n- `echarts-gl` loads lazily from its browser-ready distribution only when a 3D\n  chart requires it, keeping the WebGL payload out of the initial bundle.\n- Production size budgets were remeasured and retained as ratcheted ceilings\n  roughly 5% above the new artifacts.\n\n### Release\n\n- All six publishable packages move to `1.6.0`, with internal peer versions\n  aligned exactly.\n- Validated through `pnpm release:production:check` and published with the\n  `latest` dist-tag."
+    },
+    {
+      "version": "1.5.0",
+      "markdown": "Minor release focused on an extensible icon catalog and the P0 interaction\ncontract of `AfCalendar`.\n\n### Added\n\n- Explicit, tree-shakeable registration of additional Lucide icons and any\n  `@ng-icons/*` pack through the stable `AfIcon` surface.\n- Pointer-based Calendar drag, cross-day movement, start/end resize, all-day\n  and timed conversion, auto-scroll and controlled optimistic resolution.\n- Synchronous product validation with `allowMutation`, explicit\n  `resolveMutation`, undo-token requests and an accessible F2 dialog path.\n- Secondary Calendar entry point at `@argfit-ui/adaptive/calendar`.\n\n### Changed\n\n- Calendar Storybook documentation now contains the P0 traceability matrix,\n  editable controlled example and keyboard/touch guidance.\n- Primary buttons consistently use black foreground and secondary buttons use\n  white foreground for both labels and icons.\n- Storybook no longer depends on remote font downloads, making smoke, visual\n  and accessibility gates deterministic offline.\n- The generated MCP catalog includes the new public Calendar and icon APIs.\n\n### Release\n\n- All six publishable packages move to `1.5.0`, with internal peer versions\n  aligned exactly.\n- Validated through `pnpm release:production:check` and published with the\n  `latest` dist-tag."
+    },
+    {
+      "version": "1.4.0",
+      "markdown": "Minor release that makes Storybook the canonical development surface and adds\nan official MCP server for AI-assisted consumption of ArgFit UI.\n\n### Added\n\n- `AfAuthShell` across desktop, mobile and adaptive packages, with split and\n  centered layouts plus vendor-neutral projection slots.\n- `@argfit-ui/mcp`, a public read-only MCP server with STDIO and Streamable HTTP\n  transports, component search, recommendations, usage generation, validation\n  and design-token discovery.\n- Canonical Storybook stories for all 59 adaptive components, including typed\n  controls, relevant states and metadata shared with the generated MCP catalog.\n- Infinite-scroll loading for searchable `AfSelect` instances.\n\n### Changed\n\n- Storybook is now the single source of truth for public component behavior,\n  examples and component-development guidance.\n- DatePicker layouts, component documentation pages, ImageCropper controls and\n  several shared surfaces were refined for a more compact, consistent UI.\n- The MCP catalog now indexes 57 documented and 2 experimental components with\n  no historical undocumented exceptions.\n\n### Release\n\n- All six publishable packages move to `1.4.0`, with internal peer versions\n  aligned exactly.\n- Validated through `pnpm release:production:check` and published with the\n  `latest` dist-tag."
+    },
+    {
+      "version": "1.3.4",
+      "markdown": "Patch release focused on searchable, paginated selects and calendar correctness.\n\n### Fixed\n\n- Searchable selects keep their filter visible while scrolling and expose a\n  clearer, themed scrollbar for API-backed infinite loading.\n- Infinite-scroll listeners bind to the select panel that owns the trigger,\n  avoiding cross-talk when a page contains multiple openable selects.\n- Date pickers allow selecting the visible days that belong to the previous or\n  next month.\n\n### Developer experience\n\n- Storybook now boots with the ArgFit UI theme and global styles.\n- Select stories cover search, long result sets and loading-more states.\n\n### Release\n\n- All five publishable packages move to `1.3.4`, with internal peer versions\n  aligned exactly.\n- Validated through the production release gate and published with the `latest`\n  dist-tag."
+    },
+    {
+      "version": "1.3.3",
+      "markdown": "Patch release driven by the compact collection navigation used in ArgFit\nFootball.\n\n### Added\n\n- `AfTabs.variant=\"line\"` for compact horizontal tab bars on desktop and mobile.\n- `AfTabs.renderPanel` for tabs that control application-owned content instead\n  of an ArgFit UI projected panel.\n- Productive guidance for line tabs and their accessibility ownership.\n\n### Fixed\n\n- Line tabs no longer inherit the minimum card width that caused short labels to\n  wrap into a vertical stack.\n- Tabs without a rendered panel omit dangling `aria-controls` references.\n- Automatic renderer selection now uses available width only. Touch tablets at\n  768 px or wider keep the tablet/desktop renderer instead of collapsing to the\n  mobile shell because of a coarse pointer.\n\n### Release\n\n- All five publishable packages move to `1.3.3`, with internal peer versions\n  aligned exactly.\n- Validated through the production release gate and published with the `latest`\n  dist-tag."
+    },
+    {
+      "version": "1.3.1",
+      "markdown": "Patch release driven by the responsive ArgFit Football shell and exercise\nlibrary implementation.\n\n### Added\n\n- `AfChip.interactive`, `AfChip.selected` and the `pressed` event for compact,\n  keyboard-operable filter chips with an explicit `aria-pressed` state.\n- Productive examples for interactive filters and the four `AfPageShell` slot\n  regions.\n\n### Fixed\n\n- `AfPageShell` now preserves brand, action, user and footer projection while\n  switching between its desktop and mobile renderers. Previously those nodes\n  could fall through into the main content region.\n- Desktop page-shell templates now cross the sidebar and topbar composition\n  boundary without losing their semantic destination.\n\n### Release\n\n- All five publishable packages move to `1.3.1`, with internal peer versions\n  aligned exactly.\n- Validated through the production release gate and published with the `latest`\n  dist-tag."
+    },
+    {
+      "version": "1.3.0",
+      "markdown": "Minor release driven by the first production integration in ArgFit Football. It\npromotes icon-bearing, full-width actions into the shared adaptive contract so\napplications do not need renderer-specific CSS or hand-authored SVG markup.\n\n### Added\n\n- `AfButton.icon`, typed as `AfIconName`, across adaptive, desktop and mobile.\n- `AfButton.iconPosition` with `start` and `end` placement.\n- `AfButtonIconPosition` as a public core type.\n- `log-in` in the curated `AfIconName` registry for identity-provider actions.\n- Productive documentation and showcase examples for icon buttons, trailing\n  actions and the full-width Hub Identity login pattern.\n\n### Fixed\n\n- Mobile `AfButton.fullWidth` now stretches both the Angular host and the inner\n  Ionic button to the full available width.\n- Button icons are decorative when visible text supplies the accessible name;\n  icon-only actions remain supported through `ariaLabel`.\n\n### Release\n\n- All five publishable packages move to `1.3.0`, with internal peer versions\n  aligned exactly.\n- Validated with `pnpm release:production:check` before tagging.\n- Published through the `latest` dist-tag."
+    },
+    {
+      "version": "1.2.0",
+      "markdown": "Additive minor release. Closes nine of the ten remaining `GAP-UI-nnn` findings from building\nArgFit Football: four new components and five extensions. Nothing was renamed or removed, so\nupgrading from `1.1.0` costs nothing.\n\n### Added\n\n- `AfSlider` (`GAP-UI-006`) across core, desktop, mobile and adaptive. Native range input,\n  `min`/`max`/`step`, labelled `marks`, `ControlValueAccessor`, and a thumb that stays above\n  the 44 px touch target on mobile at every size.\n- `AfFileUpload` (`GAP-UI-005`). `accept`, `multiple`, `maxSizeBytes`, `maxFiles`,\n  application-reported `progress`, desktop drag-and-drop over a real `<input type=\"file\">`.\n  Constraints are announced before choosing and rejected files are returned with a reason.\n- `AfEmptyState` (`GAP-UI-008`) with `tone` (`empty`, `filtered`, `error`, `permission`) and\n  required-by-contract `actions`.\n- `AfSkeleton` (`GAP-UI-014`) with `shape` (`text`, `rect`, `circle`), `lines`, and a pulse\n  that stops under `prefers-reduced-motion`.\n- Core helpers: `afClampToStep`, `afFormatFileSize`, `afMatchesAccept`, `afSplitPlacement`,\n  `isAfDateValue`, `isAfDateRange`, plus `AfDateRange` and the type modules for the new\n  components.\n\n### Changed\n\n- `AfChart` accepts `scatter` and `bubble` (`GAP-UI-009`); bubble radius scales by square\n  root so areas compare correctly.\n- `AfChart` gains `dataTable` (`GAP-UI-010`), publishing the series as an accessible table\n  beside the canvas.\n- `AfSelect` and `AfListbox` gain `searchable`, `searchPlaceholder` and `searchEmptyText`\n  (`GAP-UI-004`). On mobile the searchable select swaps to a trigger plus a sheet, because\n  Ionic cannot filter inside `ion-select`.\n- `AfPopoverPlacement` gains `-start` and `-end` variants for all four sides (`GAP-UI-012`).\n- `AfNavigationItem` gains `disabledReason` (`GAP-UI-013`), surfaced as a tooltip and through\n  `aria-describedby`.\n- All publishable packages move to `1.2.0` with internal peers realigned.\n\n### Notes\n\n- `GAP-UI-003` (range selection in `AfDatePicker`) is **not** in this release. Ionic has no\n  range-capable datetime, and a control that behaves differently per platform defeats the\n  adaptive layer. The period types ship so applications composing two pickers share one\n  validated contract.\n- Release notes: `docs/productive/release-notes-1.2.0.md`."
+    },
+    {
+      "version": "1.1.0",
+      "markdown": "Additive minor release. Closes the four blocking gaps found while building ArgFit Football on\n`1.0.0` (`GAP-UI-001`, `GAP-UI-002`, `GAP-UI-007`, `GAP-UI-011`). No existing input, output,\nselector or type was renamed or removed, so upgrading from `1.0.0` costs nothing.\n\nPublished to the npm `latest` dist-tag through `pnpm release:production:check`.\n\n### Added\n\n- `AfTimePicker` across core, desktop, mobile and adaptive (`GAP-UI-002`). Civil `HH:mm`\n  value on a 24-hour clock, `min`/`max` bounds, `minuteStep` granularity and\n  `ControlValueAccessor` support. Desktop renders PrimeNG in `timeOnly` mode; mobile opens\n  an Ionic wheel inside a sheet.\n- Civil-time helpers in core: `isAfTimeValue`, `afTimeToMinutes`, `afMinutesToTime`, plus\n  `AfTimePickerSize`, `AfTimePickerDensity`, `AfTimePickerValue` and `AfTimePickerMinuteStep`.\n- 19 icons in `AfIconName` (`GAP-UI-001`): `arrow-left`, `arrow-right`, `copy`,\n  `external-link`, `image`, `log-out`, `map-pin`, `more-horizontal`, `more-vertical`,\n  `pause`, `refresh-cw`, `save`, `share-2`, `target`, `undo-2`, `user`, `video`, `wifi`\n  and `wifi-off`. The set now covers 63 names.\n- `AF_ICON_NAMES` runtime array so the icon registry can be verified in tests; the\n  primitive's spec now renders every declared name and fails if one does not resolve.\n- `state`, `emptyText`, `emptyDescription`, `errorText`, `sample`, `period`, `provenance`\n  and `provenanceLabel` on `AfMetricCard` (`GAP-UI-007`), plus `AfMetricCardState`,\n  `AfMetricSample`, `AfMetricProvenance` and `AF_METRIC_PROVENANCE_LABEL` in core. A metric\n  without a sample now renders its empty text instead of a misleading `0`.\n- `action` on `AfToastOptions` and `AfToast`, with an `actionInvoked` output on\n  `AfToastViewport` (`GAP-UI-011`). Activating the action also dismisses the toast.\n\n### Changed\n\n- All publishable packages move to `1.1.0`, with internal `@argfit-ui/*` peer dependencies\n  realigned to the exact `1.1.0` version.\n- `AfMetricCard` gained a separate `errorDescription` so the error state no longer borrows the\n  empty state's copy.\n\n### Notes\n\n- `AfMetricCard.loading` still takes precedence over `state`, so existing consumers passing\n  only the boolean keep their current behaviour.\n- The toast service intentionally stores no handlers: the viewport is a single root-level\n  element, so applications dispatch on `event.action.id`.\n- Release notes: `docs/productive/release-notes-1.1.0.md`."
+    },
+    {
+      "version": "1.0.0",
+      "markdown": "First production release of ArgFit UI.\n\n### Added\n\n- Stable `1.0.0` package metadata across `@argfit-ui/core`, `@argfit-ui/primitives`, `@argfit-ui/desktop`, `@argfit-ui/mobile` and `@argfit-ui/adaptive`.\n- Exact internal `@argfit-ui/*` peer dependency alignment on `1.0.0` for the production package set.\n- npm latest dist-tag metadata and production publish validation through `publish-production.yml`.\n- Production tarball flow under `dist/production-tarballs/` through `pnpm pack:production:dist`.\n- Production release checklist and canonical `1.0.0` release notes under `docs/productive/`.\n\n### Notes\n\n- `pnpm release:production:check` is the required gate before tagging or publishing production releases.\n- Production packages must publish with the `latest` dist-tag and public npm access.\n- Prerelease alpha, beta and Beta+ docs remain available as historical upgrade context."
+    },
+    {
+      "version": "0.2.0-beta.0",
+      "markdown": "First dedicated Beta+ delivery channel for ArgFit UI.\n\n### Added\n\n- Parallel Beta+ tarball flow under `dist/beta-plus-tarballs/` stamped to `0.2.0-beta.0` without disturbing the historical `0.1.0-beta.0` source baseline.\n- Dedicated Beta+ consumer smoke, visual smoke, accessibility audit and public API guard through `pnpm beta-plus:consumer-smoke`, `pnpm visual:beta-plus`, `pnpm audit:accessibility:beta-plus` and `pnpm guard:beta-plus:api`.\n- Dedicated Beta+ release gate through `pnpm release:beta-plus:check` and the optional `publish-beta-plus.yml` workflow.\n- Beta+ release and validation docs through `docs/beta-plus/visual-qa.md`, `docs/beta-plus/release-checklist.md` and `docs/beta-plus/release-notes-beta-plus.md`.\n\n### Notes\n\n- The source workspace remains on the historical `0.1.0-beta.0` baseline so existing beta regression guards keep working.\n- Published Beta+ tarballs are generated as `0.2.0-beta.0` during packaging.\n- `AfTreeSelect` remains outside this release and the current selection validation uses `AfListbox` as the implemented hierarchical-selection fallback."
+    },
+    {
+      "version": "0.1.0-beta.0",
+      "markdown": "First dedicated beta channel for ArgFit UI.\n\n### Added\n\n- Beta package metadata aligned on `0.1.0-beta.0` across `@argfit-ui/core`, `@argfit-ui/primitives`, `@argfit-ui/desktop`, `@argfit-ui/mobile` and `@argfit-ui/adaptive`.\n- Dedicated beta tarball flow under `dist/beta-tarballs/`.\n- Beta release gate through `pnpm release:beta:check`.\n- Dedicated beta smoke, publish workflow and release docs through `tools/beta-smoke.mjs`, `publish-beta.yml`, `docs/beta/release-notes-beta.md` and `docs/beta/release-checklist.md`.\n\n### Notes\n\n- Packages are MIT licensed.\n- Beta publish uses the beta dist-tag and `publish-beta.yml`.\n- Consumers should pin exact `0.1.0-beta.0` versions during prerelease evaluation."
+    },
+    {
+      "version": "0.1.0-alpha.0",
+      "markdown": "Initial alpha candidate for ArgFit UI.\n\n### Added\n\n- Publishable packages for `@argfit-ui/core`, `@argfit-ui/primitives`, `@argfit-ui/desktop`, `@argfit-ui/mobile` and `@argfit-ui/adaptive`.\n- Token-driven theme runtime with dark and light themes.\n- Adaptive component API over desktop PrimeNG and mobile Ionic renderers.\n- Stable-for-alpha components: `AfButton`, `AfCard`, `AfInput`, `AfDialog`, `AfChart`, `AfBadge`, `AfPageShell` and `AfMetricCard`.\n- Experimental alpha APIs for analytics, data table, form controls, password and feedback components.\n- Alpha package metadata, local tarball generation, pack dry-run validation and release gate CI.\n\n### Notes\n\n- Packages are MIT licensed.\n- Intended alpha distribution is the public npm registry with the `alpha` dist-tag, with tarballs still available for manual verification.\n- Breaking changes can occur before beta; consumers should pin exact `0.1.0-alpha.0` versions."
     }
   ],
   "guides": [

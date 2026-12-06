@@ -197,6 +197,7 @@ export class AfChartComponent {
   readonly spans = input<readonly AfChartSpan[]>([]);
   readonly title = input<string | undefined>(undefined);
   readonly description = input<string | undefined>(undefined);
+  /** Altura del lienzo en píxeles. Un valor explícito prevalece sobre el mínimo automático. */
   readonly height = input<number | undefined>(undefined);
   readonly legend = input(true, { transform: booleanAttribute });
   readonly showGrid = input(true, { transform: booleanAttribute });

@@ -30,6 +30,7 @@ describe('ArgFit MCP protocol', () => {
       expect.arrayContaining([
         'search_components',
         'get_component',
+        'get_release_notes',
         'recommend_components',
         'generate_usage',
         'validate_usage',
@@ -83,6 +84,28 @@ describe('ArgFit MCP protocol', () => {
     });
     const usageText = usage.content.find((content) => content.type === 'text');
     expect(usageText?.type === 'text' ? usageText.text : '').toContain('"valid": true');
+
+    const analyticsCard = await client.callTool({
+      name: 'get_component',
+      arguments: { component: 'AfAnalyticsCard' },
+    });
+    expect(JSON.stringify(analyticsCard.structuredContent)).toContain('AF_ANALYTICS_CARD_SLOT_DIRECTIVES');
+
+    const releaseNotes = await client.callTool({
+      name: 'get_release_notes',
+      arguments: { fromVersion: 'v2.3.0', version: 'v2.4.0' },
+    });
+    expect(releaseNotes.structuredContent).toMatchObject({
+      fromVersion: '2.3.0',
+      version: '2.4.0',
+      releases: [{ version: '2.4.0', markdown: expect.stringContaining('integerTicks') }],
+    });
+
+    const missingRelease = await client.callTool({
+      name: 'get_release_notes',
+      arguments: { version: '99.0.0' },
+    });
+    expect(missingRelease.isError).toBe(true);
 
     const component = await client.readResource({ uri: 'argfit://components/select' });
     expect(component.contents[0]?.text).toContain('https://ui.argfit.example/storybook/');

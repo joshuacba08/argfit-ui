@@ -83,7 +83,7 @@ export class AfTimePickerMobileComponent {
   protected readonly labelId = computed(() => `${this.resolvedInputId()}-label`);
   protected readonly ariaLabelledBy = computed(() => (this.label() ? this.labelId() : null));
   protected readonly ariaLabel = computed(() =>
-    this.label() ? null : (this.placeholder() ?? 'Selecciona una hora'),
+    this.label() ? null : (this.placeholder() ?? 'Seleccioná una hora'),
   );
   protected readonly hintId = computed(() => `${this.resolvedInputId()}-hint`);
   protected readonly errorId = computed(() => `${this.resolvedInputId()}-error`);
@@ -96,7 +96,7 @@ export class AfTimePickerMobileComponent {
 
   protected readonly displayValue = computed(() => {
     const value = this.value();
-    return isAfTimeValue(value) ? value : (this.placeholder() ?? 'Selecciona una hora');
+    return isAfTimeValue(value) ? value : (this.placeholder() ?? 'Seleccioná una hora');
   });
 
   /**

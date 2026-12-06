@@ -146,3 +146,10 @@
     animation: none;
   }
 }
+
+.af-popover-mobile__panel[data-variant='actions'] .af-popover-mobile__body > * {
+  display: grid;
+  gap: var(--af-space-1);
+  justify-items: start;
+  min-width: 0;
+}

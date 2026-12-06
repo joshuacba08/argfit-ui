@@ -78,7 +78,7 @@ async function verify(transport, version, storybookOrigin, openStorybook) {
   try {
     await client.connect(transport, requestOptions);
     const { tools } = await client.listTools(undefined, requestOptions);
-    assert.equal(tools.length, 6);
+    assert.equal(tools.length, 7);
     assert.ok(tools.some(({ name }) => name === 'get_component'));
     assert.ok(tools.some(({ name }) => name === 'validate_usage'));
 
@@ -112,6 +112,10 @@ async function verify(transport, version, storybookOrigin, openStorybook) {
     }, undefined, requestOptions);
     assert.ok(!validation.isError, JSON.stringify(validation.content));
     assert.equal(validation.structuredContent?.valid, true, JSON.stringify(validation.structuredContent));
+
+    const release = await client.callTool({ name: 'get_release_notes' }, undefined, requestOptions);
+    assert.ok(!release.isError, JSON.stringify(release.content));
+    assert.ok(release.structuredContent?.releases?.[0]?.markdown);
 
     const transportName = transport instanceof StdioClientTransport ? 'STDIO' : 'Streamable HTTP';
     console.log(`ArgFit UI MCP ${transportName} passed (${catalog.version}): ${tools.length} tools, get_component, validate_usage, ${docsUrl.href}.`);

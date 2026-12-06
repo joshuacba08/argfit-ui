@@ -14,8 +14,8 @@ const client = new Client({ name: 'argfit-ui-mcp-smoke', version: '1.0.0' });
 try {
   await client.connect(transport);
   const tools = await client.listTools();
-  if (tools.tools.length !== 6) {
-    throw new Error(`Expected 6 tools, received ${tools.tools.length}.`);
+  if (tools.tools.length !== 7) {
+    throw new Error(`Expected 7 tools, received ${tools.tools.length}.`);
   }
   const response = await client.callTool({
     name: 'search_components',

@@ -1,6 +1,6 @@
 {
   "name": "argfit-ui",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "scripts": {
     "ng": "ng",
     "start": "pnpm build:libs && ng serve",
@@ -15,7 +15,7 @@
     "build:primitives": "ng build argfit-ui-primitives",
     "build:desktop": "ng build argfit-ui-desktop",
     "build:mobile": "ng build argfit-ui-mobile",
-    "build:adaptive": "ng build argfit-ui-adaptive",
+    "build:adaptive": "ng build argfit-ui-adaptive && node -e \"require('node:fs').copyFileSync('CHANGELOG.md', 'dist/argfit-ui-adaptive/CHANGELOG.md')\"",
     "build:libs": "pnpm build:core && pnpm build:chart-runtime && pnpm build:primitives && pnpm build:desktop && pnpm build:mobile && pnpm build:adaptive",
     "build:all": "pnpm build:packages && ng build showcase && ng build argfit-ui-docs",
     "build:packages": "pnpm build:libs && pnpm mcp:build",

@@ -32,7 +32,8 @@ const budgets = {
     'argfit-ui-adaptive': 238_000,
     'argfit-ui-desktop': 357_000,
     'argfit-ui-mobile': 313_000,
-    'argfit-ui-mcp': 70_000,
+    // 2.5.0 ships the changelog and searchable release history (86,125 B measured).
+    'argfit-ui-mcp': 90_500,
   },
 };
 
