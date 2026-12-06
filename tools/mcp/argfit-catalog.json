@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.6.0",
-    "gitSha": "f8cef6a2961e",
-    "generatedAt": "2026-12-06T07:32:01-03:00",
-    "sourceDigest": "d1a379cec405287b5dbfacbd040d6197e69c414f97e4f29ffdc04f3c05fe77e8",
+    "gitSha": "368e63bd6db7",
+    "generatedAt": "2026-12-06T08:31:04-03:00",
+    "sourceDigest": "116e2d1f7b328d826cee3bf12f9b63915929d794ec949a0c3b4372b87f0a56d1",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -882,11 +882,27 @@
             "deprecated": false
           },
           {
+            "name": "createDurationMinutes",
+            "type": "number",
+            "required": false,
+            "defaultValue": "60",
+            "description": "<p>Duración de la franja que crea un click sobre un hueco, en escritorio.</p>\n<p>Con <code>selectable</code>, un click limpio sobre la grilla propone esta franja sin\nobligar a arrastrar.</p>\n",
+            "deprecated": false
+          },
+          {
             "name": "density",
             "type": "AfCalendarDensity",
             "required": false,
             "defaultValue": "'comfortable'",
             "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "edgeNavigation",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "true",
+            "description": "<p>Avanza de rango al sostener un arrastre contra el borde lateral, en\nescritorio. Emite <code>anchorDateChange</code> como cualquier otra navegación.</p>\n",
             "deprecated": false
           },
           {
@@ -999,6 +1015,14 @@
             "required": false,
             "defaultValue": "'07:00'",
             "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "monthCellHeightPx",
+            "type": "unknown",
+            "required": false,
+            "defaultValue": "AF_CALENDAR_MONTH_CELL_PX",
+            "description": "<p>Alto de la celda de mes, en píxeles.</p>\n<p>Define el <code>min-height</code> y, junto con <code>density</code>, cuántas actividades entran\nantes del «+N más». Solo aplica en escritorio: móvil no tiene vista de mes.</p>\n",
             "deprecated": false
           },
           {
@@ -1302,6 +1326,41 @@
           "url": "/storybook/?path=/story/data-calendar--empty"
         },
         {
+          "id": "data-calendar--quick-create",
+          "name": "QuickCreate",
+          "url": "/storybook/?path=/story/data-calendar--quick-create"
+        },
+        {
+          "id": "data-calendar--crosses-midnight",
+          "name": "CrossesMidnight",
+          "url": "/storybook/?path=/story/data-calendar--crosses-midnight"
+        },
+        {
+          "id": "data-calendar--short-month",
+          "name": "ShortMonth",
+          "url": "/storybook/?path=/story/data-calendar--short-month"
+        },
+        {
+          "id": "data-calendar--multi-day-all-day",
+          "name": "MultiDayAllDay",
+          "url": "/storybook/?path=/story/data-calendar--multi-day-all-day"
+        },
+        {
+          "id": "data-calendar--multi-day-hidden-weekend",
+          "name": "MultiDayHiddenWeekend",
+          "url": "/storybook/?path=/story/data-calendar--multi-day-hidden-weekend"
+        },
+        {
+          "id": "data-calendar--month-capacity",
+          "name": "MonthCapacity",
+          "url": "/storybook/?path=/story/data-calendar--month-capacity"
+        },
+        {
+          "id": "data-calendar--empty-grid",
+          "name": "EmptyGrid",
+          "url": "/storybook/?path=/story/data-calendar--empty-grid"
+        },
+        {
           "id": "data-calendar--error-state",
           "name": "ErrorState",
           "url": "/storybook/?path=/story/data-calendar--error-state"
@@ -1366,7 +1425,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendar } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\">\n      <af-calendar\n        [events]=\"events\"\n        [view]=\"view\"\n        [views]=\"views\"\n        [anchorDate]=\"anchorDate\"\n        [timeZone]=\"timeZone\"\n        [density]=\"density\"\n        [firstDay]=\"firstDay\"\n        [hiddenDays]=\"hiddenDays\"\n        [minTime]=\"minTime\"\n        [allDayMaxRows]=\"allDayMaxRows\"\n        [maxTime]=\"maxTime\"\n        [nowIndicator]=\"nowIndicator\"\n        [showToolbar]=\"showToolbar\"\n        [editable]=\"editable\"\n        [timedAllDayConversion]=\"timedAllDayConversion\"\n        [selectable]=\"selectable\"\n        [createButton]=\"createButton\"\n        [overlays]=\"overlays\"\n        [height]=\"height\"\n        [loading]=\"loading\"\n        [partial]=\"partial\"\n        [offline]=\"offline\"\n        [empty]=\"empty\"\n        [error]=\"error\"\n        [ariaLabel]=\"ariaLabel\"\n        (visibleRangeChange)=\"visibleRangeChange($event)\"\n        (viewChange)=\"viewChange($event)\"\n        (anchorDateChange)=\"anchorDateChange($event)\"\n        (eventActivate)=\"eventActivate($event)\"\n        (eventMoveRequest)=\"eventMoveRequest($event)\"\n        (eventResizeRequest)=\"eventResizeRequest($event)\"\n        (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n        (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n        (interactionCancel)=\"interactionCancel($event)\"\n        (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n        (eventSave)=\"eventSave($event)\"\n        (eventDelete)=\"eventDelete($event)\"\n        (retry)=\"retry()\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\">\n      <af-calendar\n        [events]=\"events\"\n        [view]=\"view\"\n        [views]=\"views\"\n        [anchorDate]=\"anchorDate\"\n        [timeZone]=\"timeZone\"\n        [density]=\"density\"\n        [firstDay]=\"firstDay\"\n        [hiddenDays]=\"hiddenDays\"\n        [minTime]=\"minTime\"\n        [allDayMaxRows]=\"allDayMaxRows\"\n        [maxTime]=\"maxTime\"\n        [nowIndicator]=\"nowIndicator\"\n        [showToolbar]=\"showToolbar\"\n        [editable]=\"editable\"\n        [timedAllDayConversion]=\"timedAllDayConversion\"\n        [selectable]=\"selectable\"\n        [createDurationMinutes]=\"createDurationMinutes\"\n        [monthCellHeightPx]=\"monthCellHeightPx\"\n        [edgeNavigation]=\"edgeNavigation\"\n        [createButton]=\"createButton\"\n        [overlays]=\"overlays\"\n        [height]=\"height\"\n        [loading]=\"loading\"\n        [partial]=\"partial\"\n        [offline]=\"offline\"\n        [empty]=\"empty\"\n        [error]=\"error\"\n        [ariaLabel]=\"ariaLabel\"\n        (visibleRangeChange)=\"visibleRangeChange($event)\"\n        (viewChange)=\"viewChange($event)\"\n        (anchorDateChange)=\"anchorDateChange($event)\"\n        (eventActivate)=\"eventActivate($event)\"\n        (eventMoveRequest)=\"eventMoveRequest($event)\"\n        (eventResizeRequest)=\"eventResizeRequest($event)\"\n        (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n        (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n        (interactionCancel)=\"interactionCancel($event)\"\n        (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n        (eventSave)=\"eventSave($event)\"\n        (eventDelete)=\"eventDelete($event)\"\n        (retry)=\"retry()\"\n      />\n    </div>"
       }
     },
     {
@@ -6938,6 +6997,14 @@
             "deprecated": false
           },
           {
+            "name": "animateMoves",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "true",
+            "description": "<p>Anima el cambio de lugar de las tarjetas, reordenando y entre columnas.</p>\n<p>El tablero no guarda estado: responde a <code>cardMove</code> con una lista nueva, y\nsin animación la tarjeta aparece dibujada en otro lado sin que se pueda\nseguir con la vista. Respeta <code>prefers-reduced-motion</code>.</p>\n",
+            "deprecated": false
+          },
+          {
             "name": "ariaLabel",
             "type": "string",
             "required": false,
@@ -7084,21 +7151,36 @@
           "url": "/storybook/?path=/story/data-kanban--default"
         },
         {
+          "id": "data-kanban--filtered",
+          "name": "Filtered",
+          "url": "/storybook/?path=/story/data-kanban--filtered"
+        },
+        {
+          "id": "data-kanban--reorder-disabled",
+          "name": "ReorderDisabled",
+          "url": "/storybook/?path=/story/data-kanban--reorder-disabled"
+        },
+        {
+          "id": "data-kanban--cross-column-disabled",
+          "name": "CrossColumnDisabled",
+          "url": "/storybook/?path=/story/data-kanban--cross-column-disabled"
+        },
+        {
+          "id": "data-kanban--without-animation",
+          "name": "WithoutAnimation",
+          "url": "/storybook/?path=/story/data-kanban--without-animation"
+        },
+        {
           "id": "data-kanban--readonly",
           "name": "Readonly",
           "url": "/storybook/?path=/story/data-kanban--readonly"
-        },
-        {
-          "id": "data-kanban--textos-personalizados",
-          "name": "TextosPersonalizados",
-          "url": "/storybook/?path=/story/data-kanban--textos-personalizados"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/data-kanban--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfKanban } from '@argfit-ui/adaptive';",
-        "template": "<af-kanban [title]=\"title\" [columns]=\"columns\" [cards]=\"cards\" [density]=\"density\" [labels]=\"labels\" [emptyState]=\"emptyState ?? defaultEmptyState\" [allowReorder]=\"allowReorder\" [allowCrossColumnMove]=\"allowCrossColumnMove\" [readonly]=\"readonly\" (cardClick)=\"cardClick($event)\" (cardMove)=\"cardMove($event)\" (addCard)=\"addCard($event)\" />"
+        "template": "<af-kanban-story-host\n      [title]=\"title\"\n      [columns]=\"columns\"\n      [cards]=\"cards\"\n      [filters]=\"filters\"\n      [initialFilter]=\"activeFilter\"\n      [density]=\"density\"\n      [labels]=\"labels\"\n      [emptyState]=\"emptyState ?? defaultEmptyState\"\n      [animateMoves]=\"animateMoves\"\n      [allowReorder]=\"allowReorder\"\n      [allowCrossColumnMove]=\"allowCrossColumnMove\"\n      [readonly]=\"readonly\"\n      [disabled]=\"disabled\"\n      [cardClick]=\"cardClick\"\n      [cardMove]=\"cardMove\"\n      [addCard]=\"addCard\"\n      [filterChange]=\"filterChange\"\n    />"
       }
     },
     {

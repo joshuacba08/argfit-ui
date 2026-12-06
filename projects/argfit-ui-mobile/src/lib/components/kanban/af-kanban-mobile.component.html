@@ -33,7 +33,7 @@
     </div>
   }
 
-  <div class="af-kanban-mobile__columns">
+  <div class="af-kanban-mobile__columns" afFlip [afFlipDisabled]="!animateMoves()">
     @for (column of columns(); track trackColumn($index, column)) {
       @let visibleCards = visibleCardsForColumn(column.id);
       <section class="af-kanban-mobile__column">
@@ -72,14 +72,18 @@
 
         <div class="af-kanban-mobile__card-list">
           @for (card of visibleCards; track trackCard($index, card); let index = $index) {
-            <article class="af-kanban-mobile__card" [attr.data-priority]="card.priority ?? 'medium'">
+            <article
+              class="af-kanban-mobile__card"
+              [attr.data-af-flip]="trackCard(index, card)"
+              [attr.data-priority]="card.priority ?? 'medium'"
+            >
               <div
                 class="af-kanban-mobile__card-body"
                 role="button"
                 tabindex="0"
-                (click)="onCardClickSelect(card, column.id, index)"
-                (keydown.enter)="onCardClickSelect(card, column.id, index)"
-                (keydown.space)="$event.preventDefault(); onCardClickSelect(card, column.id, index)"
+                (click)="onCardClickSelect(card, column.id, boardIndex(card, column.id), index)"
+                (keydown.enter)="onCardClickSelect(card, column.id, boardIndex(card, column.id), index)"
+                (keydown.space)="$event.preventDefault(); onCardClickSelect(card, column.id, boardIndex(card, column.id), index)"
               >
                 @if (cardTemplate()) {
                   <ng-container [ngTemplateOutlet]="cardTemplate()" [ngTemplateOutletContext]="cardContext(card, column, index)" />
@@ -129,10 +133,16 @@
                 }
 
                 <div class="af-kanban-mobile__move-actions">
-                  <button type="button" [disabled]="!canMove(card, 'up')" (click)="requestMove($event, card, 'up')">Arriba</button>
-                  <button type="button" [disabled]="!canMove(card, 'down')" (click)="requestMove($event, card, 'down')">Abajo</button>
-                  <button type="button" [disabled]="!canMove(card, 'previous-column')" (click)="requestMove($event, card, 'previous-column')">Anterior</button>
-                  <button type="button" [disabled]="!canMove(card, 'next-column')" (click)="requestMove($event, card, 'next-column')">Siguiente</button>
+                  @for (direction of MOVE_DIRECTIONS; track direction) {
+                    <button
+                      type="button"
+                      [attr.aria-label]="moveLabel(card, direction)"
+                      [disabled]="!canMove(card, direction)"
+                      (click)="requestMove($event, card, direction)"
+                    >
+                      {{ moveShortLabel(direction) }}
+                    </button>
+                  }
                 </div>
               </footer>
             </article>

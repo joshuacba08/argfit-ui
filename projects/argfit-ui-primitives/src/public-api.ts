@@ -8,6 +8,7 @@ export * from './lib/dismiss/af-escape-key.directive';
 export * from './lib/focus/af-focus-initial.directive';
 export * from './lib/focus/af-focus-trap.directive';
 export * from './lib/icon/af-icon.component';
+export * from './lib/motion/af-flip.directive';
 export { provideAfLucideIcons, provideAfNgIcons } from './lib/icon/af-icon.providers';
 export type {
   AfIconRegistration,

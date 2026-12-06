@@ -88,7 +88,16 @@ export interface AfKanbanMoveEvent<TCard extends AfKanbanCard = AfKanbanCard> {
 export interface AfKanbanCardClickEvent<TCard extends AfKanbanCard = AfKanbanCard> {
   readonly card: TCard;
   readonly columnId: string;
+  /**
+   * Posición dentro de la columna completa, igual que en `AfKanbanMoveEvent`.
+   *
+   * Con un filtro activo era la posición en lo que quedaba a la vista, así que
+   * no servía para ubicar la tarjeta en el tablero y no coincidía con los
+   * índices de los eventos de movimiento.
+   */
   readonly index: number;
+  /** Posición entre las tarjetas que se están viendo. Opcional. */
+  readonly visibleIndex?: number;
 }
 
 export interface AfKanbanAddCardEvent<TColumn extends AfKanbanColumn = AfKanbanColumn> {
