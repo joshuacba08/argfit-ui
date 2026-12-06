@@ -708,3 +708,45 @@
   line-height: var(--af-leading-tight);
   white-space: normal;
 }
+
+// ── Barras de todo el día ─────────────────────────────────────────────
+// Una ocurrencia de varios días es una barra que atraviesa columnas. Los
+// carriles se declaran como filas de la grilla para que `grid-row` caiga en un
+// carril real y los separadores de columna lleguen hasta abajo.
+.af-calendar-mobile__allday {
+  align-items: start;
+  grid-auto-rows: minmax(36px, auto);
+  grid-template-rows: repeat(var(--af-calendar-lanes, 1), minmax(36px, auto));
+}
+
+.af-calendar-mobile__allday .af-calendar-mobile__axis-label,
+.af-calendar-mobile__allday-lane {
+  grid-row: 1 / -1;
+}
+
+.af-calendar-mobile__allday-bar {
+  margin: var(--af-space-1);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+// Un borde redondeado contra el límite del rango leería como el final de la
+// ocurrencia, que es lo contrario de lo que pasa.
+.af-calendar-mobile__allday-bar--before {
+  border-bottom-left-radius: 0;
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  margin-left: 0;
+}
+
+.af-calendar-mobile__allday-bar--after {
+  border-bottom-right-radius: 0;
+  border-right-width: 0;
+  border-top-right-radius: 0;
+  margin-right: 0;
+}
+
+.af-calendar-mobile__allday-bar--dragging {
+  opacity: 0.65;
+}

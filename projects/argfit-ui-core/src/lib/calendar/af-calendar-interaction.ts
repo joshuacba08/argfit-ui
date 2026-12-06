@@ -137,11 +137,18 @@ export function afCalendarConvertInteraction(
 ): AfCalendarInteractionState {
   if (conversion.kind === 'all-day') {
     const durationDays = Math.max(1, conversion.durationDays ?? (state.durationDays || 1));
+    const endDate = afCalendarAddDays(conversion.date, durationDays);
     return {
       ...state,
       kind: 'all-day',
       date: conversion.date,
-      endDate: afCalendarAddDays(conversion.date, durationDays),
+      endDate,
+      // La conversion reancla el tramo civil completo. El ancla de dias se mide
+      // siempre contra `anchorDate`/`anchorEndDate`: dejarlos apuntando al dia
+      // previo a la conversion daba duraciones de un dia mas de las debidas, y
+      // viniendo de un evento temporizado `anchorEndDate` no existia.
+      anchorDate: conversion.date,
+      anchorEndDate: endDate,
       durationDays,
       startMinutes: 0,
       endMinutes: 24 * 60,
@@ -186,14 +193,16 @@ export function afCalendarApplyDelta(
 
   if (state.kind === 'all-day') {
     const days = delta.days ?? 0;
+    const anchorEndDate =
+      state.anchorEndDate ?? state.endDate ?? afCalendarAddDays(state.anchorDate, 1);
     if (state.mode === 'resize-start') {
       const candidate = afCalendarAddDays(state.anchorDate, days);
-      const latest = afCalendarAddDays(state.anchorEndDate!, -1);
+      const latest = afCalendarAddDays(anchorEndDate, -1);
       const date = candidate < latest ? candidate : latest;
-      return { ...state, date, durationDays: dayDistance(date, state.anchorEndDate!) };
+      return { ...state, date, durationDays: dayDistance(date, anchorEndDate) };
     }
     if (state.mode === 'resize-end') {
-      const candidate = afCalendarAddDays(state.anchorEndDate!, days);
+      const candidate = afCalendarAddDays(anchorEndDate, days);
       const earliest = afCalendarAddDays(state.anchorDate, 1);
       const endDate = candidate > earliest ? candidate : earliest;
       return { ...state, endDate, durationDays: dayDistance(state.anchorDate, endDate) };
@@ -236,16 +245,18 @@ export function afCalendarApplyDelta(
 
   if (state.mode === 'create') {
     const edge = state.anchorStartMinutes + minutes;
-    let startMinutes = Math.min(state.anchorStartMinutes, edge);
-    let endMinutes = Math.max(state.anchorStartMinutes, edge);
-    if (endMinutes - startMinutes < minDuration) {
-      endMinutes = startMinutes + minDuration;
-    }
+    // El borde se recorta antes de derivar la duracion: recortar despues deja
+    // un rango que vuelve a exceder el maximo al pegarse contra la grilla.
+    let startMinutes = afCalendarClamp(
+      Math.min(state.anchorStartMinutes, edge),
+      min,
+      max - minDuration,
+    );
+    let endMinutes = Math.max(startMinutes + minDuration, Math.max(state.anchorStartMinutes, edge));
+    endMinutes = afCalendarClamp(endMinutes, startMinutes + minDuration, max);
     if (endMinutes - startMinutes > maxDuration) {
       endMinutes = startMinutes + maxDuration;
     }
-    startMinutes = afCalendarClamp(startMinutes, min, max - minDuration);
-    endMinutes = afCalendarClamp(endMinutes, startMinutes + minDuration, max);
     return {
       ...state,
       date: delta.date ?? state.date,
@@ -275,6 +286,13 @@ export interface AfCalendarKeyboardDelta {
   readonly minutes: number;
   /** Columnas a desplazar; el renderer resuelve a qué día o recurso equivalen. */
   readonly columns: number;
+  /**
+   * Lleva la ocurrencia contra un borde de la grilla.
+   *
+   * Los minutos exactos dependen de los límites y de la duración, así que los
+   * resuelve `afCalendarKeyboardMinutes`, no la tabla de teclas.
+   */
+  readonly edge?: 'start' | 'end';
 }
 
 /**
@@ -297,9 +315,45 @@ export function afCalendarKeyboardDelta(
       return { minutes: 0, columns: -1 };
     case 'ArrowRight':
       return { minutes: 0, columns: 1 };
+    // Un paso grueso sin acorde: `Shift` + flecha hace lo mismo, pero exige dos
+    // teclas a la vez y eso deja afuera a quien escribe con un solo dedo o con
+    // un puntero de boca.
+    case 'PageUp':
+      return { minutes: -60, columns: 0 };
+    case 'PageDown':
+      return { minutes: 60, columns: 0 };
+    case 'Home':
+      return { minutes: 0, columns: 0, edge: 'start' };
+    case 'End':
+      return { minutes: 0, columns: 0, edge: 'end' };
     default:
       return null;
   }
+}
+
+/**
+ * Minutos relativos al ancla que corresponden a una tecla.
+ *
+ * El teclado desplaza desde donde quedó la ocurrencia, no desde el ancla, y
+ * cada delta se aplica igual sobre el ancla: la conversión vive acá para que
+ * los dos renderers no la repitan con criterios distintos.
+ */
+export function afCalendarKeyboardMinutes(
+  delta: AfCalendarKeyboardDelta,
+  state: AfCalendarInteractionState,
+  bounds: AfCalendarLayoutBounds,
+): number {
+  if (delta.edge === 'start') return bounds.minMinutes - state.anchorStartMinutes;
+  if (delta.edge === 'end') {
+    // `End` lleva el final contra el borde: en resize mueve ese borde, y al
+    // mover conserva la duración y apoya el bloque entero contra el fondo.
+    const target =
+      state.mode === 'resize-end'
+        ? bounds.maxMinutes - state.anchorEndMinutes
+        : bounds.maxMinutes - state.durationMinutes - state.anchorStartMinutes;
+    return target;
+  }
+  return state.startMinutes - state.anchorStartMinutes + delta.minutes;
 }
 
 /** Estado propuesto en la forma que consume el constructor de intenciones. */

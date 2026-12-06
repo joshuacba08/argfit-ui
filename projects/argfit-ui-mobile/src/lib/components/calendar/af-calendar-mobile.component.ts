@@ -23,6 +23,7 @@ import {
   AF_CALENDAR_REQUEST_ID,
   afCalendarActivateInteraction,
   afCalendarAddDays,
+  afCalendarAllDayLanes,
   afCalendarApplyDelta,
   afCalendarBeginInteraction,
   afCalendarConvertInteraction,
@@ -32,19 +33,23 @@ import {
   afCalendarInteractionAnnouncement,
   afCalendarKeyboardDelta,
   afCalendarBoundaryGroups,
+  afCalendarKeyboardMinutes,
   afCalendarLayoutDay,
   afCalendarLongDate,
   afCalendarMinutesToPixels,
   afCalendarMutationRequest,
+  afCalendarNormalizeBounds,
   afCalendarNowMinutes,
   afCalendarPixelsToMinutes,
   afCalendarProposedInterval,
+  afCalendarResolveEndMinutes,
   afCalendarSlotHeight,
   afCalendarStartOfWeek,
   afCalendarToday,
   afCalendarToHhMm,
   afCalendarToMinutes,
   afCalendarValidateMutation,
+  type AfCalendarAllDaySegment,
   type AfCalendarAllowMutation,
   type AfCalendarDensity,
   type AfCalendarEvent,
@@ -121,6 +126,24 @@ const LONG_PRESS_MS = 400;
 
 type AfCalendarMobileState = 'ready' | 'loading' | 'empty' | 'error';
 
+interface AfCalendarSlotLike {
+  readonly date: string;
+  readonly kind?: 'timed' | 'all-day';
+  readonly start?: string;
+  readonly end?: string;
+  readonly endDate?: string;
+}
+
+/** `true` cuando dos descripciones apuntan al mismo lugar del calendario. */
+function sameSlot(a: AfCalendarSlotLike, b: AfCalendarSlotLike): boolean {
+  const kindA = a.kind ?? 'timed';
+  const kindB = b.kind ?? 'timed';
+  if (a.date !== b.date || kindA !== kindB) return false;
+  return kindA === 'all-day'
+    ? (a.endDate ?? '') === (b.endDate ?? '')
+    : a.start === b.start && a.end === b.end;
+}
+
 export interface AfCalendarMobileStripDay {
   readonly date: string;
   readonly weekdayLabel: string;
@@ -146,6 +169,20 @@ export interface AfCalendarMobileBlock {
   readonly movable: boolean;
   readonly dragging: boolean;
   readonly keyboardActive: boolean;
+}
+
+/** Barra de todo el día que atraviesa columnas, no un chip por día. */
+export interface AfCalendarMobileAllDayBar {
+  readonly event: AfCalendarEvent;
+  /** Columna de CSS grid; la 1 es el eje horario. */
+  readonly gridColumn: number;
+  readonly gridSpan: number;
+  readonly lane: number;
+  readonly continuesBefore: boolean;
+  readonly continuesAfter: boolean;
+  readonly ariaLabel: string;
+  readonly icon: AfIconName;
+  readonly dragging: boolean;
 }
 
 export interface AfCalendarMobileColumn {
@@ -277,6 +314,16 @@ export class AfCalendarMobileComponent {
   private optimisticTimer: ReturnType<typeof setTimeout> | null = null;
   private suppressNextClick = false;
 
+  /**
+   * Un gesto nuevo cancela el guardia del anterior.
+   *
+   * Sin esto, un arrastre soltado fuera del bloque deja el guardia armado y se
+   * come el siguiente toque legitimo sobre cualquier evento.
+   */
+  private armGesture(): void {
+    this.suppressNextClick = false;
+  }
+
   constructor() {
     if (this.isBrowser) {
       const handle = setInterval(() => this.now.set(afCalendarNowMinutes()), 30_000);
@@ -288,15 +335,18 @@ export class AfCalendarMobileComponent {
       if (!optimistic || events === optimistic.sourceEvents) return;
       const current = events.find((event) => event.id === optimistic.event.id);
       const proposed = afCalendarProposedInterval(optimistic.state);
-      const accepted =
-        current?.date === proposed.date &&
-        current.kind === proposed.kind &&
-        (current.kind === 'all-day'
-          ? (current.endDate ?? '') === (proposed.endDate ?? '')
-          : current.start === proposed.start && current.end === proposed.end);
-      if (accepted) this.clearOptimistic();
-      else if (current?.state === 'conflict') this.rejectOptimistic('conflict');
-      else this.rejectOptimistic('rejected');
+      if (current && sameSlot(current, proposed)) {
+        this.clearOptimistic();
+        return;
+      }
+      if (current?.state === 'conflict') {
+        this.rejectOptimistic('conflict');
+        return;
+      }
+      // Mientras la ocurrencia siga donde estaba, la aplicacion todavia no
+      // respondio: una nueva referencia del array no es un rechazo.
+      if (current && sameSlot(current, optimistic.event)) return;
+      this.rejectOptimistic('rejected');
     });
     this.destroyRef.onDestroy(() => this.clearOptimistic());
     let context = `${this.view()}|${this.anchorDate()}`;
@@ -331,10 +381,18 @@ export class AfCalendarMobileComponent {
 
   protected readonly slotHeightPx = afCalendarSlotHeight(this.resolvedDensity);
 
+  /**
+   * La agenda colapsa en vacio; la grilla de horas, nunca.
+   *
+   * Un dia sin actividades sigue necesitando ejes, indicador de ahora y una
+   * franja donde crear: es justo el momento en que hacen falta.
+   */
   protected readonly state = computed<AfCalendarMobileState>(() => {
     if (this.error()) return 'error';
     if (this.loading()) return 'loading';
-    return this.empty() || this.events().length === 0 ? 'empty' : 'ready';
+    if (this.empty()) return 'empty';
+    if (this.events().length > 0) return 'ready';
+    return this.resolvedView() === 'agenda' ? 'empty' : 'ready';
   });
 
   protected readonly monthTitle = computed(() => {
@@ -371,10 +429,9 @@ export class AfCalendarMobileComponent {
     });
   });
 
-  protected readonly bounds = computed(() => ({
-    minMinutes: afCalendarToMinutes(this.minTime()),
-    maxMinutes: afCalendarToMinutes(this.maxTime()),
-  }));
+  protected readonly bounds = computed(() =>
+    afCalendarNormalizeBounds(this.minTime(), this.maxTime()),
+  );
 
   protected readonly hours = computed(() => {
     const { minMinutes, maxMinutes } = this.bounds();
@@ -480,11 +537,46 @@ export class AfCalendarMobileComponent {
     this.columns().some((column) => Boolean(column.boundaryGroups?.length)),
   );
 
+  /** Carriles de todo el día: una barra por ocurrencia, no una por columna. */
+  private readonly allDayLanes = computed(() =>
+    afCalendarAllDayLanes(
+      this.previewedEvents(),
+      this.columns().map((column) => column.date),
+    ),
+  );
+
+  protected readonly allDayBars = computed<readonly AfCalendarMobileAllDayBar[]>(() => {
+    const state = this.interaction();
+    return this.allDayLanes().segments.map((segment) => ({
+      event: segment.event,
+      // La columna 1 es el eje: los días arrancan en la 2.
+      gridColumn: segment.startIndex + 2,
+      gridSpan: segment.span,
+      lane: segment.lane,
+      continuesBefore: segment.continuesBefore,
+      continuesAfter: segment.continuesAfter,
+      ariaLabel: this.allDayAriaLabel(segment),
+      icon: this.eventIcon(segment.event),
+      dragging: state?.eventId === segment.event.id && state.active,
+    }));
+  });
+
+  protected readonly allDayLaneCount = computed(() => Math.max(1, this.allDayLanes().laneCount));
+
   protected readonly nowLabel = computed(() => afCalendarToHhMm(this.now()));
 
   protected readonly agendaItems = computed<readonly AfCalendarMobileAgendaItem[]>(() =>
-    [...afCalendarEventsOn(this.events(), this.anchorDate())]
-      .sort((a, b) => afCalendarToMinutes(a.start) - afCalendarToMinutes(b.start))
+    // Todo el dia primero: su `start` es ignorado por contrato y ordenarlo como
+    // hora lo intercala en cualquier punto de la lista.
+    [...afCalendarEventsOn(this.previewedEvents(), this.anchorDate())]
+      .sort((a, b) => {
+        if (a.kind !== b.kind) return a.kind === 'all-day' ? -1 : 1;
+        if (a.kind === 'all-day') return a.title.localeCompare(b.title);
+        return (
+          afCalendarToMinutes(a.start) - afCalendarToMinutes(b.start) ||
+          afCalendarToMinutes(a.end) - afCalendarToMinutes(b.end)
+        );
+      })
       .map((event) => ({
         event,
         timeLabel: event.kind === 'all-day' ? this.labels().allDay : event.start,
@@ -514,7 +606,7 @@ export class AfCalendarMobileComponent {
   protected eventDurationLabel(event: AfCalendarEvent): string {
     if (event.kind === 'all-day') return this.labels().allDay;
     return afCalendarDurationLabel(
-      afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start),
+      afCalendarResolveEndMinutes(event.start, event.end) - afCalendarToMinutes(event.start),
     );
   }
 
@@ -522,6 +614,30 @@ export class AfCalendarMobileComponent {
     const labels = this.labels();
     const time = event.kind === 'all-day' ? labels.allDay : `${event.start} – ${event.end}`;
     const parts = [event.title, time, afCalendarLongDate(event.date, labels)];
+    if (event.subtitle) parts.push(event.subtitle);
+    const state = this.stateLabel(event);
+    if (state) parts.push(state);
+    return parts.join(', ');
+  }
+
+  /**
+   * Nombre accesible de una barra de todo el día: nombra el rango completo.
+   *
+   * El de un evento suelto nombra un solo día, y en una barra de tres el largo
+   * es toda la pista de que abarca más: un lector de pantalla no la ve.
+   */
+  private allDayAriaLabel(segment: AfCalendarAllDaySegment): string {
+    const labels = this.labels();
+    const event = segment.event;
+    const lastDay = afCalendarAddDays(event.endDate ?? afCalendarAddDays(event.date, 1), -1);
+    const span =
+      lastDay > event.date
+        ? (labels.spanTemplate ?? 'del {start} al {end}')
+            .replace('{start}', afCalendarLongDate(event.date, labels))
+            .replace('{end}', afCalendarLongDate(lastDay, labels))
+        : afCalendarLongDate(event.date, labels);
+
+    const parts = [event.title, labels.allDay, span];
     if (event.subtitle) parts.push(event.subtitle);
     const state = this.stateLabel(event);
     if (state) parts.push(state);
@@ -537,7 +653,7 @@ export class AfCalendarMobileComponent {
       durationMinutes:
         event.kind === 'all-day'
           ? 0
-          : afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start),
+          : afCalendarResolveEndMinutes(event.start, event.end) - afCalendarToMinutes(event.start),
     };
   }
 
@@ -556,6 +672,7 @@ export class AfCalendarMobileComponent {
     block: AfCalendarMobileBlock,
     mode: AfCalendarInteractionMode,
   ): void {
+    this.armGesture();
     // La directiva compartida arma la sesión en captura. Detener aquí evita
     // que la superficie convierta el gesto del evento en una selección.
     event.stopPropagation();
@@ -569,6 +686,7 @@ export class AfCalendarMobileComponent {
   }
 
   protected onAllDayPointerDown(event: PointerEvent, calendarEvent: AfCalendarEvent): void {
+    this.armGesture();
     event.stopPropagation();
     if (!this.editable() || LOCKED_STATES.has(calendarEvent.state ?? 'normal')) {
       this.pending = null;
@@ -731,7 +849,7 @@ export class AfCalendarMobileComponent {
     const next = afCalendarApplyDelta(
       state,
       {
-        minutes: state.startMinutes - state.anchorStartMinutes + delta.minutes,
+        minutes: afCalendarKeyboardMinutes(delta, state, this.bounds()),
         date: delta.columns === 0 ? state.date : this.columnStep(state.date, delta.columns),
       },
       this.bounds(),
@@ -835,7 +953,7 @@ export class AfCalendarMobileComponent {
           startMinutes: this.minuteAtClientY(drag.clientY),
           durationMinutes:
             event.kind === 'timed'
-              ? afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start)
+              ? afCalendarResolveEndMinutes(event.start, event.end) - afCalendarToMinutes(event.start)
               : 60,
         }),
       );

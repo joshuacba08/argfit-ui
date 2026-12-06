@@ -10,6 +10,7 @@ import {
   afCalendarKeyboardDelta,
   afCalendarProposedInterval,
   type AfCalendarInteractionSource,
+  afCalendarKeyboardMinutes,
 } from './af-calendar-interaction';
 
 const bounds = { minMinutes: 420, maxMinutes: 1320 };
@@ -282,5 +283,163 @@ describe('all-day and configurable constraints', () => {
       afCalendarApplyDelta(start, { minutes: 500 }, bounds, { maxDurationMinutes: 120 })
         .durationMinutes,
     ).toBe(120);
+  });
+});
+
+describe('all-day conversion anchors', () => {
+  const timed: AfCalendarInteractionSource = {
+    mode: 'move',
+    origin: 'mouse',
+    eventId: 'e1',
+    date: '2026-08-12',
+    startMinutes: 540,
+    endMinutes: 630,
+    kind: 'timed',
+  };
+
+  it('carries an end anchor into the all-day lane', () => {
+    const converted = afCalendarConvertInteraction(
+      afCalendarBeginInteraction(timed),
+      { kind: 'all-day', date: '2026-08-13', durationDays: 1 },
+    );
+    expect(converted.anchorEndDate).toBe('2026-08-14');
+  });
+
+  it('resizes a converted occurrence without reading a missing anchor', () => {
+    const converted = afCalendarConvertInteraction(
+      afCalendarBeginInteraction(timed),
+      { kind: 'all-day', date: '2026-08-13', durationDays: 1 },
+    );
+    const resized = afCalendarApplyDelta(
+      { ...converted, mode: 'resize-end' },
+      { minutes: 0, days: 2 },
+      { minMinutes: 420, maxMinutes: 1320 },
+    );
+    expect(resized.endDate).toBe('2026-08-16');
+    expect(resized.durationDays).toBe(3);
+  });
+
+  it('keeps a resize-start before the end anchor', () => {
+    const converted = afCalendarConvertInteraction(
+      afCalendarBeginInteraction(timed),
+      { kind: 'all-day', date: '2026-08-13', durationDays: 1 },
+    );
+    const resized = afCalendarApplyDelta(
+      { ...converted, mode: 'resize-start' },
+      { minutes: 0, days: 5 },
+      { minMinutes: 420, maxMinutes: 1320 },
+    );
+    expect(resized.date).toBe('2026-08-13');
+  });
+});
+
+describe('create range clamping', () => {
+  const bounds = { minMinutes: 420, maxMinutes: 1320 };
+
+  it('respects the maximum duration after clamping against the top edge', () => {
+    const state = afCalendarActivateInteraction(
+      afCalendarBeginInteraction({
+        mode: 'create',
+        origin: 'mouse',
+        date: '2026-08-12',
+        startMinutes: 480,
+        endMinutes: 480,
+      }),
+    );
+    const next = afCalendarApplyDelta(state, { minutes: -600 }, bounds, {
+      maxDurationMinutes: 120,
+    });
+    expect(next.startMinutes).toBeGreaterThanOrEqual(bounds.minMinutes);
+    expect(next.endMinutes - next.startMinutes).toBeLessThanOrEqual(120);
+  });
+
+  it('stays inside the grid when dragging past the bottom edge', () => {
+    const state = afCalendarActivateInteraction(
+      afCalendarBeginInteraction({
+        mode: 'create',
+        origin: 'mouse',
+        date: '2026-08-12',
+        startMinutes: 1260,
+        endMinutes: 1260,
+      }),
+    );
+    const next = afCalendarApplyDelta(state, { minutes: 600 }, bounds);
+    expect(next.endMinutes).toBeLessThanOrEqual(bounds.maxMinutes);
+    expect(next.endMinutes).toBeGreaterThan(next.startMinutes);
+  });
+});
+
+describe('keyboard paging', () => {
+  const bounds = { minMinutes: 420, maxMinutes: 1320 };
+  const moving = () =>
+    afCalendarActivateInteraction(
+      afCalendarBeginInteraction({
+        mode: 'move',
+        origin: 'keyboard',
+        eventId: 'e1',
+        date: '2026-08-12',
+        startMinutes: 540,
+        endMinutes: 630,
+      }),
+    );
+
+  it('steps a whole hour without a chord', () => {
+    // `Shift` + flecha ya hacia una hora, pero exige dos teclas a la vez.
+    expect(afCalendarKeyboardDelta('PageDown')).toEqual({ minutes: 60, columns: 0 });
+    expect(afCalendarKeyboardDelta('PageUp')).toEqual({ minutes: -60, columns: 0 });
+  });
+
+  it('reports the grid edges as edges, not as minutes', () => {
+    expect(afCalendarKeyboardDelta('Home')).toMatchObject({ edge: 'start' });
+    expect(afCalendarKeyboardDelta('End')).toMatchObject({ edge: 'end' });
+  });
+
+  it('ignores a key it does not own', () => {
+    expect(afCalendarKeyboardDelta('Tab')).toBeNull();
+  });
+
+  it('moves the occurrence to the top of the grid with Home', () => {
+    const state = moving();
+    const minutes = afCalendarKeyboardMinutes(
+      afCalendarKeyboardDelta('Home')!,
+      state,
+      bounds,
+    );
+    const next = afCalendarApplyDelta(state, { minutes }, bounds);
+
+    expect(next.startMinutes).toBe(bounds.minMinutes);
+    expect(next.endMinutes - next.startMinutes).toBe(90);
+  });
+
+  it('rests the occurrence against the bottom of the grid with End', () => {
+    const state = moving();
+    const minutes = afCalendarKeyboardMinutes(afCalendarKeyboardDelta('End')!, state, bounds);
+    const next = afCalendarApplyDelta(state, { minutes }, bounds);
+
+    expect(next.endMinutes).toBe(bounds.maxMinutes);
+    expect(next.endMinutes - next.startMinutes).toBe(90);
+  });
+
+  it('takes the end edge to the bottom when resizing', () => {
+    const state = { ...moving(), mode: 'resize-end' as const };
+    const minutes = afCalendarKeyboardMinutes(afCalendarKeyboardDelta('End')!, state, bounds);
+    const next = afCalendarApplyDelta(state, { minutes }, bounds);
+
+    expect(next.startMinutes).toBe(540);
+    expect(next.endMinutes).toBe(bounds.maxMinutes);
+  });
+
+  it('keeps stepping from where the occurrence stands, not from the anchor', () => {
+    let state = moving();
+    for (let step = 0; step < 3; step += 1) {
+      const minutes = afCalendarKeyboardMinutes(
+        afCalendarKeyboardDelta('PageDown')!,
+        state,
+        bounds,
+      );
+      state = afCalendarApplyDelta(state, { minutes }, bounds);
+    }
+
+    expect(state.startMinutes).toBe(540 + 180);
   });
 });

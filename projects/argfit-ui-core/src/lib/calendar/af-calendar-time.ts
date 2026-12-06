@@ -70,3 +70,23 @@ export function afCalendarClamp(value: number, min: number, max: number): number
 export function afCalendarNowMinutes(now: Date = new Date()): number {
   return now.getHours() * 60 + now.getMinutes();
 }
+
+/**
+ * Fin efectivo de una ocurrencia temporizada, en minutos desde medianoche.
+ *
+ * El contrato dice que la aplicación entrega ocurrencias ya resueltas por día,
+ * así que un fin anterior al inicio describe el tramo que cruza la medianoche:
+ * se recorta contra el final del día civil. Descartarlo —que es lo que hacía el
+ * filtro de la grilla— borraba del calendario un entrenamiento nocturno sin
+ * decir nada.
+ *
+ * Un fin igual al inicio es otra cosa: no cruza nada, es una ocurrencia sin
+ * duración, y se le reserva el mínimo visible para que siga siendo alcanzable.
+ */
+export function afCalendarResolveEndMinutes(start: string, end: string): number {
+  const startMinutes = afCalendarToMinutes(start);
+  const endMinutes = afCalendarToMinutes(end);
+  if (endMinutes > startMinutes) return endMinutes;
+  if (endMinutes < startMinutes) return MINUTES_PER_DAY;
+  return Math.min(MINUTES_PER_DAY, startMinutes + AF_CALENDAR_MIN_DURATION_MINUTES);
+}
