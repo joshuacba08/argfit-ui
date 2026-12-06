@@ -282,7 +282,7 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
   {
     title: 'Release',
     route: '/release',
-    sourcePath: 'docs/productive/release-notes-2.5.0.md',
+    sourcePath: 'docs/productive/release-notes-2.5.1.md',
     summary: 'Responsive layout fixes, Spanish controls and release notes in MCP.',
     badge: 'ship',
     bullets: ['Keyboard-friendly desktop time picker', 'Mobile layout fixes', 'MCP release history'],
@@ -513,9 +513,14 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
     summary: 'Support window, security maintenance, dependency update and deprecation process for 2.x.',
   }),
   releaseAsset({
-    title: 'Release notes for 2.5.0',
-    sourcePath: 'docs/productive/release-notes-2.5.0.md',
+    title: 'Release notes for 2.5.1',
+    sourcePath: 'docs/productive/release-notes-2.5.1.md',
     summary: 'Responsive layouts, Spanish control labels and MCP release history.',
+  }),
+  releaseAsset({
+    title: 'Verification build 2.5.0',
+    sourcePath: 'docs/productive/release-notes-2.5.0.md',
+    summary: 'The tagged build superseded by 2.5.1 before npm publication.',
   }),
   releaseAsset({
     title: 'Release notes for 2.2.0',

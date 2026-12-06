@@ -38,6 +38,7 @@ The workflow:
 - verifies every publishable package has `publishConfig.access = public`
 - verifies every publishable package has `publishConfig.tag = latest`
 - verifies internal `@argfit-ui/*` peer dependencies are aligned to the release version
+- exercises the official MCP endpoint and checks that it serves the tagged version before publishing
 - verifies npm authentication through `NPM_TOKEN`
 - publishes each built package with `npm publish <dist-package> --tag latest --access public`
 

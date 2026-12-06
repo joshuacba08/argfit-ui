@@ -43,6 +43,12 @@ describe('ArgFit MCP Streamable HTTP transport', () => {
     });
     const text = result.content.find((item) => item.type === 'text');
     expect(text?.type === 'text' ? text.text : '').toContain('loadMore');
+
+    const notes = await client.callTool({ name: 'get_release_notes' });
+    expect(notes.isError).not.toBe(true);
+    expect(notes.structuredContent).toMatchObject({
+      releases: [{ markdown: expect.any(String) }],
+    });
   });
 
   it('rejects oversized public requests before protocol handling', async () => {
