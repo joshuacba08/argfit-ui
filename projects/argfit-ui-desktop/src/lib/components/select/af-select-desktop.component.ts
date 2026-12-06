@@ -21,6 +21,8 @@ import {
   type AfValidationState,
 } from '@argfit-ui/core';
 
+import { AF_PRIME_NG_LOCALE } from '../../providers/af-prime-ng-locale';
+
 let nextAfDesktopSelectId = 0;
 
 type AfSelectChangeEvent = {
@@ -85,6 +87,7 @@ export class AfSelectDesktopComponent implements OnDestroy {
 
   constructor() {
     inject(AfThemeService);
+    inject(AF_PRIME_NG_LOCALE);
   }
 
   ngOnDestroy(): void {

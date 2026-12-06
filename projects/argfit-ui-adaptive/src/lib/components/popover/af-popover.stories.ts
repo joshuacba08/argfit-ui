@@ -1,15 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AfPopoverContentDirective, AfPopoverTriggerDirective } from './af-popover-slots.directive';
 
+import { AfButtonComponent } from '../button/af-button.component';
 import { AfPopoverComponent } from './af-popover.component';
 
 const meta: Meta<AfPopoverComponent> = {
   title: 'Components/Overlays/Popover',
   component: AfPopoverComponent,
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [AfPopoverContentDirective, AfPopoverTriggerDirective] })],
+  decorators: [moduleMetadata({ imports: [AfButtonComponent, AfPopoverContentDirective, AfPopoverTriggerDirective] })],
   parameters: {
     argfit: {
       category: 'Overlays',
@@ -20,16 +21,26 @@ const meta: Meta<AfPopoverComponent> = {
       tokens: ["--af-bg-surface","--af-border"],
       related: ["AfTooltip","AfDrawer"],
     },
-    docs: { description: { component: 'Overlay contextual anclado a un trigger proyectado.' } },
+    docs: { description: { component: 'Overlay contextual que se ajusta a su contenido. La variante actions presenta un grupo breve de botones alineado al inicio.' } },
   },
   argTypes: {
     open: { control: 'boolean' },
-    placement: { control: 'select', options: ['top', 'bottom', 'start', 'end'] },
-    tone: { control: 'select', options: ['neutral', 'inverse'] },
+    placement: { control: 'select', options: ['top', 'bottom', 'bottom-start', 'bottom-end', 'left', 'right'] },
+    tone: { control: 'select', options: ['neutral', 'primary'] },
+    variant: { control: 'select', options: ['default', 'actions'] },
   },
   render: (args) => ({
     props: args,
-    template: `<af-popover [open]="open" [title]="title" [placement]="placement" [tone]="tone" (openChange)="openChange($event)"><button afPopoverTrigger type="button">Abrir acciones</button><div afPopoverContent><button type="button">Ver perfil</button><button type="button">Editar dorsal</button></div></af-popover>`,
+    template: `
+      <af-popover [open]="open" [title]="title" [placement]="placement" [tone]="tone" [variant]="variant ?? 'default'" (openChange)="openChange($event)">
+        <ng-template afPopoverTrigger><span>Abrir acciones</span></ng-template>
+        <ng-template afPopoverContent>
+          <div style="min-width:15rem">
+            <af-button variant="ghost" icon="calendar">Editar horario</af-button>
+            <af-button variant="ghost" icon="copy">Duplicar sesión</af-button>
+          </div>
+        </ng-template>
+      </af-popover>`,
   }),
 };
 
@@ -46,5 +57,21 @@ export const Default: Story = {
 };
 
 export const Closed: Story = {
-  args: { open: false },
+  args: { ...Default.args, open: false },
+};
+
+export const Acciones: Story = {
+  args: { ...Default.args, placement: 'bottom-start', variant: 'actions' },
+  play: async ({ canvas }) => {
+    const dialog = canvas.getByRole('dialog', { name: 'Acciones del jugador' });
+    await waitFor(async () => {
+      const [edit, copy] = dialog.querySelectorAll<HTMLElement>('af-button');
+      if (!edit || !copy) throw new Error('Faltan las acciones del popover.');
+      await expect(dialog).toBeVisible();
+      await expect(edit).toBeVisible();
+      await expect(copy).toBeVisible();
+      await expect(dialog.clientWidth).toBeGreaterThan(240);
+      await expect(edit.getBoundingClientRect().left).toBe(copy.getBoundingClientRect().left);
+    });
+  },
 };

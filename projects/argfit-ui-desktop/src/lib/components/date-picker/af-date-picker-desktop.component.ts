@@ -20,6 +20,8 @@ import {
     type AfDatePickerSize,
 } from '@argfit-ui/core';
 
+import { AF_PRIME_NG_LOCALE } from '../../providers/af-prime-ng-locale';
+
 let nextAfDesktopDatePickerId = 0;
 
 @Component({
@@ -43,6 +45,7 @@ export class AfDatePickerDesktopComponent {
 
   constructor() {
     inject(AfThemeService);
+    inject(AF_PRIME_NG_LOCALE);
   }
 
   readonly value = input('');

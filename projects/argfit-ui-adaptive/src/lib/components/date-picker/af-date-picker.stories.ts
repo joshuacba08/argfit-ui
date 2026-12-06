@@ -16,7 +16,7 @@ const meta: Meta<AfDatePickerComponent> = {
       related: ['AfInput', 'AfSelect'],
     },
     docs: {
-      description: { component: 'Civil-date input with consistent desktop and mobile behavior.' },
+      description: { component: 'Selector de fecha civil. La opción locale de provideArgfitUi permite usar el calendario de escritorio en español.' },
     },
   },
   argTypes: {

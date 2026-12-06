@@ -4,6 +4,7 @@ import {
   AfPlatformService,
   type AfPopoverPlacement,
   type AfPopoverTone,
+  type AfPopoverVariant,
 } from '@argfit-ui/core';
 import { AfPopoverDesktopComponent } from '@argfit-ui/desktop';
 import { AfPopoverMobileComponent } from '@argfit-ui/mobile';
@@ -26,6 +27,8 @@ export class AfPopoverComponent {
   readonly title = input<string | undefined>(undefined);
   readonly placement = input<AfPopoverPlacement>('bottom');
   readonly tone = input<AfPopoverTone>('neutral');
+  /** Presenta las acciones sobre una sola columna alineada al inicio. */
+  readonly variant = input<AfPopoverVariant>('default');
   readonly dismissible = input(true, { transform: booleanAttribute });
   readonly closeOnBackdrop = input(true, { transform: booleanAttribute });
   readonly closeOnEscape = input(true, { transform: booleanAttribute });

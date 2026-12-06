@@ -94,6 +94,7 @@ function readCssColor(doc: Document, token: string, fallback: string): string {
     '[attr.role]': 'ariaLabel() ? "img" : null',
     '[attr.aria-label]': 'ariaLabel()',
     '[style.--af-chart-height.px]': 'resolvedHeight()',
+    '[attr.data-explicit-height]': 'height() === undefined ? null : ""',
   },
 })
 export class AfChartMobileComponent implements AfterViewInit, OnDestroy {

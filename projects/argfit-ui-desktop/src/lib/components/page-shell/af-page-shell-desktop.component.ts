@@ -13,6 +13,7 @@ import type {
     AfNavigationItem,
     AfPageShellDensity,
     AfPageShellVariant,
+    AfSidebarLabels,
 } from '@argfit-ui/core';
 
 import { AfSidebarDesktopComponent } from '../sidebar/af-sidebar-desktop.component';
@@ -41,12 +42,13 @@ export class AfPageShellDesktopComponent {
   readonly density = input<AfPageShellDensity>('comfortable');
   readonly variant = input<AfPageShellVariant>('dashboard');
   readonly collapsible = input(true, { transform: booleanAttribute });
+  readonly sidebarLabels = input<AfSidebarLabels>();
   readonly collapsed = input(false, { transform: booleanAttribute });
   readonly showSearch = input(false, { transform: booleanAttribute });
   readonly searchPlaceholder = input('Buscar...');
   readonly notificationCount = input<number | undefined>(undefined);
   readonly userInitials = input<string | undefined>(undefined);
-  readonly ariaLabel = input('Navegacion principal');
+  readonly ariaLabel = input('Navegación principal');
   readonly brandTemplate = input<TemplateRef<unknown> | null>(null);
   readonly actionsTemplate = input<TemplateRef<unknown> | null>(null);
   readonly userTemplate = input<TemplateRef<unknown> | null>(null);

@@ -6,36 +6,39 @@
    * tabla accesible, que se dibuja debajo y acabaría desbordando la tarjeta.
    */
   height: auto;
-  min-height: var(--af-chart-min-height, 200px);
   position: relative;
   width: 100%;
 }
 
 .af-chart-mobile[data-density='compact'] {
-  --af-chart-min-height: 160px;
+  --af-chart-default-min-height: 160px;
 }
 
 .af-chart-mobile[data-density='comfortable'] {
-  --af-chart-min-height: 220px;
+  --af-chart-default-min-height: 220px;
 }
 
 .af-chart-mobile[data-type='sparkline'] {
-  --af-chart-min-height: 64px;
+  --af-chart-default-min-height: 64px;
 }
 
 .af-chart-mobile[data-type='donut'],
 .af-chart-mobile[data-type='radar'] {
-  --af-chart-min-height: 240px;
+  --af-chart-default-min-height: 240px;
 }
 
 .af-chart-mobile[data-type='gauge'] {
-  --af-chart-min-height: 260px;
+  --af-chart-default-min-height: 260px;
 }
 
 .af-chart-mobile__canvas {
-  height: var(--af-chart-height, var(--af-chart-min-height, 200px));
-  min-height: var(--af-chart-min-height, 200px);
+  height: var(--af-chart-height, 200px);
+  min-height: var(--af-chart-min-height, var(--af-chart-default-min-height, 200px));
   width: 100%;
+}
+
+.af-chart-mobile[data-explicit-height] .af-chart-mobile__canvas {
+  min-height: 0;
 }
 
 .af-chart-mobile[data-state='empty'] .af-chart-mobile__canvas,

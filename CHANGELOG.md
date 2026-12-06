@@ -2,6 +2,21 @@
 
 All notable changes to ArgFit UI are documented here.
 
+## Unreleased
+
+### Added
+
+- Configure Spanish desktop control labels with `provideArgfitUi({ locale: 'es' })`.
+- Use `sidebarLabels` on `AfPageShell` to customize the desktop navigation toggle and use `variant="actions"` on `AfPopover` for a column of actions.
+- The adaptive and MCP packages include this changelog. The MCP tool `get_release_notes` can show a version or compare two recorded versions.
+
+### Fixed
+
+- The desktop time picker presents hours and minutes in one keyboard-operable panel.
+- Projected page headings retain their styling in the mobile shell.
+- Mobile charts honor an explicit height, and input counters keep their numeric value visible in narrow columns.
+- Analytics card slot attributes work with only the `AfAnalyticsCard` import.
+
 ## 2.4.0
 
 ### Added

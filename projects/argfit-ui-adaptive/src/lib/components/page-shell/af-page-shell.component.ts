@@ -14,6 +14,7 @@ import {
     type AfNavigationItem,
     type AfPageShellDensity,
     type AfPageShellVariant,
+    type AfSidebarLabels,
 } from '@argfit-ui/core';
 import { AfPageShellDesktopComponent } from '@argfit-ui/desktop';
 import { AfPageShellMobileComponent } from '@argfit-ui/mobile';
@@ -38,12 +39,14 @@ export class AfPageShellComponent {
   readonly density = input<AfPageShellDensity>('comfortable');
   readonly variant = input<AfPageShellVariant>('dashboard');
   readonly collapsible = input(true, { transform: booleanAttribute });
+  /** Textos del botón de navegación de escritorio. */
+  readonly sidebarLabels = input<AfSidebarLabels>();
   readonly collapsed = input(false, { transform: booleanAttribute });
   readonly showSearch = input(false, { transform: booleanAttribute });
   readonly searchPlaceholder = input('Buscar...');
   readonly notificationCount = input<number | undefined>(undefined);
   readonly userInitials = input<string | undefined>(undefined);
-  readonly ariaLabel = input('Navegacion principal');
+  readonly ariaLabel = input('Navegación principal');
 
   readonly navItemSelected = output<AfNavigationItem>();
   readonly tabSelected = output<AfNavigationItem>();

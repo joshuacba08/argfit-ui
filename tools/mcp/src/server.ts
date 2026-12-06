@@ -284,6 +284,42 @@ function registerTools(server: McpServer, catalog: ArgfitCatalog, origin?: strin
   );
 
   server.registerTool(
+    'get_release_notes',
+    {
+      title: 'Read ArgFit UI release notes',
+      description: 'Read one version or the recorded changes after fromVersion through version. Use "unreleased" for pending changes when available.',
+      inputSchema: {
+        version: z.string().trim().min(1).max(64).optional(),
+        fromVersion: z.string().trim().min(1).max(64).optional(),
+      },
+      annotations: readOnlyAnnotations,
+    },
+    ({ version, fromVersion }) => {
+      const notes = catalog.releaseNotes ?? [];
+      const canonicalVersion = (value: string): string => value.toLowerCase().replace(/^v(?=\d)/, '');
+      const to = !version || version.toLowerCase() === 'latest' ? catalog.library.version : canonicalVersion(version);
+      const end = notes.findIndex((note) => note.version === to);
+      if (end < 0) {
+        return toolError(`No release notes are recorded for ArgFit UI ${to}.`, catalog);
+      }
+
+      if (!fromVersion) {
+        return toolResult(catalog, { version: to, releases: notes.slice(end, end + 1) });
+      }
+
+      const from = canonicalVersion(fromVersion);
+      const start = notes.findIndex((note) => note.version === from);
+      if (start < 0) {
+        return toolError(`No release notes are recorded for ArgFit UI ${from}.`, catalog);
+      }
+      if (start < end) {
+        return toolError('fromVersion must be older than or equal to version.', catalog);
+      }
+      return toolResult(catalog, { fromVersion: from, version: to, releases: notes.slice(end, start) });
+    },
+  );
+
+  server.registerTool(
     'validate_usage',
     {
       title: 'Validate ArgFit UI usage',

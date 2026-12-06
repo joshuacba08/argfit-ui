@@ -30,6 +30,7 @@ const workflowPath = resolve(
   workspaceRoot,
   'projects/showcase/src/stories/component-workflow.docs.mdx',
 );
+const changelogPath = resolve(workspaceRoot, 'CHANGELOG.md');
 const outputPath = resolve(workspaceRoot, 'tools/mcp/argfit-catalog.json');
 const storybookIndexPath = resolve(workspaceRoot, 'dist/storybook/showcase/index.json');
 const checkOnly = process.argv.includes('--check');
@@ -98,6 +99,7 @@ const canonicalSources = [
   tokenNamesPath,
   ...tokenFiles,
   workflowPath,
+  changelogPath,
   ...storyFiles,
 ].map((path) => `${relative(workspaceRoot, path).replaceAll('\\', '/')}\n${normalizeText(readFileSync(path, 'utf8'))}`);
 
@@ -118,6 +120,7 @@ const catalog = {
   },
   components,
   tokens,
+  releaseNotes: readReleaseNotes(),
   guides: [
     {
       id: 'component-workflow',
@@ -142,6 +145,15 @@ if (checkOnly) {
 
 function normalizeText(value) {
   return value.replace(/\r\n?/g, '\n');
+}
+
+function readReleaseNotes() {
+  const markdown = normalizeText(readFileSync(changelogPath, 'utf8'));
+  const headings = [...markdown.matchAll(/^## (Unreleased|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)[ 	]*$/gm)];
+  return headings.map((heading, index) => ({
+    version: heading[1].toLowerCase(),
+    markdown: markdown.slice(heading.index + heading[0].length, headings[index + 1]?.index).trim(),
+  }));
 }
 
 function isCurrentCatalog(path, expected) {

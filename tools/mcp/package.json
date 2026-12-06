@@ -33,6 +33,7 @@
     "dist",
     "argfit-catalog.json",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "engines": {

@@ -75,7 +75,8 @@
   <button
     class="af-sidebar-desktop__collapse"
     type="button"
-    [attr.aria-label]="collapsed() ? 'Expandir navegacion' : 'Colapsar navegacion'"
+    [attr.aria-label]="toggleLabel()"
+    [title]="toggleLabel()"
     [attr.aria-expanded]="!collapsed()"
     (click)="toggleCollapsed()"
   >

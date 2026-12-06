@@ -75,6 +75,10 @@ export interface ArgfitCatalog {
   readonly components: readonly CatalogComponent[];
   readonly tokens: readonly DesignToken[];
   readonly guides: readonly CatalogGuide[];
+  readonly releaseNotes?: readonly {
+    readonly version: string;
+    readonly markdown: string;
+  }[];
 }
 
 export interface VersionNotice {

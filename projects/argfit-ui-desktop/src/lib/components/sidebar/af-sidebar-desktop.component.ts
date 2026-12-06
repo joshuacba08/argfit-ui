@@ -3,13 +3,14 @@ import {
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
+    computed,
     input,
     output,
     type TemplateRef,
     ViewEncapsulation,
 } from '@angular/core';
 
-import type { AfNavigationItem } from '@argfit-ui/core';
+import type { AfNavigationItem, AfSidebarLabels } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { AfBadgeDesktopComponent } from '../badge/af-badge-desktop.component';
@@ -31,12 +32,17 @@ export class AfSidebarDesktopComponent {
   readonly activeItem = input<string | undefined>(undefined);
   readonly collapsed = input(false, { transform: booleanAttribute });
   readonly collapsible = input(true, { transform: booleanAttribute });
-  readonly ariaLabel = input('Navegacion principal');
+  readonly ariaLabel = input('Navegación principal');
+  readonly labels = input<AfSidebarLabels>();
   readonly brandTemplate = input<TemplateRef<unknown> | null>(null);
   readonly footerTemplate = input<TemplateRef<unknown> | null>(null);
 
   readonly navItemSelected = output<AfNavigationItem>();
   readonly collapsedChange = output<boolean>();
+
+  protected readonly toggleLabel = computed(() => this.collapsed()
+    ? this.labels()?.expand ?? 'Expandir navegación'
+    : this.labels()?.collapse ?? 'Colapsar navegación');
 
   protected isActive(item: AfNavigationItem): boolean {
     return item.id === this.activeItem();

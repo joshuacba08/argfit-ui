@@ -2,8 +2,6 @@ import {
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
-    computed,
-    contentChild,
     inject,
     input,
     viewChild,
@@ -19,13 +17,6 @@ import {
 } from '@argfit-ui/core';
 import { AfAnalyticsCardDesktopComponent } from '@argfit-ui/desktop';
 import { AfAnalyticsCardMobileComponent } from '@argfit-ui/mobile';
-
-import {
-    AfAnalyticsCardActionsDirective,
-    AfAnalyticsCardFooterDirective,
-    AfAnalyticsCardLegendDirective,
-    AfAnalyticsCardMetricsDirective,
-} from './af-analytics-card-slots.directive';
 
 @Component({
   selector: 'af-analytics-card',
@@ -60,27 +51,11 @@ export class AfAnalyticsCardComponent {
    */
   readonly fill = input(false, { transform: booleanAttribute });
 
-  private readonly actionsSlot = contentChild(AfAnalyticsCardActionsDirective);
-  private readonly metricsSlot = contentChild(AfAnalyticsCardMetricsDirective);
-  private readonly legendSlot = contentChild(AfAnalyticsCardLegendDirective);
-  private readonly footerSlot = contentChild(AfAnalyticsCardFooterDirective);
-  private readonly actionsTemplate = viewChild<TemplateRef<unknown>>('analyticsCardActions');
-  private readonly metricsTemplate = viewChild<TemplateRef<unknown>>('analyticsCardMetrics');
-  private readonly legendTemplate = viewChild<TemplateRef<unknown>>('analyticsCardLegend');
-  private readonly footerTemplate = viewChild<TemplateRef<unknown>>('analyticsCardFooter');
+  protected readonly actionsTemplate = viewChild<TemplateRef<unknown>>('analyticsCardActions');
+  protected readonly metricsTemplate = viewChild<TemplateRef<unknown>>('analyticsCardMetrics');
+  protected readonly legendTemplate = viewChild<TemplateRef<unknown>>('analyticsCardLegend');
+  protected readonly footerTemplate = viewChild<TemplateRef<unknown>>('analyticsCardFooter');
   protected readonly contentTemplate = viewChild<TemplateRef<unknown>>('analyticsCardContent');
 
   protected readonly isMobile = this.platform.isMobile;
-  protected readonly projectedActionsTemplate = computed(() =>
-    this.actionsSlot() ? this.actionsTemplate() : undefined,
-  );
-  protected readonly projectedMetricsTemplate = computed(() =>
-    this.metricsSlot() ? this.metricsTemplate() : undefined,
-  );
-  protected readonly projectedLegendTemplate = computed(() =>
-    this.legendSlot() ? this.legendTemplate() : undefined,
-  );
-  protected readonly projectedFooterTemplate = computed(() =>
-    this.footerSlot() ? this.footerTemplate() : undefined,
-  );
 }

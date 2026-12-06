@@ -3,10 +3,12 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     inject,
     input,
     numberAttribute,
     output,
+    Renderer2,
     ViewEncapsulation,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -21,6 +23,8 @@ import {
     type AfTimePickerMinuteStep,
     type AfTimePickerSize,
 } from '@argfit-ui/core';
+
+import { AF_PRIME_NG_LOCALE } from '../../providers/af-prime-ng-locale';
 
 let nextAfDesktopTimePickerId = 0;
 
@@ -49,8 +53,13 @@ let nextAfDesktopTimePickerId = 0;
 export class AfTimePickerDesktopComponent {
   private readonly defaultInputId = `af-time-picker-desktop-${++nextAfDesktopTimePickerId}`;
 
+  private readonly renderer = inject(Renderer2);
+  private removeOverlayKeydown?: () => void;
+
   constructor() {
     inject(AfThemeService);
+    inject(AF_PRIME_NG_LOCALE);
+    inject(DestroyRef).onDestroy(() => this.onOverlayClose());
   }
 
   readonly value = input('');
@@ -78,7 +87,7 @@ export class AfTimePickerDesktopComponent {
   protected readonly labelId = computed(() => `${this.resolvedInputId()}-label`);
   protected readonly ariaLabelledBy = computed(() => (this.label() ? this.labelId() : undefined));
   protected readonly ariaLabel = computed(() =>
-    this.label() ? undefined : (this.placeholder() ?? 'Selecciona una hora'),
+    this.label() ? undefined : (this.placeholder() ?? 'Seleccioná una hora'),
   );
   protected readonly hintId = computed(() => `${this.resolvedInputId()}-hint`);
   protected readonly errorId = computed(() => `${this.resolvedInputId()}-error`);
@@ -102,6 +111,43 @@ export class AfTimePickerDesktopComponent {
     }
     return undefined;
   });
+
+  protected onOverlayShow(overlay: HTMLElement, picker: DatePicker): void {
+    this.onOverlayClose();
+    // PrimeNG puts the translated label on p-button, outside the focusable button.
+    for (const wrapper of overlay.querySelectorAll('[data-pc-group-section="timepickerbutton"]')) {
+      const label = wrapper.getAttribute('aria-label');
+      const button = wrapper.querySelector('button');
+      if (label && button) {
+        this.renderer.setAttribute(button, 'aria-label', label);
+      }
+    }
+
+    this.removeOverlayKeydown = this.renderer.listen(overlay, 'keydown', (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+        return;
+      }
+
+      const group = (event.target as Element | null)?.closest('[data-pc-section="hourpicker"], [data-pc-section="minutepicker"]');
+      if (!group) {
+        return;
+      }
+
+      event.preventDefault();
+      const hour = group.getAttribute('data-pc-section') === 'hourpicker';
+      if (event.key === 'ArrowUp') {
+        hour ? picker.incrementHour(event) : picker.incrementMinute(event);
+      } else {
+        hour ? picker.decrementHour(event) : picker.decrementMinute(event);
+      }
+      picker.updateTime();
+    });
+  }
+
+  protected onOverlayClose(): void {
+    this.removeOverlayKeydown?.();
+    this.removeOverlayKeydown = undefined;
+  }
 
   protected onModelChange(next: Date | string | null | undefined): void {
     if (this.readonly()) {

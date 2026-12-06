@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { AfPageShellComponent } from './af-page-shell.component';
 
@@ -17,16 +17,17 @@ const meta: Meta<AfPageShellComponent> = {
       tokens: ["--af-bg-surface","--af-border"],
       related: ["AfToolbar","AfTabs"],
     },
-    docs: { description: { component: 'Shell adaptativo para navegación, cabecera, contenido y tabs móviles.' } },
+    docs: { description: { component: 'Shell adaptativo para navegación, cabecera, contenido y tabs móviles. Usá sidebarLabels para personalizar el botón de navegación de escritorio.' } },
   },
   argTypes: {
     variant: { control: 'select', options: ['app', 'dashboard', 'contained'] },
+    sidebarLabels: { control: 'object' },
     collapsed: { control: 'boolean' },
     showSearch: { control: 'boolean' },
   },
   render: (args) => ({
     props: args,
-    template: `<af-page-shell [title]="title" [subtitle]="subtitle" [navItems]="navItems" [mobileTabs]="mobileTabs" [activeItem]="activeItem" [activeTab]="activeTab" [showSearch]="showSearch" [variant]="variant" (navItemSelected)="navItemSelected($event)"><strong afPageShellBrand>ArgFit</strong><section><h2>Jugadores</h2><p>Contenido principal de la pantalla.</p></section></af-page-shell>`,
+    template: `<af-page-shell [title]="title" [subtitle]="subtitle" [navItems]="navItems" [mobileTabs]="mobileTabs" [activeItem]="activeItem" [activeTab]="activeTab" [sidebarLabels]="sidebarLabels" [collapsed]="collapsed" [showSearch]="showSearch" [variant]="variant" (navItemSelected)="navItemSelected($event)"><strong afPageShellBrand>ArgFit</strong><section><h1>Fuerza tren inferior con énfasis en cadena posterior</h1><p>Contenido principal de la pantalla.</p></section></af-page-shell>`,
   }),
 };
 
@@ -34,6 +35,12 @@ export default meta;
 type Story = StoryObj<AfPageShellComponent>;
 
 export const Default: Story = {
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole('heading', { name: 'Fuerza tren inferior con énfasis en cadena posterior' });
+    await expect(title).toBeVisible();
+    await expect(getComputedStyle(title).whiteSpace).toBe('normal');
+    await expect(getComputedStyle(title).textTransform).toBe('none');
+  },
   args: {
     title: 'Plantilla profesional',
     subtitle: '24 jugadores activos',
@@ -47,5 +54,5 @@ export const Default: Story = {
 };
 
 export const Collapsed: Story = {
-  args: { collapsed: true },
+  args: { ...Default.args, collapsed: true, sidebarLabels: { expand: 'Abrir navegación' } },
 };

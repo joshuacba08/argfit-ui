@@ -21,6 +21,7 @@ export type AfPopoverPlacement =
   | 'left-end';
 
 export type AfPopoverTone = 'neutral' | 'primary';
+export type AfPopoverVariant = 'default' | 'actions';
 
 /** Side of the trigger the panel opens towards, ignoring alignment. */
 export type AfPopoverSide = 'top' | 'right' | 'bottom' | 'left';

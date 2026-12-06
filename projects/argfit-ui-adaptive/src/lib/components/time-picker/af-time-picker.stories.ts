@@ -1,5 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
+
+import { provideArgfitUi } from '@argfit-ui/core';
 
 import { AfTimePickerComponent } from './af-time-picker.component';
 
@@ -19,7 +21,7 @@ const meta: Meta<AfTimePickerComponent> = {
     },
     docs: {
       description: {
-        component: 'Selector adaptativo de hora que mantiene un valor público HH:mm.',
+        component: 'Selector adaptativo de hora que mantiene un valor público HH:mm. La opción locale de provideArgfitUi permite usar textos de escritorio en español.',
       },
     },
   },
@@ -30,7 +32,7 @@ const meta: Meta<AfTimePickerComponent> = {
   },
   render: (args) => ({
     props: args,
-    template: `<af-time-picker [label]="label" [helperText]="helperText" [value]="value" [min]="min" [max]="max" [minuteStep]="minuteStep" [disabled]="disabled" [required]="required" (valueChange)="valueChange($event)" />`,
+    template: `<af-time-picker [label]="label" [helperText]="helperText" [errorText]="errorText" [value]="value" [min]="min" [max]="max" [minuteStep]="minuteStep" [disabled]="disabled" [required]="required" (valueChange)="valueChange($event)" />`,
   }),
 };
 
@@ -50,5 +52,37 @@ export const Default: Story = {
 };
 
 export const WithError: Story = {
-  args: { errorText: 'Selecciona una hora dentro del horario permitido.', value: '' },
+  args: { ...Default.args, errorText: 'Seleccioná una hora dentro del horario permitido.', value: '' },
+};
+
+export const PanelDeHora: Story = {
+  decorators: [applicationConfig({ providers: [provideArgfitUi({ locale: 'es' })] })],
+  args: { ...Default.args, value: '09:00', valueChange: fn() },
+  play: async ({ args, canvas, canvasElement }) => {
+    const document = canvasElement.ownerDocument;
+    if (document.documentElement.dataset['afPlatform'] !== 'desktop') {
+      return;
+    }
+
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Hora de inicio' }));
+    const panel = await waitFor(() => {
+      const element = document.querySelector<HTMLElement>('.af-time-picker-desktop__overlay');
+      if (!element) throw new Error('El panel de hora no se abrió.');
+      return element;
+    });
+    const time = panel.querySelector<HTMLElement>('[data-pc-section="timepicker"]');
+    const hour = panel.querySelector<HTMLButtonElement>('[data-pc-section="hourpicker"] button');
+    if (!time || !hour) throw new Error('Faltan los controles de hora.');
+    await expect(getComputedStyle(time).display).toBe('flex');
+    await expect(panel.querySelector('[data-pc-section="buttonbar"]')).toBeNull();
+    await waitFor(async () => {
+      await expect(hour).toHaveAccessibleName('Hora siguiente');
+      await expect(hour.getBoundingClientRect().width).toBeGreaterThanOrEqual(32);
+      await expect(hour.getBoundingClientRect().height).toBeGreaterThanOrEqual(40);
+    });
+
+    hour.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(args.valueChange).toHaveBeenCalledWith('10:00');
+  },
 };
