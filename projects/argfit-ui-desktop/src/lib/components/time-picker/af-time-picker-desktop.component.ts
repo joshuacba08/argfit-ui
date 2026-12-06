@@ -25,6 +25,7 @@ import {
 } from '@argfit-ui/core';
 
 import { AF_PRIME_NG_LOCALE } from '../../providers/af-prime-ng-locale';
+import { AfPickerOverlayEscapeDirective } from '../date-picker/af-picker-overlay-escape.directive';
 
 let nextAfDesktopTimePickerId = 0;
 
@@ -36,7 +37,7 @@ let nextAfDesktopTimePickerId = 0;
  */
 @Component({
   selector: 'af-time-picker-desktop',
-  imports: [FormsModule, DatePicker],
+  imports: [FormsModule, DatePicker, AfPickerOverlayEscapeDirective],
   templateUrl: './af-time-picker-desktop.component.html',
   styleUrl: './af-time-picker-desktop.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -88,6 +89,9 @@ export class AfTimePickerDesktopComponent {
   protected readonly ariaLabelledBy = computed(() => (this.label() ? this.labelId() : undefined));
   protected readonly ariaLabel = computed(() =>
     this.label() ? undefined : (this.placeholder() ?? 'Seleccioná una hora'),
+  );
+  protected readonly panelLabelId = computed(() =>
+    this.label() ? this.labelId() : `${this.resolvedInputId()}-dialog-label`,
   );
   protected readonly hintId = computed(() => `${this.resolvedInputId()}-hint`);
   protected readonly errorId = computed(() => `${this.resolvedInputId()}-error`);

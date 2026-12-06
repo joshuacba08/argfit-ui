@@ -1,4 +1,5 @@
 .af-input-count-desktop {
+  container: af-input-count / inline-size;
   display: block;
 }
 
@@ -133,4 +134,20 @@
 
 .af-input-count-desktop[data-density='compact'] .af-input-count-desktop__control {
   gap: var(--af-space-1);
+}
+
+@container af-input-count (max-width: 12rem) {
+  .af-input-count-desktop__control,
+  .af-input-count-desktop__value-shell {
+    gap: var(--af-space-1);
+  }
+
+  .af-input-count-desktop__button {
+    min-width: 36px;
+    padding-inline: var(--af-space-1);
+  }
+
+  .af-input-count-desktop__input {
+    padding-inline: 0;
+  }
 }

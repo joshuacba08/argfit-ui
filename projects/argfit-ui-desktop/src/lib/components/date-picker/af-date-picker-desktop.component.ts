@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePicker } from 'primeng/datepicker';
+import { AfPickerOverlayEscapeDirective } from './af-picker-overlay-escape.directive';
 
 import {
     AF_DATE_PICKER_PLACEHOLDER,
@@ -26,7 +27,7 @@ let nextAfDesktopDatePickerId = 0;
 
 @Component({
   selector: 'af-date-picker-desktop',
-  imports: [FormsModule, DatePicker],
+  imports: [FormsModule, DatePicker, AfPickerOverlayEscapeDirective],
   templateUrl: './af-date-picker-desktop.component.html',
   styleUrl: './af-date-picker-desktop.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

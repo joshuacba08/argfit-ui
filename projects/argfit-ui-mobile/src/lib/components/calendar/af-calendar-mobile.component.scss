@@ -652,3 +652,56 @@
   outline: 2px solid var(--af-border-focus);
   outline-offset: 1px;
 }
+
+.af-calendar-mobile__overflow {
+  color: var(--af-text-main);
+  font-size: var(--af-text-xs);
+  min-width: 0;
+}
+
+.af-calendar-mobile__overflow summary {
+  border-radius: var(--af-radius-sm);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  padding: var(--af-space-1);
+}
+
+.af-calendar-mobile__overflow summary:focus-visible {
+  outline: 2px solid var(--af-border-focus);
+  outline-offset: -2px;
+}
+
+.af-calendar-mobile__overflow-list {
+  display: grid;
+  gap: var(--af-space-1);
+  max-block-size: 9rem;
+  overflow: auto;
+  padding: var(--af-space-1);
+}
+
+.af-calendar-mobile__overflow:not([open]) > .af-calendar-mobile__overflow-list {
+  display: none;
+}
+
+.af-calendar-mobile__boundary-event {
+  align-items: start;
+  display: grid;
+  justify-items: start;
+  min-inline-size: 0;
+  text-align: start;
+}
+
+.af-calendar-mobile__boundary-event span,
+.af-calendar-mobile__boundary-event time,
+.af-calendar-mobile__event-continuation {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-calendar-mobile__event-continuation {
+  color: var(--af-text-main);
+  font-family: var(--af-font-mono);
+  line-height: var(--af-leading-tight);
+}

@@ -2,6 +2,19 @@
 
 All notable changes to ArgFit UI are documented here.
 
+## Unreleased
+
+### Added
+
+- Calendar groups timed events outside the visible hours and offers a keyboard-accessible expansion for all-day rows. Use `allDayMaxRows` to set the initially visible rows per column.
+
+### Fixed
+
+- Desktop date and time picker panels consume Escape before enclosing overlays can close. The time picker dialog announces its field label or “Elegir hora.”
+- Input counters reserve space for four-digit values in narrow desktop columns.
+- Stacked horizontal bar labels and numeric region labels fit within the space available to them.
+- Action popover buttons fill their rows and align their contents to the start.
+
 ## 2.5.1
 
 Stable npm release with the responsive layout, Spanish control and MCP improvements from 2.5.0.
@@ -26,7 +39,7 @@ Improves responsive layouts and Spanish controls, and exposes release notes thro
 
 ### Fixed
 
-- The desktop time picker presents hours and minutes in one keyboard-operable panel. The desktop date picker no longer shows a button bar.
+- The desktop time picker presents hours and minutes in one keyboard-operable panel without a button bar.
 - Projected page headings retain their styling in the mobile shell.
 - Mobile charts honor an explicit height, and input counters keep their numeric value visible in narrow columns.
 - Analytics card slot attributes work with only the `AfAnalyticsCard` import.

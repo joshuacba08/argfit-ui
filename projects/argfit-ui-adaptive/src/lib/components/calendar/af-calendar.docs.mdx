@@ -270,6 +270,15 @@ El error es recuperable: el calendario sigue navegable y ofrece reintento en lug
 
 ## API
 
+La grilla respeta `minTime` y `maxTime`. Los eventos que quedan fuera del rango
+aparecen en grupos de cada día con su horario real. Abrí el grupo con Enter o
+Espacio y activá cada evento con el teclado. Las flechas de los bloques recortados
+indican hacia dónde continúa el evento.
+
+En las vistas con grilla horaria, `allDayMaxRows` controla cuántos eventos de día
+completo se ven por columna al principio. El valor por defecto es 3. El botón de
+expansión usa `labels.moreTemplate`.
+
 <ArgTypes
   of={CalendarStories}
   include={[
@@ -282,6 +291,7 @@ El error es recuperable: el calendario sigue navegable y ofrece reintento en lug
     'firstDay',
     'hiddenDays',
     'minTime',
+    'allDayMaxRows',
     'maxTime',
     'nowIndicator',
     'showToolbar',

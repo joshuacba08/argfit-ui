@@ -71,6 +71,7 @@ export const PanelDeHora: Story = {
       return element;
     });
     const time = panel.querySelector<HTMLElement>('[data-pc-section="timepicker"]');
+    await waitFor(async () => expect(panel).toHaveAccessibleName('Hora de inicio'));
     const hour = panel.querySelector<HTMLButtonElement>('[data-pc-section="hourpicker"] button');
     if (!time || !hour) throw new Error('Faltan los controles de hora.');
     await expect(getComputedStyle(time).display).toBe('flex');

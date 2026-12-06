@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { AfCalendarEvent } from '../types/calendar.types';
 
-import { afCalendarLayoutDay, afCalendarMonthOverflow } from './af-calendar-layout';
+import { afCalendarBoundaryGroups, afCalendarLayoutDay, afCalendarMonthOverflow } from './af-calendar-layout';
+import { AF_CALENDAR_DEFAULT_LABELS } from './af-calendar-labels';
 
 const bounds = { minMinutes: 420, maxMinutes: 1320 };
 
@@ -83,6 +84,20 @@ describe('afCalendarLayoutDay', () => {
     const [laid] = afCalendarLayoutDay([event('a', '06:00', '08:00')], bounds);
     expect(laid.topMinutes).toBe(420);
     expect(laid.durationMinutes).toBe(60);
+  });
+
+  it('identifies both clipped edges and groups a session that begins after the grid', () => {
+    const overnight = event('overnight', '23:45', '01:45');
+    const wholeDay = event('extended', '00:00', '23:59');
+    const before = event('before', '06:00', '07:00');
+    const events = [overnight, wholeDay, before];
+    expect(afCalendarLayoutDay(events, bounds)).toMatchObject([
+      { event: wholeDay, startsBeforeGrid: true, endsAfterGrid: true },
+    ]);
+    expect(afCalendarBoundaryGroups(events, bounds, AF_CALENDAR_DEFAULT_LABELS)).toMatchObject([
+      { edge: 'before', label: 'Antes de las 07:00 (1)', events: [before] },
+      { edge: 'after', label: 'Después de las 22:00 (1)', events: [overnight] },
+    ]);
   });
 });
 

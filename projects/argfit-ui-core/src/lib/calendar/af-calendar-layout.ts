@@ -1,6 +1,6 @@
-import type { AfCalendarEvent } from '../types/calendar.types';
+import type { AfCalendarEvent, AfCalendarLabels } from '../types/calendar.types';
 
-import { afCalendarClamp, afCalendarToMinutes } from './af-calendar-time';
+import { afCalendarClamp, afCalendarToHhMm, afCalendarToMinutes } from './af-calendar-time';
 
 /**
  * Layout de solapamientos: columnas deterministas, independiente del DOM.
@@ -25,6 +25,8 @@ export interface AfCalendarLaidOutEvent {
   readonly topMinutes: number;
   /** Duración visible tras el recorte. */
   readonly durationMinutes: number;
+  readonly startsBeforeGrid?: boolean;
+  readonly endsAfterGrid?: boolean;
 }
 
 interface Placed {
@@ -32,6 +34,51 @@ interface Placed {
   readonly start: number;
   readonly end: number;
   column: number;
+}
+
+function timedInterval(event: AfCalendarEvent): Pick<Placed, 'start' | 'end'> {
+  const start = afCalendarToMinutes(event.start);
+  const end = afCalendarToMinutes(event.end);
+  return { start, end: end < start ? end + 24 * 60 : end };
+}
+
+export interface AfCalendarBoundaryGroup {
+  readonly edge: 'before' | 'after';
+  readonly label: string;
+  readonly events: readonly AfCalendarEvent[];
+}
+
+/** Groups timed events that do not intersect the visible grid on their start date. */
+export function afCalendarBoundaryGroups(
+  events: readonly AfCalendarEvent[],
+  bounds: AfCalendarLayoutBounds,
+  labels: AfCalendarLabels,
+): readonly AfCalendarBoundaryGroup[] {
+  const before: AfCalendarEvent[] = [];
+  const after: AfCalendarEvent[] = [];
+  for (const event of events) {
+    if (event.kind === 'all-day') continue;
+    const { start, end } = timedInterval(event);
+    if (start >= bounds.maxMinutes) after.push(event);
+    else if (end <= bounds.minMinutes) before.push(event);
+  }
+  const groups: AfCalendarBoundaryGroup[] = [];
+  const addGroup = (
+    edge: AfCalendarBoundaryGroup['edge'],
+    items: AfCalendarEvent[],
+    time: number,
+    template: string,
+  ): void => {
+    if (!items.length) return;
+    groups.push({
+      edge,
+      label: template.replace('{time}', afCalendarToHhMm(time)).replace('{count}', String(items.length)),
+      events: items.sort((a, b) => afCalendarToMinutes(a.start) - afCalendarToMinutes(b.start)),
+    });
+  };
+  addGroup('before', before, bounds.minMinutes, labels.beforeTimeTemplate ?? 'Antes de las {time} ({count})');
+  addGroup('after', after, bounds.maxMinutes, labels.afterTimeTemplate ?? 'Después de las {time} ({count})');
+  return groups;
 }
 
 /**
@@ -49,8 +96,7 @@ export function afCalendarLayoutDay(
     .filter((event) => event.kind !== 'all-day')
     .map<Placed>((event) => ({
       event,
-      start: afCalendarToMinutes(event.start),
-      end: afCalendarToMinutes(event.end),
+      ...timedInterval(event),
       column: 0,
     }))
     .filter((item) => item.end > bounds.minMinutes && item.start < bounds.maxMinutes)
@@ -84,6 +130,8 @@ export function afCalendarLayoutDay(
         columns: columns.length,
         topMinutes: top,
         durationMinutes: Math.max(1, bottom - top),
+        startsBeforeGrid: item.start < bounds.minMinutes,
+        endsAfterGrid: item.end > bounds.maxMinutes,
       });
     }
     cluster = [];

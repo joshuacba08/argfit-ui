@@ -73,3 +73,20 @@ export const DosColumnas: Story = {
     }
   },
 };
+
+export const CuatroDigitos: Story = {
+  render: () => ({
+    template: `<div style="width:180px"><af-input-count label="Duración (min)" [value]="1440" [max]="1440" /></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const field = canvasElement.querySelector('input');
+    if (!field) throw new Error('No se encontró la entrada numérica.');
+    const style = getComputedStyle(field);
+    const measure = field.ownerDocument.createElement('canvas').getContext('2d');
+    if (!measure) throw new Error('No se pudo medir el texto de la entrada.');
+    measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    await expect(field).toHaveValue(1440);
+    await expect(field.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight))
+      .toBeGreaterThanOrEqual(measure.measureText(field.value).width);
+  },
+};

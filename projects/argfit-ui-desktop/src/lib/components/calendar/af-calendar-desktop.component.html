@@ -281,21 +281,48 @@
 
             @for (column of columns(); track column.key) {
               <div class="af-calendar-desktop__allday-lane">
-                @for (event of column.allDay; track event.id) {
-                  <button
-                    type="button"
-                    class="af-calendar-desktop__chip"
-                    [attr.data-color]="event.colorToken"
-                    [attr.data-state]="event.state ?? 'normal'"
-                    [attr.aria-label]="eventAriaLabel(event)"
-                    aria-keyshortcuts="F2 Space M R Shift+R Enter Escape ArrowLeft ArrowRight"
-                    (pointerdown)="onAllDayPointerDown($event, event)"
-                    (keydown)="onAllDayKeydown($event, event)"
-                    (click)="onEventActivate(event)"
-                  >
-                    <af-icon [name]="eventIcon(event)" size="xs" />
-                    <span class="af-calendar-desktop__chip-title">{{ event.title }}</span>
-                  </button>
+                @for (event of column.allDay.slice(0, visibleAllDayRows()); track event.id) {
+                  <ng-container *ngTemplateOutlet="allDayChip; context: { $implicit: event }" />
+                }
+                @if (column.allDay.length > visibleAllDayRows()) {
+                  <details class="af-calendar-desktop__overflow">
+                    <summary>{{ labels().moreTemplate.replace('{count}', (column.allDay.length - visibleAllDayRows()).toString()) }}</summary>
+                    <div class="af-calendar-desktop__overflow-list">
+                      @for (event of column.allDay.slice(visibleAllDayRows()); track event.id) {
+                        <ng-container *ngTemplateOutlet="allDayChip; context: { $implicit: event }" />
+                      }
+                    </div>
+                  </details>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @if (hasBoundaryGroups()) {
+          <div class="af-calendar-desktop__columns af-calendar-desktop__allday" [style.--af-calendar-days]="columns().length">
+            <span aria-hidden="true"></span>
+            @for (column of columns(); track column.key) {
+              <div class="af-calendar-desktop__allday-lane" role="group" [attr.aria-label]="column.ariaLabel">
+                @for (group of column.boundaryGroups; track group.edge) {
+                  <details class="af-calendar-desktop__overflow">
+                    <summary>{{ group.label }}</summary>
+                    <div class="af-calendar-desktop__overflow-list">
+                      @for (event of group.events; track event.id) {
+                        <button
+                          type="button"
+                          class="af-calendar-desktop__chip-event"
+                          [attr.data-color]="event.colorToken"
+                          [attr.data-state]="event.state ?? 'normal'"
+                          [attr.aria-label]="eventAriaLabel(event)"
+                          (click)="onEventActivate(event)"
+                        >
+                          <span>{{ event.title }}</span>
+                          <time>{{ event.start }} – {{ event.end }}</time>
+                        </button>
+                      }
+                    </div>
+                  </details>
                 }
               </div>
             }
@@ -379,6 +406,13 @@
                         ></span>
                       }
                     }
+                    @if (block.rangeHint) {
+                      <span class="af-calendar-desktop__event-continuation" aria-hidden="true" [title]="block.rangeHint">
+                        @if (block.startsBeforeGrid) { <span>↑</span> }
+                        @if (block.endsAfterGrid) { <span>↓</span> }
+                        {{ block.event.start }} – {{ block.event.end }}
+                      </span>
+                    }
                     @if (eventTemplate(); as eventTemplateRef) {
                       <ng-container
                         *ngTemplateOutlet="
@@ -388,7 +422,7 @@
                       />
                     } @else if (block.compact) {
                       <af-icon [name]="block.icon" size="xs" />
-                      <span class="af-calendar-desktop__event-time">{{ block.event.start }}</span>
+                      @if (!block.rangeHint) { <span class="af-calendar-desktop__event-time">{{ block.event.start }}</span> }
                       <span class="af-calendar-desktop__event-title">{{ block.event.title }}</span>
                       @if (block.stateIcon; as stateIcon) {
                         <af-icon
@@ -403,7 +437,7 @@
                         @if (block.event.seriesId) {
                           <af-icon name="repeat" size="xs" />
                         }
-                        <span class="af-calendar-desktop__event-time">{{ block.timeLabel }}</span>
+                        @if (!block.rangeHint) { <span class="af-calendar-desktop__event-time">{{ block.timeLabel }}</span> }
                         @if (block.stateIcon; as stateIcon) {
                           <af-icon
                             class="af-calendar-desktop__state-icon"
@@ -472,3 +506,20 @@
 }
 
 <af-live-region [message]="announcement()" />
+
+<ng-template #allDayChip let-event>
+  <button
+    type="button"
+    class="af-calendar-desktop__chip"
+    [attr.data-color]="event.colorToken"
+    [attr.data-state]="event.state ?? 'normal'"
+    [attr.aria-label]="eventAriaLabel(event)"
+    aria-keyshortcuts="F2 Space M R Shift+R Enter Escape ArrowLeft ArrowRight"
+    (pointerdown)="onAllDayPointerDown($event, event)"
+    (keydown)="onAllDayKeydown($event, event)"
+    (click)="onEventActivate(event)"
+  >
+    <af-icon [name]="eventIcon(event)" size="xs" />
+    <span class="af-calendar-desktop__chip-title">{{ event.title }}</span>
+  </button>
+</ng-template>

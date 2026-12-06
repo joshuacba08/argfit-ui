@@ -21,7 +21,7 @@ const meta: Meta<AfPopoverComponent> = {
       tokens: ["--af-bg-surface","--af-border"],
       related: ["AfTooltip","AfDrawer"],
     },
-    docs: { description: { component: 'Overlay contextual que se ajusta a su contenido. La variante actions presenta un grupo breve de botones alineado al inicio.' } },
+    docs: { description: { component: 'Overlay contextual que se ajusta a su contenido. En la variante actions cada botón ocupa la fila completa y alinea su contenido al inicio.' } },
   },
   argTypes: {
     open: { control: 'boolean' },
@@ -72,6 +72,11 @@ export const Acciones: Story = {
       await expect(copy).toBeVisible();
       await expect(dialog.clientWidth).toBeGreaterThan(240);
       await expect(edit.getBoundingClientRect().left).toBe(copy.getBoundingClientRect().left);
-    });
+      const firstControl = edit.querySelector('button, ion-button');
+      const secondControl = copy.querySelector('button, ion-button');
+      if (!firstControl || !secondControl) throw new Error('Faltan los controles interactivos.');
+      await expect(firstControl.getBoundingClientRect().width).toBe(edit.getBoundingClientRect().width);
+      await expect(secondControl.getBoundingClientRect().width).toBe(firstControl.getBoundingClientRect().width);
+    }, { timeout: 5_000 });
   },
 };

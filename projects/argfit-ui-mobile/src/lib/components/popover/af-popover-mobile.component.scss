@@ -150,6 +150,12 @@
 .af-popover-mobile__panel[data-variant='actions'] .af-popover-mobile__body > * {
   display: grid;
   gap: var(--af-space-1);
-  justify-items: start;
+  justify-items: stretch;
   min-width: 0;
+}
+
+.af-popover-mobile__panel[data-variant='actions'] af-button {
+  --af-button-content-width: 100%;
+  --af-button-content-flex: 1;
+  --af-button-content-align: start;
 }

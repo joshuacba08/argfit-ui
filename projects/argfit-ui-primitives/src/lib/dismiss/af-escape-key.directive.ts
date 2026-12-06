@@ -14,7 +14,7 @@ export class AfEscapeKeyDirective {
 
   @HostListener('keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' && event.key !== 'Esc') {
+    if (event.defaultPrevented || (event.key !== 'Escape' && event.key !== 'Esc')) {
       return;
     }
 

@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.5.1",
-    "gitSha": "879f35eda637",
-    "generatedAt": "2026-12-05T23:33:45-03:00",
-    "sourceDigest": "731e288a3ad30ab46889445a0caa63f12502397b4ec52187ff11a159d7a49df6",
+    "gitSha": "582457a39429",
+    "generatedAt": "2026-12-06T07:16:52-03:00",
+    "sourceDigest": "320763e093b68f6de234e9b316544463695482226f1f20c478a223b889513f2f",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -834,6 +834,14 @@
       "api": {
         "inputs": [
           {
+            "name": "allDayMaxRows",
+            "type": "number",
+            "required": false,
+            "defaultValue": "3",
+            "description": "<p>Maximum number of all-day events initially visible per column.</p>\n",
+            "deprecated": false
+          },
+          {
             "name": "allowMutation",
             "type": "AfCalendarAllowMutation | undefined",
             "required": false,
@@ -1249,6 +1257,11 @@
           "url": "/storybook/?path=/story/data-calendar--day"
         },
         {
+          "id": "data-calendar--horarios-con-excedente",
+          "name": "HorariosConExcedente",
+          "url": "/storybook/?path=/story/data-calendar--horarios-con-excedente"
+        },
+        {
           "id": "data-calendar--three-day",
           "name": "ThreeDay",
           "url": "/storybook/?path=/story/data-calendar--three-day"
@@ -1353,7 +1366,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendar } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\">\n      <af-calendar\n        [events]=\"events\"\n        [view]=\"view\"\n        [views]=\"views\"\n        [anchorDate]=\"anchorDate\"\n        [timeZone]=\"timeZone\"\n        [density]=\"density\"\n        [firstDay]=\"firstDay\"\n        [hiddenDays]=\"hiddenDays\"\n        [minTime]=\"minTime\"\n        [maxTime]=\"maxTime\"\n        [nowIndicator]=\"nowIndicator\"\n        [showToolbar]=\"showToolbar\"\n        [editable]=\"editable\"\n        [timedAllDayConversion]=\"timedAllDayConversion\"\n        [selectable]=\"selectable\"\n        [createButton]=\"createButton\"\n        [overlays]=\"overlays\"\n        [height]=\"height\"\n        [loading]=\"loading\"\n        [partial]=\"partial\"\n        [offline]=\"offline\"\n        [empty]=\"empty\"\n        [error]=\"error\"\n        [ariaLabel]=\"ariaLabel\"\n        (visibleRangeChange)=\"visibleRangeChange($event)\"\n        (viewChange)=\"viewChange($event)\"\n        (anchorDateChange)=\"anchorDateChange($event)\"\n        (eventActivate)=\"eventActivate($event)\"\n        (eventMoveRequest)=\"eventMoveRequest($event)\"\n        (eventResizeRequest)=\"eventResizeRequest($event)\"\n        (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n        (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n        (interactionCancel)=\"interactionCancel($event)\"\n        (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n        (eventSave)=\"eventSave($event)\"\n        (eventDelete)=\"eventDelete($event)\"\n        (retry)=\"retry()\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\">\n      <af-calendar\n        [events]=\"events\"\n        [view]=\"view\"\n        [views]=\"views\"\n        [anchorDate]=\"anchorDate\"\n        [timeZone]=\"timeZone\"\n        [density]=\"density\"\n        [firstDay]=\"firstDay\"\n        [hiddenDays]=\"hiddenDays\"\n        [minTime]=\"minTime\"\n        [allDayMaxRows]=\"allDayMaxRows\"\n        [maxTime]=\"maxTime\"\n        [nowIndicator]=\"nowIndicator\"\n        [showToolbar]=\"showToolbar\"\n        [editable]=\"editable\"\n        [timedAllDayConversion]=\"timedAllDayConversion\"\n        [selectable]=\"selectable\"\n        [createButton]=\"createButton\"\n        [overlays]=\"overlays\"\n        [height]=\"height\"\n        [loading]=\"loading\"\n        [partial]=\"partial\"\n        [offline]=\"offline\"\n        [empty]=\"empty\"\n        [error]=\"error\"\n        [ariaLabel]=\"ariaLabel\"\n        (visibleRangeChange)=\"visibleRangeChange($event)\"\n        (viewChange)=\"viewChange($event)\"\n        (anchorDateChange)=\"anchorDateChange($event)\"\n        (eventActivate)=\"eventActivate($event)\"\n        (eventMoveRequest)=\"eventMoveRequest($event)\"\n        (eventResizeRequest)=\"eventResizeRequest($event)\"\n        (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n        (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n        (interactionCancel)=\"interactionCancel($event)\"\n        (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n        (eventSave)=\"eventSave($event)\"\n        (eventDelete)=\"eventDelete($event)\"\n        (retry)=\"retry()\"\n      />\n    </div>"
       }
     },
     {
@@ -3329,6 +3342,11 @@
           "url": "/storybook/?path=/story/data-chart--barras-cien-por-ciento"
         },
         {
+          "id": "data-chart--segmentos-angostos",
+          "name": "SegmentosAngostos",
+          "url": "/storybook/?path=/story/data-chart--segmentos-angostos"
+        },
+        {
           "id": "data-chart--nube-volumetrica",
           "name": "NubeVolumetrica",
           "url": "/storybook/?path=/story/data-chart--nube-volumetrica"
@@ -5116,7 +5134,7 @@
       "title": "Components/Overlays/Drawer",
       "category": "Overlays",
       "status": "documented",
-      "description": "Panel modal adaptativo que entra desde un borde y gestiona cierre accesible.",
+      "description": "Panel modal adaptativo que entra desde un borde. Si contiene un selector abierto, Escape cierra primero el selector y devuelve el foco a su campo.",
       "platforms": [
         "desktop",
         "mobile"
@@ -5287,6 +5305,11 @@
           "id": "components-overlays-drawer--closed",
           "name": "Closed",
           "url": "/storybook/?path=/story/components-overlays-drawer--closed"
+        },
+        {
+          "id": "components-overlays-drawer--selector-anidado",
+          "name": "SelectorAnidado",
+          "url": "/storybook/?path=/story/components-overlays-drawer--selector-anidado"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-overlays-drawer--docs",
@@ -6712,6 +6735,11 @@
           "id": "components-forms-inputcount--dos-columnas",
           "name": "DosColumnas",
           "url": "/storybook/?path=/story/components-forms-inputcount--dos-columnas"
+        },
+        {
+          "id": "components-forms-inputcount--cuatro-digitos",
+          "name": "CuatroDigitos",
+          "url": "/storybook/?path=/story/components-forms-inputcount--cuatro-digitos"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-forms-inputcount--docs",
@@ -8983,7 +9011,7 @@
       "title": "Components/Overlays/Popover",
       "category": "Overlays",
       "status": "documented",
-      "description": "Overlay contextual que se ajusta a su contenido. La variante actions presenta un grupo breve de botones alineado al inicio.",
+      "description": "Overlay contextual que se ajusta a su contenido. En la variante actions cada botón ocupa la fila completa y alinea su contenido al inicio.",
       "platforms": [
         "desktop",
         "mobile"
@@ -13916,12 +13944,16 @@
   ],
   "releaseNotes": [
     {
+      "version": "unreleased",
+      "markdown": "### Added\n\n- Calendar groups timed events outside the visible hours and offers a keyboard-accessible expansion for all-day rows. Use `allDayMaxRows` to set the initially visible rows per column.\n\n### Fixed\n\n- Desktop date and time picker panels consume Escape before enclosing overlays can close. The time picker dialog announces its field label or “Elegir hora.”\n- Input counters reserve space for four-digit values in narrow desktop columns.\n- Stacked horizontal bar labels and numeric region labels fit within the space available to them.\n- Action popover buttons fill their rows and align their contents to the start."
+    },
+    {
       "version": "2.5.1",
       "markdown": "Stable npm release with the responsive layout, Spanish control and MCP improvements from 2.5.0.\n\n### Fixed\n\n- The MCP SDK now accepts tool calls with omitted arguments when the tool has no required inputs. This makes `get_release_notes` work without arguments over Streamable HTTP and STDIO.\n\n### Release\n\n- All seven packages use `2.5.1` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
     },
     {
       "version": "2.5.0",
-      "markdown": "Improves responsive layouts and Spanish controls, and exposes release notes through MCP.\n\n### Added\n\n- Configure Spanish desktop control labels with `provideArgfitUi({ locale: 'es' })`.\n- Use `sidebarLabels` on `AfPageShell` to customize the desktop navigation toggle and use `variant=\"actions\"` on `AfPopover` for a column of actions.\n- The adaptive and MCP packages include this changelog. The MCP tool `get_release_notes` can show a version or compare two recorded versions.\n\n### Fixed\n\n- The desktop time picker presents hours and minutes in one keyboard-operable panel. The desktop date picker no longer shows a button bar.\n- Projected page headings retain their styling in the mobile shell.\n- Mobile charts honor an explicit height, and input counters keep their numeric value visible in narrow columns.\n- Analytics card slot attributes work with only the `AfAnalyticsCard` import.\n\n### Release\n\n- The tagged build was deployed for verification. npm publication stopped before any packages were published. Its changes ship in 2.5.1."
+      "markdown": "Improves responsive layouts and Spanish controls, and exposes release notes through MCP.\n\n### Added\n\n- Configure Spanish desktop control labels with `provideArgfitUi({ locale: 'es' })`.\n- Use `sidebarLabels` on `AfPageShell` to customize the desktop navigation toggle and use `variant=\"actions\"` on `AfPopover` for a column of actions.\n- The adaptive and MCP packages include this changelog. The MCP tool `get_release_notes` can show a version or compare two recorded versions.\n\n### Fixed\n\n- The desktop time picker presents hours and minutes in one keyboard-operable panel without a button bar.\n- Projected page headings retain their styling in the mobile shell.\n- Mobile charts honor an explicit height, and input counters keep their numeric value visible in narrow columns.\n- Analytics card slot attributes work with only the `AfAnalyticsCard` import.\n\n### Release\n\n- The tagged build was deployed for verification. npm publication stopped before any packages were published. Its changes ship in 2.5.1."
     },
     {
       "version": "2.4.0",

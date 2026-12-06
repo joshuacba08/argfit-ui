@@ -33,6 +33,7 @@ import {
   afCalendarIsSameMonth,
   afCalendarIsWeekend,
   afCalendarKeyboardDelta,
+  afCalendarBoundaryGroups,
   afCalendarLayoutDay,
   afCalendarLongDate,
   afCalendarMinutesToPixels,
@@ -126,6 +127,9 @@ const COMPACT_BLOCK_PX = 56;
 type AfCalendarDesktopState = 'ready' | 'loading' | 'empty' | 'error';
 
 export interface AfCalendarDesktopBlock {
+  readonly startsBeforeGrid?: boolean;
+  readonly endsAfterGrid?: boolean;
+  readonly rangeHint?: string;
   readonly event: AfCalendarEvent;
   readonly topPx: number;
   readonly heightPx: number;
@@ -162,6 +166,7 @@ export interface AfCalendarDesktopColumn {
   readonly isWeekend: boolean;
   readonly resource: AfCalendarResource | null;
   readonly allDay: readonly AfCalendarEvent[];
+  readonly boundaryGroups?: ReturnType<typeof afCalendarBoundaryGroups>;
   readonly blocks: readonly AfCalendarDesktopBlock[];
   readonly nowOffsetPx: number | null;
   readonly eventCount: number;
@@ -252,6 +257,7 @@ export class AfCalendarDesktopComponent {
   readonly density = input<AfCalendarDensity>('comfortable');
   readonly firstDay = input<AfCalendarWeekday>(1);
   readonly hiddenDays = input<readonly AfCalendarWeekday[]>([]);
+  readonly allDayMaxRows = input(3);
   readonly minTime = input('07:00');
   readonly maxTime = input('22:00');
   readonly nowIndicator = input(true, { transform: booleanAttribute });
@@ -463,6 +469,11 @@ export class AfCalendarDesktopComponent {
     () => this.view() === 'resources' && this.resources().length > 0,
   );
 
+  protected readonly visibleAllDayRows = computed(() => {
+    const rows = this.allDayMaxRows();
+    return Number.isFinite(rows) ? Math.max(0, Math.floor(rows)) : 3;
+  });
+
   protected readonly columns = computed<readonly AfCalendarDesktopColumn[]>(() => {
     const labels = this.labels();
     const bounds = this.bounds();
@@ -510,7 +521,12 @@ export class AfCalendarDesktopComponent {
         resource,
         // La franja de todo el día no aplica en vista de recursos.
         allDay: byResource ? [] : dayEvents.filter((event) => event.kind === 'all-day'),
+        boundaryGroups: afCalendarBoundaryGroups(dayEvents, bounds, labels),
         blocks: afCalendarLayoutDay(dayEvents, bounds).map((laid) => {
+          const rangeHint = [
+            laid.startsBeforeGrid ? labels.startsBeforeGrid ?? 'Empieza antes del horario visible' : '',
+            laid.endsAfterGrid ? labels.endsAfterGrid ?? 'Termina después del horario visible' : '',
+          ].filter(Boolean).join(', ');
           const heightPx = afCalendarMinutesToPixels(laid.durationMinutes, slot);
           return {
             event: laid.event,
@@ -521,7 +537,10 @@ export class AfCalendarDesktopComponent {
             compact: heightPx < COMPACT_BLOCK_PX,
             timeLabel: `${laid.event.start} – ${laid.event.end}`,
             stateLabel: this.stateLabel(laid.event),
-            ariaLabel: this.eventAriaLabel(laid.event),
+            startsBeforeGrid: laid.startsBeforeGrid,
+            endsAfterGrid: laid.endsAfterGrid,
+            rangeHint,
+            ariaLabel: [this.eventAriaLabel(laid.event), rangeHint].filter(Boolean).join(', '),
             icon: this.eventIcon(laid.event),
             stateIcon: STATE_ICON[laid.event.state ?? 'normal'] ?? null,
             durationMinutes: laid.durationMinutes,
@@ -547,6 +566,10 @@ export class AfCalendarDesktopComponent {
       };
     });
   });
+
+  protected readonly hasBoundaryGroups = computed(() =>
+    this.columns().some((column) => Boolean(column.boundaryGroups?.length)),
+  );
 
   protected readonly nowLabel = computed(() => afCalendarToHhMm(this.now()));
 

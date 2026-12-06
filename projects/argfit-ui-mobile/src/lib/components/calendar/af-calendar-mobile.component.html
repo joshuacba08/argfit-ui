@@ -185,25 +185,52 @@
         <span class="af-calendar-mobile__axis-label">{{ labels().allDay }}</span>
         @for (column of columns(); track column.date) {
           <div class="af-calendar-mobile__allday-lane">
-            @for (event of column.allDay; track event.id) {
-              <button
-                type="button"
-                class="af-calendar-mobile__allday-event"
-                [attr.data-color]="event.colorToken"
-                [attr.data-state]="event.state ?? 'normal'"
-                [attr.aria-label]="eventAriaLabel(event)"
-                aria-keyshortcuts="F2 Space M R Shift+R Enter Escape ArrowLeft ArrowRight"
-                (pointerdown)="onAllDayPointerDown($event, event)"
-                (keydown)="onAllDayKeydown($event, event)"
-                (click)="onEventActivate(event)"
-              >
-                <af-icon [name]="eventIcon(event)" size="xs" />
-                <span>{{ event.title }}</span>
-              </button>
+            @for (event of column.allDay.slice(0, visibleAllDayRows()); track event.id) {
+              <ng-container *ngTemplateOutlet="allDayChip; context: { $implicit: event }" />
+            }
+            @if (column.allDay.length > visibleAllDayRows()) {
+              <details class="af-calendar-mobile__overflow">
+                <summary>{{ labels().moreTemplate.replace('{count}', (column.allDay.length - visibleAllDayRows()).toString()) }}</summary>
+                <div class="af-calendar-mobile__overflow-list">
+                  @for (event of column.allDay.slice(visibleAllDayRows()); track event.id) {
+                    <ng-container *ngTemplateOutlet="allDayChip; context: { $implicit: event }" />
+                  }
+                </div>
+              </details>
             }
           </div>
         }
       </div>
+
+      @if (hasBoundaryGroups()) {
+        <div class="af-calendar-mobile__allday" [style.--af-calendar-days]="columns().length">
+          <span aria-hidden="true"></span>
+          @for (column of columns(); track column.date) {
+            <div class="af-calendar-mobile__allday-lane" role="group" [attr.aria-label]="column.ariaLabel">
+              @for (group of column.boundaryGroups; track group.edge) {
+                <details class="af-calendar-mobile__overflow">
+                  <summary>{{ group.label }}</summary>
+                  <div class="af-calendar-mobile__overflow-list">
+                    @for (event of group.events; track event.id) {
+                      <button
+                        type="button"
+                        class="af-calendar-mobile__allday-event af-calendar-mobile__boundary-event"
+                        [attr.data-color]="event.colorToken"
+                        [attr.data-state]="event.state ?? 'normal'"
+                        [attr.aria-label]="eventAriaLabel(event)"
+                        (click)="onEventActivate(event)"
+                      >
+                        <span>{{ event.title }}</span>
+                        <time>{{ event.start }} – {{ event.end }}</time>
+                      </button>
+                    }
+                  </div>
+                </details>
+              }
+            </div>
+          }
+        </div>
+      }
 
       <div class="af-calendar-mobile__scroll">
         <div
@@ -277,6 +304,13 @@
                       ></span>
                     }
                   }
+                  @if (block.rangeHint) {
+                    <span class="af-calendar-mobile__event-continuation" aria-hidden="true" [title]="block.rangeHint">
+                      @if (block.startsBeforeGrid) { <span>↑</span> }
+                      @if (block.endsAfterGrid) { <span>↓</span> }
+                      {{ block.event.start }} – {{ block.event.end }}
+                    </span>
+                  }
                   @if (eventTemplate(); as eventTemplateRef) {
                     <ng-container
                       *ngTemplateOutlet="
@@ -287,7 +321,7 @@
                   } @else {
                     <span class="af-calendar-mobile__event-meta">
                       <af-icon [name]="block.icon" size="xs" />
-                      <span>{{ block.event.start }}</span>
+                      @if (!block.rangeHint) { <span>{{ block.event.start }}</span> }
                     </span>
                     <span class="af-calendar-mobile__event-title">{{ block.event.title }}</span>
                   }
@@ -332,3 +366,20 @@
 }
 
 <af-live-region [message]="announcement()" />
+
+<ng-template #allDayChip let-event>
+  <button
+    type="button"
+    class="af-calendar-mobile__allday-event"
+    [attr.data-color]="event.colorToken"
+    [attr.data-state]="event.state ?? 'normal'"
+    [attr.aria-label]="eventAriaLabel(event)"
+    aria-keyshortcuts="F2 Space M R Shift+R Enter Escape ArrowLeft ArrowRight"
+    (pointerdown)="onAllDayPointerDown($event, event)"
+    (keydown)="onAllDayKeydown($event, event)"
+    (click)="onEventActivate(event)"
+  >
+    <af-icon [name]="eventIcon(event)" size="xs" />
+    <span>{{ event.title }}</span>
+  </button>
+</ng-template>

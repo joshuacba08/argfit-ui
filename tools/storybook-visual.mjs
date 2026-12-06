@@ -11,6 +11,8 @@ const workspaceRoot = fileURLToPath(new URL('..', import.meta.url));
 const buildRoot = resolve(workspaceRoot, 'dist', 'storybook', 'showcase');
 const screenshotRoot = resolve(workspaceRoot, '.tmp', 'storybook-visual');
 const mode = process.argv.find((argument) => argument.startsWith('--')) ?? '--smoke';
+const calendarOverflowStory = 'data-calendar--horarios-con-excedente';
+const narrowChartStory = 'data-chart--segmentos-angostos';
 const canonicalStoryIds = [
   'components-actions-button--primary',
   'components-surfaces-card--default',
@@ -33,6 +35,8 @@ const canonicalStoryIds = [
   'components-forms-datepicker--default',
   'components-forms-timepicker--panel-de-hora',
   'components-forms-inputcount--dos-columnas',
+  'components-forms-inputcount--cuatro-digitos',
+  'components-overlays-drawer--selector-anidado',
   'components-overlays-popover--acciones',
   'patterns-layout-pageshell--default',
   'data-analyticscard--default',
@@ -42,11 +46,13 @@ const canonicalStoryIds = [
   'data-chart--pareto',
   'data-chart--histograma',
   'data-chart--altura-compacta',
+  narrowChartStory,
   'data-kanban--default',
   'data-kanban--textos-personalizados',
   'data-chart-card--menu-de-opciones',
   'data-datatable--default',
   'data-calendar--default',
+  calendarOverflowStory,
   'data-calendareventdetail--default',
   'data-calendareventeditor--default',
   'data-calendarupcoming--default',
@@ -73,11 +79,13 @@ const criticalA11yStories = new Set([
   'components-forms-datepicker--default',
   'components-forms-timepicker--panel-de-hora',
   'components-forms-inputcount--dos-columnas',
+  'components-overlays-drawer--selector-anidado',
   'components-overlays-popover--acciones',
   'experimental-imagecropper--default',
   'data-chart-card--menu-de-opciones',
   'patterns-authentication-unifiedaccess--access',
   'data-calendar--default',
+  calendarOverflowStory,
   'data-calendareventeditor--default',
 ]);
 const matrices = [
@@ -164,6 +172,16 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
   });
 
   try {
+    if (mode === '--smoke' && storyId === narrowChartStory) {
+      await page.addInitScript(() => {
+        const drawText = CanvasRenderingContext2D.prototype.fillText;
+        window.argfitChartLabels = new Set();
+        CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+          window.argfitChartLabels.add(String(text));
+          return drawText.call(this, text, ...args);
+        };
+      });
+    }
     const globals = 'theme:' + matrix.theme + ';platform:' + matrix.platform;
     const url =
       baseUrl +
@@ -190,6 +208,10 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       undefined,
       { timeout: 15_000 },
     );
+    await page.waitForFunction(() => {
+      const phase = window.__STORYBOOK_PREVIEW__?.currentRender?.phase;
+      return phase === 'finished' || phase === 'errored';
+    }, undefined, { timeout: 15_000 });
 
     const state = await page.evaluate(() => {
       const root = document.querySelector('#docs-root') ?? document.querySelector('#storybook-root');
@@ -233,6 +255,35 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
     }
     if (state.childCount === 0 || state.width < 1 || state.height < 1) {
       failures.push(label + ': Storybook canvas is empty.');
+    }
+
+    if (mode === '--smoke' && storyId === narrowChartStory) {
+      await page.waitForFunction(() => window.argfitChartLabels?.has('812'), undefined, { timeout: 10_000 });
+      const rendered = await page.evaluate(() => [...window.argfitChartLabels]);
+      if (!rendered.includes('Alto') || rendered.includes('23') || rendered.includes('Zona reducida')) {
+        failures.push(label + ': narrow segments or regions render labels outside their bounds.');
+      }
+    }
+
+    if (mode === '--smoke' && storyId === calendarOverflowStory) {
+      // Keyboard-generated clicks on native disclosures require trusted browser events.
+      const allDay = page.locator('summary').filter({ hasText: '+12 más' });
+      const hiddenEvent = page.getByRole('button', { name: /Actividad 15/ });
+      await allDay.press('Enter', { timeout: 8_000 });
+      await hiddenEvent.waitFor({ state: 'visible', timeout: 8_000 });
+      await allDay.press('Space');
+      await hiddenEvent.waitFor({ state: 'hidden', timeout: 8_000 });
+      const outside = page.locator('summary').filter({ hasText: 'Después de las 22:00 (1)' });
+      await outside.press('Enter', { timeout: 8_000 });
+      const overnight = page.getByRole('button', { name: /Sesión nocturna.*23:45.*01:45/ });
+      await overnight.waitFor({ state: 'visible', timeout: 8_000 });
+      await page.keyboard.press('Tab');
+      if (!await overnight.evaluate((element) => element === document.activeElement)) {
+        failures.push(label + ': the event outside the grid is not reachable by keyboard.');
+      }
+      await page.keyboard.press('Enter');
+      await page.getByRole('dialog', { name: 'Sesión nocturna', exact: true })
+        .waitFor({ state: 'visible', timeout: 8_000 });
     }
 
     if (mode === '--a11y') {

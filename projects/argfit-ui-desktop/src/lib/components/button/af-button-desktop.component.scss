@@ -1,6 +1,7 @@
 :host {
   display: inline-flex;
   vertical-align: middle;
+  width: var(--af-button-content-width, auto);
 }
 
 :host(.af-button-host-full) {
@@ -18,7 +19,7 @@
   font-size: var(--af-font-size-sm);
   font-weight: var(--af-font-weight-semibold);
   gap: var(--af-button-gap);
-  justify-content: center;
+  justify-content: var(--af-button-content-justify, center);
   line-height: var(--af-line-height-tight);
   min-height: var(--af-button-height-md);
   outline: none;
@@ -30,6 +31,7 @@
     color var(--af-motion-fast) var(--af-motion-ease);
   user-select: none;
   white-space: nowrap;
+  width: var(--af-button-content-width, auto);
 }
 
 .af-button-desktop:focus-visible {
