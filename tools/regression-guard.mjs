@@ -77,6 +77,7 @@ const expectedFiles = [
   'projects/argfit-ui-docs/src/app/pages/docs-release.page.ts',
   'projects/argfit-ui-docs/src/app/pages/docs-search.page.ts',
   'projects/argfit-ui-core/src/lib/hierarchy/af-hierarchy.ts',
+  'projects/argfit-ui-core/src/lib/organization-chart/af-organization-chart-nodes.ts',
   'projects/argfit-ui-core/src/lib/tree-table/af-tree-table-rows.ts',
   'tools/integration-guard.mjs',
   'tools/prune-compodoc.mjs',
@@ -850,6 +851,30 @@ expectIncludes('projects/argfit-ui-core/src/lib/tree/af-tree-navigation.ts', [
 expectIncludes('projects/argfit-ui-core/src/lib/tree-table/af-tree-table-rows.ts', [
   "from '../hierarchy/af-hierarchy'",
 ]);
+
+expectIncludes('projects/argfit-ui-core/src/lib/organization-chart/af-organization-chart-nodes.ts', [
+  "from '../hierarchy/af-hierarchy'",
+]);
+
+// El organigrama se anuncia como `tree`, y la sangria de movil va en el
+// subarbol: con el margen en el nodo se sumaba al de todos sus ancestros y a la
+// tercera generacion las ramas se iban del ancho del telefono.
+for (const platform of ['desktop', 'mobile']) {
+  expectIncludes(
+    `projects/argfit-ui-${platform}/src/lib/components/organization-chart/af-organization-chart-${platform}.component.html`,
+    ["level === 0 ? 'tree' : 'group'", 'role="treeitem"', '[attr.aria-level]="level + 1"'],
+  );
+}
+
+expectIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.html',
+  ['[style.margin-inline-start.px]="level === 0 ? null : 16"'],
+);
+
+expectNotIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.html',
+  ['[style.margin-inline-start.px]="level * 16"'],
+);
 
 // La jerarquia se anuncia en el rol y en `aria-level`, no en la sangria: sin
 // esto la tabla vuelve a leerse plana sin que ningun test de render lo note.

@@ -1,3 +1,5 @@
+<p class="af-organization-chart-mobile__live" role="status" aria-live="polite">{{ liveMessage() }}</p>
+
 @if (actionsTemplate(); as actionsTemplateRef) {
   <div class="af-organization-chart-mobile__actions">
     <ng-container *ngTemplateOutlet="actionsTemplateRef" />
@@ -38,27 +40,50 @@
   }
 
   @default {
-    <div class="af-organization-chart-mobile__canvas" [attr.aria-label]="ariaLabel()">
-      <ng-container *ngTemplateOutlet="organizationChartMobileLevel; context: { $implicit: nodes(), level: 0 }" />
+    <div class="af-organization-chart-mobile__canvas">
+      <ng-container
+        *ngTemplateOutlet="organizationChartMobileLevel; context: { $implicit: nodes(), level: 0, parentId: null }"
+      />
     </div>
 
-    <ng-template #organizationChartMobileLevel let-currentNodes let-level="level">
-      <div class="af-organization-chart-mobile__level" [attr.data-level]="level">
-        @for (node of currentNodes; track node.id) {
+    <!--
+      El nivel 0 es el arbol y cada nivel anidado un `group`: es lo que
+      convierte la anidacion del DOM en jerarquia anunciada. Antes el
+      `aria-label` estaba en un `div` sin rol, asi que el nombre del organigrama
+      no lo leia nadie y los nodos se anunciaban como botones sueltos.
+    -->
+    <ng-template #organizationChartMobileLevel let-currentNodes let-level="level" let-parentId="parentId">
+      <div
+        class="af-organization-chart-mobile__level"
+        [attr.data-level]="level"
+        [attr.role]="level === 0 ? 'tree' : 'group'"
+        [attr.aria-label]="level === 0 ? ariaLabel() : null"
+        [attr.aria-disabled]="level === 0 && disabled() ? 'true' : null"
+        [style.margin-inline-start.px]="level === 0 ? null : 16"
+      >
+        @for (node of currentNodes; track node.id; let nodeIndex = $index, nodeCount = $count) {
           <div
             class="af-organization-chart-mobile__branch"
-            [style.margin-inline-start.px]="level * 16"
+            role="treeitem"
+            [attr.data-node-id]="node.id"
+            [attr.data-parent-id]="parentId"
             [attr.data-selected]="isSelected(node.id) ? '' : null"
+            [attr.data-expanded]="isExpanded(node.id) ? '' : null"
+            [attr.data-disabled]="isNodeDisabled(node) ? '' : null"
+            [attr.aria-label]="nodeName(node)"
+            [attr.aria-level]="level + 1"
+            [attr.aria-posinset]="nodeIndex + 1"
+            [attr.aria-setsize]="nodeCount"
+            [attr.aria-expanded]="hasChildren(node) ? isExpanded(node.id) : null"
+            [attr.aria-selected]="selectionEnabled() ? isSelected(node.id) : null"
+            [attr.aria-disabled]="isNodeDisabled(node) ? 'true' : null"
+            [attr.tabindex]="tabbableNodeId() === node.id ? 0 : -1"
+            (click)="onNodeClick($event, node)"
+            (focus)="onNodeFocus(node)"
+            (keydown)="onNodeKeydown($event, node, parentId)"
           >
             <div class="af-organization-chart-mobile__node-shell">
-              <button
-                type="button"
-                class="af-organization-chart-mobile__node-button"
-                [attr.aria-pressed]="isSelected(node.id)"
-                [disabled]="disabled() || node.disabled"
-                (click)="onNodePressed(node)"
-                (keydown)="onNodeKeydown($event, node)"
-              >
+              <div class="af-organization-chart-mobile__node-button">
                 @if (nodeTemplate(); as nodeTemplateRef) {
                   <ng-container *ngTemplateOutlet="nodeTemplateRef; context: nodeContext(node, level)" />
                 } @else {
@@ -100,14 +125,17 @@
                     }
                   </div>
                 }
-              </button>
+              </div>
 
               @if (hasChildren(node)) {
-                <button
-                  type="button"
+                <!--
+                  El nodo lleva `aria-expanded` y el teclado actua sobre el
+                  nodo: el control de expansion es un adorno, no una segunda
+                  parada de Tab por persona.
+                -->
+                <span
                   class="af-organization-chart-mobile__toggle"
-                  [attr.aria-label]="isExpanded(node.id) ? 'Contraer equipo' : 'Expandir equipo'"
-                  [disabled]="disabled() || node.disabled"
+                  aria-hidden="true"
                   (click)="onToggleClick($event, node.id)"
                 >
                   <af-icon
@@ -116,14 +144,14 @@
                     tone="muted"
                     [decorative]="true"
                   />
-                </button>
+                </span>
               }
             </div>
 
             @if (hasChildren(node) && isExpanded(node.id)) {
-              <span class="af-organization-chart-mobile__connector"></span>
+              <span class="af-organization-chart-mobile__connector" aria-hidden="true"></span>
               <ng-container
-                *ngTemplateOutlet="organizationChartMobileLevel; context: { $implicit: childrenFor(node), level: level + 1 }"
+                *ngTemplateOutlet="organizationChartMobileLevel; context: { $implicit: childrenFor(node), level: level + 1, parentId: node.id }"
               />
             }
           </div>

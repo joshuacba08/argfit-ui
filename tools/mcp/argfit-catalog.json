@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.7.0",
-    "gitSha": "5beda2614433",
-    "generatedAt": "2026-12-07T09:57:28-03:00",
-    "sourceDigest": "84857b24d74ba64a23867a5dd8785013558d250f8c1be8e6e6031ffb3f09a816",
+    "gitSha": "2dd9f7aa0602",
+    "generatedAt": "2026-12-07T10:03:27-03:00",
+    "sourceDigest": "32441754391cc14bef2d79a1fa93434c65d8970723949ce88cbeab08db3237ee",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -8054,7 +8054,7 @@
       "title": "Data/OrganizationChart",
       "category": "Data",
       "status": "documented",
-      "description": "Jerarquía organizativa expandible y seleccionable con representación adaptativa.",
+      "description": "Jerarquía organizativa expandible y seleccionable con representación adaptativa. Es un `tree`: cada nodo lleva su nivel en `aria-level`, su estado en `aria-expanded` y `aria-selected`, y se llama con el nombre y el cargo de la persona, no con el de todo su equipo. El organigrama entero es una sola parada de Tab y se recorre con las flechas. `expandedChange` y `selectionChange` son intenciones: el componente propone el siguiente estado y espera que la aplicación lo acepte.",
       "platforms": [
         "desktop",
         "mobile"
@@ -8198,6 +8198,36 @@
           "url": "/storybook/?path=/story/data-organizationchart--default"
         },
         {
+          "id": "data-organizationchart--one-tab-stop",
+          "name": "OneTabStop",
+          "url": "/storybook/?path=/story/data-organizationchart--one-tab-stop"
+        },
+        {
+          "id": "data-organizationchart--locked-node",
+          "name": "LockedNode",
+          "url": "/storybook/?path=/story/data-organizationchart--locked-node"
+        },
+        {
+          "id": "data-organizationchart--multiple-selection",
+          "name": "MultipleSelection",
+          "url": "/storybook/?path=/story/data-organizationchart--multiple-selection"
+        },
+        {
+          "id": "data-organizationchart--no-selection",
+          "name": "NoSelection",
+          "url": "/storybook/?path=/story/data-organizationchart--no-selection"
+        },
+        {
+          "id": "data-organizationchart--collapsed",
+          "name": "Collapsed",
+          "url": "/storybook/?path=/story/data-organizationchart--collapsed"
+        },
+        {
+          "id": "data-organizationchart--loading",
+          "name": "Loading",
+          "url": "/storybook/?path=/story/data-organizationchart--loading"
+        },
+        {
           "id": "data-organizationchart--empty",
           "name": "Empty",
           "url": "/storybook/?path=/story/data-organizationchart--empty"
@@ -8207,7 +8237,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfOrganizationChart } from '@argfit-ui/adaptive';",
-        "template": "<af-organization-chart [nodes]=\"nodes\" [expandedIds]=\"expandedIds\" [selectedIds]=\"selectedIds\" [selectionMode]=\"selectionMode\" [density]=\"density\" [loading]=\"loading\" (selectionChange)=\"selectionChange($event)\" />"
+        "template": "<af-organization-chart-story-host\n      [nodes]=\"nodes\"\n      [expandedIds]=\"expandedIds\"\n      [selectedIds]=\"selectedIds\"\n      [selectionMode]=\"selectionMode\"\n      [density]=\"density\"\n      [disabled]=\"disabled\"\n      [loading]=\"loading\"\n      [emptyTitle]=\"emptyTitle\"\n      [emptyDescription]=\"emptyDescription\"\n      [expandedChange]=\"expandedChange\"\n      [selectionChange]=\"selectionChange\"\n      [nodePressed]=\"nodePressed\"\n    />"
       }
     },
     {

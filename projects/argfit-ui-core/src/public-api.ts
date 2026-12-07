@@ -14,6 +14,7 @@ export * from './lib/calendar/af-calendar-time';
 export * from './lib/calendar/af-calendar-widgets';
 export * from './lib/kanban/af-kanban-move';
 export * from './lib/order-list/af-order-list-move';
+export * from './lib/organization-chart/af-organization-chart-nodes';
 export * from './lib/pick-list/af-pick-list-transfer';
 export * from './lib/tree/af-tree-navigation';
 export * from './lib/tree-table/af-tree-table-rows';
