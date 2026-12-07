@@ -512,6 +512,7 @@ export const HorariosConExcedente: Story = {
       ...Array.from({ length: 15 }, (_, index): AfCalendarEvent => ({
         id: `all-day-${index + 1}`, date: ANCHOR, title: `Actividad ${index + 1}`,
         kind: 'all-day', start: '00:00', end: '24:00', colorToken: 'neutral',
+        ...(index === 0 ? { date: WEEK[1], endDate: WEEK[3] } : {}),
       })),
     ],
   },
@@ -519,6 +520,7 @@ export const HorariosConExcedente: Story = {
     await expect(canvas.getByRole('button', { name: /Jornada extendida.*00:00.*23:59.*Empieza antes.*Termina después/ })).toBeVisible();
     const excess = canvas.getByText('+12 más', { exact: true });
     await expect(excess).toBeVisible();
+    await expect(canvas.getByRole('button', { name: /^Actividad 1\b/ })).toBeVisible();
     await expect(canvas.queryByRole('button', { name: /Actividad 15/ })).not.toBeInTheDocument();
     await expect(canvas.getByText('Después de las 22:00 (1)', { exact: true })).toBeVisible();
   },

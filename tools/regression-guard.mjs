@@ -358,16 +358,16 @@ expectIncludes('docs/productive/semver-policy.md', [
 expectIncludes('docs/productive/quality-gates.md', [
   'Productive Quality Gates',
   'pnpm release:production:check',
-  'No active budget exceptions.',
+  'The 2.7.0 thresholds',
   '2.254 MB',
-  '1,252 kB',
-  '157 kB',
+  '1,380 kB',
+  '190 kB',
   '75 kB',
-  '27.6 kB',
+  '34.5 kB',
   '238 kB',
-  '357 kB',
-  '313 kB',
-  '70 kB',
+  '397 kB',
+  '341 kB',
+  '90.5 kB',
   'Production tarball total',
 ]);
 

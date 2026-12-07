@@ -746,7 +746,24 @@ export class AfCalendarDesktopComponent {
     }));
   });
 
-  protected readonly allDayLaneCount = computed(() => Math.max(1, this.allDayLanes().laneCount));
+  protected readonly visibleAllDayBars = computed(() =>
+    this.allDayBars().filter((bar) => bar.lane < this.visibleAllDayRows()),
+  );
+
+  protected readonly allDayOverflow = computed(() => {
+    const limit = this.visibleAllDayRows();
+    const hidden = this.allDayBars().filter((bar) => bar.lane >= limit);
+    return this.columns().map((_, index) => {
+      const gridColumn = index + 2;
+      return hidden.filter((bar) =>
+        bar.gridColumn <= gridColumn && gridColumn < bar.gridColumn + bar.gridSpan,
+      );
+    });
+  });
+
+  protected readonly allDayLaneCount = computed(() =>
+    Math.max(1, Math.min(this.allDayLanes().laneCount, this.visibleAllDayRows())),
+  );
 
   protected readonly nowLabel = computed(() => afCalendarToHhMm(this.now()));
 
