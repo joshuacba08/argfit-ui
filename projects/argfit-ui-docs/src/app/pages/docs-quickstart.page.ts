@@ -39,8 +39,8 @@ const REQUIREMENTS: ReadonlyArray<{ readonly label: string; readonly value: stri
 ];
 
 const INSTALL_COMMANDS = [
-  'pnpm add @argfit-ui/core@2.6.0 @argfit-ui/primitives@2.6.0 @argfit-ui/adaptive@2.6.0',
-  'pnpm add @argfit-ui/desktop@2.6.0 @argfit-ui/mobile@2.6.0 @argfit-ui/chart-runtime@2.6.0',
+  'pnpm add @argfit-ui/core@2.7.0 @argfit-ui/primitives@2.7.0 @argfit-ui/adaptive@2.7.0',
+  'pnpm add @argfit-ui/desktop@2.7.0 @argfit-ui/mobile@2.7.0 @argfit-ui/chart-runtime@2.7.0',
 ].join('\n');
 
 const STEPS: readonly QuickstartStep[] = [

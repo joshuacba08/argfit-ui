@@ -2,6 +2,31 @@
 
 All notable changes to ArgFit UI are documented here.
 
+## 2.7.0
+
+Improves crowded calendars and keyboard navigation across Kanban, lists and hierarchies.
+
+### Added
+
+- Calendar displays multi-day all-day events as continuous bars, with continuation markers at the visible range boundaries. The month grid exposes a keyboard-accessible overflow control and sizes its visible event list to the cell height and density.
+- Kanban animates card moves and respects reduced-motion preferences. Set `animateMoves` to false to disable the animation.
+
+### Changed
+
+- The documentation portal updates component discovery and preview layouts. Storybook loads a smaller Compodoc file in the preview.
+- Tree and Tree Table put keyboard focus on the semantic row. DOM tests can target the Tree `treeitem` and the Tree Table desktop row or mobile `treeitem`.
+
+### Fixed
+
+- The calendar day layout retains the continuation of timed events that cross midnight.
+- Kanban resolves card moves from the visible board, preserving the position of filtered cards.
+- Order List reports only items that moved. Pick List avoids duplicate transfers and preserves the other column's selection. Both widgets announce actions and preserve keyboard focus.
+- Tree and Tree Table expose hierarchy, expansion and selection to assistive technology and support keyboard traversal.
+
+### Release
+
+- All seven packages use `2.7.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`.
+
 ## 2.6.0
 
 Improves calendar visibility, keyboard dismissal and narrow layouts across desktop and mobile.

@@ -282,10 +282,10 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
   {
     title: 'Release',
     route: '/release',
-    sourcePath: 'docs/productive/release-notes-2.6.0.md',
-    summary: 'Calendar disclosures, keyboard dismissal and narrow layouts.',
+    sourcePath: 'docs/productive/release-notes-2.7.0.md',
+    summary: 'Multi-day calendars and accessible navigation across boards, lists and hierarchies.',
     badge: 'ship',
-    bullets: ['Events outside visible hours', 'Nested selectors and drawers', 'Label fitting in charts'],
+    bullets: ['Multi-day calendar bars', 'Keyboard navigation', 'Kanban moves'],
   },
 ];
 
@@ -518,6 +518,11 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
     title: 'Support policy',
     sourcePath: 'docs/productive/support-policy.md',
     summary: 'Support window, security maintenance, dependency update and deprecation process for 2.x.',
+  }),
+  releaseAsset({
+    title: 'Release notes for 2.7.0',
+    sourcePath: 'docs/productive/release-notes-2.7.0.md',
+    summary: 'Multi-day calendars, Kanban moves and accessible lists and hierarchies.',
   }),
   releaseAsset({
     title: 'Release notes for 2.6.0',

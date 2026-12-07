@@ -25,6 +25,6 @@ on one of your snippets. The installed server links to the public Storybook by d
 Set `ARGFIT_STORYBOOK_ORIGIN` when you use a different Storybook deployment.
 
 Call `get_release_notes` without arguments for the server version, or pass
-`{"fromVersion":"2.5.1","version":"2.6.0"}` to compare those releases.
+`{"fromVersion":"2.6.0","version":"2.7.0"}` to compare those releases.
 
 [Client setup and usage guide](https://argfit-ui.oroyajs.com/storybook/?path=/docs/getting-started-ai-mcp--docs).
