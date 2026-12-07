@@ -3,8 +3,8 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.7.0",
-    "gitSha": "b8a8cb48d135",
-    "generatedAt": "2026-12-07T09:41:46-03:00",
+    "gitSha": "5beda2614433",
+    "generatedAt": "2026-12-07T09:57:28-03:00",
     "sourceDigest": "84857b24d74ba64a23867a5dd8785013558d250f8c1be8e6e6031ffb3f09a816",
     "storybookBaseUrl": "/storybook"
   },
@@ -9101,9 +9101,9 @@
           "url": "/storybook/?path=/story/data-picklist--locked-item"
         },
         {
-          "id": "data-picklist--emptying-acolumn",
+          "id": "data-picklist--emptying-a-column",
           "name": "EmptyingAColumn",
-          "url": "/storybook/?path=/story/data-picklist--emptying-acolumn"
+          "url": "/storybook/?path=/story/data-picklist--emptying-a-column"
         },
         {
           "id": "data-picklist--loading",

@@ -9,6 +9,7 @@ import {
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { storyNameFromExport, toId } from 'storybook/internal/csf';
 import ts from 'typescript';
 
 const workspaceRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -184,7 +185,7 @@ function createComponentRecord(component, story) {
   const inputs = (component.inputsClass ?? []).map(cleanApiMember).sort(byName);
   const outputs = (component.outputsClass ?? []).map(cleanApiMember).sort(byName);
   const status = story ? (story.title.startsWith('Experimental/') ? 'experimental' : 'documented') : 'legacy-undocumented';
-  const storybookId = story ? storybookSlug(story.title) : null;
+  const storybookId = story ? toId(story.title) : null;
   const canonicalStory = story?.stories.includes('Default')
     ? 'Default'
     : story?.stories.includes('Primary')
@@ -209,11 +210,10 @@ function createComponentRecord(component, story) {
     tokens: story?.argfit.tokens ?? [],
     api: { inputs, outputs },
     stories: story
-      ? story.stories.map((name) => ({
-          id: `${storybookId}--${kebab(name)}`,
-          name,
-          url: `/storybook/?path=/story/${storybookId}--${kebab(name)}`,
-        }))
+      ? story.stories.map((name) => {
+          const id = toId(story.title, storyNameFromExport(name));
+          return { id, name, url: `/storybook/?path=/story/${id}` };
+        })
       : [],
     docsUrl: storybookId ? `/storybook/?path=/docs/${storybookId}--docs` : null,
     example: story
@@ -486,15 +486,6 @@ function walk(root) {
     else files.push(path);
   }
   return files;
-}
-
-function storybookSlug(value) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 }
 
 function kebab(value) {
