@@ -80,6 +80,7 @@
     "test-storybook:a11y": "pnpm build-storybook && node tools/storybook-visual.mjs --a11y",
     "test-storybook:visual": "pnpm build-storybook && node tools/storybook-visual.mjs --visual",
     "generate:mcp-catalog": "pnpm --dir tools/storybook compodoc && node tools/generate-mcp-catalog.mjs",
+    "generate:design-system": "node tools/design-system/generate.mjs",
     "guard:mcp-catalog": "pnpm --dir tools/storybook compodoc && node tools/generate-mcp-catalog.mjs --check",
     "mcp": "pnpm --silent --dir tools/mcp dev",
     "mcp:build": "pnpm generate:mcp-catalog && pnpm --dir tools/mcp build",
