@@ -1,12 +1,26 @@
+/* `ng serve` compila contra las fuentes, no contra `dist`, así que no hace falta
+   reconstruir las librerías para ver un cambio. El precio es que `paths` se
+   reescribe entero: TypeScript no fusiona el `paths` del tsconfig que extiende,
+   lo reemplaza. Cualquier especificador público que falte acá no se resuelve en
+   `ng serve` aunque el `ng build` de producción lo encuentre sin problemas.
+
+   Por eso esta lista cubre todos los puntos de entrada, no sólo los que la app
+   de documentación importa hoy: así el siguiente import no vuelve a romper el
+   servidor de desarrollo mientras el build sigue en verde. */
 {
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
     "baseUrl": "../../",
     "paths": {
       "@argfit-ui/adaptive": ["projects/argfit-ui-adaptive/src/public-api.ts"],
+      "@argfit-ui/adaptive/calendar": ["projects/argfit-ui-adaptive/calendar/src/public-api.ts"],
+      "@argfit-ui/adaptive/chart": ["projects/argfit-ui-adaptive/chart/src/public-api.ts"],
+      "@argfit-ui/chart-runtime": ["projects/argfit-ui-chart-runtime/src/public-api.ts"],
       "@argfit-ui/core": ["projects/argfit-ui-core/src/public-api.ts"],
       "@argfit-ui/desktop": ["projects/argfit-ui-desktop/src/public-api.ts"],
+      "@argfit-ui/desktop/chart": ["projects/argfit-ui-desktop/chart/src/public-api.ts"],
       "@argfit-ui/mobile": ["projects/argfit-ui-mobile/src/public-api.ts"],
+      "@argfit-ui/mobile/chart": ["projects/argfit-ui-mobile/chart/src/public-api.ts"],
       "@argfit-ui/primitives": ["projects/argfit-ui-primitives/src/public-api.ts"]
     }
   }

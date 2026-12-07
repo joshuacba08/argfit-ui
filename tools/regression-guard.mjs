@@ -819,6 +819,24 @@ expectIncludes('projects/showcase/src/app/app.html', [
   '>Eliminar</af-button>',
 ]);
 
+
+// `ng serve` de la app de documentación compila contra las fuentes, y para eso
+// `tsconfig.app.dev.json` reescribe `paths` entero: TypeScript reemplaza el
+// `paths` del tsconfig que extiende en vez de fusionarlo. Un especificador que
+// está en la raíz y falta ahí no se resuelve en desarrollo aunque el build de
+// producción lo encuentre, así que el servidor se cae con un TS2307 por un
+// import que es correcto. Pasó con `@argfit-ui/adaptive/chart`.
+const rootPaths = readJsonc('tsconfig.json').compilerOptions?.paths ?? {};
+const devPaths = readJsonc('projects/argfit-ui-docs/tsconfig.app.dev.json').compilerOptions?.paths ?? {};
+
+for (const specifier of Object.keys(rootPaths)) {
+  if (!Object.hasOwn(devPaths, specifier)) {
+    failures.push(
+      `projects/argfit-ui-docs/tsconfig.app.dev.json: missing path for ${JSON.stringify(specifier)}`,
+    );
+  }
+}
+
 if (failures.length > 0) {
   console.error('Regression guard failed:');
   for (const failure of failures) {
@@ -872,4 +890,14 @@ function countOccurrences(source, needle) {
 
 function resolve(relativePath) {
   return join(workspaceRoot, relativePath);
+}
+
+function readJsonc(relativePath) {
+  const source = readFile(relativePath).replace(/\/\*[\s\S]*?\*\//g, '');
+  try {
+    return JSON.parse(source);
+  } catch {
+    failures.push(`${relativePath}: expected valid JSON`);
+    return {};
+  }
 }
