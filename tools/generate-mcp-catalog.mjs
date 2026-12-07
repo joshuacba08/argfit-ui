@@ -55,6 +55,12 @@ const storyByClass = new Map(storyRecords.map((story) => [story.componentClass, 
 const tokens = readTokens();
 const tokenNames = new Set(tokens.map((token) => token.name));
 const errors = [];
+const typeDeclarations = readTypeDeclarations([
+  resolve(workspaceRoot, 'projects/argfit-ui-core/src/lib'),
+  resolve(workspaceRoot, 'projects/argfit-ui-chart-runtime/src'),
+  resolve(workspaceRoot, 'projects/argfit-ui-adaptive/src/lib'),
+]);
+const directivesByFolder = readDirectives(publicApiPath);
 
 for (const story of storyRecords) {
   validateStory(story, tokenNames, errors);
@@ -79,6 +85,19 @@ for (const component of components) {
     errors.push(`Duplicate component id: ${component.id}`);
   }
   componentIds.add(component.id);
+  // An agent copies the example verbatim: a selector that only exists in a story
+  // file would not compile in the consumer application.
+  const template = component.example?.template;
+  if (template && (!template.includes(`<${component.selector}`) || template.includes('-story-host'))) {
+    errors.push(`${component.name} example must use <${component.selector}>, not a story-only wrapper`);
+  }
+  for (const member of [...component.api.inputs, ...component.api.outputs]) {
+    for (const [name] of member.type.matchAll(/Afw+/g)) {
+      if (!typeDeclarations.has(name)) {
+        errors.push(`${component.name}.${member.name} names ${name}, which has no exported type definition`);
+      }
+    }
+  }
   for (const related of component.related) {
     if (!componentNames.has(related)) {
       errors.push(`${component.name} references unknown related component ${related}`);
@@ -120,6 +139,9 @@ const catalog = {
     storybookBaseUrl: '/storybook',
   },
   components,
+  types: [...new Set(components.flatMap((component) => component.typeNames))]
+    .sort()
+    .map((name) => ({ name, declaration: typeDeclarations.get(name) })),
   tokens,
   releaseNotes: readReleaseNotes(),
   guides: [
@@ -209,6 +231,8 @@ function createComponentRecord(component, story) {
     related: story?.argfit.related ?? [],
     tokens: story?.argfit.tokens ?? [],
     api: { inputs, outputs },
+    typeNames: referencedTypes([...inputs, ...outputs].map((member) => member.type)),
+    directives: directivesByFolder.get(story ? dirname(story.path) : null) ?? [],
     stories: story
       ? story.stories.map((name) => {
           const id = toId(story.title, storyNameFromExport(name));
@@ -220,7 +244,9 @@ function createComponentRecord(component, story) {
       ? {
           story: canonicalStory ?? null,
           typescript: `import { ${exportName} } from '${componentPackage}';`,
-          template: story.template || buildTemplate(component.selector, story.defaultArgs, inputs),
+          template: story.template
+            ? unwrapStoryHost(story.template, component.selector, inputs, outputs)
+            : buildTemplate(component.selector, story.defaultArgs, inputs),
         }
       : null,
   };
@@ -251,6 +277,75 @@ function buildTemplate(selector, args, inputs) {
   return attributes.length > 0
     ? `<${selector}\n  ${attributes.join('\n  ')}\n/>`
     : `<${selector} />`;
+}
+
+// Stateful stories render through a local `*-story-host` that forwards the public
+// API. The consumer has no such element, so rewrite it as the real component.
+function unwrapStoryHost(template, selector, inputs, outputs) {
+  if (!template.includes(`<${selector}-story-host`)) return template;
+  const inputNames = new Set(inputs.map((input) => input.name));
+  const outputNames = new Set(outputs.map((output) => output.name));
+  const attributes = [...template.matchAll(/\[([\w-]+)\]="([^"]*)"/g)].flatMap(([, name, value]) => {
+    const expression = value.split('??')[0].trim();
+    if (outputNames.has(name)) return [`(${name})="${expression}($event)"`];
+    if (inputNames.has(name)) return [`[${name}]="${expression}"`];
+    return inputNames.has(expression) ? [`[${expression}]="${expression}"`] : [];
+  });
+  return `<${selector}\n  ${attributes.join('\n  ')}\n/>`;
+}
+
+function readTypeDeclarations(roots) {
+  const declarations = new Map();
+  const files = roots.flatMap(walk).filter((path) => path.endsWith('.ts') && !/\.(spec|stories)\.ts$/.test(path));
+  for (const path of files.sort()) {
+    const sourceFile = ts.createSourceFile(path, normalizeText(readFileSync(path, 'utf8')), ts.ScriptTarget.Latest, true);
+    for (const statement of sourceFile.statements) {
+      if (!ts.isInterfaceDeclaration(statement) && !ts.isTypeAliasDeclaration(statement)) continue;
+      if (!hasExport(statement)) continue;
+      declarations.set(statement.name.text, statement.getText(sourceFile).replace(/^export /, ''));
+    }
+  }
+  return declarations;
+}
+
+function referencedTypes(sources) {
+  const found = new Set();
+  const pending = [...sources];
+  while (pending.length > 0) {
+    for (const [name] of pending.pop().matchAll(/\bAf\w+/g)) {
+      if (found.has(name) || !typeDeclarations.has(name)) continue;
+      found.add(name);
+      pending.push(typeDeclarations.get(name));
+    }
+  }
+  return [...found].sort();
+}
+
+// Slot and template directives are how a consumer customizes a component. They are
+// grouped by folder, which is where each component keeps its own.
+function readDirectives(apiPath) {
+  const byFolder = new Map();
+  const sourceFile = ts.createSourceFile(apiPath, readFileSync(apiPath, 'utf8'), ts.ScriptTarget.Latest, true);
+  for (const statement of sourceFile.statements) {
+    if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier || !statement.exportClause) continue;
+    const specifier = statement.moduleSpecifier.text;
+    if (!specifier.endsWith('.directive') || !ts.isNamedExports(statement.exportClause)) continue;
+    const path = resolve(dirname(apiPath), `${specifier}.ts`);
+    const exported = new Set(statement.exportClause.elements.map((element) => element.name.text));
+    const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+    for (const node of source.statements) {
+      if (!ts.isClassDeclaration(node) || !exported.has(node.name?.text)) continue;
+      const decorator = ts.getDecorators(node)?.find((entry) => entry.expression.expression?.text === 'Directive');
+      const selector = literalValue(property(asObject(decorator?.expression.arguments[0]), 'selector'));
+      if (!selector) continue;
+      const inputs = node.members
+        .filter((member) => /^input\b/.test(member.initializer?.getText(source) ?? ''))
+        .map((member) => member.initializer.getText(source).match(/alias:\s*'([^']+)'/)?.[1] ?? member.name.getText(source));
+      const folder = dirname(path);
+      byFolder.set(folder, [...(byFolder.get(folder) ?? []), { name: node.name.text, selector, inputs }]);
+    }
+  }
+  return byFolder;
 }
 
 function readStory(path) {

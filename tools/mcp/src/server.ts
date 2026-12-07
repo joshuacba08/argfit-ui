@@ -210,7 +210,7 @@ function registerTools(server: McpServer, catalog: ArgfitCatalog, origin?: strin
     'get_component',
     {
       title: 'Get an ArgFit UI component',
-      description: 'Return the exact public API, canonical example, tokens and Storybook links for one component.',
+      description: 'Return the exact public API with its type definitions, template directives, canonical example, tokens and Storybook links for one component.',
       inputSchema: {
         component: z.string().min(1).max(120),
         version: versionSchema,
@@ -429,6 +429,7 @@ function componentSummary(catalog: ArgfitCatalog, component: CatalogComponent, o
 function componentWithLinks(catalog: ArgfitCatalog, component: CatalogComponent, origin?: string): Record<string, unknown> {
   return {
     ...component,
+    types: catalog.types.filter((type) => component.typeNames.includes(type.name)),
     docsUrl: absoluteStorybookUrl(catalog, component.docsUrl, origin),
     stories: component.stories.map((story) => ({
       ...story,

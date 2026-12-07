@@ -24,8 +24,6 @@ for (const file of ['README.md', 'LICENSE']) {
 const catalog = JSON.parse(readFileSync(resolve(sourceRoot, 'argfit-catalog.json'), 'utf8'));
 writeFileSync(resolve(outputRoot, 'argfit-catalog.json'), JSON.stringify(catalog), 'utf8');
 
-cpSync(resolve(workspaceRoot, 'CHANGELOG.md'), resolve(outputRoot, 'CHANGELOG.md'));
-
 const manifest = JSON.parse(readFileSync(resolve(sourceRoot, 'package.json'), 'utf8'));
 delete manifest.scripts;
 delete manifest.devDependencies;
