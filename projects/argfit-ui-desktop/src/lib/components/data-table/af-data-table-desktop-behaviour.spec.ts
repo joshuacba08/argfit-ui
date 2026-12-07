@@ -141,3 +141,14 @@ describe('AfDataTableDesktopComponent: orden y selección', () => {
     expect(host.querySelector('.af-data-table-desktop__selection-bar')?.textContent).not.toContain('visibles');
   });
 });
+
+describe('AfDataTableDesktopComponent: encabezados', () => {
+  // Un <button> no hereda `text-transform` por defecto: sin pedirlo, las columnas
+  // ordenables salían en minúsculas junto a las demás en mayúsculas.
+  it('escribe igual los encabezados ordenables y los que no lo son', async () => {
+    const { host } = await render();
+    const sortButton = host.querySelector('thead th button')!;
+
+    expect(['inherit', 'uppercase']).toContain(getComputedStyle(sortButton).textTransform);
+  });
+});
