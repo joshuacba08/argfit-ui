@@ -1,3 +1,14 @@
+.af-pick-list-desktop__live {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .af-pick-list-desktop {
   display: block;
 }
@@ -63,7 +74,7 @@
   width: 100%;
 }
 
-.af-pick-list-desktop__item:hover:not(:disabled) {
+.af-pick-list-desktop__item:not([aria-disabled]):hover {
   border-color: color-mix(in srgb, var(--af-primary) 30%, var(--af-border-soft));
   transform: translateY(-1px);
 }
@@ -79,7 +90,7 @@
   border-color: color-mix(in srgb, var(--af-primary) 36%, var(--af-border-soft));
 }
 
-.af-pick-list-desktop__item:disabled,
+.af-pick-list-desktop__item[aria-disabled],
 .af-pick-list-desktop[data-disabled] .af-pick-list-desktop__control {
   cursor: default;
   opacity: 0.64;

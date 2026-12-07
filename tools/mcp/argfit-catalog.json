@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.6.0",
-    "gitSha": "1de6465b3f7c",
-    "generatedAt": "2026-12-07T04:55:39-03:00",
-    "sourceDigest": "2cb62506e0cb4c96e40855ebc0bbaffa987992008f6b81f858e066a411dc0a61",
+    "gitSha": "b0b69c000c3b",
+    "generatedAt": "2026-12-07T05:24:34-03:00",
+    "sourceDigest": "4a13676dcfdafcccf96f5da2affbe4ea02a389a11fde843805e3bebbf9a681a6",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -8899,7 +8899,7 @@
       "title": "Data/PickList",
       "category": "Data",
       "status": "documented",
-      "description": "Transferencia accesible entre una colección disponible y otra asignada.",
+      "description": "Transferencia accesible entre una colección disponible y otra asignada. Los controles mueven lo seleccionado que se puede mover: un item deshabilitado no viaja, y un id que ya está en la columna destino tampoco. `transferChange` devuelve las dos listas y las dos selecciones ya limpias, y conserva la selección de la columna que no se tocó.",
       "platforms": [
         "desktop",
         "mobile"
@@ -9091,6 +9091,21 @@
           "url": "/storybook/?path=/story/data-picklist--default"
         },
         {
+          "id": "data-picklist--selection-on-both-sides",
+          "name": "SelectionOnBothSides",
+          "url": "/storybook/?path=/story/data-picklist--selection-on-both-sides"
+        },
+        {
+          "id": "data-picklist--locked-item",
+          "name": "LockedItem",
+          "url": "/storybook/?path=/story/data-picklist--locked-item"
+        },
+        {
+          "id": "data-picklist--emptying-acolumn",
+          "name": "EmptyingAColumn",
+          "url": "/storybook/?path=/story/data-picklist--emptying-acolumn"
+        },
+        {
           "id": "data-picklist--loading",
           "name": "Loading",
           "url": "/storybook/?path=/story/data-picklist--loading"
@@ -9100,7 +9115,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfPickList } from '@argfit-ui/adaptive';",
-        "template": "<af-pick-list [sourceTitle]=\"sourceTitle\" [targetTitle]=\"targetTitle\" [sourceItems]=\"sourceItems\" [targetItems]=\"targetItems\" [sourceSelectedIds]=\"sourceSelectedIds\" [targetSelectedIds]=\"targetSelectedIds\" [density]=\"density\" [disabled]=\"disabled\" [loading]=\"loading\" (transferChange)=\"transferChange($event)\" />"
+        "template": "<af-pick-list-story-host\n      [sourceItems]=\"sourceItems\"\n      [targetItems]=\"targetItems\"\n      [sourceSelectedIds]=\"sourceSelectedIds\"\n      [targetSelectedIds]=\"targetSelectedIds\"\n      [sourceTitle]=\"sourceTitle\"\n      [targetTitle]=\"targetTitle\"\n      [density]=\"density\"\n      [disabled]=\"disabled\"\n      [loading]=\"loading\"\n      [transferChange]=\"transferChange\"\n    />"
       }
     },
     {

@@ -1,5 +1,6 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
+  afterEveryRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -8,11 +9,15 @@ import {
   inject,
   input,
   output,
+  PLATFORM_ID,
+  signal,
   type TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
 
 import {
+  afPickListCanTransfer,
+  afPickListTransfer,
   type AfPickListChange,
   type AfPickListDensity,
   type AfPickListItem,
@@ -21,6 +26,7 @@ import {
   type AfPickListListKey,
   type AfPickListSelectedIds,
   type AfPickListTransferDirection,
+  type AfPickListTransferState,
 } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
@@ -44,6 +50,21 @@ type AfPickListDesktopState = 'ready' | 'loading' | 'empty' | 'error';
 })
 export class AfPickListDesktopComponent {
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /**
+   * No es señal: no la lee ninguna plantilla. Es el recado de un click para el
+   * render que viene, porque el item al que hay que ir todavía no existe cuando
+   * se emite el cambio: lo crea el consumidor al aplicarlo.
+   */
+  private pendingFocus: { readonly list: AfPickListListKey; readonly itemId: string } | undefined;
+
+  constructor() {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) {
+      return;
+    }
+
+    afterEveryRender({ write: () => this.applyPendingFocus() });
+  }
 
   readonly sourceItems = input<readonly AfPickListItem[]>([]);
   readonly targetItems = input<readonly AfPickListItem[]>([]);
@@ -92,6 +113,44 @@ export class AfPickListDesktopComponent {
   protected readonly sourceSelectedSet = computed(() => new Set(this.sourceSelectedIds()));
   protected readonly targetSelectedSet = computed(() => new Set(this.targetSelectedIds()));
   protected readonly skeletonItems = computed(() => Array.from({ length: 3 }, (_, index) => index));
+
+  protected readonly liveMessage = signal('');
+
+  /** El item con el foco, para que cada columna sea una sola parada de Tab. */
+  private readonly focused = signal<{ list: AfPickListListKey; itemId: string } | undefined>(
+    undefined,
+  );
+
+  private readonly transferState = computed<AfPickListTransferState>(() => ({
+    sourceItems: this.sourceItems(),
+    targetItems: this.targetItems(),
+    sourceSelectedIds: this.sourceSelectedIds(),
+    targetSelectedIds: this.targetSelectedIds(),
+  }));
+
+  /**
+   * La columna se declara `role="listbox"`: se recorre con flechas y entera es
+   * una parada de Tab. Con un botón tabulable por item, dos columnas de veinte
+   * son cuarenta Tabs para pasar de largo.
+   */
+  protected readonly sourceTabbableId = computed(() => this.tabbableId('source'));
+  protected readonly targetTabbableId = computed(() => this.tabbableId('target'));
+
+  protected tabbableId(list: AfPickListListKey): string | undefined {
+    const items = list === 'source' ? this.sourceItems() : this.targetItems();
+    const focused = this.focused();
+
+    if (focused?.list === list && items.some((item) => item.id === focused.itemId)) {
+      return focused.itemId;
+    }
+
+    const selected = list === 'source' ? this.sourceSelectedSet() : this.targetSelectedSet();
+    return (items.find((item) => selected.has(item.id)) ?? items[0])?.id;
+  }
+
+  protected onItemFocus(list: AfPickListListKey, item: AfPickListItem): void {
+    this.focused.set({ list, itemId: item.id });
+  }
 
   protected itemContext(item: AfPickListItem, itemIndex: number, list: AfPickListListKey): AfPickListItemContext {
     return {
@@ -165,11 +224,23 @@ export class AfPickListDesktopComponent {
   }
 
   protected onTransfer(direction: AfPickListTransferDirection): void {
-    if (!this.canTransfer(direction)) {
+    if (this.disabled()) {
       return;
     }
 
-    this.transferChange.emit(this.nextTransferState(direction));
+    const change = afPickListTransfer(this.transferState(), direction);
+
+    if (!change) {
+      return;
+    }
+
+    this.transferChange.emit(change);
+    this.liveMessage.set(this.transferAnnouncement(change));
+
+    // El foco está en el control, que al vaciar la columna se deshabilita a sí
+    // mismo: el navegador lo saca de un botón deshabilitado y lo manda al body,
+    // así que el teclado vuelve al principio del documento en medio de la tarea.
+    this.pendingFocus = { list: this.destination(direction), itemId: change.movedIds[0]! };
   }
 
   protected canTransfer(direction: AfPickListTransferDirection): boolean {
@@ -177,16 +248,7 @@ export class AfPickListDesktopComponent {
       return false;
     }
 
-    switch (direction) {
-      case 'toTarget':
-        return this.movableSelectedItems('source').length > 0;
-      case 'toSource':
-        return this.movableSelectedItems('target').length > 0;
-      case 'allToTarget':
-        return this.movableItems('source').length > 0;
-      case 'allToSource':
-        return this.movableItems('target').length > 0;
-    }
+    return afPickListCanTransfer(this.transferState(), direction);
   }
 
   protected transferButtonText(direction: AfPickListTransferDirection): string {
@@ -230,100 +292,72 @@ export class AfPickListDesktopComponent {
     return current;
   }
 
-  private nextTransferState(direction: AfPickListTransferDirection): AfPickListChange {
-    const sourceItems = [...this.sourceItems()];
-    const targetItems = [...this.targetItems()];
+  private destination(direction: AfPickListTransferDirection): AfPickListListKey {
+    return direction === 'toTarget' || direction === 'allToTarget' ? 'target' : 'source';
+  }
 
-    switch (direction) {
-      case 'toTarget': {
-        const moved = this.movableSelectedItems('source');
-        const movedIds = moved.map((item) => item.id);
+  private transferAnnouncement(change: AfPickListChange): string {
+    const list = this.destination(change.direction);
+    const title = list === 'target' ? this.targetTitle() : this.sourceTitle();
+    const items = list === 'target' ? change.targetItems : change.sourceItems;
 
-        return {
-          sourceItems: sourceItems.filter((item) => !movedIds.includes(item.id)),
-          targetItems: [...targetItems, ...moved],
-          movedIds,
-          direction,
-          sourceSelectedIds: [],
-          targetSelectedIds: [],
-        };
-      }
+    if (change.movedIds.length === 1) {
+      const moved = items.find((item) => item.id === change.movedIds[0]);
+      return `${moved?.label ?? ''} pasó a ${title}: ${items.length} en total.`;
+    }
 
-      case 'toSource': {
-        const moved = this.movableSelectedItems('target');
-        const movedIds = moved.map((item) => item.id);
+    return `${change.movedIds.length} items pasaron a ${title}: ${items.length} en total.`;
+  }
 
-        return {
-          sourceItems: [...sourceItems, ...moved],
-          targetItems: targetItems.filter((item) => !movedIds.includes(item.id)),
-          movedIds,
-          direction,
-          sourceSelectedIds: [],
-          targetSelectedIds: [],
-        };
-      }
+  private applyPendingFocus(): void {
+    const pending = this.pendingFocus;
 
-      case 'allToTarget': {
-        const moved = this.movableItems('source');
-        const movedIds = moved.map((item) => item.id);
+    if (!pending) {
+      return;
+    }
 
-        return {
-          sourceItems: sourceItems.filter((item) => item.disabled === true),
-          targetItems: [...targetItems, ...moved],
-          movedIds,
-          direction,
-          sourceSelectedIds: [],
-          targetSelectedIds: [],
-        };
-      }
+    this.pendingFocus = undefined;
+    const item = this.itemElements(pending.list).find(
+      (element) => element.dataset['itemId'] === pending.itemId,
+    );
 
-      case 'allToSource': {
-        const moved = this.movableItems('target');
-        const movedIds = moved.map((item) => item.id);
-
-        return {
-          sourceItems: [...sourceItems, ...moved],
-          targetItems: targetItems.filter((item) => item.disabled === true),
-          movedIds,
-          direction,
-          sourceSelectedIds: [],
-          targetSelectedIds: [],
-        };
-      }
+    if (item) {
+      item.focus();
+      this.focused.set({ list: pending.list, itemId: pending.itemId });
     }
   }
 
-  private movableItems(list: AfPickListListKey): readonly AfPickListItem[] {
-    const items = list === 'source' ? this.sourceItems() : this.targetItems();
-    return items.filter((item) => item.disabled !== true);
-  }
-
-  private movableSelectedItems(list: AfPickListListKey): readonly AfPickListItem[] {
-    const items = list === 'source' ? this.sourceItems() : this.targetItems();
-    const selectedSet = list === 'source' ? this.sourceSelectedSet() : this.targetSelectedSet();
-
-    return items.filter((item) => item.disabled !== true && selectedSet.has(item.id));
-  }
-
-  private focusSibling(list: AfPickListListKey, currentTarget: HTMLButtonElement, direction: 'next' | 'previous'): void {
-    const items = Array.from(this.hostRef.nativeElement.querySelectorAll(`.af-pick-list-desktop__item[data-list="${list}"]`)).filter(
-      (item): item is HTMLButtonElement => item instanceof HTMLButtonElement && !item.disabled,
+  /**
+   * Los items de una columna, incluidos los bloqueados: un item deshabilitado
+   * se anuncia con `aria-disabled` y sigue siendo navegable, así que las flechas
+   * no lo saltan. Con el `disabled` nativo el navegador lo sacaba del foco y
+   * quien usa el teclado no se enteraba de que estaba ahí.
+   */
+  private itemElements(list: AfPickListListKey): readonly HTMLButtonElement[] {
+    return Array.from(
+      this.hostRef.nativeElement.querySelectorAll<HTMLButtonElement>(
+        `.af-pick-list-desktop__item[data-list="${list}"]`,
+      ),
     );
+  }
+
+  private focusSibling(
+    list: AfPickListListKey,
+    currentTarget: HTMLButtonElement,
+    direction: 'next' | 'previous',
+  ): void {
+    const items = this.itemElements(list);
     const currentIndex = items.indexOf(currentTarget);
 
     if (currentIndex < 0) {
       return;
     }
 
-    const nextIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
-    items[nextIndex]?.focus();
+    items[direction === 'next' ? currentIndex + 1 : currentIndex - 1]?.focus();
   }
 
   private focusEdge(list: AfPickListListKey, edge: 'start' | 'end'): void {
-    const items = Array.from(this.hostRef.nativeElement.querySelectorAll(`.af-pick-list-desktop__item[data-list="${list}"]`)).filter(
-      (item): item is HTMLButtonElement => item instanceof HTMLButtonElement && !item.disabled,
-    );
-    const target = edge === 'start' ? items[0] : items[items.length - 1];
-    target?.focus();
+    const items = this.itemElements(list);
+    (edge === 'start' ? items[0] : items[items.length - 1])?.focus();
   }
 }

@@ -124,6 +124,15 @@ describe('AfOrderListMobileComponent: foco y anuncio', () => {
     const tabbable = options().filter((option) => option.tabIndex >= 0);
     expect(tabbable).toHaveLength(1);
   });
+
+  it('da un nombre accesible al grupo de controles', async () => {
+    // `aria-label` sobre un `div` sin rol no lo lee nadie: el grupo de
+    // reordenamiento se anuncia como cuatro botones sueltos sin contexto.
+    const { host } = await render({ selectedIds: ['b'] });
+
+    const controls = host.querySelector('.af-order-list-mobile__controls')!;
+    expect(controls.getAttribute('role')).toBe('group');
+  });
 });
 
 describe('AfOrderListMobileComponent: teclado', () => {

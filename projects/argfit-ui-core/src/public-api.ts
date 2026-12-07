@@ -14,6 +14,7 @@ export * from './lib/calendar/af-calendar-time';
 export * from './lib/calendar/af-calendar-widgets';
 export * from './lib/kanban/af-kanban-move';
 export * from './lib/order-list/af-order-list-move';
+export * from './lib/pick-list/af-pick-list-transfer';
 export * from './lib/command-palette/af-command-context-expression';
 export * from './lib/command-palette/af-command-palette-config';
 export * from './lib/providers/provide-af-calendar-event-types';

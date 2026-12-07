@@ -1,3 +1,14 @@
+.af-pick-list-mobile__live {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .af-pick-list-mobile {
   display: block;
 }
@@ -67,7 +78,7 @@
   border-color: color-mix(in srgb, var(--af-primary) 36%, var(--af-border-soft));
 }
 
-.af-pick-list-mobile__item:disabled,
+.af-pick-list-mobile__item[aria-disabled],
 .af-pick-list-mobile[data-disabled] .af-pick-list-mobile__control {
   cursor: default;
   opacity: 0.64;
