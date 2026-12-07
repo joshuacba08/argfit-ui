@@ -149,7 +149,6 @@
             </div>
 
             @if (hasChildren(node) && isExpanded(node.id)) {
-              <span class="af-organization-chart-mobile__connector" aria-hidden="true"></span>
               <ng-container
                 *ngTemplateOutlet="organizationChartMobileLevel; context: { $implicit: childrenFor(node), level: level + 1, parentId: node.id }"
               />

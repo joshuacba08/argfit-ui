@@ -33,9 +33,12 @@
 .af-organization-chart-desktop__branch {
   align-items: center;
   display: grid;
-  gap: var(--af-space-3);
+  // El recorrido vertical entre un responsable y su equipo se dibuja con
+  // lineas, no se deja como hueco: con `gap` la bajada quedaba partida.
+  gap: 0;
   justify-items: center;
   min-width: 0;
+  position: relative;
 }
 
 .af-organization-chart-desktop__node-shell {
@@ -158,12 +161,68 @@
   width: 32px;
 }
 
+// Un organigrama se lee por sus lineas. `__connector` era un muñon de 18px
+// colgando del responsable que no llegaba a ningun lado: con dos o mas
+// personas a cargo no habia nada que dijera de quien dependian, y la jerarquia
+// quedaba sugerida por la posicion y nada mas.
+//
+// El dibujo es: una bajada desde el responsable hasta una barra horizontal, la
+// barra de la primera a la ultima persona del equipo, y de la barra una bajada
+// a cada una.
 .af-organization-chart-desktop__connector {
   background: color-mix(in srgb, var(--af-primary) 35%, var(--af-border-soft));
-  border-radius: 999px;
   display: block;
   height: 18px;
   width: 2px;
+}
+
+.af-organization-chart-desktop__level[role='group'] {
+  gap: 0;
+  padding-top: 18px;
+}
+
+// El hueco entre hermanos pasa al relleno de cada uno: con `gap` la barra se
+// cortaba justo en los huecos, que es donde tiene que ser continua.
+.af-organization-chart-desktop__level[role='group'] > .af-organization-chart-desktop__branch {
+  padding-inline: var(--af-space-2);
+}
+
+.af-organization-chart-desktop__level[role='group'] > .af-organization-chart-desktop__branch::before,
+.af-organization-chart-desktop__level[role='group'] > .af-organization-chart-desktop__branch::after {
+  background: color-mix(in srgb, var(--af-primary) 35%, var(--af-border-soft));
+  content: '';
+  position: absolute;
+  top: -18px;
+}
+
+// La bajada de la barra a cada persona.
+.af-organization-chart-desktop__level[role='group'] > .af-organization-chart-desktop__branch::before {
+  height: 18px;
+  inset-inline-start: calc(50% - 1px);
+  width: 2px;
+}
+
+// La barra horizontal, recortada en los extremos para morir en el centro de la
+// primera y de la ultima.
+.af-organization-chart-desktop__level[role='group'] > .af-organization-chart-desktop__branch::after {
+  height: 2px;
+  inset-inline: 0;
+}
+
+.af-organization-chart-desktop__level[role='group']
+  > .af-organization-chart-desktop__branch:first-child::after {
+  inset-inline-start: calc(50% - 1px);
+}
+
+.af-organization-chart-desktop__level[role='group']
+  > .af-organization-chart-desktop__branch:last-child::after {
+  inset-inline-end: calc(50% - 1px);
+}
+
+// Con una sola persona a cargo no hay nada que unir: la bajada sola alcanza.
+.af-organization-chart-desktop__level[role='group']
+  > .af-organization-chart-desktop__branch:only-child::after {
+  content: none;
 }
 
 .af-organization-chart-desktop__state {

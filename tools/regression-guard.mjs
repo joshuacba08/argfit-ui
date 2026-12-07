@@ -876,6 +876,32 @@ expectNotIncludes(
   ['[style.margin-inline-start.px]="level * 16"'],
 );
 
+// Un organigrama se lee por sus lineas. El dibujo era un munon de 18px colgando
+// del responsable que no llegaba a ningun lado: con dos o mas personas a cargo
+// nada decia de quien dependian. En escritorio la bajada termina en una barra
+// horizontal recortada en el primer y el ultimo hermano, con un munon a cada
+// uno; en movil la guia corre a lo largo del equipo con una marca por persona.
+expectIncludes(
+  'projects/argfit-ui-desktop/src/lib/components/organization-chart/af-organization-chart-desktop.component.scss',
+  [
+    "__level[role='group'] > .af-organization-chart-desktop__branch",
+    '__branch:first-child::after',
+    '__branch:last-child::after',
+    '__branch:only-child::after',
+  ],
+);
+
+expectIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.scss',
+  ["__level[role='group']", 'border-inline-start'],
+);
+
+// El munon de movil se fue del template: la guia la dibuja el subarbol.
+expectNotIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.html',
+  ['af-organization-chart-mobile__connector'],
+);
+
 // La jerarquia se anuncia en el rol y en `aria-level`, no en la sangria: sin
 // esto la tabla vuelve a leerse plana sin que ningun test de render lo note.
 expectIncludes(

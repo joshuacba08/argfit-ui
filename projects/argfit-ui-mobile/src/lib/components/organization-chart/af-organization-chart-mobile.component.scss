@@ -135,13 +135,32 @@
   width: 32px;
 }
 
-.af-organization-chart-mobile__connector {
+// Un organigrama se lee por sus lineas. `__connector` era un tick de 12px
+// colgando del responsable que no llegaba a ningun lado: con dos o mas
+// personas a cargo no habia nada que dijera de quien dependian.
+//
+// En movil la jerarquia es una lista sangrada, asi que el dibujo es una guia
+// vertical a lo largo del equipo y una marca de la guia a cada persona.
+.af-organization-chart-mobile__level[role='group'] {
+  border-inline-start: 2px solid
+    color-mix(in srgb, var(--af-primary) 35%, var(--af-border-soft));
+  padding-inline-start: var(--af-space-2);
+}
+
+.af-organization-chart-mobile__level[role='group'] > .af-organization-chart-mobile__branch {
+  position: relative;
+}
+
+.af-organization-chart-mobile__level[role='group']
+  > .af-organization-chart-mobile__branch::before {
   background: color-mix(in srgb, var(--af-primary) 35%, var(--af-border-soft));
-  border-radius: 999px;
-  display: block;
-  height: 12px;
-  margin-inline-start: 20px;
-  width: 2px;
+  content: '';
+  height: 2px;
+  inset-inline-start: calc(var(--af-space-2) * -1);
+  position: absolute;
+  // A la altura del avatar, que es donde el ojo busca el nombre.
+  top: 26px;
+  width: var(--af-space-2);
 }
 
 .af-organization-chart-mobile__state {
