@@ -272,7 +272,7 @@
       "category": "Authentication",
       "description": "Reusable access layout. It owns responsive composition and visual hierarchy, never authentication or navigation state.",
       "docsUrl": "/storybook/?path=/docs/patterns-authentication-unifiedaccess--docs",
-      "template": "<af-auth-shell [variant]=\"variant\" ariaLabel=\"Acceso unificado a ArgFit\">\n  <div afAuthShellBackground class=\"af-auth-story__background\"></div>\n\n  <div afAuthShellBrand class=\"af-auth-story__brand\" aria-label=\"ArgFit\">\n    <span class=\"af-auth-story__mark\">AF</span>\n    <span>ARGFIT</span>\n  </div>\n\n  <div afAuthShellAside class=\"af-auth-story__aside\">\n    <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n    <h2>La ciencia del deporte merece tecnología real.</h2>\n    <p>Plantel, entrenamientos y rendimiento en un único espacio operativo.</p>\n  </div>\n\n  <div class=\"af-auth-story__content\">\n    @if (state === 'preparing') {\n      <header>\n        <p class=\"af-auth-story__eyebrow\">PREPARANDO TU ESPACIO</p>\n        <h1>ArgFit Football</h1>\n        <p>Estamos restaurando permisos, equipo y datos locales.</p>\n      </header>\n      <ol class=\"af-auth-story__steps\">\n        <li data-state=\"done\">Identidad validada</li>\n        <li data-state=\"active\">Cargando permisos</li>\n        <li>Restaurando equipo y temporada</li>\n        <li>Preparando datos locales</li>\n      </ol>\n      <af-progress [value]=\"42\" ariaLabel=\"Preparación completada al 42 por ciento\" />\n    } @else {\n      <header>\n        <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n        <h1>Acceso unificado</h1>\n        <p>Autentícate una sola vez y accede a todo el ecosistema ArgFit.</p>\n      </header>\n\n      @if (state === 'expired') {\n        <af-inline-message severity=\"warning\" title=\"Tu sesión expiró\" description=\"Vuelve a ingresar para continuar. Conservamos la pantalla en la que estabas.\" />\n      }\n\n      @if (state === 'error') {\n        <af-inline-message severity=\"danger\" title=\"No pudimos preparar tu espacio\" description=\"Conservamos tus datos locales. Puedes reintentar sin perder cambios.\" />\n        <div class=\"af-story-row\"><af-button>Reintentar</af-button><af-button variant=\"secondary\">Volver</af-button></div>\n      } @else {\n        <af-button size=\"lg\" fullWidth icon=\"log-in\" ariaLabel=\"Ingresar con ArgFit Identity\">Ingresar</af-button>\n        <p class=\"af-auth-story__hint\">Single sign-on · OAuth 2.0 / OIDC</p>\n      }\n    }\n  </div>\n\n  <p afAuthShellFooter>Sports technology · Buenos Aires</p>\n</af-auth-shell>",
+      "template": "<af-auth-shell [variant]=\"variant\" ariaLabel=\"Acceso unificado a ArgFit\">\n  <div afAuthShellBackground class=\"af-auth-story__background\"></div>\n\n  <div afAuthShellBrand class=\"af-auth-story__brand\" aria-label=\"ArgFit\">\n    <span class=\"af-auth-story__mark\">AF</span>\n    <span>ARGFIT</span>\n  </div>\n\n  <div afAuthShellAside class=\"af-auth-story__aside\">\n    <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n    <h2>La ciencia del deporte merece tecnología real.</h2>\n    <p>Plantel, entrenamientos y rendimiento en un único espacio operativo.</p>\n  </div>\n\n  <div class=\"af-auth-story__content\">\n    @if (state === 'preparing') {\n      <header>\n        <p class=\"af-auth-story__eyebrow\">PREPARANDO TU ESPACIO</p>\n        <h1>ArgFit Football</h1>\n        <p>Estamos restaurando permisos, equipo y datos locales.</p>\n      </header>\n      <ol class=\"af-auth-story__steps\">\n        <li data-state=\"done\">Identidad validada</li>\n        <li data-state=\"active\">Cargando permisos</li>\n        <li>Restaurando equipo y temporada</li>\n        <li>Preparando datos locales</li>\n      </ol>\n      <af-progress [value]=\"42\" ariaLabel=\"Preparación completada al 42 por ciento\" />\n    } @else {\n      <header>\n        <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n        <h1>Acceso unificado</h1>\n        <p>Autentícate una sola vez y accede a todo el ecosistema ArgFit.</p>\n      </header>\n\n      @if (state === 'expired') {\n        <af-inline-message severity=\"warning\" title=\"Tu sesión expiró\" description=\"Vuelve a ingresar para continuar. Conservamos la pantalla en la que estabas.\" />\n      }\n\n      @if (state === 'error') {\n        <af-inline-message severity=\"danger\" title=\"No pudimos preparar tu espacio\" description=\"Conservamos tus datos locales. Puedes reintentar sin perder cambios.\" />\n        <div><af-button>Reintentar</af-button><af-button variant=\"secondary\">Volver</af-button></div>\n      } @else {\n        <af-button size=\"lg\" fullWidth icon=\"log-in\" ariaLabel=\"Ingresar con ArgFit Identity\">Ingresar</af-button>\n        <p class=\"af-auth-story__hint\">Single sign-on · OAuth 2.0 / OIDC</p>\n      }\n    }\n  </div>\n\n  <p afAuthShellFooter>Sports technology · Buenos Aires</p>\n</af-auth-shell>",
       "directives": [
         {
           "name": "AfAuthShellBackgroundDirective",
@@ -679,7 +679,7 @@
       "category": "Data",
       "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Recibe las ocurrencias visibles y emite intenciones tipadas: no hace HTTP, no\npersiste, no expande series y no convierte zonas horarias. La aplicación es\nla fuente de verdad; el componente decide cómo se ve, no qué pasa.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendar--docs",
-      "template": "<div class=\"af-story-surface\">\n  <af-calendar\n    [events]=\"events\"\n    [view]=\"view\"\n    [views]=\"views\"\n    [anchorDate]=\"anchorDate\"\n    [timeZone]=\"timeZone\"\n    [density]=\"density\"\n    [firstDay]=\"firstDay\"\n    [hiddenDays]=\"hiddenDays\"\n    [minTime]=\"minTime\"\n    [allDayMaxRows]=\"allDayMaxRows\"\n    [maxTime]=\"maxTime\"\n    [nowIndicator]=\"nowIndicator\"\n    [showToolbar]=\"showToolbar\"\n    [editable]=\"editable\"\n    [timedAllDayConversion]=\"timedAllDayConversion\"\n    [selectable]=\"selectable\"\n    [createDurationMinutes]=\"createDurationMinutes\"\n    [monthCellHeightPx]=\"monthCellHeightPx\"\n    [edgeNavigation]=\"edgeNavigation\"\n    [createButton]=\"createButton\"\n    [overlays]=\"overlays\"\n    [height]=\"height\"\n    [loading]=\"loading\"\n    [partial]=\"partial\"\n    [offline]=\"offline\"\n    [empty]=\"empty\"\n    [error]=\"error\"\n    [ariaLabel]=\"ariaLabel\"\n    (visibleRangeChange)=\"visibleRangeChange($event)\"\n    (viewChange)=\"viewChange($event)\"\n    (anchorDateChange)=\"anchorDateChange($event)\"\n    (eventActivate)=\"eventActivate($event)\"\n    (eventMoveRequest)=\"eventMoveRequest($event)\"\n    (eventResizeRequest)=\"eventResizeRequest($event)\"\n    (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n    (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n    (interactionCancel)=\"interactionCancel($event)\"\n    (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n    (eventSave)=\"eventSave($event)\"\n    (eventDelete)=\"eventDelete($event)\"\n    (retry)=\"retry()\"\n  />\n</div>",
+      "template": "<af-calendar\n  [events]=\"events\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>",
       "directives": [
         {
           "name": "AfCalendarEventDirective",
@@ -1208,7 +1208,7 @@
       "category": "Data",
       "description": "<p>Franja horizontal con las actividades del día.</p>\n<p>Útil como barra de contexto sobre un dashboard: de un vistazo se ve dónde se\nacumula la carga y en qué punto del día está el equipo.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendardaytimeline--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width:620px\">\n  <af-calendar-day-timeline\n    [events]=\"events\"\n    [date]=\"date\"\n    [minTime]=\"minTime\"\n    [maxTime]=\"maxTime\"\n    [nowIndicator]=\"nowIndicator\"\n    [now]=\"now\"\n    (eventActivate)=\"eventActivate($event)\"\n  />\n</div>",
+      "template": "<af-calendar-day-timeline\n  [events]=\"events\"\n  [date]=\"date\"\n  [minTime]=\"minTime\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [now]=\"now\"\n  (eventActivate)=\"eventActivate($event)\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -1303,7 +1303,7 @@
       "category": "Data",
       "description": "<p>Detalle de una ocurrencia del calendario.</p>\n<p>Muestra lo común a todo evento — tipo, fecha, hora, lugar, serie, estado — y\ndebajo los campos propios de su tipo, resueltos desde el esquema del registro.\nNingún campo está codificado acá: agregar un tipo de evento no toca este\ncomponente.</p>\n<p>Es una <strong>superficie plana, no un overlay</strong>. La aplicación (o el propio\n<code>AfCalendar</code>) lo hospeda en un popover, un drawer o una ruta completa; así el\nmismo detalle sirve en los tres lugares sin duplicarse.</p>\n<p>No lleva renderers separados: entre escritorio y móvil solo cambian densidad\ny ancho de los campos, y eso se resuelve con <code>isMobile()</code> y CSS. Es el mismo\ncriterio de <code>AfField</code>, <code>AfIconField</code> y <code>AfInputGroup</code>, y el que el flujo de\ntrabajo llama «decisión explícita de renderer compartido».</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendareventdetail--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width:480px\">\n  <af-calendar-event-detail\n    [event]=\"event\"\n    [canEdit]=\"canEdit\"\n    [canDelete]=\"canDelete\"\n    [canDuplicate]=\"canDuplicate\"\n    [showClose]=\"showClose\"\n    (editRequest)=\"editRequest($event)\"\n    (deleteRequest)=\"deleteRequest($event)\"\n    (duplicateRequest)=\"duplicateRequest($event)\"\n    (closed)=\"closed()\"\n  />\n</div>",
+      "template": "<af-calendar-event-detail\n  [event]=\"event\"\n  [canEdit]=\"canEdit\"\n  [canDelete]=\"canDelete\"\n  [canDuplicate]=\"canDuplicate\"\n  [showClose]=\"showClose\"\n  (editRequest)=\"editRequest($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (duplicateRequest)=\"duplicateRequest($event)\"\n  (closed)=\"closed()\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -1413,7 +1413,7 @@
       "category": "Data",
       "description": "<p>Editor genérico de eventos de calendario.</p>\n<p>Un único editor sirve a cualquier tipo: al elegir el tipo, el formulario se\nrecompone con sus campos, su duración por defecto y su color. Lo que hace\ngenérico al componente es que no conoce ningún dominio — recibe el esquema y\nlo renderiza.</p>\n<p><strong>No valida reglas de negocio.</strong> Emite el evento propuesto y el consumidor\ndecide: solapamientos, permisos, capacidad y disponibilidad son del producto.</p>\n<p>Igual que el detalle, es una superficie plana sin renderers separados: entre\nplataformas cambian densidad y ancho de campo, no la estructura.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendareventeditor--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width:640px\">\n  <af-calendar-event-editor\n    [draft]=\"draft\"\n    [mode]=\"mode\"\n    [eventTypes]=\"eventTypes\"\n    [resources]=\"resources\"\n    [timeZone]=\"timeZone\"\n    [recurrenceScopes]=\"recurrenceScopes\"\n    [eventId]=\"eventId\"\n    [seriesId]=\"seriesId\"\n    [busy]=\"busy\"\n    [allowDelete]=\"allowDelete\"\n    [error]=\"error\"\n    (save)=\"save($event)\"\n    (deleteRequest)=\"deleteRequest($event)\"\n    (draftChange)=\"draftChange($event)\"\n    (cancelled)=\"cancelled()\"\n  />\n</div>",
+      "template": "<af-calendar-event-editor\n  [draft]=\"draft\"\n  [mode]=\"mode\"\n  [eventTypes]=\"eventTypes\"\n  [resources]=\"resources\"\n  [timeZone]=\"timeZone\"\n  [recurrenceScopes]=\"recurrenceScopes\"\n  [eventId]=\"eventId\"\n  [seriesId]=\"seriesId\"\n  [busy]=\"busy\"\n  [allowDelete]=\"allowDelete\"\n  [error]=\"error\"\n  (save)=\"save($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (draftChange)=\"draftChange($event)\"\n  (cancelled)=\"cancelled()\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -1589,7 +1589,7 @@
       "category": "Data",
       "description": "<p>Mini calendario de mes con marcas de actividad y agenda del día elegido.</p>\n<p>Pensado para la columna lateral de un dashboard. No duplica la fuente de\nverdad del calendario principal: emite la fecha y quien lo usa sincroniza.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendarminimonth--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width:320px\">\n  <af-calendar-mini-month\n    [events]=\"events\"\n    [selectedDate]=\"selectedDate\"\n    [rangeStart]=\"rangeStart\"\n    [rangeEnd]=\"rangeEnd\"\n    [showAgenda]=\"showAgenda\"\n    [heading]=\"heading\"\n    [now]=\"now\"\n    (dateSelect)=\"dateSelect($event)\"\n    (monthChange)=\"monthChange($event)\"\n    (eventActivate)=\"eventActivate($event)\"\n  />\n</div>",
+      "template": "<af-calendar-mini-month\n  [events]=\"events\"\n  [selectedDate]=\"selectedDate\"\n  [rangeStart]=\"rangeStart\"\n  [rangeEnd]=\"rangeEnd\"\n  [showAgenda]=\"showAgenda\"\n  [heading]=\"heading\"\n  [now]=\"now\"\n  (dateSelect)=\"dateSelect($event)\"\n  (monthChange)=\"monthChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -1718,7 +1718,7 @@
       "category": "Data",
       "description": "<p>Card destacada con lo que sigue.</p>\n<p>Pensada para la home móvil: qué actividad viene, cuándo y en cuánto tiempo.\nUna actividad ya empezada sigue siendo «la próxima» hasta que termina — es\njusto el momento en que el usuario más la está mirando.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendarnextsession--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width:380px\">\n  <af-calendar-next-session\n    [events]=\"events\"\n    [timeZone]=\"timeZone\"\n    [heading]=\"heading\"\n    [actionLabel]=\"actionLabel\"\n    [secondaryActionLabel]=\"secondaryActionLabel\"\n    [loading]=\"loading\"\n    [now]=\"now\"\n    (eventActivate)=\"eventActivate($event)\"\n    (secondaryActionPressed)=\"secondaryActionPressed($event)\"\n  />\n</div>",
+      "template": "<af-calendar-next-session\n  [events]=\"events\"\n  [timeZone]=\"timeZone\"\n  [heading]=\"heading\"\n  [actionLabel]=\"actionLabel\"\n  [secondaryActionLabel]=\"secondaryActionLabel\"\n  [loading]=\"loading\"\n  [now]=\"now\"\n  (eventActivate)=\"eventActivate($event)\"\n  (secondaryActionPressed)=\"secondaryActionPressed($event)\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -1830,7 +1830,7 @@
       "category": "Data",
       "description": "<p>Strip semanal de días con la agenda del día elegido.</p>\n<p>Es el patrón de calendario que funciona en una tarjeta angosta: siete\nobjetivos de toque para navegar y una lista debajo, sin la grilla temporal\nque a 360 px no se puede leer.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendarstripagenda--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n  <af-calendar-strip-agenda\n    [events]=\"events\"\n    [timeZone]=\"timeZone\"\n    [selectedDate]=\"selectedDate\"\n    [heading]=\"heading\"\n    [createButton]=\"createButton\"\n    [now]=\"now\"\n    (dateSelect)=\"dateSelect($event)\"\n    (todayPressed)=\"todayPressed()\"\n    (eventActivate)=\"eventActivate($event)\"\n    (createPressed)=\"createPressed($event)\"\n  />\n</div>",
+      "template": "<af-calendar-strip-agenda\n  [events]=\"events\"\n  [timeZone]=\"timeZone\"\n  [selectedDate]=\"selectedDate\"\n  [heading]=\"heading\"\n  [createButton]=\"createButton\"\n  [now]=\"now\"\n  (dateSelect)=\"dateSelect($event)\"\n  (todayPressed)=\"todayPressed()\"\n  (eventActivate)=\"eventActivate($event)\"\n  (createPressed)=\"createPressed($event)\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -1949,7 +1949,7 @@
       "category": "Data",
       "description": "<p>Lista compacta de las próximas actividades.</p>\n<p>Widget de solo lectura para dashboards: no carga el motor de interacción del\ncalendario completo, que en una tarjeta de 360 px sería puro peso muerto.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendarupcoming--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n  <af-calendar-upcoming\n    [events]=\"events\"\n    [timeZone]=\"timeZone\"\n    [limit]=\"limit\"\n    [heading]=\"heading\"\n    [loading]=\"loading\"\n    [showLink]=\"showLink\"\n    [now]=\"now\"\n    (eventActivate)=\"eventActivate($event)\"\n    (linkPressed)=\"linkPressed()\"\n  />\n</div>",
+      "template": "<af-calendar-upcoming\n  [events]=\"events\"\n  [timeZone]=\"timeZone\"\n  [limit]=\"limit\"\n  [heading]=\"heading\"\n  [loading]=\"loading\"\n  [showLink]=\"showLink\"\n  [now]=\"now\"\n  (eventActivate)=\"eventActivate($event)\"\n  (linkPressed)=\"linkPressed()\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -2070,7 +2070,7 @@
       "category": "Data",
       "description": "<p>Minutos planificados por día de la semana.</p>\n<p>Los picos se destacan por color e intensidad, pero el valor numérico\nacompaña cada barra: un gráfico donde la única lectura es la altura relativa\nno sirve para planificar una semana de trabajo.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendarweekload--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n  <af-calendar-week-load\n    [events]=\"events\"\n    [anchorDate]=\"anchorDate\"\n    [goalMinutes]=\"goalMinutes\"\n    [heading]=\"heading\"\n    [now]=\"now\"\n    (daySelect)=\"daySelect($event)\"\n  />\n</div>",
+      "template": "<af-calendar-week-load\n  [events]=\"events\"\n  [anchorDate]=\"anchorDate\"\n  [goalMinutes]=\"goalMinutes\"\n  [heading]=\"heading\"\n  [now]=\"now\"\n  (daySelect)=\"daySelect($event)\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -3251,7 +3251,7 @@
       "category": "Data",
       "description": "Tabla adaptativa para comparar registros: tabla densa en desktop y lista jerarquizada en mobile, con una sola API pública.",
       "docsUrl": "/storybook/?path=/docs/data-datatable--docs",
-      "template": "<div class=\"af-story-surface\">\n  <af-data-table\n    [columns]=\"columns\"\n    [rows]=\"rows\"\n    [rowIdKey]=\"rowIdKey\"\n    [density]=\"density\"\n    [selectionMode]=\"selectionMode\"\n    [selectedRowIds]=\"selectedRowIds\"\n    [expandedRowIds]=\"expandedRowIds\"\n    [sort]=\"sort\"\n    [pagination]=\"pagination\"\n    [loading]=\"loading\"\n    [error]=\"error\"\n    [emptyTitle]=\"emptyTitle\"\n    [emptyDescription]=\"emptyDescription\"\n    [ariaLabel]=\"ariaLabel\"\n    (sortChange)=\"sortChange($event)\"\n    (pageChange)=\"pageChange($event)\"\n    (rowPressed)=\"rowPressed($event)\"\n    (selectionChange)=\"selectionChange($event)\"\n    (rowExpandedChange)=\"rowExpandedChange($event)\"\n  />\n</div>",
+      "template": "<af-data-table\n  [columns]=\"columns\"\n  [rows]=\"rows\"\n  [rowIdKey]=\"rowIdKey\"\n  [density]=\"density\"\n  [selectionMode]=\"selectionMode\"\n  [selectedRowIds]=\"selectedRowIds\"\n  [expandedRowIds]=\"expandedRowIds\"\n  [sort]=\"sort\"\n  [pagination]=\"pagination\"\n  [loading]=\"loading\"\n  [error]=\"error\"\n  [emptyTitle]=\"emptyTitle\"\n  [emptyDescription]=\"emptyDescription\"\n  [ariaLabel]=\"ariaLabel\"\n  (sortChange)=\"sortChange($event)\"\n  (pageChange)=\"pageChange($event)\"\n  (rowPressed)=\"rowPressed($event)\"\n  (selectionChange)=\"selectionChange($event)\"\n  (rowExpandedChange)=\"rowExpandedChange($event)\"\n/>",
       "directives": [
         {
           "name": "AfDataTableCellDirective",
@@ -3749,7 +3749,7 @@
       "category": "Overlays",
       "description": "Accessible modal dialog with desktop and mobile presentations.",
       "docsUrl": "/storybook/?path=/docs/components-overlays-dialog--docs",
-      "template": "<af-dialog [open]=\"open\" [title]=\"title\" [description]=\"description\" [size]=\"size\" [tone]=\"tone\" [mobilePresentation]=\"mobilePresentation\" [dismissible]=\"dismissible\">\n  <p>La sesión contiene cambios sin publicar.</p>\n  <div afDialogFooter class=\"af-story-row\"><af-button variant=\"secondary\">Cancelar</af-button><af-button>Publicar</af-button></div>\n</af-dialog>",
+      "template": "<af-dialog [open]=\"open\" [title]=\"title\" [description]=\"description\" [size]=\"size\" [tone]=\"tone\" [mobilePresentation]=\"mobilePresentation\" [dismissible]=\"dismissible\">\n  <p>La sesión contiene cambios sin publicar.</p>\n  <div afDialogFooter><af-button variant=\"secondary\">Cancelar</af-button><af-button>Publicar</af-button></div>\n</af-dialog>",
       "directives": [
         {
           "name": "AfDialogHeaderDirective",
@@ -8075,7 +8075,7 @@
       "category": "Forms",
       "description": "Exclusive mode switch for a small, stable set of options.",
       "docsUrl": "/storybook/?path=/docs/components-forms-segmentedcontrol--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width: 30rem\"><af-segmented-control [value]=\"value\" [options]=\"options\" [label]=\"label\" [hint]=\"hint\" [error]=\"error\" [state]=\"state\" [size]=\"size\" [disabled]=\"disabled\" [ariaLabel]=\"ariaLabel\" /></div>",
+      "template": "<af-segmented-control [value]=\"value\" [options]=\"options\" [label]=\"label\" [hint]=\"hint\" [error]=\"error\" [state]=\"state\" [size]=\"size\" [disabled]=\"disabled\" [ariaLabel]=\"ariaLabel\" />",
       "directives": [],
       "inputs": [
         {
@@ -9110,7 +9110,7 @@
       "category": "Forms",
       "description": "Multiline form control with validation, hints and length limits.",
       "docsUrl": "/storybook/?path=/docs/components-forms-textarea--docs",
-      "template": "<div class=\"af-story-surface\" style=\"max-width: 34rem\"><af-textarea\n  [label]=\"label\" [placeholder]=\"placeholder\" [hint]=\"hint\" [error]=\"error\"\n  [state]=\"state\" [size]=\"size\" [rows]=\"rows\" [maxLength]=\"maxLength\"\n  [required]=\"required\" [disabled]=\"disabled\" [readonly]=\"readonly\"\n/></div>",
+      "template": "<af-textarea\n  [label]=\"label\" [placeholder]=\"placeholder\" [hint]=\"hint\" [error]=\"error\"\n  [state]=\"state\" [size]=\"size\" [rows]=\"rows\" [maxLength]=\"maxLength\"\n  [required]=\"required\" [disabled]=\"disabled\" [readonly]=\"readonly\"\n/>",
       "directives": [],
       "inputs": [
         {

@@ -307,7 +307,7 @@ function createComponentRecord(component, story) {
           story: canonicalStory ?? null,
           typescript: `import { ${exportName} } from '${componentPackage}';`,
           template: story.template
-            ? dedent(unwrapStoryHost(story.template, component.selector, inputs, outputs))
+            ? dedent(unwrapStorySurface(unwrapStoryHost(story.template, component.selector, inputs, outputs)))
             : buildTemplate(component.selector, story.defaultArgs, inputs),
         }
       : null,
@@ -354,6 +354,12 @@ function unwrapStoryHost(template, selector, inputs, outputs) {
     return inputNames.has(expression) ? [`[${expression}]="${expression}"`] : [];
   });
   return `<${selector}\n  ${attributes.join('\n  ')}\n/>`;
+}
+
+// A story may frame the component to give it room in the canvas.
+function unwrapStorySurface(template) {
+  const framed = template.match(/^<div class="af-story-[\w-]+"[^>]*>([\s\S]*)<\/div>$/);
+  return (framed?.[1].trim() ?? template).replace(/ class="af-story-[\w-]+"/g, '');
 }
 
 // Story templates keep the indentation of the file they live in.

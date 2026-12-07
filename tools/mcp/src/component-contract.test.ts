@@ -53,6 +53,13 @@ describe('get_component gives an agent what it needs to write code', () => {
     expect(directives.every((directive) => directive.selector.length > 0)).toBe(true);
   });
 
+  it('drops the story canvas wrapper from the example', async () => {
+    const { example } = await getComponent('AfDataTable');
+
+    expect(example.template.startsWith('<af-data-table')).toBe(true);
+    expect(example.template).not.toContain('af-story-');
+  });
+
   it('shows the real selector and binds outputs as events', async () => {
     const { example } = await getComponent('AfOrganizationChart');
 
