@@ -54,6 +54,7 @@ export type AfCodeBlockLanguage =
   selector: 'docs-code-block',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './code-block.component.scss',
   host: {
     class: 'docs-code-block',
     '[class.docs-code-block--compact]': 'compact()',

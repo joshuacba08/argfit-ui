@@ -205,26 +205,32 @@
   z-index: -1;
   pointer-events: none;
   background-image:
-    radial-gradient(ellipse 65% 58% at 78% 36%, color-mix(in srgb, var(--af-primary) 16%, transparent), transparent 72%),
-    radial-gradient(ellipse 46% 42% at 15% 18%, color-mix(in srgb, var(--af-accent) 10%, transparent), transparent 68%),
+    radial-gradient(ellipse 68% 42% at 50% 14%, color-mix(in srgb, var(--af-primary) 17%, transparent), transparent 72%),
+    radial-gradient(ellipse 46% 36% at 50% 52%, color-mix(in srgb, var(--af-accent) 9%, transparent), transparent 68%),
     radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--portal-border-strong) 45%, transparent) 1px, transparent 0);
   background-size: 100% 100%, 100% 100%, 28px 28px;
-  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
 }
 
 .portal-hero__inner {
   display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(28px, 4.5vw, 64px);
-  padding-block: clamp(48px, 6.2vw, 92px);
+  gap: clamp(36px, 5vw, 56px);
+  justify-items: center;
+  padding-block: clamp(48px, 6vw, 84px) clamp(56px, 7vw, 96px);
 }
 
 .portal-hero__copy {
   display: grid;
   gap: 20px;
-  justify-items: start;
+  justify-items: center;
+  max-width: 780px;
   min-width: 0;
+  text-align: center;
+}
+
+.portal-console-wrap {
+  min-width: 0;
+  width: 100%;
 }
 
 .package-link {
@@ -275,7 +281,7 @@
 }
 
 .portal-hero__lead {
-  max-width: 46ch;
+  max-width: 58ch;
   font-size: clamp(0.98rem, 1.2vw, 1.1rem);
   line-height: 1.62;
   color: var(--portal-muted);
@@ -285,6 +291,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  justify-content: center;
 }
 
 .portal-action {
@@ -374,11 +381,12 @@
 .portal-hero__stats {
   border-top: 1px solid var(--portal-border);
   display: grid;
-  gap: 12px 20px;
+  gap: 12px 28px;
   grid-template-columns: repeat(4, minmax(0, auto));
+  justify-content: center;
   margin: 4px 0 0;
   padding-top: 18px;
-  width: 100%;
+  width: min(100%, 640px);
 }
 
 .portal-hero__stats div {

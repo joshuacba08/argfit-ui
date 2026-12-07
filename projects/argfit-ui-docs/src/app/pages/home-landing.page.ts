@@ -2,33 +2,22 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 
 import {
-  AfAvatar,
   AfBadge,
   AfButton,
-  AfCalendarUpcoming,
-  AfCalendarWeekLoad,
-  AfCheckbox,
   AfChip,
   AfInlineMessage,
-  AfInput,
   AfProgress,
-  AfSegmentedControl,
-  AfSelect,
   AfSkeleton,
-  AfSlider,
-  AfToggle,
 } from '@argfit-ui/adaptive';
 import {
-  AfPlatformService,
   AfThemeService,
-  type AfCalendarEvent,
   type AfIconName,
-  type AfPlatformPreference,
 } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { PRODUCTIVE_COMPONENT_DOCS, PRODUCTIVE_COMPONENT_GROUPS } from '../docs-data';
-import { DocsCodeBlockComponent } from '../shared/code-block.component';
+import { LandingConsoleShowcaseComponent } from './landing/landing-console-showcase.component';
+import { LandingThemingShowcaseComponent } from './landing/landing-theming-showcase.component';
 
 const FEATURES = [
   { slug: 'data-table', label: 'Data table', icon: 'table', detail: 'Sort, paginate and inspect dense operational datasets.' },
@@ -49,155 +38,21 @@ const SHORT_FAMILY_META: Readonly<Record<string, { readonly label: string; reado
   'Layout and navigation': { label: 'Layout & Navigation', icon: 'columns-3' },
 };
 
-type DemoTab = 'dashboard' | 'forms' | 'calendar';
 type PackageManager = 'pnpm' | 'npm' | 'yarn';
-
-const DEMO_TABS = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'activity' },
-  { id: 'forms', label: 'Forms', icon: 'check-square' },
-  { id: 'calendar', label: 'Calendar', icon: 'calendar-days' },
-] as const satisfies readonly { id: DemoTab; label: string; icon: AfIconName }[];
-
-const PERIOD_OPTIONS = [
-  { value: 'week', label: '7 days' },
-  { value: 'month', label: '30 days' },
-] as const;
-
-const TEAM_ROLE_OPTIONS = [
-  { value: 'lead', label: 'Performance Lead', hint: 'Full analytics access' },
-  { value: 'coach', label: 'Head Coach', hint: 'Planning & calendar' },
-  { value: 'physio', label: 'Medical Staff', hint: 'Readiness & recovery' },
-] as const;
-
-const TRAINING_DATA = {
-  week: {
-    sessions: 28,
-    distance: '172 km',
-    readiness: '94%',
-    goal: 84,
-    delta: '+12% vs prev',
-    bars: [
-      { label: 'Mon', value: 44 },
-      { label: 'Tue', value: 68 },
-      { label: 'Wed', value: 56 },
-      { label: 'Thu', value: 86 },
-      { label: 'Fri', value: 72 },
-      { label: 'Sat', value: 96 },
-      { label: 'Sun', value: 60 },
-    ],
-  },
-  month: {
-    sessions: 114,
-    distance: '681 km',
-    readiness: '91%',
-    goal: 92,
-    delta: '+18% vs prev',
-    bars: [
-      { label: 'W1', value: 64 },
-      { label: 'W2', value: 82 },
-      { label: 'W3', value: 76 },
-      { label: 'W4', value: 94 },
-    ],
-  },
-} as const;
-
-const HOME_CALENDAR_TIME_ZONE = 'America/Argentina/Buenos_Aires';
-const HOME_CALENDAR_ANCHOR = '2026-08-12';
-const HOME_CALENDAR_NOW = '2026-08-12T08:30:00';
-const HOME_CALENDAR_EVENTS: readonly AfCalendarEvent[] = [
-  {
-    id: 'h-1',
-    date: '2026-08-11',
-    start: '08:30',
-    end: '09:45',
-    kind: 'timed',
-    title: 'Strength & mobility',
-    subtitle: 'Gym · Group A',
-    colorToken: 'gym',
-  },
-  {
-    id: 'h-2',
-    date: '2026-08-12',
-    start: '09:30',
-    end: '11:00',
-    kind: 'timed',
-    title: 'Field technical block',
-    subtitle: 'Pitch 1 · First squad',
-    colorToken: 'training',
-  },
-  {
-    id: 'h-3',
-    date: '2026-08-12',
-    start: '13:00',
-    end: '14:00',
-    kind: 'timed',
-    title: 'Rival video analysis',
-    subtitle: 'Room 2 · Staff',
-    colorToken: 'video',
-  },
-  {
-    id: 'h-4',
-    date: '2026-08-13',
-    start: '10:00',
-    end: '11:15',
-    kind: 'timed',
-    title: 'Recovery check',
-    subtitle: 'Medical room',
-    colorToken: 'medical',
-  },
-  {
-    id: 'h-5',
-    date: '2026-08-14',
-    start: '16:00',
-    end: '17:45',
-    kind: 'timed',
-    title: 'Matchday fixture',
-    subtitle: 'Main stadium',
-    colorToken: 'match',
-  },
-];
-
-const ADAPTIVE_CODE_EXAMPLE = [
-  "import { Component, signal } from '@angular/core';",
-  "import { AfButton, AfProgress, AfSelect, AfToggle } from '@argfit-ui/adaptive';",
-  '',
-  '@Component({',
-  "  selector: 'app-session-card',",
-  '  imports: [AfButton, AfProgress, AfSelect, AfToggle],',
-  '  template: `',
-  '    <af-select label="Squad role" [options]="roles" [(value)]="role" />',
-  '    <af-toggle label="Offline sync" [(checked)]="offlineReady" />',
-  '    <af-progress tone="success" [value]="84" />',
-  '    <af-button variant="primary" icon="save">Save plan</af-button>',
-  '  `,',
-  '})',
-  'export class SessionCardComponent {',
-  "  role = signal('lead');",
-  '  offlineReady = signal(true);',
-  '}',
-].join('\n');
 
 @Component({
   selector: 'app-home-landing-page',
   imports: [
     RouterLink,
     AfIconComponent,
-    AfAvatar,
     AfBadge,
     AfButton,
-    AfCalendarUpcoming,
-    AfCalendarWeekLoad,
-    AfCheckbox,
     AfChip,
     AfInlineMessage,
-    AfInput,
     AfProgress,
-    AfSegmentedControl,
-    AfSelect,
     AfSkeleton,
-    AfSlider,
-    AfToggle,
-    DocsCodeBlockComponent,
+    LandingConsoleShowcaseComponent,
+    LandingThemingShowcaseComponent,
   ],
   templateUrl: './home-landing.page.html',
   styleUrl: './home-landing.page.scss',
@@ -205,7 +60,6 @@ const ADAPTIVE_CODE_EXAMPLE = [
 })
 export class HomeLandingPageComponent {
   protected readonly theme = inject(AfThemeService);
-  protected readonly platform = inject(AfPlatformService);
 
   protected readonly componentCount = PRODUCTIVE_COMPONENT_DOCS.length;
   protected readonly familyCount = PRODUCTIVE_COMPONENT_GROUPS.length;
@@ -223,29 +77,10 @@ export class HomeLandingPageComponent {
   }));
 
   protected readonly storybookMcp = '/storybook/?path=/docs/getting-started-ai-mcp--docs';
-  protected readonly adaptiveCodeExample = ADAPTIVE_CODE_EXAMPLE;
 
-  protected readonly demoTabs = DEMO_TABS;
-  protected readonly activeDemoTab = signal<DemoTab>('dashboard');
-  protected readonly periodOptions = PERIOD_OPTIONS;
-  protected readonly period = signal<'week' | 'month'>('week');
-  protected readonly training = computed(() => TRAINING_DATA[this.period()]);
-
-  // Interactive form & bento states
-  protected readonly workspaceName = signal('First Squad · Microcycle 14');
-  protected readonly selectedRole = signal<string>('lead');
-  protected readonly roleOptions = TEAM_ROLE_OPTIONS;
+  // Interactive bento states
   protected readonly loadIntensity = signal(78);
-  protected readonly offlineSync = signal(true);
-  protected readonly notifyStaff = signal(true);
   protected readonly activeChips = signal<readonly string[]>(['Desktop', 'Mobile', 'WCAG AA', 'Angular 21']);
-  protected readonly demoFeedback = signal('Live adaptive contract active');
-
-  // Calendar demo data
-  protected readonly calendarEvents = HOME_CALENDAR_EVENTS;
-  protected readonly calendarTimeZone = HOME_CALENDAR_TIME_ZONE;
-  protected readonly calendarAnchor = HOME_CALENDAR_ANCHOR;
-  protected readonly calendarNow = HOME_CALENDAR_NOW;
 
   // Package manager install bar
   protected readonly packageManager = signal<PackageManager>('pnpm');
@@ -264,33 +99,12 @@ export class HomeLandingPageComponent {
   protected readonly copyStatus = signal('Copy');
   protected readonly heroCopyStatus = signal<'idle' | 'copied'>('idle');
 
-  protected setPlatform(pref: AfPlatformPreference): void {
-    this.platform.setPreference(pref);
-    this.demoFeedback.set(
-      pref === 'mobile'
-        ? 'Mobile renderer active (touch-first)'
-        : pref === 'desktop'
-          ? 'Desktop renderer active (dense layout)'
-          : 'Auto renderer active (viewport-driven)',
-    );
-  }
-
-  protected setPeriodFromControl(value: string): void {
-    if (value === 'week' || value === 'month') {
-      this.period.set(value);
-    }
-  }
-
   protected removeChip(chip: string): void {
     this.activeChips.update((items) => items.filter((item) => item !== chip));
   }
 
   protected resetChips(): void {
     this.activeChips.set(['Desktop', 'Mobile', 'WCAG AA', 'Angular 21']);
-  }
-
-  protected triggerDemoAction(message: string): void {
-    this.demoFeedback.set(message);
   }
 
   protected async copyInstallCommand(): Promise<void> {
