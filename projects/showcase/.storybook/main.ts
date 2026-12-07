@@ -1,8 +1,12 @@
 import type { StorybookConfig } from '@storybook/angular-vite';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+const require = createRequire(import.meta.url);
 const workspaceRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const fromWorkspace = (path: string): string => `${workspaceRoot.replaceAll('\\', '/')}${path}`;
+const noticesFile = '3rdpartylicenses.txt';
 
 const config: StorybookConfig = {
   stories: [
@@ -25,6 +29,32 @@ const config: StorybookConfig = {
   },
   async viteFinal(viteConfig) {
     viteConfig.root = workspaceRoot;
+    viteConfig.build ??= {};
+    viteConfig.build.license = { fileName: noticesFile };
+    viteConfig.plugins ??= [];
+    viteConfig.plugins.push({
+      name: 'argfit-storybook-ionic-license',
+      apply: 'build',
+      generateBundle: {
+        order: 'post',
+        handler(_options, bundle) {
+          const notices = bundle[noticesFile];
+          if (notices?.type !== 'asset' || typeof notices.source !== 'string') {
+            this.error(`Vite did not generate ${noticesFile}.`);
+          }
+
+          // Vite detects @ionic/core/components, where Ionic does not ship the root license.
+          const requireFromIonic = createRequire(require.resolve('@ionic/angular/package.json'));
+          const ionicLicense = readFileSync(
+            requireFromIonic.resolve('@ionic/core/LICENSE'),
+            'utf8',
+          ).trim();
+          if (!notices.source.includes(ionicLicense)) {
+            notices.source += `\n## Ionic Framework (@ionic/angular and @ionic/core)\n\n${ionicLicense}\n`;
+          }
+        },
+      },
+    });
     viteConfig.resolve ??= {};
     viteConfig.resolve.alias = [
       {
