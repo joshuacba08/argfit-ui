@@ -15,9 +15,14 @@ if (!outputRoot.startsWith(`${expectedParent}\\`) && !outputRoot.startsWith(`${e
 rmSync(outputRoot, { recursive: true, force: true });
 mkdirSync(outputRoot, { recursive: true });
 cpSync(resolve(sourceRoot, 'dist'), resolve(outputRoot, 'dist'), { recursive: true });
-for (const file of ['argfit-catalog.json', 'README.md', 'LICENSE']) {
+for (const file of ['README.md', 'LICENSE']) {
   cpSync(resolve(sourceRoot, file), resolve(outputRoot, file));
 }
+
+// The repository keeps the catalog indented for reviewable diffs. Nobody reads the
+// published copy, so it ships minified and the tarball budget goes to content.
+const catalog = JSON.parse(readFileSync(resolve(sourceRoot, 'argfit-catalog.json'), 'utf8'));
+writeFileSync(resolve(outputRoot, 'argfit-catalog.json'), JSON.stringify(catalog), 'utf8');
 
 cpSync(resolve(workspaceRoot, 'CHANGELOG.md'), resolve(outputRoot, 'CHANGELOG.md'));
 
