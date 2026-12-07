@@ -609,7 +609,7 @@ function shortFamilyLabel(family: string): string {
                 </button>
               </li>
               <li>
-                <a href="/storybook/" class="docs-pm-rail__item">
+                <a [href]="comp.storybookUrl" class="docs-pm-rail__item">
                   <span>Storybook</span>
                   <span class="docs-pm-rail__ext" aria-hidden="true">&nearr;</span>
                 </a>

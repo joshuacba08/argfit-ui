@@ -1,5 +1,6 @@
 import type { Type } from '@angular/core';
 import * as ArgfitAdaptive from '@argfit-ui/adaptive';
+import COMPONENT_CATALOG from './generated/component-catalog.json';
 
 export type DocsRoutePath = '/overview' | '/quickstart' | '/pwa' | '/llms' | '/components' | '/api' | '/guides' | '/release' | '/search';
 export type DocsSearchKind = 'component' | 'package' | 'guide' | 'release' | 'page';
@@ -55,6 +56,7 @@ export interface ProductiveComponentDoc {
   readonly searchKeywords: readonly string[];
   readonly summary: string;
   readonly sourcePath: string;
+  readonly storybookUrl: string;
   readonly importPath: '@argfit-ui/adaptive' | '@argfit-ui/adaptive/chart' | '@argfit-ui/adaptive/calendar';
   readonly api: ProductiveComponentApiSpec;
 }
@@ -596,141 +598,13 @@ const PRODUCTIVE_FAMILY_GUIDE_BY_NAME = new Map(
   PRODUCTIVE_COMPONENT_FAMILIES.map((family) => [family.family, family] as const),
 );
 
-function toKebabCase(value: string): string {
-  return value
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .replace(/\s+/g, '-')
-    .toLowerCase();
-}
-
-function toComponentSlug(name: string): string {
-  return toKebabCase(name.replace(/^Af/, ''));
-}
-
-function toComponentSelector(name: string): string {
-  return `af-${toComponentSlug(name)}`;
-}
-
-interface AngularComponentDefinition {
-  readonly inputs?: Record<string, unknown>;
-  readonly outputs?: Record<string, unknown>;
-}
+type CatalogComponent = (typeof COMPONENT_CATALOG.components)[number];
 
 interface AngularComponentType extends Type<unknown> {
-  readonly ['\u0275cmp']?: AngularComponentDefinition;
+  readonly ['\u0275cmp']?: unknown;
 }
 
 const ADAPTIVE_EXPORTS = ArgfitAdaptive as unknown as Readonly<Record<string, AngularComponentType>>;
-
-const BOOLEAN_INPUT_NAMES = new Set([
-  'allowCrossColumnMove',
-  'allowDelete',
-  'allowManualInput',
-  'allowReorder',
-  'autoScroll',
-  'busy',
-  'canDelete',
-  'canDuplicate',
-  'canEdit',
-  'checked',
-  'circularCrop',
-  'clearable',
-  'closable',
-  'closeOnBackdrop',
-  'closeOnEscape',
-  'collapsed',
-  'collapsible',
-  'createButton',
-  'disabled',
-  'dismissible',
-  'dot',
-  'edgeNavigation',
-  'editable',
-  'empty',
-  'feedback',
-  'fullWidth',
-  'indeterminate',
-  'inline',
-  'interactive',
-  'legend',
-  'linear',
-  'loading',
-  'maintainAspectRatio',
-  'moveEnabled',
-  'multiple',
-  'nowIndicator',
-  'offline',
-  'open',
-  'overlays',
-  'partial',
-  'persistent',
-  'readonly',
-  'removable',
-  'required',
-  'resizeEndEnabled',
-  'resizeStartEnabled',
-  'searchable',
-  'selectable',
-  'selected',
-  'showAgenda',
-  'showClose',
-  'showControls',
-  'showGrid',
-  'showLink',
-  'showSearch',
-  'showToolbar',
-  'tableVisible',
-  'timedAllDayConversion',
-]);
-
-const NUMBER_INPUT_NAMES = new Set([
-  'allDayMaxRows',
-  'createDurationMinutes',
-  'duration',
-  'firstDay',
-  'goalMinutes',
-  'height',
-  'itemHeight',
-  'limit',
-  'lines',
-  'max',
-  'maxDurationMinutes',
-  'maxLength',
-  'maxSelected',
-  'min',
-  'minDurationMinutes',
-  'minPrimarySize',
-  'minSecondarySize',
-  'notificationCount',
-  'overscan',
-  'pageIndex',
-  'pageSize',
-  'precision',
-  'primarySize',
-  'quality',
-  'resizeHeight',
-  'resizeWidth',
-  'rows',
-  'step',
-  'totalItems',
-  'value',
-  'viewportHeight',
-]);
-
-const REQUIRED_INPUTS_BY_COMPONENT: Readonly<Record<string, readonly string[]>> = {
-  AfAnalyticsCard: ['title'],
-  AfCalendar: ['timeZone'],
-  AfCalendarEventDetail: ['event'],
-  AfCalendarEventEditor: ['timeZone'],
-  AfCalendarNextSession: ['timeZone'],
-  AfCalendarStripAgenda: ['timeZone'],
-  AfCalendarUpcoming: ['timeZone'],
-  AfDataTable: ['columns'],
-  AfInlineMessage: ['title'],
-  AfMetricCard: ['label'],
-  AfToast: ['title'],
-  AfTreeTable: ['columns'],
-};
 
 const SLOT_DIRECTIVES_BY_COMPONENT: Readonly<Record<string, readonly ProductiveComponentSlotDirective[]>> = {
   AfAccordion: [{ selector: '[afAccordionPanel]', purpose: 'Custom panel body template for a specific accordion item.' }],
@@ -867,281 +741,8 @@ const SLOT_DIRECTIVES_BY_COMPONENT: Readonly<Record<string, readonly ProductiveC
   ],
 };
 
-const COMPONENT_INPUT_VALUES: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
-  AfAnalyticsCard: {
-    density: ['compact', 'comfortable'],
-    state: ['ready', 'loading', 'empty', 'error'],
-    tone: ['neutral', 'primary', 'accent'],
-    variant: ['surface', 'elevated', 'outline'],
-  },
-  AfAuthShell: {
-    variant: ['split', 'centered'],
-  },
-  AfCalendar: {
-    density: ['compact', 'comfortable', 'touch'],
-    view: ['day', 'three-day', 'week', 'work-week', 'month', 'agenda', 'resources'],
-  },
-  AfCalendarEventEditor: {
-    mode: ['create', 'edit'],
-  },
-  AfChatMessage: {
-    role: ['user', 'assistant'],
-    status: ['complete', 'streaming', 'error'],
-  },
-  AfImageCropper: {
-    aspectRatio: ['free', '1:1', '4:3', '16:9'],
-    format: ['image/png', 'image/jpeg', 'image/webp'],
-  },
-  AfAvatar: {
-    shape: ['circle', 'rounded', 'square'],
-    size: ['sm', 'md', 'lg', 'xl'],
-    tone: ['primary', 'accent', 'success', 'warning', 'danger', 'neutral'],
-  },
-  AfBadge: {
-    shape: ['pill', 'rounded'],
-    size: ['sm', 'md'],
-    tone: ['primary', 'accent', 'success', 'warning', 'danger', 'neutral'],
-    variant: ['soft', 'solid', 'outline', 'tag'],
-  },
-  AfButton: {
-    icon: ['log-in', 'save', 'arrow-right'],
-    iconPosition: ['start', 'end'],
-    size: ['sm', 'md', 'lg'],
-    type: ['button', 'submit', 'reset'],
-    variant: ['primary', 'secondary', 'ghost', 'danger'],
-  },
-  AfCard: {
-    density: ['compact', 'comfortable'],
-    tone: ['neutral', 'primary', 'success', 'warning', 'danger'],
-    variant: ['surface', 'elevated', 'metric', 'device', 'panel'],
-  },
-  AfChart: {
-    density: ['compact', 'comfortable'],
-    tone: ['default', 'primary', 'success', 'warning', 'danger'],
-    type: ['line', 'area', 'bar', 'stacked-bar', 'horizontal-bar', 'sparkline', 'donut', 'gauge', 'radar', 'heatmap', 'boxplot', 'parallel'],
-  },
-  AfCheckbox: { size: ['sm', 'md', 'lg'], state: ['default', 'error', 'success'] },
-  AfChip: {
-    size: ['sm', 'md'],
-    tone: ['primary', 'accent', 'success', 'warning', 'danger', 'neutral'],
-    variant: ['soft', 'solid', 'outline'],
-  },
-  AfDataTable: {
-    density: ['compact', 'normal', 'comfortable'],
-    selectionMode: ['none', 'single', 'multiple'],
-  },
-  AfDataView: { density: ['compact', 'comfortable'], layout: ['grid', 'list'] },
-  AfDatePicker: { density: ['compact', 'comfortable'], size: ['sm', 'md', 'lg'] },
-  AfTimePicker: { density: ['compact', 'comfortable'], size: ['sm', 'md', 'lg'] },
-  AfDialog: {
-    mobilePresentation: ['sheet', 'fullscreen'],
-    size: ['sm', 'md', 'lg', 'xl', 'fullscreen'],
-    tone: ['neutral', 'info', 'success', 'danger'],
-  },
-  AfDivider: { orientation: ['horizontal', 'vertical'], tone: ['subtle', 'accent'] },
-  AfDrawer: {
-    placement: ['start', 'end', 'bottom'],
-    size: ['sm', 'md', 'lg', 'full'],
-    tone: ['neutral', 'primary'],
-  },
-  AfEmptyState: {
-    size: ['sm', 'md', 'lg'],
-    tone: ['empty', 'filtered', 'error', 'permission'],
-  },
-  AfField: { density: ['compact', 'comfortable'], labelMode: ['stacked', 'float', 'ifta'], state: ['default', 'error', 'success'] },
-  AfFieldset: { density: ['compact', 'comfortable'], tone: ['neutral', 'accent', 'success', 'warning'] },
-  AfFileUpload: {
-    density: ['compact', 'comfortable'],
-    size: ['sm', 'md', 'lg'],
-  },
-  AfIconField: { density: ['compact', 'comfortable'], labelMode: ['stacked', 'float', 'ifta'], state: ['default', 'error', 'success'] },
-  AfInlineMessage: { severity: ['success', 'info', 'warning', 'danger'] },
-  AfInput: {
-    size: ['sm', 'md', 'lg'],
-    tone: ['neutral', 'success', 'warning', 'danger'],
-    type: ['text', 'email', 'password', 'number', 'search', 'tel', 'url'],
-  },
-  AfInputCount: { density: ['compact', 'comfortable'], size: ['sm', 'md', 'lg'] },
-  AfInputGroup: { density: ['compact', 'comfortable'], labelMode: ['stacked', 'float', 'ifta'], state: ['default', 'error', 'success'] },
-  AfKanban: { density: ['compact', 'comfortable'] },
-  AfListbox: { density: ['compact', 'comfortable'], selectionMode: ['single', 'multiple'] },
-  AfMetricCard: {
-    density: ['compact', 'comfortable'],
-    size: ['sm', 'md', 'lg'],
-    tone: ['primary', 'accent', 'success', 'warning', 'danger', 'neutral'],
-    trendDirection: ['up', 'down', 'flat'],
-    variant: ['surface', 'elevated', 'outline'],
-  },
-  AfMultiSelect: { density: ['compact', 'comfortable'] },
-  AfOrderList: { density: ['compact', 'comfortable'], selectionMode: ['single', 'multiple'] },
-  AfOrganizationChart: { density: ['compact', 'comfortable'], selectionMode: ['none', 'single', 'multiple'] },
-  AfPageShell: { density: ['compact', 'comfortable'], variant: ['app', 'dashboard', 'contained'] },
-  AfPaginator: { density: ['compact', 'comfortable'] },
-  AfPanel: { density: ['compact', 'comfortable'], tone: ['neutral', 'accent', 'success', 'warning'] },
-  AfPassword: { size: ['sm', 'md', 'lg'], tone: ['neutral', 'success', 'warning', 'danger'] },
-  AfPickList: { density: ['compact', 'comfortable'] },
-  AfPopover: { placement: ['top', 'right', 'bottom', 'left'], tone: ['neutral', 'primary'] },
-  AfProgress: {
-    size: ['sm', 'md', 'lg'],
-    tone: ['primary', 'accent', 'success', 'warning', 'danger', 'neutral'],
-    variant: ['bar', 'spinner', 'skeleton'],
-  },
-  AfRadioGroup: { layout: ['inline', 'stacked'], size: ['sm', 'md', 'lg'], state: ['default', 'error', 'success'] },
-  AfScrollPanel: { direction: ['vertical', 'horizontal', 'both'] },
-  AfSegmentedControl: { size: ['sm', 'md', 'lg'], state: ['default', 'error', 'success'] },
-  AfSelect: { size: ['sm', 'md', 'lg'], state: ['default', 'error', 'success'] },
-  AfSkeleton: {
-    animation: ['pulse', 'none'],
-    shape: ['text', 'rect', 'circle'],
-  },
-  AfSlider: {
-    density: ['compact', 'comfortable'],
-    size: ['sm', 'md', 'lg'],
-    valueDisplay: ['none', 'inline', 'tooltip'],
-  },
-  AfSplitter: { orientation: ['horizontal', 'vertical'] },
-  AfStepper: { density: ['compact', 'comfortable'] },
-  AfTabs: { density: ['compact', 'comfortable'] },
-  AfTextarea: { size: ['sm', 'md', 'lg'], state: ['default', 'error', 'success'] },
-  AfTimeline: { density: ['compact', 'comfortable'] },
-  AfToast: { severity: ['success', 'info', 'warning', 'danger'] },
-  AfToastViewport: { placement: ['top-end', 'top-center', 'bottom-center'] },
-  AfToggle: { size: ['sm', 'md', 'lg'], state: ['default', 'error', 'success'] },
-  AfToolbar: { density: ['compact', 'comfortable'] },
-  AfTooltip: { placement: ['top', 'right', 'bottom', 'left'], tone: ['neutral', 'primary'] },
-  AfTree: { density: ['compact', 'comfortable'], selectionMode: ['none', 'single', 'multiple'] },
-  AfTreeTable: {
-    density: ['compact', 'normal', 'comfortable'],
-    selectionMode: ['none', 'single', 'multiple'],
-  },
-  AfVirtualScroller: { density: ['compact', 'comfortable'] },
-};
-
-const ARRAY_INPUT_NAMES = new Set([
-  'breadcrumbs',
-  'cards',
-  'categories',
-  'columns',
-  'expandedIds',
-  'expandedRowIds',
-  'filters',
-  'indicators',
-  'items',
-  'mobileTabs',
-  'navItems',
-  'nodes',
-  'options',
-  'rows',
-  'selectedIds',
-  'selectedRowIds',
-  'series',
-  'sourceItems',
-  'sourceSelectedIds',
-  'steps',
-  'targetItems',
-  'targetSelectedIds',
-]);
-
-const STRING_INPUT_NAMES = new Set([
-  'activeFilter',
-  'activeId',
-  'activeItem',
-  'activeTab',
-  'ariaDescribedBy',
-  'ariaLabel',
-  'autocomplete',
-  'cardIdKey',
-  'closeLabel',
-  'columnIdKey',
-  'description',
-  'emptyDescription',
-  'emptyMessage',
-  'emptyTitle',
-  'error',
-  'errorDescription',
-  'errorText',
-  'eyebrow',
-  'helper',
-  'helperText',
-  'hideLabel',
-  'hint',
-  'imageAlt',
-  'imageSrc',
-  'initials',
-  'inputId',
-  'label',
-  'maxHeight',
-  'name',
-  'nextLabel',
-  'optionLabel',
-  'optionValue',
-  'placeholder',
-  'previousLabel',
-  'promptLabel',
-  'revealLabel',
-  'rowIdKey',
-  'searchPlaceholder',
-  'secondaryLabel',
-  'selectionLimitText',
-  'skeletonWidth',
-  'sourceDescription',
-  'sourceEmptyDescription',
-  'sourceEmptyTitle',
-  'sourceTitle',
-  'subtitle',
-  'suffix',
-  'targetDescription',
-  'targetEmptyDescription',
-  'targetEmptyTitle',
-  'targetTitle',
-  'text',
-  'title',
-  'treeColumnKey',
-  'unit',
-  'userInitials',
-  'weakLabel',
-  'mediumLabel',
-  'strongLabel',
-]);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function getPublicApiName(metadataValue: unknown, fallbackName: string): string {
-  if (typeof metadataValue === 'string') {
-    return metadataValue;
-  }
-
-  if (Array.isArray(metadataValue)) {
-    for (const value of metadataValue) {
-      if (typeof value === 'string') {
-        return value;
-      }
-    }
-  }
-
-  if (isRecord(metadataValue) && typeof metadataValue['publicName'] === 'string') {
-    return metadataValue['publicName'];
-  }
-
-  return fallbackName;
-}
-
-function getComponentDefinition(componentName: string): AngularComponentDefinition | undefined {
-  return ADAPTIVE_EXPORTS[componentName]?.['\u0275cmp'];
-}
-
 function getComponentType(componentName: string): AngularComponentType | null {
   return ADAPTIVE_EXPORTS[componentName] ?? null;
-}
-
-function getInputValues(componentName: string, inputName: string): readonly string[] {
-  if (BOOLEAN_INPUT_NAMES.has(inputName)) {
-    return ['false', 'true'];
-  }
-
-  return COMPONENT_INPUT_VALUES[componentName]?.[inputName] ?? [];
 }
 
 function inferComponentCategory(componentName: string, family: string): ProductiveComponentCategory {
@@ -1253,177 +854,49 @@ function createComponentKeywords(
   );
 }
 
-function inferInputType(componentName: string, inputName: string, values: readonly string[]): string {
-  if (values.length > 0 && !BOOLEAN_INPUT_NAMES.has(inputName)) {
-    return values.map((value) => `'${value}'`).join(' | ');
-  }
-
-  if (BOOLEAN_INPUT_NAMES.has(inputName)) {
-    return 'boolean';
-  }
-
-  if (NUMBER_INPUT_NAMES.has(inputName)) {
-    return inputName === 'value' && componentName !== 'AfInputCount' && componentName !== 'AfProgress' ? 'string | number' : 'number';
-  }
-
-  if (ARRAY_INPUT_NAMES.has(inputName) || inputName.endsWith('Ids')) {
-    return 'readonly item[]';
-  }
-
-  if (STRING_INPUT_NAMES.has(inputName)) {
-    return 'string | undefined';
-  }
-
-  return 'unknown';
-}
-
-function inferOutputType(componentName: string, outputName: string): string {
-  if (outputName === 'focusChange' || outputName === 'openChange' || outputName === 'openedChange' || outputName === 'collapsedChange') {
-    return 'boolean';
-  }
-
-  if (outputName === 'valueChange') {
-    if (componentName === 'AfInputCount') {
-      return 'number';
-    }
-
-    if (componentName === 'AfMultiSelect') {
-      return 'readonly unknown[]';
-    }
-
-    if (componentName === 'AfListbox') {
-      return 'AfListboxValue';
-    }
-
-    return 'string';
-  }
-
-  if (outputName.endsWith('Change') || outputName.endsWith('Selected')) {
-    return 'ArgFit event payload';
-  }
-
-  if (outputName === 'pressed') {
-    return 'MouseEvent | KeyboardEvent';
-  }
-
-  if (outputName === 'dismissed') {
-    return componentName === 'AfToast' ? 'string' : 'void';
-  }
-
-  return 'ArgFit event payload';
-}
-
-function describeApiAttribute(attributeName: string, kind: 'input' | 'output'): string {
-  if (kind === 'output') {
-    return `Emitted when ${attributeName.replace(/([A-Z])/g, ' $1').toLowerCase()} changes.`;
-  }
-
-  if (BOOLEAN_INPUT_NAMES.has(attributeName)) {
-    return `Toggles the ${attributeName.replace(/([A-Z])/g, ' $1').toLowerCase()} state.`;
-  }
-
-  if (attributeName === 'ariaLabel' || attributeName.endsWith('Label')) {
-    return 'Accessible label text for assistive technologies.';
-  }
-
-  if (attributeName === 'items' || attributeName === 'options' || attributeName === 'columns' || attributeName === 'rows' || attributeName === 'nodes') {
-    return 'Collection data consumed by the component.';
-  }
-
-  if (attributeName === 'value' || attributeName.endsWith('Ids') || attributeName.endsWith('Id')) {
-    return 'Controlled value or selected identifier state.';
-  }
-
-  return `Configures ${attributeName.replace(/([A-Z])/g, ' $1').toLowerCase()} for this component.`;
-}
-
-function createComponentExample(
-  selector: string,
-  inputs: readonly ProductiveComponentApiAttribute[],
-  slots: readonly ProductiveComponentSlotDirective[],
-): string {
-  const requiredInputs = inputs.filter((input) => input.required).slice(0, 2);
-  const variationInputs = inputs.filter((input) => input.values.length > 1 && !BOOLEAN_INPUT_NAMES.has(input.name)).slice(0, 3);
-  const booleanInputs = inputs.filter((input) => BOOLEAN_INPUT_NAMES.has(input.name)).slice(0, 1);
-  const attributeSource = [...requiredInputs, ...variationInputs, ...booleanInputs];
-  const attributes = attributeSource
-    .map((input) => {
-      if (input.required) {
-        return `[${input.name}]="${input.name}"`;
-      }
-
-      if (input.values.length > 0 && !BOOLEAN_INPUT_NAMES.has(input.name)) {
-        return `${input.name}="${input.values[0]}"`;
-      }
-
-      if (BOOLEAN_INPUT_NAMES.has(input.name)) {
-        return `[${input.name}]="false"`;
-      }
-
-      return `${input.name}=""`;
-    })
-    .join(' ');
-  const openTag = attributes.length > 0 ? `<${selector} ${attributes}>` : `<${selector}>`;
-
-  if (slots.length > 0) {
-    const firstSlot = slots[0];
-    return [openTag, `  <ng-template ${firstSlot.selector.replace('[', '').replace(']', '')}>`, '    Custom content', '  </ng-template>', `</${selector}>`].join('\n');
-  }
-
-  return [openTag, '  Content', `</${selector}>`].join('\n');
-}
-
-function createComponentApi(componentName: string, selector: string): ProductiveComponentApiSpec {
-  const definition = getComponentDefinition(componentName);
-  const requiredInputs = new Set(REQUIRED_INPUTS_BY_COMPONENT[componentName] ?? []);
-  const slots = SLOT_DIRECTIVES_BY_COMPONENT[componentName] ?? [];
-  const inputs = Object.entries(definition?.inputs ?? {}).map(([declaredName, metadataValue]) => {
-    const name = getPublicApiName(metadataValue, declaredName);
-    const values = getInputValues(componentName, name);
-
-    return {
-      name,
-      kind: 'input' as const,
-      type: inferInputType(componentName, name, values),
-      required: requiredInputs.has(name),
-      values,
-      description: describeApiAttribute(name, 'input'),
-    };
-  });
-  const outputs = Object.entries(definition?.outputs ?? {}).map(([declaredName, metadataValue]) => {
-    const name = getPublicApiName(metadataValue, declaredName);
-
-    return {
-      name,
-      kind: 'output' as const,
-      type: inferOutputType(componentName, name),
-      required: false,
-      values: [] as const,
-      description: describeApiAttribute(name, 'output'),
-    };
-  });
+/**
+ * The public API as Storybook and the MCP server describe it. Nothing here is
+ * inferred: an empty description means the component does not document it yet.
+ */
+function createComponentApi(component: CatalogComponent): ProductiveComponentApiSpec {
+  const purposes = SLOT_DIRECTIVES_BY_COMPONENT[component.name] ?? [];
+  const inputs = component.inputs.map((member) => ({
+    name: member.name,
+    kind: 'input' as const,
+    type: member.type,
+    required: member.required,
+    values: member.type === 'boolean' ? ['false', 'true'] : (member.values as readonly string[]),
+    description: member.description || '—',
+  }));
+  const outputs = component.outputs.map((member) => ({
+    name: member.name,
+    kind: 'output' as const,
+    type: member.type,
+    required: false,
+    values: [] as const,
+    description: member.description || '—',
+  }));
   const variations = inputs
     .filter((input) => input.values.length > 1)
     .map((input) => ({
       attribute: input.name,
       label: `${input.name} variations`,
       values: input.values,
-      summary: `Supported values for ${input.name} on ${componentName}.`,
+      summary: `Supported values for ${input.name} on ${component.name}.`,
     }));
+  const slots = component.directives.map((directive) => ({
+    selector: directive.selector,
+    purpose:
+      purposes.find((slot) => directive.selector.includes(slot.selector))?.purpose ?? directive.name,
+  }));
 
-  return {
-    inputs,
-    outputs,
-    variations,
-    slots,
-    example: createComponentExample(selector, inputs, slots),
-  };
+  return { inputs, outputs, variations, slots, example: component.template };
 }
 
-function createComponentDoc(family: string, name: string, summary: string): ProductiveComponentDoc {
-  const slug = toComponentSlug(name);
-  const selector = toComponentSelector(name);
-  const api = createComponentApi(name, selector);
+function createComponentDoc(component: CatalogComponent): ProductiveComponentDoc {
+  const { name, id: slug, selector } = component;
+  const [family, summary] = COMPONENT_EDITORIAL[name] ?? [FALLBACK_FAMILY, component.description];
+  const api = createComponentApi(component);
   const category = inferComponentCategory(name, family);
   const interaction = inferComponentInteraction(category);
   const complexity = inferComponentComplexity(api);
@@ -1441,85 +914,94 @@ function createComponentDoc(family: string, name: string, summary: string): Prod
     searchKeywords: createComponentKeywords(name, selector, family, category, interaction, complexity, api),
     summary,
     sourcePath: PRODUCTIVE_COMPONENT_SOURCE_PATH,
-    importPath: name === 'AfChart' ? '@argfit-ui/adaptive/chart' : '@argfit-ui/adaptive',
+    storybookUrl: component.docsUrl ?? '/storybook/',
+    importPath: component.package as ProductiveComponentDoc['importPath'],
     api,
   };
 }
 
-export const PRODUCTIVE_COMPONENT_DOCS: readonly ProductiveComponentDoc[] = [
-  createComponentDoc('Foundation and base composition', 'AfAuthShell', 'Frame sign-in, onboarding and recovery screens with split or centered adaptive layouts.'),
-  createComponentDoc('Foundation and base composition', 'AfButton', 'Trigger primary and secondary actions across dense dashboards and touch workflows.'),
-  createComponentDoc('Foundation and base composition', 'AfCard', 'Group related content, actions and status inside semantic product surfaces.'),
-  createComponentDoc('Foundation and base composition', 'AfDialog', 'Run focused modal tasks that should temporarily take over the screen context.'),
-  createComponentDoc('Foundation and base composition', 'AfInput', 'Capture short textual, numeric or search-oriented values with a stable field contract.'),
-  createComponentDoc('Foundation and base composition', 'AfPageShell', 'Frame app-wide navigation, breadcrumbs, search and action affordances in one adaptive shell.'),
-  createComponentDoc('Analytics, feedback and status', 'AfAnalyticsCard', 'Combine insight narrative, metrics and trend context in a single executive summary surface.'),
-  createComponentDoc('Analytics, feedback and status', 'AfBadge', 'Label inline status, severity, counters or state changes without breaking layout density.'),
-  createComponentDoc('Analytics, feedback and status', 'AfChartCard', 'Wrap an adaptive chart with title, methodological note, export actions, fullscreen and accessible table toggle.'),
-  createComponentDoc('Analytics, feedback and status', 'AfChatMessage', 'Present user, assistant or system messages with clear role alignment and streaming status.'),
-  createComponentDoc('Analytics, feedback and status', 'AfChip', 'Represent compact entities, filters or removable selections with strong scanability.'),
-  createComponentDoc('Analytics, feedback and status', 'AfEmptyState', 'Explain why a surface is empty and offer the next action.'),
-  createComponentDoc('Analytics, feedback and status', 'AfInlineMessage', 'Keep persistent validation or operational guidance attached to the local workflow.'),
-  createComponentDoc('Analytics, feedback and status', 'AfMetricCard', 'Surface a single KPI with tone, icon and trend in dashboards or summaries.'),
-  createComponentDoc('Analytics, feedback and status', 'AfProgress', 'Communicate completion, load or quota state in a compact visual indicator.'),
-  createComponentDoc('Analytics, feedback and status', 'AfSkeleton', 'Hold a loading surface shape without inventing placeholder data.'),
-  createComponentDoc('Analytics, feedback and status', 'AfToast', 'Raise short-lived global notifications for cross-screen outcomes.'),
-  createComponentDoc('Analytics, feedback and status', 'AfToastViewport', 'Mount and coordinate toast presentation at the application shell level.'),
-  createComponentDoc('Overlay and identity', 'AfAvatar', 'Show people, teams or ownership cues with initials, icons or imagery.'),
-  createComponentDoc('Overlay and identity', 'AfCommandPalette', 'Launch global commands, quick navigation and entity lookups from a keyboard-first overlay.'),
-  createComponentDoc('Overlay and identity', 'AfDrawer', 'Open supporting or secondary tasks from the edge without leaving the current screen.'),
-  createComponentDoc('Overlay and identity', 'AfPopover', 'Reveal anchored contextual actions or extra detail next to a trigger.'),
-  createComponentDoc('Overlay and identity', 'AfTooltip', 'Add concise hover and focus hints where the UI needs lightweight explanation.'),
-  createComponentDoc('Forms and selection', 'AfChatComposer', 'Capture conversational prompts with multiline editing, length limits and busy submission state.'),
-  createComponentDoc('Forms and selection', 'AfCheckbox', 'Capture binary choices inside settings, checklists or bulk selection flows.'),
-  createComponentDoc('Forms and selection', 'AfDatePicker', 'Collect structured date values with a consistent cross-platform calendar affordance.'),
-  createComponentDoc('Forms and selection', 'AfField', 'Compose custom field layouts with ArgFit-owned label, hint and error semantics.'),
-  createComponentDoc('Forms and selection', 'AfFieldset', 'Group related controls under a shared legend and supporting copy.'),
-  createComponentDoc('Forms and selection', 'AfFileUpload', 'Select files with declared limits, reported rejections and application-driven upload progress.'),
-  createComponentDoc('Forms and selection', 'AfIconField', 'Attach prefix or suffix icon affordances to compact text entry flows.'),
-  createComponentDoc('Forms and selection', 'AfImageCropper', 'Crop, zoom and export images with aspect-ratio presets and circular framing options.'),
-  createComponentDoc('Forms and selection', 'AfInputCount', 'Capture bounded counts with stepper-like adjustments and clear feedback.'),
-  createComponentDoc('Forms and selection', 'AfInputGroup', 'Pair an input with unit labels, prefixes or appended actions.'),
-  createComponentDoc('Forms and selection', 'AfListbox', 'Present long-form single or multi-selection in a readable scrolling list.'),
-  createComponentDoc('Forms and selection', 'AfMultiSelect', 'Capture multiple values from dense data sets without exposing vendor details.'),
-  createComponentDoc('Forms and selection', 'AfPassword', 'Collect secrets with reveal and validation semantics that stay accessible.'),
-  createComponentDoc('Forms and selection', 'AfRadioGroup', 'Let users choose one option from a small explicit set.'),
-  createComponentDoc('Forms and selection', 'AfSegmentedControl', 'Switch between a few mutually exclusive states with immediate visual feedback.'),
-  createComponentDoc('Forms and selection', 'AfSelect', 'Choose one option from a collapsed option set with a stable adaptive API.'),
-  createComponentDoc('Forms and selection', 'AfSlider', 'Capture a bounded value where the position on the scale is the information.'),
-  createComponentDoc('Forms and selection', 'AfTextarea', 'Capture long-form notes, narrative and comments without leaving the form flow.'),
-  createComponentDoc('Forms and selection', 'AfTimePicker', 'Collect a civil HH:mm time that stays anchored to the venue clock instead of drifting with the reader timezone.'),
-  createComponentDoc('Forms and selection', 'AfToggle', 'Flip immediate on/off settings with a concise control posture.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfChart', 'Render comparison and trend visuals without leaking the charting vendor contract.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfDataTable', 'Present dense structured datasets with pagination, sorting and operational affordances.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfDataView', 'Render list or card collections that share pagination and filtering posture.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfKanban', 'Manage stateful work items across workflow columns and movement rules.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfOrderList', 'Reorder homogeneous lists explicitly where sequence is part of the task.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfOrganizationChart', 'Visualize reporting or domain hierarchy with readable node relationships.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfPaginator', 'Drive paged data traversal without rebuilding pager behavior by hand.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfPickList', 'Move items between source and target sets in curation workflows.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfTimeline', 'Narrate milestones, events and sequence state in chronological views.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfTree', 'Browse nested structures with expandable hierarchical context.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfTreeTable', 'Mix hierarchy and tabular comparison when both structure and columns matter.'),
-  createComponentDoc('Data, hierarchy and workflow', 'AfVirtualScroller', 'Keep very large collections performant by virtualizing rendered rows or cards.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendar', 'Display and coordinate scheduled occurrences across day, week, month, agenda and resource views.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendarDayTimeline', 'Show a single day schedule as a vertical timeline with a live now indicator.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendarEventDetail', 'Inspect an occurrence with contextual metadata and edit, duplicate or delete intentions.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendarEventEditor', 'Create or edit scheduled occurrences with typed draft state, resources and recurrence scope support.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendarMiniMonth', 'Provide compact month navigation with event indicators and an optional day agenda.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendarNextSession', 'Highlight the next upcoming scheduled session with quick action triggers.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendarStripAgenda', 'Combine a compact horizontal week strip with the selected day agenda.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendarUpcoming', 'List upcoming scheduled activities in chronological order with a quick calendar link.'),
-  createComponentDoc('Calendar and scheduling', 'AfCalendarWeekLoad', 'Summarize scheduled weekly load minutes per day against an optional target goal.'),
-  createComponentDoc('Layout and navigation', 'AfAccordion', 'Reveal grouped content progressively without pushing users into a new page.'),
-  createComponentDoc('Layout and navigation', 'AfDivider', 'Separate related regions while keeping visual rhythm and hierarchy clear.'),
-  createComponentDoc('Layout and navigation', 'AfPanel', 'Wrap titled content blocks that may need collapse or emphasis.'),
-  createComponentDoc('Layout and navigation', 'AfScrollPanel', 'Constrain long content areas with a styled local scrolling region.'),
-  createComponentDoc('Layout and navigation', 'AfSplitter', 'Resize adjacent work areas in dense productivity layouts.'),
-  createComponentDoc('Layout and navigation', 'AfStepper', 'Lead users through a sequence of explicit steps or phases.'),
-  createComponentDoc('Layout and navigation', 'AfTabs', 'Switch between peer views while preserving strong information scent.'),
-  createComponentDoc('Layout and navigation', 'AfToolbar', 'Arrange dense action sets and supporting context in a horizontal command strip.'),
-];
+/** Editorial copy only. Which components exist is decided by the catalog. */
+const COMPONENT_EDITORIAL: Readonly<Record<string, readonly [family: string, summary: string]>> = {
+  AfAuthShell: ['Foundation and base composition', 'Frame sign-in, onboarding and recovery screens with split or centered adaptive layouts.'],
+  AfButton: ['Foundation and base composition', 'Trigger primary and secondary actions across dense dashboards and touch workflows.'],
+  AfCard: ['Foundation and base composition', 'Group related content, actions and status inside semantic product surfaces.'],
+  AfDialog: ['Foundation and base composition', 'Run focused modal tasks that should temporarily take over the screen context.'],
+  AfInput: ['Foundation and base composition', 'Capture short textual, numeric or search-oriented values with a stable field contract.'],
+  AfPageShell: ['Foundation and base composition', 'Frame app-wide navigation, breadcrumbs, search and action affordances in one adaptive shell.'],
+  AfAnalyticsCard: ['Analytics, feedback and status', 'Combine insight narrative, metrics and trend context in a single executive summary surface.'],
+  AfBadge: ['Analytics, feedback and status', 'Label inline status, severity, counters or state changes without breaking layout density.'],
+  AfChartCard: ['Analytics, feedback and status', 'Wrap an adaptive chart with title, methodological note, export actions, fullscreen and accessible table toggle.'],
+  AfChatMessage: ['Analytics, feedback and status', 'Present user, assistant or system messages with clear role alignment and streaming status.'],
+  AfChip: ['Analytics, feedback and status', 'Represent compact entities, filters or removable selections with strong scanability.'],
+  AfEmptyState: ['Analytics, feedback and status', 'Explain why a surface is empty and offer the next action.'],
+  AfInlineMessage: ['Analytics, feedback and status', 'Keep persistent validation or operational guidance attached to the local workflow.'],
+  AfMetricCard: ['Analytics, feedback and status', 'Surface a single KPI with tone, icon and trend in dashboards or summaries.'],
+  AfProgress: ['Analytics, feedback and status', 'Communicate completion, load or quota state in a compact visual indicator.'],
+  AfSkeleton: ['Analytics, feedback and status', 'Hold a loading surface shape without inventing placeholder data.'],
+  AfToast: ['Analytics, feedback and status', 'Raise short-lived global notifications for cross-screen outcomes.'],
+  AfToastViewport: ['Analytics, feedback and status', 'Mount and coordinate toast presentation at the application shell level.'],
+  AfAvatar: ['Overlay and identity', 'Show people, teams or ownership cues with initials, icons or imagery.'],
+  AfCommandPalette: ['Overlay and identity', 'Launch global commands, quick navigation and entity lookups from a keyboard-first overlay.'],
+  AfDrawer: ['Overlay and identity', 'Open supporting or secondary tasks from the edge without leaving the current screen.'],
+  AfPopover: ['Overlay and identity', 'Reveal anchored contextual actions or extra detail next to a trigger.'],
+  AfTooltip: ['Overlay and identity', 'Add concise hover and focus hints where the UI needs lightweight explanation.'],
+  AfChatComposer: ['Forms and selection', 'Capture conversational prompts with multiline editing, length limits and busy submission state.'],
+  AfCheckbox: ['Forms and selection', 'Capture binary choices inside settings, checklists or bulk selection flows.'],
+  AfDatePicker: ['Forms and selection', 'Collect structured date values with a consistent cross-platform calendar affordance.'],
+  AfField: ['Forms and selection', 'Compose custom field layouts with ArgFit-owned label, hint and error semantics.'],
+  AfFieldset: ['Forms and selection', 'Group related controls under a shared legend and supporting copy.'],
+  AfFileUpload: ['Forms and selection', 'Select files with declared limits, reported rejections and application-driven upload progress.'],
+  AfIconField: ['Forms and selection', 'Attach prefix or suffix icon affordances to compact text entry flows.'],
+  AfImageCropper: ['Forms and selection', 'Crop, zoom and export images with aspect-ratio presets and circular framing options.'],
+  AfInputCount: ['Forms and selection', 'Capture bounded counts with stepper-like adjustments and clear feedback.'],
+  AfInputGroup: ['Forms and selection', 'Pair an input with unit labels, prefixes or appended actions.'],
+  AfListbox: ['Forms and selection', 'Present long-form single or multi-selection in a readable scrolling list.'],
+  AfMultiSelect: ['Forms and selection', 'Capture multiple values from dense data sets without exposing vendor details.'],
+  AfPassword: ['Forms and selection', 'Collect secrets with reveal and validation semantics that stay accessible.'],
+  AfRadioGroup: ['Forms and selection', 'Let users choose one option from a small explicit set.'],
+  AfSegmentedControl: ['Forms and selection', 'Switch between a few mutually exclusive states with immediate visual feedback.'],
+  AfSelect: ['Forms and selection', 'Choose one option from a collapsed option set with a stable adaptive API.'],
+  AfSlider: ['Forms and selection', 'Capture a bounded value where the position on the scale is the information.'],
+  AfTextarea: ['Forms and selection', 'Capture long-form notes, narrative and comments without leaving the form flow.'],
+  AfTimePicker: ['Forms and selection', 'Collect a civil HH:mm time that stays anchored to the venue clock instead of drifting with the reader timezone.'],
+  AfToggle: ['Forms and selection', 'Flip immediate on/off settings with a concise control posture.'],
+  AfChart: ['Data, hierarchy and workflow', 'Render comparison and trend visuals without leaking the charting vendor contract.'],
+  AfDataTable: ['Data, hierarchy and workflow', 'Present dense structured datasets with pagination, sorting and operational affordances.'],
+  AfDataView: ['Data, hierarchy and workflow', 'Render list or card collections that share pagination and filtering posture.'],
+  AfKanban: ['Data, hierarchy and workflow', 'Manage stateful work items across workflow columns and movement rules.'],
+  AfOrderList: ['Data, hierarchy and workflow', 'Reorder homogeneous lists explicitly where sequence is part of the task.'],
+  AfOrganizationChart: ['Data, hierarchy and workflow', 'Visualize reporting or domain hierarchy with readable node relationships.'],
+  AfPaginator: ['Data, hierarchy and workflow', 'Drive paged data traversal without rebuilding pager behavior by hand.'],
+  AfPickList: ['Data, hierarchy and workflow', 'Move items between source and target sets in curation workflows.'],
+  AfTimeline: ['Data, hierarchy and workflow', 'Narrate milestones, events and sequence state in chronological views.'],
+  AfTree: ['Data, hierarchy and workflow', 'Browse nested structures with expandable hierarchical context.'],
+  AfTreeTable: ['Data, hierarchy and workflow', 'Mix hierarchy and tabular comparison when both structure and columns matter.'],
+  AfVirtualScroller: ['Data, hierarchy and workflow', 'Keep very large collections performant by virtualizing rendered rows or cards.'],
+  AfCalendar: ['Calendar and scheduling', 'Display and coordinate scheduled occurrences across day, week, month, agenda and resource views.'],
+  AfCalendarDayTimeline: ['Calendar and scheduling', 'Show a single day schedule as a vertical timeline with a live now indicator.'],
+  AfCalendarEventDetail: ['Calendar and scheduling', 'Inspect an occurrence with contextual metadata and edit, duplicate or delete intentions.'],
+  AfCalendarEventEditor: ['Calendar and scheduling', 'Create or edit scheduled occurrences with typed draft state, resources and recurrence scope support.'],
+  AfCalendarMiniMonth: ['Calendar and scheduling', 'Provide compact month navigation with event indicators and an optional day agenda.'],
+  AfCalendarNextSession: ['Calendar and scheduling', 'Highlight the next upcoming scheduled session with quick action triggers.'],
+  AfCalendarStripAgenda: ['Calendar and scheduling', 'Combine a compact horizontal week strip with the selected day agenda.'],
+  AfCalendarUpcoming: ['Calendar and scheduling', 'List upcoming scheduled activities in chronological order with a quick calendar link.'],
+  AfCalendarWeekLoad: ['Calendar and scheduling', 'Summarize scheduled weekly load minutes per day against an optional target goal.'],
+  AfAccordion: ['Layout and navigation', 'Reveal grouped content progressively without pushing users into a new page.'],
+  AfDivider: ['Layout and navigation', 'Separate related regions while keeping visual rhythm and hierarchy clear.'],
+  AfPanel: ['Layout and navigation', 'Wrap titled content blocks that may need collapse or emphasis.'],
+  AfScrollPanel: ['Layout and navigation', 'Constrain long content areas with a styled local scrolling region.'],
+  AfSplitter: ['Layout and navigation', 'Resize adjacent work areas in dense productivity layouts.'],
+  AfStepper: ['Layout and navigation', 'Lead users through a sequence of explicit steps or phases.'],
+  AfTabs: ['Layout and navigation', 'Switch between peer views while preserving strong information scent.'],
+  AfToolbar: ['Layout and navigation', 'Arrange dense action sets and supporting context in a horizontal command strip.'],
+};
+
+const FALLBACK_FAMILY = 'Layout and navigation';
+const EDITORIAL_ORDER = Object.keys(COMPONENT_EDITORIAL);
+
+export const PRODUCTIVE_COMPONENT_DOCS: readonly ProductiveComponentDoc[] = [...COMPONENT_CATALOG.components]
+  .sort((left, right) => EDITORIAL_ORDER.indexOf(left.name) - EDITORIAL_ORDER.indexOf(right.name))
+  .map(createComponentDoc);
 
 export const PRODUCTIVE_COMPONENT_GROUPS: readonly ProductiveComponentGroup[] = PRODUCTIVE_COMPONENT_FAMILIES.map((family) => ({
   family: family.family,

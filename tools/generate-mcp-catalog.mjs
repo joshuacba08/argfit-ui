@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
   existsSync,
+  mkdirSync,
   readFileSync,
   readdirSync,
   statSync,
@@ -34,6 +35,7 @@ const workflowPath = resolve(
 const changelogPath = resolve(workspaceRoot, 'CHANGELOG.md');
 const outputPath = resolve(workspaceRoot, 'tools/mcp/argfit-catalog.json');
 const storybookIndexPath = resolve(workspaceRoot, 'dist/storybook/showcase/index.json');
+const docsCatalogPath = resolve(workspaceRoot, 'projects/argfit-ui-docs/src/app/generated/component-catalog.json');
 const checkOnly = process.argv.includes('--check');
 const validateStorybookIndex = process.argv.includes('--validate-storybook-index');
 
@@ -79,6 +81,15 @@ if (components.length !== (compodoc.components ?? []).length) {
 }
 
 const componentNames = new Set(components.map((component) => component.name));
+
+// Storybook, the documentation app and the MCP server list the same components: a
+// public one without a story, or left out of the catalog, breaks that.
+for (const component of components.filter((record) => record.status === 'legacy-undocumented')) {
+  errors.push(`${component.name} is public but has no story`);
+}
+for (const publicName of publicExports.values()) {
+  if (!componentNames.has(publicName)) errors.push(`${publicName} is public but missing from the catalog`);
+}
 const componentIds = new Set();
 for (const component of components) {
   if (componentIds.has(component.id)) {
@@ -156,14 +167,65 @@ const catalog = {
 };
 
 const serialized = `${JSON.stringify(catalog, null, 2)}\n`;
+const serializedDocsCatalog = `${JSON.stringify(createDocsCatalog(components), null, 2)}\n`;
 if (checkOnly) {
   if (!existsSync(outputPath) || !isCurrentCatalog(outputPath, catalog)) {
     fail('tools/mcp/argfit-catalog.json is stale. Run pnpm generate:mcp-catalog.');
   }
+  if (!existsSync(docsCatalogPath) || normalizeText(readFileSync(docsCatalogPath, 'utf8')) !== serializedDocsCatalog) {
+    fail('The documentation app catalog is stale. Run pnpm generate:mcp-catalog.');
+  }
   console.log(`MCP catalog is current (${components.length} components, ${tokens.length} tokens).`);
 } else {
   writeFileSync(outputPath, serialized, 'utf8');
+  mkdirSync(dirname(docsCatalogPath), { recursive: true });
+  writeFileSync(docsCatalogPath, serializedDocsCatalog, 'utf8');
   console.log(`Generated ${relative(workspaceRoot, outputPath)} (${components.length} components, ${tokens.length} tokens).`);
+}
+
+// The documentation app lists exactly what the MCP server and Storybook expose. It
+// takes this slice instead of the whole catalog to keep its bundle small.
+function createDocsCatalog(records) {
+  return {
+    components: records.map((component) => ({
+      name: component.name,
+      id: component.id,
+      selector: component.selector,
+      package: component.package,
+      category: component.category,
+      description: component.description,
+      docsUrl: component.docsUrl,
+      template: component.example?.template ?? `<${component.selector} />`,
+      directives: component.directives,
+      inputs: component.api.inputs.map((member) => ({ ...member, values: literalUnion(member.type) })),
+      outputs: component.api.outputs,
+    })),
+  };
+}
+
+// The literal options of a type, following aliases. Icon names are left out: they
+// are a registry of hundreds, not a variation worth listing.
+function literalUnion(type, seen = new Set()) {
+  const source = type
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '')
+    .replace(/;\s*$/, '');
+  const values = [];
+  for (const part of source.split('|').map((entry) => entry.trim()).filter(Boolean)) {
+    if (part === 'undefined' || part === 'null') continue;
+    const literal = part.match(/^(['"])(.*)\1$/);
+    if (literal) {
+      values.push(literal[2]);
+      continue;
+    }
+    const declaration = part !== 'AfIconName' && !seen.has(part) ? typeDeclarations.get(part) : undefined;
+    const nested = declaration?.match(/^type \w+\s*=([\s\S]*)$/)?.[1];
+    if (!nested) return [];
+    const inner = literalUnion(nested, new Set([...seen, part]));
+    if (inner.length === 0) return [];
+    values.push(...inner);
+  }
+  return [...new Set(values)];
 }
 
 function normalizeText(value) {
