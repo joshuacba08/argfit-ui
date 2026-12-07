@@ -7,6 +7,18 @@ import { AfPlatformService, AfThemeService, type AfPlatformPreference } from '@a
 
 import { DOCS_NAV_ITEMS, PRODUCTIVE_COMPONENT_GROUPS, searchDocsAdvanced, searchProductiveComponents } from './docs-data';
 
+const SHORT_FAMILY_LABELS: Readonly<Record<string, string>> = {
+  'Foundation and base composition': 'Foundation',
+  'Analytics, feedback and status': 'Analytics & Feedback',
+  'Overlay and identity': 'Overlay & Identity',
+  'Forms and selection': 'Forms & Selection',
+  'Data, hierarchy and workflow': 'Data & Workflow',
+  'Calendar and scheduling': 'Calendar',
+  'Layout and navigation': 'Layout & Navigation',
+};
+
+const COMPACT_NAV_ROUTES = new Set(['/overview', '/quickstart', '/components', '/api']);
+
 @Component({
   selector: 'app-docs-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -17,6 +29,8 @@ import { DOCS_NAV_ITEMS, PRODUCTIVE_COMPONENT_GROUPS, searchDocsAdvanced, search
 })
 export class DocsLayoutComponent {
   protected readonly navItems = DOCS_NAV_ITEMS;
+  protected readonly primaryNavItems = DOCS_NAV_ITEMS.filter((item) => COMPACT_NAV_ROUTES.has(item.route));
+  protected readonly secondaryNavItems = DOCS_NAV_ITEMS.filter((item) => !COMPACT_NAV_ROUTES.has(item.route));
   protected readonly platform = inject(AfPlatformService);
   protected readonly theme = inject(AfThemeService);
   private readonly router = inject(Router);
@@ -44,19 +58,38 @@ export class DocsLayoutComponent {
     { initialValue: this.router.url },
   );
   protected readonly isComponentsSection = computed(() => this.currentUrlPath().startsWith('/components'));
+  protected readonly isDefaultComponentRoot = computed(() => {
+    const parsed = this.router.parseUrl(this.currentUrlPath());
+    const segments = parsed.root.children['primary']?.segments.map((segment) => segment.path) ?? [];
+    const view = parsed.queryParams['view'];
+    return segments.length === 1 && segments[0] === 'components' && view !== 'catalog';
+  });
+  protected readonly activeComponentSlugFromRoot = computed(() => {
+    const parsed = this.router.parseUrl(this.currentUrlPath());
+    const componentParam = parsed.queryParams['component'];
+    if (typeof componentParam === 'string' && componentParam.length > 0) {
+      return componentParam;
+    }
+    return this.isDefaultComponentRoot() ? 'button' : null;
+  });
   protected readonly searchQuery = signal(this.readInitialSearchQuery());
+  protected readonly componentFilter = signal('');
   protected readonly mobileNavOpen = signal(false);
   protected readonly quickSearchResults = computed(() => {
     const query = this.searchQuery().trim();
 
     return query.length > 0 ? searchDocsAdvanced(query, { limit: 4 }) : [];
   });
-  protected readonly componentNavItems = computed(() => searchProductiveComponents(this.searchQuery()));
+  protected readonly componentNavItems = computed(() => {
+    const combinedQuery = this.componentFilter().trim() || this.searchQuery().trim();
+    return searchProductiveComponents(combinedQuery);
+  });
   protected readonly componentNavGroups = computed(() => {
     const matches = new Set(this.componentNavItems().map((component) => component.name));
 
     return PRODUCTIVE_COMPONENT_GROUPS.map((group) => ({
       ...group,
+      shortLabel: SHORT_FAMILY_LABELS[group.family] ?? group.family,
       components: group.components.filter((component) => matches.has(component.name)),
     })).filter((group) => group.components.length > 0);
   });
@@ -91,6 +124,10 @@ export class DocsLayoutComponent {
 
   protected updateSearch(query: string): void {
     this.searchQuery.set(query);
+  }
+
+  protected updateComponentFilter(query: string): void {
+    this.componentFilter.set(query);
   }
 
   protected openSearch(): void {

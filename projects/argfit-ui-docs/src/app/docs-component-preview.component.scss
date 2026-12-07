@@ -1374,3 +1374,285 @@ app-docs-component-preview {
     flex-direction: column;
   }
 }
+
+/* ---------- PrimeNG-inspired Hero & Stage preview modes ---------- */
+
+.docs-live-lab--hero {
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border-strong);
+  border-radius: 12px;
+  box-shadow: none;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.docs-live-lab--hero .docs-live-lab__workspace {
+  gap: 0;
+}
+
+.docs-live-lab--hero .docs-live-lab__preview {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+
+.docs-live-lab--hero .docs-live-lab__actual {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  min-height: 220px;
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 3vw, 2rem);
+}
+
+.docs-live-lab--stage {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  gap: 0;
+  overflow: visible;
+  padding: 0;
+}
+
+.docs-live-lab--stage .docs-live-lab__workspace,
+.docs-live-lab--stage .docs-live-lab__preview {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+
+.docs-live-lab--stage .docs-live-lab__actual {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  overflow: visible;
+  padding: 0;
+}
+
+.docs-pm-demo-bar {
+  align-items: center;
+  border-top: 1px solid var(--af-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+}
+
+.docs-pm-demo-bar__left,
+.docs-pm-demo-bar__actions {
+  align-items: center;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.docs-pm-demo-bar__pill {
+  background: color-mix(in srgb, var(--af-surface-2) 72%, transparent);
+  border: 1px solid var(--af-border);
+  border-radius: 6px;
+  color: var(--af-text-soft);
+  font-family: var(--af-font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.22rem 0.5rem;
+  text-transform: uppercase;
+}
+
+.docs-pm-demo-bar__status {
+  color: var(--af-text-soft);
+  font-family: var(--af-font-mono);
+  font-size: 0.72rem;
+}
+
+.docs-pm-demo-bar__btn {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--af-text-soft);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 0.35rem;
+  height: 30px;
+  justify-content: center;
+  padding: 0 0.55rem;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.docs-pm-demo-bar__btn--icon {
+  padding: 0;
+  width: 30px;
+}
+
+.docs-pm-demo-bar__btn:hover {
+  background: var(--af-bg-interactive);
+  color: var(--af-text-main);
+}
+
+.docs-pm-demo-bar__btn.is-active {
+  background: color-mix(in srgb, var(--af-primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--af-primary) 28%, transparent);
+  color: var(--af-text-main);
+}
+
+.docs-pm-demo-bar__btn[data-state='copied'] {
+  color: var(--af-success, var(--af-primary));
+}
+
+.docs-live-lab__controls--hero {
+  background: color-mix(in srgb, var(--af-bg-main) 55%, var(--af-bg-surface));
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--af-border);
+  padding: 1rem 1.25rem;
+}
+
+.docs-pm-demo-code {
+  background: color-mix(in srgb, var(--af-bg-main) 75%, var(--af-bg-surface));
+  border-top: 1px solid var(--af-border);
+}
+
+/* ---------- Consistent live-stage widths for form, skeleton, progress & new components ---------- */
+
+.docs-live-lab__actual af-input-count,
+.docs-live-lab__actual af-input,
+.docs-live-lab__actual af-select,
+.docs-live-lab__actual af-password,
+.docs-live-lab__actual af-textarea,
+.docs-live-lab__actual af-date-picker,
+.docs-live-lab__actual af-time-picker,
+.docs-live-lab__actual af-slider,
+.docs-live-lab__actual af-field,
+.docs-live-lab__actual af-fieldset,
+.docs-live-lab__actual af-listbox,
+.docs-live-lab__actual af-file-upload {
+  display: block;
+  max-width: 440px;
+  width: 100%;
+}
+
+.docs-live-lab__actual af-progress,
+.docs-live-lab__actual af-skeleton,
+.docs-live-lab__actual af-chat-composer,
+.docs-live-lab__actual af-chat-message,
+.docs-live-lab__actual af-image-cropper,
+.docs-live-lab__actual af-calendar-day-timeline,
+.docs-live-lab__actual af-calendar-event-detail,
+.docs-live-lab__actual af-calendar-event-editor,
+.docs-live-lab__actual af-calendar-mini-month,
+.docs-live-lab__actual af-calendar-next-session,
+.docs-live-lab__actual af-calendar-strip-agenda,
+.docs-live-lab__actual af-calendar-upcoming,
+.docs-live-lab__actual af-calendar-week-load {
+  display: block;
+  max-width: 620px;
+  width: 100%;
+}
+
+.docs-pm-multi-item af-progress,
+.docs-pm-multi-item af-skeleton {
+  min-width: 190px;
+}
+
+.docs-tree-table-demo,
+.docs-chart-card-demo,
+.docs-calendar-demo,
+.docs-chat-demo,
+.docs-command-palette-demo {
+  margin-inline: auto;
+  max-width: 780px;
+  width: 100%;
+}
+
+.docs-chat-demo {
+  max-width: 580px;
+}
+
+.docs-auth-shell-demo {
+  border: 1px solid var(--af-border);
+  border-radius: 12px;
+  height: 420px;
+  isolation: isolate;
+  margin-inline: auto;
+  max-width: 780px;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.docs-auth-shell-demo af-auth-shell,
+.docs-auth-shell-demo .af-auth-shell-desktop,
+.docs-auth-shell-demo .af-auth-shell-mobile {
+  display: block;
+  height: 420px;
+  min-height: 420px;
+  overflow: hidden;
+  position: relative;
+}
+
+.docs-auth-shell-demo .af-auth-shell-desktop__layout,
+.docs-auth-shell-demo .af-auth-shell-mobile__layout {
+  height: 420px;
+  min-height: 420px;
+}
+
+.docs-auth-shell-demo .af-auth-shell-desktop__layout {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+}
+
+.docs-auth-shell-demo .af-auth-shell-desktop__aside,
+.docs-auth-shell-demo .af-auth-shell-desktop__panel {
+  padding: 1.5rem;
+}
+
+.docs-auth-shell-demo .af-auth-shell-desktop__footer {
+  margin-top: 1rem;
+}
+
+.docs-auth-shell-demo__brand,
+.docs-auth-shell-demo__aside,
+.docs-auth-shell-demo__form {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.docs-auth-shell-demo__brand span,
+.docs-auth-shell-demo__aside p,
+.docs-auth-shell-demo__form p,
+.docs-auth-shell-demo__footer span {
+  color: var(--af-text-soft);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.docs-command-palette-demo__box {
+  align-items: center;
+  background: var(--af-bg-main);
+  border: 1px solid var(--af-border);
+  border-radius: 10px;
+  display: grid;
+  gap: 0.7rem;
+  justify-items: center;
+  margin-inline: auto;
+  max-width: 440px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.docs-command-palette-demo__box p {
+  color: var(--af-text-soft);
+  font-size: 0.85rem;
+}

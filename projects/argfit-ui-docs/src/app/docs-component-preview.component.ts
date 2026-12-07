@@ -1,10 +1,15 @@
 import { DOCUMENT, NgComponentOutlet, NgFor } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { DocsCodeBlockComponent } from './shared/code-block.component';
 
 import {
+    AfAuthShell,
+    AfAuthShellAsideDirective,
+    AfAuthShellBrandDirective,
+    AfAuthShellFooterDirective,
+    AfCalendar,
     AfCard,
     AfCardContentDirective,
     AfCardEyebrowDirective,
@@ -12,6 +17,9 @@ import {
     AfCardHeaderDirective,
     AfCardSubtitleDirective,
     AfCardTitleDirective,
+    AfChartCard,
+    AfChatMessage,
+    AfCommandPalette,
     AfDataTable,
     AfDataTableCellDirective,
     AfDataTableExpandedRowDirective,
@@ -43,7 +51,6 @@ import {
     AfPageShellActionsDirective,
     AfPageShellBrandDirective,
     AfPageShellFooterDirective,
-    AfPageShellUserDirective,
     AfPaginator,
     AfPanel,
     AfPickList,
@@ -66,13 +73,20 @@ import {
     AfToolbarEndDirective,
     AfToolbarStartDirective,
     AfTooltip,
+    AfTreeTable,
 } from '@argfit-ui/adaptive';
 import { AfChart } from '@argfit-ui/adaptive/chart';
 import type {
+    AfAuthShellVariant,
     AfBreadcrumbItem,
+    AfCalendarDensity,
+    AfCalendarEvent,
+    AfCalendarView,
     AfCardDensity,
     AfCardTone,
     AfCardVariant,
+    AfChatRole,
+    AfChatStatus,
     AfChartDensity,
     AfChartIndicator,
     AfChartPointEvent,
@@ -145,8 +159,14 @@ import type {
     AfToolbarDensity,
     AfTooltipPlacement,
     AfTooltipTone,
+    AfTreeTableDensity,
+    AfTreeTableExpandedIds,
+    AfTreeTableNode,
+    AfTreeTableSelectedIds,
+    AfTreeTableSelectionMode,
 } from '@argfit-ui/core';
 import {
+    AfCommandPaletteService,
     AfToastService,
 } from '@argfit-ui/core';
 
@@ -303,9 +323,9 @@ const SAMPLE_INDICATORS = [
 ];
 
 const SAMPLE_NAV_ITEMS: readonly AfNavigationItem[] = [
-  { id: 'overview', label: 'Overview', badge: 'live' },
-  { id: 'components', label: 'Components', badge: 57 },
-  { id: 'release', label: 'Release' },
+  { id: 'overview', label: 'Overview', icon: 'layout-dashboard', badge: 'live' },
+  { id: 'components', label: 'Components', icon: 'grid-2x2', badge: 72 },
+  { id: 'release', label: 'Release', icon: 'circle-check' },
 ];
 
 const SAMPLE_BREADCRUMBS: readonly AfBreadcrumbItem[] = [
@@ -576,6 +596,97 @@ const PREVIEW_STEPPER_STEPS = [
   { id: 'ship', label: 'Ship', description: 'Validate the docs workbench behavior.' },
 ] satisfies readonly AfStepItem[];
 
+const PREVIEW_CALENDAR_TIME_ZONE = 'America/Argentina/Buenos_Aires';
+const PREVIEW_CALENDAR_ANCHOR = '2026-08-12';
+const PREVIEW_CALENDAR_NOW = '2026-08-12T09:15:00';
+const PREVIEW_CALENDAR_EVENTS: readonly AfCalendarEvent[] = [
+  {
+    id: 'cal-1',
+    date: '2026-08-11',
+    start: '08:30',
+    end: '09:45',
+    kind: 'timed',
+    title: 'Strength & mobility',
+    subtitle: 'Gym · Group A',
+    colorToken: 'gym',
+  },
+  {
+    id: 'cal-2',
+    date: '2026-08-12',
+    start: '09:30',
+    end: '11:00',
+    kind: 'timed',
+    title: 'Field technical block',
+    subtitle: 'Pitch 1 · First squad',
+    colorToken: 'training',
+  },
+  {
+    id: 'cal-3',
+    date: '2026-08-12',
+    start: '12:30',
+    end: '13:30',
+    kind: 'timed',
+    title: 'Rival video review',
+    subtitle: 'Room 2 · Coaching staff',
+    colorToken: 'video',
+  },
+  {
+    id: 'cal-4',
+    date: '2026-08-13',
+    start: '10:00',
+    end: '11:30',
+    kind: 'timed',
+    title: 'Recovery & physio check',
+    subtitle: 'Medical room',
+    colorToken: 'medical',
+    state: 'tentative',
+  },
+  {
+    id: 'cal-5',
+    date: '2026-08-14',
+    start: '16:00',
+    end: '17:45',
+    kind: 'timed',
+    title: 'Friendly match',
+    subtitle: 'Main stadium',
+    colorToken: 'match',
+  },
+];
+
+const PREVIEW_TREE_TABLE_NODES: readonly AfTreeTableNode[] = [
+  {
+    id: 'platform',
+    data: { surface: 'Platform Core', status: 'Stable', owner: 'Architecture' },
+    children: [
+      { id: 'desktop', data: { surface: 'Desktop Renderer', status: 'Ready', owner: 'PrimeNG Bridge' } },
+      { id: 'mobile', data: { surface: 'Mobile Renderer', status: 'Ready', owner: 'Ionic Bridge' } },
+    ],
+  },
+  {
+    id: 'modules',
+    data: { surface: 'Feature Surfaces', status: 'Active', owner: 'Product UI' },
+    children: [
+      { id: 'calendar', data: { surface: 'Calendar Suite', status: 'Live', owner: 'Scheduling' } },
+      { id: 'charts', data: { surface: 'Analytics Charts', status: 'Live', owner: 'Data Viz' } },
+    ],
+  },
+];
+
+const SAMPLE_CROPPER_SVG_DATA_URL =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">' +
+      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#0f1d32"/><stop offset="55%" stop-color="#17618d"/><stop offset="100%" stop-color="#2599d5"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="640" height="420" fill="url(#bg)"/>' +
+      '<circle cx="490" cy="110" r="56" fill="#00d4ff" fill-opacity="0.28"/>' +
+      '<path d="M0 330 L170 190 L310 290 L440 165 L640 315 L640 420 L0 420 Z" fill="#0a1628" fill-opacity="0.72"/>' +
+      '<text x="44" y="88" fill="#f0f4f8" font-family="sans-serif" font-size="32" font-weight="700">ArgFit Media Sample</text>' +
+      '<text x="44" y="124" fill="#bcccdc" font-family="sans-serif" font-size="18">Drag handles or choose an aspect ratio preset</text>' +
+    '</svg>',
+  );
+
 @Component({
   selector: 'app-docs-component-preview',
   imports: [
@@ -583,7 +694,15 @@ const PREVIEW_STEPPER_STEPS = [
     NgFor,
     RouterLink,
     DocsCodeBlockComponent,
+    AfAuthShell,
+    AfAuthShellBrandDirective,
+    AfAuthShellAsideDirective,
+    AfAuthShellFooterDirective,
+    AfCalendar,
     AfChart,
+    AfChartCard,
+    AfChatMessage,
+    AfCommandPalette,
     AfCard,
     AfCardHeaderDirective,
     AfCardEyebrowDirective,
@@ -622,7 +741,6 @@ const PREVIEW_STEPPER_STEPS = [
     AfPageShell,
     AfPageShellBrandDirective,
     AfPageShellActionsDirective,
-    AfPageShellUserDirective,
     AfPageShellFooterDirective,
     AfPaginator,
     AfPickList,
@@ -645,6 +763,7 @@ const PREVIEW_STEPPER_STEPS = [
     AfToolbarEndDirective,
     AfToolbarStartDirective,
     AfTooltip,
+    AfTreeTable,
   ],
   template: `
     @if (component(); as component) {
@@ -652,39 +771,45 @@ const PREVIEW_STEPPER_STEPS = [
         class="docs-live-lab"
         [attr.data-component]="component.slug"
         [class.docs-live-lab--compact]="compact()"
+        [class.docs-live-lab--hero]="variant() === 'hero'"
+        [class.docs-live-lab--stage]="variant() === 'stage'"
         [class.docs-live-lab--forms]="component.family.includes('Forms')"
         [class.docs-live-lab--data]="component.family.includes('Data')"
         [class.docs-live-lab--overlay]="component.family.includes('Overlay')"
       >
-        <header class="docs-live-lab__header">
-          <div>
-            <span class="docs-kicker">Interactive lab</span>
-            <h2>{{ component.name }}</h2>
-          </div>
-          <div class="docs-live-lab__header-actions">
-            @if (!compact()) {
-              <div class="docs-live-lab__view-switch" aria-label="Preview view mode">
-                <button type="button" [class.is-active]="viewMode() === 'canvas'" (click)="setViewMode('canvas')">Canvas</button>
-                <button type="button" [class.is-active]="viewMode() === 'blueprint'" (click)="setViewMode('blueprint')">Blueprint</button>
-                <button type="button" [class.is-active]="viewMode() === 'contract'" (click)="setViewMode('contract')">Contract</button>
-              </div>
-              <a [routerLink]="component.route" class="docs-live-lab__route">{{ component.selector }}</a>
-            } @else {
-              <a [routerLink]="component.route" class="docs-live-lab__route" [attr.aria-label]="'Open ' + component.name + ' documentation'">{{ component.selector }}</a>
-            }
-          </div>
-        </header>
+        @if (variant() === 'default') {
+          <header class="docs-live-lab__header">
+            <div>
+              <span class="docs-kicker">Interactive lab</span>
+              <h2>{{ component.name }}</h2>
+            </div>
+            <div class="docs-live-lab__header-actions">
+              @if (!compact()) {
+                <div class="docs-live-lab__view-switch" aria-label="Preview view mode">
+                  <button type="button" [class.is-active]="viewMode() === 'canvas'" (click)="setViewMode('canvas')">Canvas</button>
+                  <button type="button" [class.is-active]="viewMode() === 'blueprint'" (click)="setViewMode('blueprint')">Blueprint</button>
+                  <button type="button" [class.is-active]="viewMode() === 'contract'" (click)="setViewMode('contract')">Contract</button>
+                </div>
+                <a [routerLink]="component.route" class="docs-live-lab__route">{{ component.selector }}</a>
+              } @else {
+                <a [routerLink]="component.route" class="docs-live-lab__route" [attr.aria-label]="'Open ' + component.name + ' documentation'">{{ component.selector }}</a>
+              }
+            </div>
+          </header>
+        }
 
         <div
           class="docs-live-lab__workspace"
-          [class.docs-live-lab__workspace--blueprint]="viewMode() === 'blueprint'"
-          [class.docs-live-lab__workspace--hidden]="viewMode() === 'contract' && !compact()"
+          [class.docs-live-lab__workspace--blueprint]="variant() === 'default' && viewMode() === 'blueprint'"
+          [class.docs-live-lab__workspace--hidden]="variant() === 'default' && viewMode() === 'contract' && !compact()"
         >
           <div class="docs-live-lab__preview" (click)="handlePreviewClick($event)" (keyup.enter)="recordInteraction('keyboard preview')" tabindex="0">
-            <div class="docs-live-lab__preview-top">
-              <span>Live preview</span>
-              <b>{{ component.category }}</b>
-            </div>
+            @if (variant() === 'default') {
+              <div class="docs-live-lab__preview-top">
+                <span>Live preview</span>
+                <b>{{ component.category }}</b>
+              </div>
+            }
             @if (component.name === 'AfCard') {
               <div class="docs-live-lab__actual docs-live-lab__actual--composition">
                 <div class="docs-card-demo" (click)="$event.stopPropagation()">
@@ -948,7 +1073,7 @@ const PREVIEW_STEPPER_STEPS = [
               <div class="docs-live-lab__actual docs-live-lab__actual--composition">
                 <div class="docs-page-shell-demo" (click)="$event.stopPropagation()">
                   <af-page-shell
-                    title="Documentation cockpit"
+                    title="Workspace"
                     subtitle="Adaptive shell preview"
                     [navItems]="pageShellNavItems"
                     [mobileTabs]="pageShellNavItems"
@@ -960,7 +1085,7 @@ const PREVIEW_STEPPER_STEPS = [
                     [collapsible]="booleanValue('collapsible')"
                     [collapsed]="booleanValue('collapsed')"
                     [showSearch]="booleanValue('showSearch')"
-                    searchPlaceholder="Search components"
+                    searchPlaceholder="Search..."
                     [notificationCount]="7"
                     userInitials="AF"
                     ariaLabel="Documentation preview navigation"
@@ -972,34 +1097,41 @@ const PREVIEW_STEPPER_STEPS = [
                   >
                     <div afPageShellBrand class="docs-page-shell-demo__brand">
                       <span>AF</span>
-                      <strong>ArgFit Docs</strong>
+                      <strong>ArgFit UI</strong>
                     </div>
 
                     <button afPageShellActions type="button" class="docs-page-shell-demo__action" (click)="activatePageShellCommand($event, 'New audit queued')">
                       New audit
                     </button>
 
-                    <div afPageShellUser class="docs-page-shell-demo__user">
-                      <span>AF</span>
-                      <strong>Platform</strong>
-                    </div>
-
                     <div afPageShellFooter class="docs-page-shell-demo__footer">
-                      <span>Beta plus</span>
+                      <span>Status</span>
                       <strong>{{ pageShellAction() }}</strong>
                     </div>
 
                     <section class="docs-page-shell-demo__content" aria-label="Preview shell content">
-                      <div>
-                        <span>Active section</span>
-                        <strong>{{ pageShellActiveLabel() }}</strong>
+                      <div class="docs-page-shell-demo__content-head">
+                        <div>
+                          <span>Active section</span>
+                          <strong>{{ pageShellActiveLabel() }}</strong>
+                        </div>
+                        <button type="button" (click)="activatePageShellCommand($event, 'Primary shell action fired')">
+                          Run action
+                        </button>
                       </div>
                       <p>
-                        Search, navigation, breadcrumbs and collapse events are wired to the documentation event log.
+                        Navigation, breadcrumbs, search and sidebar collapse stay synchronized across desktop and mobile renderers.
                       </p>
-                      <button type="button" (click)="activatePageShellCommand($event, 'Primary shell action fired')">
-                        Run shell action
-                      </button>
+                      <div class="docs-page-shell-demo__kpis">
+                        <div>
+                          <span>Components</span>
+                          <strong>72</strong>
+                        </div>
+                        <div>
+                          <span>Renderers</span>
+                          <strong>Desktop &middot; Mobile</strong>
+                        </div>
+                      </div>
                     </section>
                   </af-page-shell>
                 </div>
@@ -1668,6 +1800,118 @@ const PREVIEW_STEPPER_STEPS = [
                   </af-pick-list>
                 </div>
               </div>
+            } @else if (component.name === 'AfTreeTable') {
+              <div class="docs-live-lab__actual docs-live-lab__actual--composition">
+                <div class="docs-tree-table-demo" (click)="$event.stopPropagation()">
+                  <af-tree-table
+                    [columns]="previewDataTableColumns"
+                    [nodes]="previewTreeTableNodes"
+                    treeColumnKey="surface"
+                    [expandedIds]="treeTableExpandedIds()"
+                    [selectedIds]="treeTableSelectedIds()"
+                    [selectionMode]="treeTableSelectionMode()"
+                    [density]="treeTableDensity()"
+                    [disabled]="booleanValue('disabled')"
+                    [loading]="booleanValue('loading')"
+                    ariaLabel="Preview tree table"
+                    (expandedChange)="setTreeTableExpanded($event)"
+                    (selectionChange)="setTreeTableSelection($event)"
+                  />
+                </div>
+              </div>
+            } @else if (component.name === 'AfAuthShell') {
+              <div class="docs-live-lab__actual docs-live-lab__actual--composition">
+                <div class="docs-auth-shell-demo" (click)="$event.stopPropagation()">
+                  <af-auth-shell [variant]="authShellVariant()" ariaLabel="Sign in preview">
+                    <div afAuthShellBrand class="docs-auth-shell-demo__brand">
+                      <strong>ArgFit UI</strong>
+                      <span>Performance Workspace</span>
+                    </div>
+                    <div afAuthShellAside class="docs-auth-shell-demo__aside">
+                      <h3>Adaptive across every screen</h3>
+                      <p>One vendor-neutral sign-in shell for desktop dashboards and touch-first mobile flows.</p>
+                    </div>
+                    <div class="docs-auth-shell-demo__form">
+                      <h4>Sign in</h4>
+                      <p>Enter your workspace credentials to continue.</p>
+                      <button type="button" class="docs-toast-demo__button" (click)="recordInteraction('auth sign-in submitted')">
+                        Continue to dashboard
+                      </button>
+                    </div>
+                    <div afAuthShellFooter class="docs-auth-shell-demo__footer">
+                      <span>ArgFit UI · Adaptive AuthShell</span>
+                    </div>
+                  </af-auth-shell>
+                </div>
+              </div>
+            } @else if (component.name === 'AfChartCard') {
+              <div class="docs-live-lab__actual docs-live-lab__actual--composition">
+                <div class="docs-chart-card-demo" (click)="$event.stopPropagation()">
+                  <af-chart-card
+                    heading="Weekly adoption trend"
+                    tag="Area · 6 days"
+                    note="Active adoption vs quality checks across the current release window."
+                    [disabled]="booleanValue('disabled')"
+                    [(tableVisible)]="chartCardTableVisible"
+                    (action)="recordInteraction('chart card: ' + $event.action)"
+                  >
+                    <af-chart
+                      type="area"
+                      [categories]="previewChartCardCategories"
+                      [series]="previewChartCardSeries"
+                      [height]="240"
+                      [dataTable]="chartCardTableVisible()"
+                    />
+                  </af-chart-card>
+                </div>
+              </div>
+            } @else if (component.name === 'AfChatMessage') {
+              <div class="docs-live-lab__actual docs-live-lab__actual--composition">
+                <div class="docs-chat-demo" (click)="$event.stopPropagation()">
+                  <af-chat-message
+                    [role]="chatMessageRole()"
+                    [status]="chatMessageStatus()"
+                    [author]="chatMessageRole() === 'user' ? 'Coach Maya' : 'ArgFit Assistant'"
+                    timeLabel="09:42"
+                  >
+                    Weekly sprint load is up 8% compared to the 4-week rolling baseline with zero high-risk recovery flags.
+                  </af-chat-message>
+                </div>
+              </div>
+            } @else if (component.name === 'AfCommandPalette') {
+              <div class="docs-live-lab__actual docs-live-lab__actual--composition">
+                <div class="docs-command-palette-demo" (click)="$event.stopPropagation()">
+                  <div class="docs-command-palette-demo__box">
+                    <strong>Global Command Palette</strong>
+                    <p>{{ commandPaletteAction() }}</p>
+                    <button type="button" class="docs-toast-demo__button" (click)="openCommandPalettePreview()">
+                      Open Command Palette (Ctrl+K)
+                    </button>
+                  </div>
+                  @if (variant() !== 'stage') {
+                    <af-command-palette (commandExecution)="recordCommandPaletteExecution($event.type)" />
+                  }
+                </div>
+              </div>
+            } @else if (component.name === 'AfCalendar') {
+              <div class="docs-live-lab__actual docs-live-lab__actual--composition">
+                <div class="docs-calendar-demo" (click)="$event.stopPropagation()">
+                  <af-calendar
+                    [events]="previewCalendarEvents"
+                    [timeZone]="previewCalendarTimeZone"
+                    [anchorDate]="calendarAnchorDate()"
+                    [view]="calendarView()"
+                    [density]="calendarDensity()"
+                    [loading]="booleanValue('loading')"
+                    [empty]="booleanValue('empty')"
+                    [showToolbar]="true"
+                    height="460px"
+                    (viewChange)="setCalendarView($event)"
+                    (anchorDateChange)="calendarAnchorDate.set($event)"
+                    (eventActivate)="recordInteraction('event: ' + $event.title)"
+                  />
+                </div>
+              </div>
             } @else if (canRenderLiveComponent()) {
               <div class="docs-live-lab__actual">
                 <ng-container
@@ -1684,31 +1928,152 @@ const PREVIEW_STEPPER_STEPS = [
             }
           </div>
 
-          <aside class="docs-live-lab__blueprint" aria-label="Component structure preview">
-            <div class="docs-live-lab__blueprint-top">
-              <span>Blueprint</span>
-              <b>{{ component.api.inputs.length }} inputs</b>
-            </div>
-            <svg class="docs-live-lab__wire" viewBox="0 0 420 190" role="img" [attr.aria-label]="component.name + ' wireframe preview'">
-              <defs>
-                <linearGradient [attr.id]="'docs-preview-gradient-' + component.slug" x1="0" x2="1" y1="0" y2="1">
-                  <stop offset="0%" stop-color="var(--af-primary)" stop-opacity="0.86" />
-                  <stop offset="60%" stop-color="var(--af-accent)" stop-opacity="0.62" />
-                  <stop offset="100%" stop-color="var(--af-success)" stop-opacity="0.54" />
-                </linearGradient>
-              </defs>
-              <rect x="10" y="12" width="400" height="166" rx="24" class="docs-live-lab__wire-panel" />
-              <rect x="34" y="38" width="118" height="16" rx="8" [attr.fill]="'url(#docs-preview-gradient-' + component.slug + ')'" opacity="0.78" />
-              @for (bar of wireframeBars(); track bar.label; let index = $index) {
-                <rect x="34" [attr.y]="76 + index * 26" [attr.width]="bar.width" height="12" rx="6" class="docs-live-lab__wire-bar" />
-              }
-              <rect x="268" y="54" width="86" height="86" rx="22" [attr.fill]="'url(#docs-preview-gradient-' + component.slug + ')'" opacity="0.7" />
-              <path d="M286 112 L309 84 L334 121" class="docs-live-lab__wire-spark" />
-            </svg>
-          </aside>
+          @if (variant() === 'default') {
+            <aside class="docs-live-lab__blueprint" aria-label="Component structure preview">
+              <div class="docs-live-lab__blueprint-top">
+                <span>Blueprint</span>
+                <b>{{ component.api.inputs.length }} inputs</b>
+              </div>
+              <svg class="docs-live-lab__wire" viewBox="0 0 420 190" role="img" [attr.aria-label]="component.name + ' wireframe preview'">
+                <defs>
+                  <linearGradient [attr.id]="'docs-preview-gradient-' + component.slug" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0%" stop-color="var(--af-primary)" stop-opacity="0.86" />
+                    <stop offset="60%" stop-color="var(--af-accent)" stop-opacity="0.62" />
+                    <stop offset="100%" stop-color="var(--af-success)" stop-opacity="0.54" />
+                  </linearGradient>
+                </defs>
+                <rect x="10" y="12" width="400" height="166" rx="24" class="docs-live-lab__wire-panel" />
+                <rect x="34" y="38" width="118" height="16" rx="8" [attr.fill]="'url(#docs-preview-gradient-' + component.slug + ')'" opacity="0.78" />
+                @for (bar of wireframeBars(); track bar.label; let index = $index) {
+                  <rect x="34" [attr.y]="76 + index * 26" [attr.width]="bar.width" height="12" rx="6" class="docs-live-lab__wire-bar" />
+                }
+                <rect x="268" y="54" width="86" height="86" rx="22" [attr.fill]="'url(#docs-preview-gradient-' + component.slug + ')'" opacity="0.7" />
+                <path d="M286 112 L309 84 L334 121" class="docs-live-lab__wire-spark" />
+              </svg>
+            </aside>
+          }
         </div>
 
-        @if (viewMode() === 'contract' && !compact()) {
+        @if (variant() === 'hero') {
+          <div class="docs-pm-demo-bar">
+            <div class="docs-pm-demo-bar__left">
+              <span class="docs-pm-demo-bar__pill">{{ demoTag() }}</span>
+              @if (latestEvent(); as latest) {
+                <span class="docs-pm-demo-bar__status" aria-live="polite">{{ latest }}</span>
+              }
+            </div>
+            <div class="docs-pm-demo-bar__actions">
+              @if (showControlsToggle() && hasInteractiveControls()) {
+                <button
+                  type="button"
+                  class="docs-pm-demo-bar__btn"
+                  [class.is-active]="heroControlsOpen()"
+                  (click)="toggleHeroControls()"
+                  [attr.aria-expanded]="heroControlsOpen()"
+                  aria-label="Toggle interactive controls"
+                  title="Toggle controls"
+                >
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+                    <circle cx="5.5" cy="4.5" r="1.4" fill="currentColor" />
+                    <circle cx="10.5" cy="8" r="1.4" fill="currentColor" />
+                    <circle cx="6.5" cy="11.5" r="1.4" fill="currentColor" />
+                  </svg>
+                  <span>Controls</span>
+                </button>
+              }
+              @if (showCodeToggle()) {
+                <button
+                  type="button"
+                  class="docs-pm-demo-bar__btn docs-pm-demo-bar__btn--icon"
+                  [class.is-active]="heroCodeOpen()"
+                  (click)="toggleHeroCode()"
+                  [attr.aria-expanded]="heroCodeOpen()"
+                  aria-label="Toggle code snippet"
+                  title="Toggle code"
+                >
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5" />
+                  </svg>
+                </button>
+              }
+              <button
+                type="button"
+                class="docs-pm-demo-bar__btn docs-pm-demo-bar__btn--icon"
+                [attr.data-state]="heroCopyState()"
+                (click)="copyHeroCode()"
+                [attr.aria-label]="heroCopyState() === 'copied' ? 'Copied' : 'Copy code'"
+                [title]="heroCopyState() === 'copied' ? 'Copied' : 'Copy code'"
+              >
+                @if (heroCopyState() === 'copied') {
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+                    <path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5A1.25 1.25 0 0 0 3.75 10.5H5.5" />
+                  </svg>
+                }
+              </button>
+            </div>
+          </div>
+
+          @if (heroControlsOpen() && hasInteractiveControls()) {
+            <div class="docs-live-lab__controls docs-live-lab__controls--hero">
+              @if (visibleVariations().length > 0) {
+                <div class="docs-live-lab__control-grid">
+                  @for (variation of visibleVariations(); track variation.attribute) {
+                    <div class="docs-live-lab__control">
+                      <strong>{{ variationControlLabel(variation) }}</strong>
+                      <div class="docs-live-lab__toggle-row">
+                        <button
+                          *ngFor="let option of variation.values"
+                          type="button"
+                          class="docs-live-lab__toggle"
+                          [class.is-active]="selectedValue(variation.attribute, variation.values) === option"
+                          (click)="selectValue(variation.attribute, option)"
+                        >
+                          {{ option }}
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (booleanInputs().length > 0) {
+                <div class="docs-live-lab__boolean-grid">
+                  @for (apiInput of booleanInputs(); track apiInput.name) {
+                    <button
+                      type="button"
+                      class="docs-live-lab__boolean"
+                      [class.is-active]="booleanValue(apiInput.name)"
+                      (click)="toggleBoolean(apiInput.name)"
+                    >
+                      <span>{{ apiInput.name }}</span>
+                      <b>{{ booleanValue(apiInput.name) ? 'on' : 'off' }}</b>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (heroCodeOpen()) {
+            <div class="docs-pm-demo-code">
+              <docs-code-block
+                [code]="activeHeroCode()"
+                [language]="codeLanguage()"
+                [compact]="true"
+                [frameless]="true"
+                [showLineNumbers]="true"
+              />
+            </div>
+          }
+        }
+
+        @if (variant() === 'default' && viewMode() === 'contract' && !compact()) {
           <div class="docs-live-lab__contract" aria-label="Component contract preview">
             <div class="docs-live-lab__contract-card">
               <span class="docs-kicker">Inputs</span>
@@ -1738,7 +2103,7 @@ const PREVIEW_STEPPER_STEPS = [
           </div>
         }
 
-        @if (visibleVariations().length > 0 || booleanInputs().length > 0) {
+        @if (variant() === 'default' && (visibleVariations().length > 0 || booleanInputs().length > 0)) {
           <div class="docs-live-lab__controls">
             @if (visibleVariations().length > 0) {
               <div class="docs-live-lab__control-grid">
@@ -1779,14 +2144,14 @@ const PREVIEW_STEPPER_STEPS = [
           </div>
         }
 
-        @if (!compact() && (visibleVariations().length > 0 || booleanInputs().length > 0)) {
+        @if (variant() === 'default' && !compact() && (visibleVariations().length > 0 || booleanInputs().length > 0)) {
           <div class="docs-live-lab__snippet">
             <span class="docs-live-lab__snippet-label">Live snippet &mdash; reflects the controls above</span>
             <docs-code-block [code]="liveExampleCode()" language="html" />
           </div>
         }
 
-        @if (!compact()) {
+        @if (variant() === 'default' && !compact()) {
           <div class="docs-live-lab__event-row" aria-live="polite">
             @for (event of eventLog(); track $index) {
               <span>{{ event }}</span>
@@ -1803,12 +2168,47 @@ const PREVIEW_STEPPER_STEPS = [
 export class DocsComponentPreviewComponent {
   readonly component = input.required<ProductiveComponentDoc>();
   readonly compact = input(false);
+  readonly variant = input<'default' | 'hero' | 'stage'>('default');
+  readonly demoTag = input('PREVIEW');
+  readonly presetValues = input<Readonly<Record<string, string>>>({});
+  readonly presetBooleans = input<Readonly<Record<string, boolean>>>({});
+  readonly showControlsToggle = input(true);
+  readonly showCodeToggle = input(true);
+  readonly codeOverride = input<string | null>(null);
+  readonly codeLanguage = input<'html' | 'typescript'>('html');
+  readonly initialControlsOpen = input(false);
+  readonly initialCodeOpen = input(false);
 
   private readonly document = inject(DOCUMENT);
   private readonly toastService = inject(AfToastService);
+  private readonly commandPaletteService = inject(AfCommandPaletteService);
+  protected readonly previewTreeTableNodes = PREVIEW_TREE_TABLE_NODES;
+  protected readonly previewChartCardCategories = PREVIEW_CHART_CARTESIAN_CATEGORIES;
+  protected readonly previewChartCardSeries = PREVIEW_CHART_CARTESIAN_SERIES;
+  protected readonly previewCalendarEvents = PREVIEW_CALENDAR_EVENTS;
+  protected readonly previewCalendarTimeZone = PREVIEW_CALENDAR_TIME_ZONE;
+  protected readonly treeTableExpandedIds = signal<AfTreeTableExpandedIds>(['platform', 'modules']);
+  protected readonly treeTableSelectedIds = signal<AfTreeTableSelectedIds>(['desktop']);
+  protected readonly chartCardTableVisible = signal(false);
+  protected readonly calendarAnchorDate = signal(PREVIEW_CALENDAR_ANCHOR);
+  protected readonly calendarViewOverride = signal<AfCalendarView | null>(null);
+  protected readonly commandPaletteAction = signal('Click to mount and search live workspace commands.');
   private readonly selectedValues = signal<Record<string, string>>({});
   private readonly selectedBooleans = signal<Record<string, boolean>>({});
   private readonly selectedExpandedIds = signal<Record<string, readonly string[]>>({});
+  protected readonly heroControlsOpen = signal(false);
+  protected readonly heroCodeOpen = signal(false);
+  protected readonly heroCopyState = signal<'idle' | 'copied'>('idle');
+  private readonly resetOnComponentChange = effect(() => {
+    this.component().slug;
+    this.selectedValues.set({});
+    this.selectedBooleans.set({});
+    this.calendarViewOverride.set(null);
+    this.chartCardTableVisible.set(false);
+    this.eventLog.set(['Ready']);
+    this.heroControlsOpen.set(this.initialControlsOpen());
+    this.heroCodeOpen.set(this.initialCodeOpen());
+  });
   protected readonly previewTabsItems = PREVIEW_TABS_ITEMS;
   protected readonly previewStepperSteps = PREVIEW_STEPPER_STEPS;
   protected readonly tabsActiveId = signal('insight');
@@ -1960,9 +2360,10 @@ export class DocsComponentPreviewComponent {
   protected readonly contractOutputs = computed(() => this.component().api.outputs.slice(0, 6));
   protected readonly previewInputs = computed<Record<string, unknown>>(() => {
     const component = this.component();
-    return Object.fromEntries(
-      component.api.inputs.map((apiInput) => [apiInput.name, this.sampleValueForInput(component.name, apiInput)]),
-    );
+    const entries = component.api.inputs
+      .map((apiInput) => [apiInput.name, this.sampleValueForInput(component.name, apiInput)] as const)
+      .filter(([, value]) => value !== undefined);
+    return Object.fromEntries(entries);
   });
   protected readonly projectedContent = computed<Node[][]>(() => [
     [this.document.createTextNode(this.projectedLabel())],
@@ -1978,8 +2379,40 @@ export class DocsComponentPreviewComponent {
         ];
   });
 
+  protected readonly hasInteractiveControls = computed(
+    () => this.visibleVariations().length > 0 || this.booleanInputs().length > 0,
+  );
+  protected readonly activeHeroCode = computed(() => this.codeOverride() ?? this.liveExampleCode());
+  protected readonly latestEvent = computed(() => {
+    const first = this.eventLog()[0];
+    return first && first !== 'Ready' ? first : null;
+  });
+
+  protected toggleHeroControls(): void {
+    this.heroControlsOpen.update((open) => !open);
+  }
+
+  protected toggleHeroCode(): void {
+    this.heroCodeOpen.update((open) => !open);
+  }
+
+  protected copyHeroCode(): void {
+    const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+    if (!clipboard) {
+      return;
+    }
+    clipboard.writeText(this.activeHeroCode()).then(() => {
+      this.heroCopyState.set('copied');
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => this.heroCopyState.set('idle'), 1800);
+      }
+    }).catch(() => undefined);
+  }
+
   protected selectedValue(attribute: string, values: readonly string[]): string {
-    return this.selectedValues()[attribute] ?? this.defaultSelectedValue(this.component().name, attribute, values);
+    return this.selectedValues()[attribute]
+      ?? this.presetValues()[attribute]
+      ?? this.defaultSelectedValue(this.component().name, attribute, values);
   }
 
   protected selectValue(attribute: string, value: string): void {
@@ -2009,7 +2442,9 @@ export class DocsComponentPreviewComponent {
       return this.tooltipOpen();
     }
 
-    return this.selectedBooleans()[attribute] ?? this.defaultBooleanValue(attribute);
+    return this.selectedBooleans()[attribute]
+      ?? this.presetBooleans()[attribute]
+      ?? this.defaultBooleanValue(attribute);
   }
 
   protected toggleBoolean(attribute: string): void {
@@ -2867,6 +3302,71 @@ export class DocsComponentPreviewComponent {
     this.pushEvent('multi-select clear');
   }
 
+  protected treeTableDensity(): AfTreeTableDensity {
+    return this.selectedValue('density', ['compact', 'normal', 'comfortable']) as AfTreeTableDensity;
+  }
+
+  protected treeTableSelectionMode(): AfTreeTableSelectionMode {
+    return this.selectedValue('selectionMode', ['none', 'single', 'multiple']) as AfTreeTableSelectionMode;
+  }
+
+  protected setTreeTableExpanded(ids: AfTreeTableExpandedIds): void {
+    this.treeTableExpandedIds.set(ids);
+    this.pushEvent(`tree-table expanded: ${ids.length}`);
+  }
+
+  protected setTreeTableSelection(ids: AfTreeTableSelectedIds): void {
+    this.treeTableSelectedIds.set(ids);
+    this.pushEvent(`tree-table selected: ${ids.length}`);
+  }
+
+  protected authShellVariant(): AfAuthShellVariant {
+    return this.selectedValue('variant', ['split', 'centered']) as AfAuthShellVariant;
+  }
+
+  protected chatMessageRole(): AfChatRole {
+    return this.selectedValue('role', ['assistant', 'user']) as AfChatRole;
+  }
+
+  protected chatMessageStatus(): AfChatStatus {
+    return this.selectedValue('status', ['complete', 'streaming', 'error']) as AfChatStatus;
+  }
+
+  protected calendarView(): AfCalendarView {
+    return this.calendarViewOverride()
+      ?? (this.selectedValue('view', ['week', 'day', 'three-day', 'work-week', 'month', 'agenda', 'resources']) as AfCalendarView);
+  }
+
+  protected setCalendarView(view: AfCalendarView): void {
+    this.calendarViewOverride.set(view);
+    this.pushEvent(`calendar view: ${view}`);
+  }
+
+  protected calendarDensity(): AfCalendarDensity {
+    return this.selectedValue('density', ['comfortable', 'compact', 'touch']) as AfCalendarDensity;
+  }
+
+  protected openCommandPalettePreview(): void {
+    this.commandPaletteService.setConfig({
+      version: 1,
+      id: 'docs-preview',
+      commands: [
+        { id: 'go-dashboard', label: 'Open dashboard overview', group: 'Navigation', keywords: ['home', 'overview'] },
+        { id: 'new-session', label: 'Schedule training session', group: 'Actions', keywords: ['calendar', 'create'] },
+        { id: 'export-csv', label: 'Export telemetry CSV', group: 'Data', keywords: ['download', 'table'] },
+        { id: 'toggle-theme', label: 'Switch dark / light theme', group: 'Preferences', keywords: ['appearance'] },
+      ],
+    });
+    this.commandPaletteService.open();
+    this.commandPaletteAction.set('Command palette opened — type to filter commands.');
+    this.pushEvent('command palette opened');
+  }
+
+  protected recordCommandPaletteExecution(label: string): void {
+    this.commandPaletteAction.set(`Executed command: ${label}`);
+    this.pushEvent(`command: ${label}`);
+  }
+
   private sampleValueForInput(componentName: string, apiInput: ProductiveComponentApiAttribute): unknown {
     if (this.isBooleanValues(apiInput.values)) {
       return this.booleanValue(apiInput.name);
@@ -2891,6 +3391,40 @@ export class DocsComponentPreviewComponent {
         }
 
         return `${componentName} live preview`;
+      case 'anchorDate':
+      case 'date':
+      case 'selectedDate':
+        return PREVIEW_CALENDAR_ANCHOR;
+      case 'now':
+        return PREVIEW_CALENDAR_NOW;
+      case 'timeZone':
+        return PREVIEW_CALENDAR_TIME_ZONE;
+      case 'events':
+        return PREVIEW_CALENDAR_EVENTS;
+      case 'event':
+        return PREVIEW_CALENDAR_EVENTS[1];
+      case 'draft':
+        return {
+          title: 'Field technical block',
+          date: PREVIEW_CALENDAR_ANCHOR,
+          start: '09:30',
+          end: '11:00',
+          kind: 'timed',
+          colorToken: 'training',
+          subtitle: 'Pitch 1 · First squad',
+        };
+      case 'goalMinutes':
+        return 360;
+      case 'limit':
+        return 4;
+      case 'lines':
+        return 3;
+      case 'src':
+        return componentName === 'AfImageCropper' ? SAMPLE_CROPPER_SVG_DATA_URL : undefined;
+      case 'author':
+        return 'ArgFit Assistant';
+      case 'timeLabel':
+        return '09:42';
       case 'breadcrumbs':
         return SAMPLE_BREADCRUMBS;
       case 'cards':
@@ -2937,7 +3471,7 @@ export class DocsComponentPreviewComponent {
       case 'pagination':
         return { pageIndex: 0, pageSize: 3, totalItems: 12 };
       case 'rows':
-        return componentName === 'AfTextarea' ? 4 : SAMPLE_ROWS;
+        return componentName === 'AfTextarea' || componentName === 'AfChatComposer' ? 3 : SAMPLE_ROWS;
       case 'selectedIds':
         return ['insight'];
       case 'series':
@@ -3092,6 +3626,10 @@ export class DocsComponentPreviewComponent {
       return ['pipeline', 'analytics'];
     }
 
+    if (componentName === 'AfChatComposer') {
+      return 'Summarize the squad load distribution for this week.';
+    }
+
     return 'pipeline';
   }
 
@@ -3216,6 +3754,7 @@ export class DocsComponentPreviewComponent {
       'interactive',
       'legend',
       'searchable',
+      'showControls',
       'showGrid',
       'showSearch',
     ].includes(attribute);

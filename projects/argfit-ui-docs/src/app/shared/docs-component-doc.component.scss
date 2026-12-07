@@ -1,0 +1,645 @@
+.docs-pm-layout {
+  align-items: start;
+  display: grid;
+  gap: clamp(1.5rem, 3.2vw, 3.25rem);
+  grid-template-columns: minmax(0, 1fr) 216px;
+  margin-inline: auto;
+  max-width: 1120px;
+  padding-block: 0.5rem 3.5rem;
+  width: 100%;
+}
+
+.docs-pm-content {
+  display: grid;
+  gap: 2.25rem;
+  min-width: 0;
+}
+
+/* ---------- Breadcrumb & Header ---------- */
+
+.docs-pm-breadcrumb {
+  align-items: center;
+  color: var(--af-text-soft);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  font-weight: 700;
+  gap: 0.45rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docs-pm-breadcrumb a {
+  color: var(--af-text-soft);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.docs-pm-breadcrumb a:hover {
+  color: var(--af-text-main);
+}
+
+.docs-pm-breadcrumb__sep {
+  opacity: 0.55;
+}
+
+.docs-pm-header {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: -1.4rem;
+}
+
+.docs-pm-header__title-row {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.docs-pm-header h1 {
+  color: var(--af-text-main);
+  font-size: clamp(1.85rem, 2.6vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.docs-pm-header__selector {
+  background: color-mix(in srgb, var(--af-surface-2) 70%, transparent);
+  border: 1px solid var(--af-border);
+  border-radius: 6px;
+  color: var(--af-text-soft);
+  font-family: var(--af-font-mono);
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+}
+
+.docs-pm-header__lead {
+  color: var(--af-text-muted);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  max-width: 68ch;
+}
+
+/* ---------- Mobile / Tablet Resource Tab Bar ---------- */
+
+.docs-pm-mobile-tabs {
+  border-bottom: 1px solid var(--af-border);
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: -0.75rem;
+  padding-bottom: 0.5rem;
+}
+
+.docs-pm-mobile-tabs button {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--af-text-soft);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  gap: 0.4rem;
+  padding: 0.42rem 0.72rem;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.docs-pm-mobile-tabs button:hover {
+  background: var(--af-bg-interactive);
+  color: var(--af-text-main);
+}
+
+.docs-pm-mobile-tabs button.is-active {
+  background: color-mix(in srgb, var(--af-primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--af-primary) 26%, transparent);
+  color: var(--af-text-main);
+}
+
+.docs-pm-mobile-tabs__count {
+  background: var(--af-surface-2);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  padding: 0.08rem 0.42rem;
+}
+
+.docs-pm-mobile-tabs__copy {
+  margin-inline-start: auto;
+}
+
+/* ---------- Sections ---------- */
+
+.docs-pm-hero-preview {
+  margin-top: -0.5rem;
+  min-width: 0;
+}
+
+.docs-pm-section {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  scroll-margin-top: 5.25rem;
+}
+
+.docs-pm-section__head {
+  align-items: center;
+  display: flex;
+  gap: 0.65rem;
+}
+
+.docs-pm-section h2 {
+  color: var(--af-text-main);
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.docs-pm-count {
+  background: color-mix(in srgb, var(--af-surface-2) 85%, transparent);
+  border: 1px solid var(--af-border);
+  border-radius: 999px;
+  color: var(--af-text-soft);
+  font-family: var(--af-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.14rem 0.55rem;
+}
+
+.docs-pm-section__desc,
+.docs-pm-example__desc {
+  color: var(--af-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  max-width: 72ch;
+}
+
+.docs-pm-section__desc code,
+.docs-pm-example__desc code,
+.docs-pm-prose-card code {
+  background: color-mix(in srgb, var(--af-surface-2) 90%, transparent);
+  border: 1px solid var(--af-border);
+  border-radius: 5px;
+  color: var(--af-text-main);
+  font-family: var(--af-font-mono);
+  font-size: 0.8em;
+  padding: 0.1rem 0.42rem;
+}
+
+.docs-pm-usage-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* ---------- Examples Stack (PrimeNG vertical demo cards) ---------- */
+
+.docs-pm-example-list {
+  display: grid;
+  gap: 2.25rem;
+  min-width: 0;
+}
+
+.docs-pm-example {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+  scroll-margin-top: 5.25rem;
+}
+
+.docs-pm-example__head {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.docs-pm-example__head h3 {
+  color: var(--af-text-main);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.docs-pm-demo-card {
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border-strong);
+  border-radius: 12px;
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.docs-pm-demo-card__stage {
+  align-items: center;
+  display: grid;
+  justify-items: center;
+  min-height: 136px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: clamp(1.5rem, 3.2vw, 2.25rem) clamp(1.1rem, 2.6vw, 1.75rem);
+}
+
+.docs-pm-demo-card__stage > app-docs-component-preview {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.docs-pm-multi-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.15rem 1.4rem;
+  justify-content: center;
+  width: 100%;
+}
+
+.docs-pm-multi-item {
+  align-items: center;
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+}
+
+.docs-pm-multi-item__label {
+  color: var(--af-text-soft);
+  font-family: var(--af-font-mono);
+  font-size: 0.7rem;
+}
+
+.docs-pm-interactive-demo {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.docs-pm-interactive-demo__canvas {
+  align-items: center;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.docs-pm-interactive-demo__canvas > app-docs-component-preview {
+  width: 100%;
+}
+
+.docs-pm-option-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+}
+
+.docs-pm-option-pill {
+  appearance: none;
+  background: color-mix(in srgb, var(--af-surface-2) 68%, transparent);
+  border: 1px solid var(--af-border);
+  border-radius: 7px;
+  color: var(--af-text-soft);
+  cursor: pointer;
+  font-family: var(--af-font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.3rem 0.65rem;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.docs-pm-option-pill:hover {
+  background: var(--af-bg-interactive);
+  color: var(--af-text-main);
+}
+
+.docs-pm-option-pill.is-active {
+  background: color-mix(in srgb, var(--af-primary) 16%, var(--af-bg-surface));
+  border-color: color-mix(in srgb, var(--af-primary) 42%, var(--af-border));
+  color: var(--af-text-main);
+  font-weight: 600;
+}
+
+/* ---------- Prose / Accessibility / Adaptive Cards ---------- */
+
+.docs-pm-prose-card {
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border);
+  border-radius: 12px;
+  display: grid;
+  overflow: hidden;
+}
+
+.docs-pm-prose-card__row {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.docs-pm-prose-card__row + .docs-pm-prose-card__row {
+  border-top: 1px solid var(--af-border);
+}
+
+.docs-pm-prose-card__row h3 {
+  color: var(--af-text-main);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.docs-pm-prose-card__row p {
+  color: var(--af-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.docs-pm-prose-card__row .docs-pm-option-bar {
+  justify-content: flex-start;
+  margin-top: 0.35rem;
+}
+
+/* ---------- API Reference Tables (PrimeNG minimalist style) ---------- */
+
+.docs-pm-table-wrap {
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border);
+  border-radius: 12px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.docs-pm-table {
+  border-collapse: collapse;
+  color: var(--af-text-muted);
+  font-size: 0.84rem;
+  min-width: 520px;
+  width: 100%;
+}
+
+.docs-pm-table th,
+.docs-pm-table td {
+  border-bottom: 1px solid var(--af-border);
+  padding: 0.78rem 0.85rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.docs-pm-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.docs-pm-table th {
+  background: color-mix(in srgb, var(--af-bg-main) 55%, var(--af-bg-surface));
+  color: var(--af-text-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.docs-pm-table tbody tr:hover {
+  background: color-mix(in srgb, var(--af-surface-2) 40%, transparent);
+}
+
+.docs-pm-token {
+  background: color-mix(in srgb, var(--af-surface-2) 78%, transparent);
+  border: 1px solid var(--af-border);
+  border-radius: 5px;
+  color: var(--af-text-main);
+  display: inline-block;
+  font-family: var(--af-font-mono);
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+  padding: 0.14rem 0.42rem;
+}
+
+.docs-pm-token--primary {
+  background: color-mix(in srgb, var(--af-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--af-primary) 26%, transparent);
+  color: var(--portal-accent-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.docs-pm-value-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.docs-pm-muted,
+.docs-pm-empty {
+  color: var(--af-text-soft);
+  font-size: 0.88rem;
+}
+
+/* ---------- Related Components Grid ---------- */
+
+.docs-pm-related-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.docs-pm-related-card {
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border);
+  border-radius: 10px;
+  color: inherit;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  text-decoration: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.docs-pm-related-card:hover {
+  background: var(--af-bg-interactive);
+  border-color: var(--af-border-strong);
+}
+
+.docs-pm-related-card strong {
+  color: var(--af-text-main);
+  font-size: 0.92rem;
+}
+
+.docs-pm-related-card code {
+  color: var(--portal-accent-ink);
+  font-family: var(--af-font-mono);
+  font-size: 0.72rem;
+}
+
+.docs-pm-related-card span {
+  color: var(--af-text-soft);
+  display: -webkit-box;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---------- Bottom Prev / Next Pager ---------- */
+
+.docs-pm-pager {
+  border-top: 1px solid var(--af-border);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1rem;
+  padding-top: 1.5rem;
+}
+
+.docs-pm-pager__link {
+  border: 1px solid var(--af-border);
+  border-radius: 10px;
+  color: inherit;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+  text-decoration: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.docs-pm-pager__link:hover {
+  background: var(--af-bg-surface);
+  border-color: var(--af-border-strong);
+}
+
+.docs-pm-pager__link--next {
+  text-align: end;
+}
+
+.docs-pm-pager__dir {
+  color: var(--af-text-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.docs-pm-pager__link strong {
+  color: var(--af-text-main);
+  font-size: 0.95rem;
+}
+
+/* ---------- Right Sticky Rail (PrimeNG exact architecture) ---------- */
+
+.docs-pm-rail {
+  align-self: start;
+  max-height: calc(100svh - 5.5rem);
+  overflow-y: auto;
+  position: sticky;
+  top: 4.75rem;
+}
+
+.docs-pm-rail__inner {
+  border-inline-start: 1px solid var(--af-border);
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 0.15rem;
+}
+
+.docs-pm-rail__group {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.docs-pm-rail__heading {
+  color: var(--af-text-main);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding-inline-start: 1rem;
+  text-transform: uppercase;
+}
+
+.docs-pm-rail__list {
+  display: grid;
+  gap: 0.05rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.docs-pm-rail__item {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  color: var(--af-text-soft);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 500;
+  justify-content: space-between;
+  line-height: 1.4;
+  margin-inline-start: -1px;
+  padding: 0.34rem 0.5rem 0.34rem 0.95rem;
+  text-align: start;
+  text-decoration: none;
+  transition: color 140ms ease, border-color 140ms ease;
+  width: calc(100% + 1px);
+}
+
+.docs-pm-rail__item--nested {
+  font-size: 0.8rem;
+  padding-inline-start: 1.65rem;
+}
+
+.docs-pm-rail__item:hover {
+  color: var(--af-text-main);
+}
+
+.docs-pm-rail__item.is-active {
+  border-inline-start-color: var(--af-text-main);
+  color: var(--af-text-main);
+  font-weight: 600;
+}
+
+.docs-pm-rail__item.is-copied {
+  color: var(--af-success, var(--af-primary));
+}
+
+.docs-pm-rail__badge {
+  background: color-mix(in srgb, var(--af-surface-2) 85%, transparent);
+  border: 1px solid var(--af-border);
+  border-radius: 999px;
+  color: var(--af-text-soft);
+  font-family: var(--af-font-mono);
+  font-size: 0.68rem;
+  padding: 0.05rem 0.42rem;
+}
+
+.docs-pm-rail__ext {
+  color: var(--af-text-soft);
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1240px) {
+  .docs-pm-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-pm-rail {
+    display: none;
+  }
+
+  .docs-pm-mobile-tabs {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .docs-pm-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .docs-pm-pager__link--next {
+    text-align: start;
+  }
+}
