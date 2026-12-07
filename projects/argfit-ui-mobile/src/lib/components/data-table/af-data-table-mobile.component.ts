@@ -11,6 +11,11 @@ import {
 } from '@angular/core';
 
 import {
+    afDataTableIsRowEvent,
+    afDataTablePageWindow,
+    afDataTableRowId,
+    afDataTableValue,
+    afDataTableView,
     type AfDataTableCellContext,
     type AfDataTableCellTemplate,
     type AfDataTableColumn,
@@ -84,7 +89,9 @@ export class AfDataTableMobileComponent {
     if (secondary.length > 0) {
       return secondary;
     }
-    return this.columns().filter((column) => column.key !== this.primaryColumn()?.key).slice(0, 3);
+    return this.columns()
+      .filter((column) => column.key !== this.primaryColumn()?.key && column.mobilePriority !== 'tertiary')
+      .slice(0, 3);
   });
   protected readonly tertiaryColumns = computed(() =>
     this.columns().filter((column) => column.mobilePriority === 'tertiary'),
@@ -93,35 +100,8 @@ export class AfDataTableMobileComponent {
     () => !!this.expandedRowTemplate() || this.tertiaryColumns().length > 0,
   );
 
-  protected readonly sortedRows = computed(() => {
-    const activeSort = this.sort();
-    const rows = [...this.rows()];
-
-    if (!activeSort) {
-      return rows;
-    }
-
-    rows.sort((leftRow, rightRow) => {
-      const leftValue = this.valueByKey(leftRow, activeSort.key);
-      const rightValue = this.valueByKey(rightRow, activeSort.key);
-      const comparison = this.compareValues(leftValue, rightValue);
-      return activeSort.direction === 'asc' ? comparison : -comparison;
-    });
-
-    return rows;
-  });
-
-  protected readonly displayRows = computed(() => {
-    const pagination = this.pagination();
-    const rows = this.sortedRows();
-
-    if (!pagination) {
-      return rows;
-    }
-
-    const start = pagination.pageIndex * pagination.pageSize;
-    return rows.slice(start, start + pagination.pageSize);
-  });
+  protected readonly view = computed(() => afDataTableView(this.rows(), this.sort(), this.pagination()));
+  protected readonly displayRows = computed(() => this.view().rows);
 
   protected readonly state = computed<AfDataTableMobileState>(() => {
     if (this.error()) {
@@ -135,28 +115,11 @@ export class AfDataTableMobileComponent {
     return this.displayRows().length > 0 ? 'ready' : 'empty';
   });
 
-  protected readonly totalItems = computed(() => this.pagination()?.totalItems ?? this.sortedRows().length);
-  protected readonly totalPages = computed(() => {
-    const pagination = this.pagination();
-    if (!pagination || pagination.pageSize <= 0) {
-      return 1;
-    }
-    return Math.max(1, Math.ceil(this.totalItems() / pagination.pageSize));
-  });
-  protected readonly pageStart = computed(() => {
-    const pagination = this.pagination();
-    if (!pagination || this.totalItems() === 0) {
-      return this.displayRows().length === 0 ? 0 : 1;
-    }
-    return pagination.pageIndex * pagination.pageSize + 1;
-  });
-  protected readonly pageEnd = computed(() => {
-    const pagination = this.pagination();
-    if (!pagination) {
-      return this.displayRows().length;
-    }
-    return Math.min((pagination.pageIndex + 1) * pagination.pageSize, this.totalItems());
-  });
+  protected readonly totalItems = computed(() => this.view().totalItems);
+  protected readonly totalPages = computed(() => this.view().pageCount);
+  protected readonly currentPage = computed(() => this.view().pageIndex);
+  protected readonly pageStart = computed(() => this.view().firstItem);
+  protected readonly pageEnd = computed(() => this.view().lastItem);
 
   protected cellTemplateFor(column: AfDataTableColumn): TemplateRef<AfDataTableCellContext> | undefined {
     return this.cellTemplateMap().get(column.key);
@@ -173,7 +136,7 @@ export class AfDataTableMobileComponent {
       value,
       row,
       column,
-      rowId: this.rowId(row, rowIndex),
+      rowId: this.rowId(row),
       rowIndex,
     };
   }
@@ -182,7 +145,7 @@ export class AfDataTableMobileComponent {
     return {
       $implicit: row,
       row,
-      rowId: this.rowId(row, rowIndex),
+      rowId: this.rowId(row),
       rowIndex,
     };
   }
@@ -201,23 +164,33 @@ export class AfDataTableMobileComponent {
     return String(value);
   }
 
-  protected rowId(row: unknown, rowIndex: number): string {
-    const value = this.valueByKey(row, this.rowIdKey());
-    if (value === null || value === undefined || value === '') {
-      return String(rowIndex);
-    }
-    return String(value);
+  protected rowId(row: unknown): string {
+    return afDataTableRowId(row, this.rowIdKey(), this.view());
+  }
+
+  /** Para distinguir un checkbox de otro: el dato que identifica la fila. */
+  protected selectLabel(row: unknown): string {
+    const column = this.columns().find((item) => item.mobilePriority === 'primary') ?? this.columns()[0];
+    return column ? `Seleccionar fila: ${this.displayValue(row, column)}` : 'Seleccionar fila';
   }
 
   protected isRowSelected(row: unknown, rowIndex: number): boolean {
-    return this.selectedRowIdSet().has(this.rowId(row, rowIndex));
+    return this.selectedRowIdSet().has(this.rowId(row));
   }
 
   protected isRowExpanded(row: unknown, rowIndex: number): boolean {
-    return this.expandedRowIdSet().has(this.rowId(row, rowIndex));
+    return this.expandedRowIdSet().has(this.rowId(row));
   }
 
-  protected pressRow(row: unknown): void {
+  protected pressRow(row: unknown, event: Event): void {
+    if (!afDataTableIsRowEvent(event)) {
+      return;
+    }
+
+    if (event.type === 'keydown') {
+      event.preventDefault();
+    }
+
     this.rowPressed.emit(row);
   }
 
@@ -227,7 +200,7 @@ export class AfDataTableMobileComponent {
       return;
     }
 
-    const rowId = this.rowId(row, rowIndex);
+    const rowId = this.rowId(row);
     const current = this.selectedRowIds();
     const selected = current.includes(rowId);
     const nextSelection = mode === 'single'
@@ -242,7 +215,7 @@ export class AfDataTableMobileComponent {
       return;
     }
 
-    const rowId = this.rowId(row, rowIndex);
+    const rowId = this.rowId(row);
     const current = this.expandedRowIds();
     const nextExpanded = current.includes(rowId)
       ? current.filter((expandedId) => expandedId !== rowId)
@@ -254,14 +227,14 @@ export class AfDataTableMobileComponent {
   protected previousPage(): void {
     const pagination = this.pagination();
     if (pagination) {
-      this.goToPage(pagination.pageIndex - 1);
+      this.goToPage(this.currentPage() - 1);
     }
   }
 
   protected nextPage(): void {
     const pagination = this.pagination();
     if (pagination) {
-      this.goToPage(pagination.pageIndex + 1);
+      this.goToPage(this.currentPage() + 1);
     }
   }
 
@@ -276,12 +249,12 @@ export class AfDataTableMobileComponent {
   }
 
   protected canGoPrevious(): boolean {
-    return (this.pagination()?.pageIndex ?? 0) > 0;
+    return this.currentPage() > 0;
   }
 
   protected canGoNext(): boolean {
     const pagination = this.pagination();
-    return !!pagination && pagination.pageIndex < this.totalPages() - 1;
+    return !!pagination && this.currentPage() < this.totalPages() - 1;
   }
 
   protected selectionLabel(): string {
@@ -290,21 +263,6 @@ export class AfDataTableMobileComponent {
   }
 
   private valueByKey(row: unknown, key: string): unknown {
-    if (!this.isRecord(row)) {
-      return undefined;
-    }
-    return row[key];
-  }
-
-  private compareValues(leftValue: unknown, rightValue: unknown): number {
-    if (typeof leftValue === 'number' && typeof rightValue === 'number') {
-      return leftValue - rightValue;
-    }
-
-    return String(leftValue ?? '').localeCompare(String(rightValue ?? ''));
-  }
-
-  private isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null;
+    return afDataTableValue(row, key);
   }
 }

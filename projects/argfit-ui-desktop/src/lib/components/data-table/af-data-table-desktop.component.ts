@@ -11,6 +11,11 @@ import {
 } from '@angular/core';
 
 import {
+    afDataTableIsRowEvent,
+    afDataTablePageWindow,
+    afDataTableRowId,
+    afDataTableValue,
+    afDataTableView,
     type AfDataTableCellContext,
     type AfDataTableCellTemplate,
     type AfDataTableColumn,
@@ -79,38 +84,11 @@ export class AfDataTableDesktopComponent {
     () => new Map(this.cellTemplates().map((item) => [item.columnKey, item.template])),
   );
 
-  protected readonly sortedRows = computed(() => {
-    const activeSort = this.sort();
-    const rows = [...this.rows()];
-
-    if (!activeSort) {
-      return rows;
-    }
-
-    rows.sort((leftRow, rightRow) => {
-      const leftValue = this.valueByKey(leftRow, activeSort.key);
-      const rightValue = this.valueByKey(rightRow, activeSort.key);
-      const comparison = this.compareValues(leftValue, rightValue);
-      return activeSort.direction === 'asc' ? comparison : -comparison;
-    });
-
-    return rows;
-  });
-
-  protected readonly displayRows = computed(() => {
-    const pagination = this.pagination();
-    const rows = this.sortedRows();
-
-    if (!pagination) {
-      return rows;
-    }
-
-    const start = pagination.pageIndex * pagination.pageSize;
-    return rows.slice(start, start + pagination.pageSize);
-  });
+  protected readonly view = computed(() => afDataTableView(this.rows(), this.sort(), this.pagination()));
+  protected readonly displayRows = computed(() => this.view().rows);
 
   protected readonly visibleRowIds = computed(() =>
-    this.displayRows().map((row, rowIndex) => this.rowId(row, rowIndex)),
+    this.displayRows().map((row, rowIndex) => this.rowId(row)),
   );
 
   protected readonly allVisibleRowsSelected = computed(() => {
@@ -118,6 +96,10 @@ export class AfDataTableDesktopComponent {
     const selected = this.selectedRowIdSet();
     return rowIds.length > 0 && rowIds.every((rowId) => selected.has(rowId));
   });
+
+  protected readonly someVisibleRowsSelected = computed(() =>
+    this.visibleRowIds().some((rowId) => this.selectedRowIdSet().has(rowId)),
+  );
 
   protected readonly hasSelection = computed(() => this.selectionMode() !== 'none');
   protected readonly hasExpandedRows = computed(() => !!this.expandedRowTemplate());
@@ -140,31 +122,14 @@ export class AfDataTableDesktopComponent {
     return this.displayRows().length > 0 ? 'ready' : 'empty';
   });
 
-  protected readonly totalItems = computed(() => this.pagination()?.totalItems ?? this.sortedRows().length);
-  protected readonly totalPages = computed(() => {
-    const pagination = this.pagination();
-    if (!pagination || pagination.pageSize <= 0) {
-      return 1;
-    }
-    return Math.max(1, Math.ceil(this.totalItems() / pagination.pageSize));
-  });
-  protected readonly pageNumbers = computed(() =>
-    Array.from({ length: this.totalPages() }, (_, pageIndex) => pageIndex),
+  protected readonly totalItems = computed(() => this.view().totalItems);
+  protected readonly totalPages = computed(() => this.view().pageCount);
+  protected readonly currentPage = computed(() => this.view().pageIndex);
+  protected readonly pageStart = computed(() => this.view().firstItem);
+  protected readonly pageEnd = computed(() => this.view().lastItem);
+  protected readonly pageWindow = computed(() =>
+    afDataTablePageWindow(this.currentPage(), this.totalPages()),
   );
-  protected readonly pageStart = computed(() => {
-    const pagination = this.pagination();
-    if (!pagination || this.totalItems() === 0) {
-      return this.displayRows().length === 0 ? 0 : 1;
-    }
-    return pagination.pageIndex * pagination.pageSize + 1;
-  });
-  protected readonly pageEnd = computed(() => {
-    const pagination = this.pagination();
-    if (!pagination) {
-      return this.displayRows().length;
-    }
-    return Math.min((pagination.pageIndex + 1) * pagination.pageSize, this.totalItems());
-  });
 
   protected isSortable(column: AfDataTableColumn): boolean {
     return column.sortable === true;
@@ -222,7 +187,7 @@ export class AfDataTableDesktopComponent {
       value,
       row,
       column,
-      rowId: this.rowId(row, rowIndex),
+      rowId: this.rowId(row),
       rowIndex,
     };
   }
@@ -231,7 +196,7 @@ export class AfDataTableDesktopComponent {
     return {
       $implicit: row,
       row,
-      rowId: this.rowId(row, rowIndex),
+      rowId: this.rowId(row),
       rowIndex,
     };
   }
@@ -250,20 +215,22 @@ export class AfDataTableDesktopComponent {
     return String(value);
   }
 
-  protected rowId(row: unknown, rowIndex: number): string {
-    const value = this.valueByKey(row, this.rowIdKey());
-    if (value === null || value === undefined || value === '') {
-      return String(rowIndex);
-    }
-    return String(value);
+  protected rowId(row: unknown): string {
+    return afDataTableRowId(row, this.rowIdKey(), this.view());
+  }
+
+  /** Para distinguir un checkbox de otro: el dato que identifica la fila. */
+  protected selectLabel(row: unknown): string {
+    const column = this.columns().find((item) => item.mobilePriority === 'primary') ?? this.columns()[0];
+    return column ? `Seleccionar fila: ${this.displayValue(row, column)}` : 'Seleccionar fila';
   }
 
   protected isRowSelected(row: unknown, rowIndex: number): boolean {
-    return this.selectedRowIdSet().has(this.rowId(row, rowIndex));
+    return this.selectedRowIdSet().has(this.rowId(row));
   }
 
   protected isRowExpanded(row: unknown, rowIndex: number): boolean {
-    return this.expandedRowIdSet().has(this.rowId(row, rowIndex));
+    return this.expandedRowIdSet().has(this.rowId(row));
   }
 
   protected toggleSort(column: AfDataTableColumn): void {
@@ -279,7 +246,15 @@ export class AfDataTableDesktopComponent {
     this.sortChange.emit(nextSort);
   }
 
-  protected pressRow(row: unknown): void {
+  protected pressRow(row: unknown, event: Event): void {
+    if (!afDataTableIsRowEvent(event)) {
+      return;
+    }
+
+    if (event.type === 'keydown') {
+      event.preventDefault();
+    }
+
     this.rowPressed.emit(row);
   }
 
@@ -289,7 +264,7 @@ export class AfDataTableDesktopComponent {
       return;
     }
 
-    const rowId = this.rowId(row, rowIndex);
+    const rowId = this.rowId(row);
     const current = this.selectedRowIds();
     const selected = current.includes(rowId);
     const nextSelection = mode === 'single'
@@ -328,7 +303,7 @@ export class AfDataTableDesktopComponent {
       return;
     }
 
-    const rowId = this.rowId(row, rowIndex);
+    const rowId = this.rowId(row);
     const current = this.expandedRowIds();
     const nextExpanded = current.includes(rowId)
       ? current.filter((expandedId) => expandedId !== rowId)
@@ -350,24 +325,24 @@ export class AfDataTableDesktopComponent {
   protected previousPage(): void {
     const pagination = this.pagination();
     if (pagination) {
-      this.goToPage(pagination.pageIndex - 1);
+      this.goToPage(this.currentPage() - 1);
     }
   }
 
   protected nextPage(): void {
     const pagination = this.pagination();
     if (pagination) {
-      this.goToPage(pagination.pageIndex + 1);
+      this.goToPage(this.currentPage() + 1);
     }
   }
 
   protected canGoPrevious(): boolean {
-    return (this.pagination()?.pageIndex ?? 0) > 0;
+    return this.currentPage() > 0;
   }
 
   protected canGoNext(): boolean {
     const pagination = this.pagination();
-    return !!pagination && pagination.pageIndex < this.totalPages() - 1;
+    return !!pagination && this.currentPage() < this.totalPages() - 1;
   }
 
   protected selectionLabel(): string {
@@ -376,21 +351,6 @@ export class AfDataTableDesktopComponent {
   }
 
   private valueByKey(row: unknown, key: string): unknown {
-    if (!this.isRecord(row)) {
-      return undefined;
-    }
-    return row[key];
-  }
-
-  private compareValues(leftValue: unknown, rightValue: unknown): number {
-    if (typeof leftValue === 'number' && typeof rightValue === 'number') {
-      return leftValue - rightValue;
-    }
-
-    return String(leftValue ?? '').localeCompare(String(rightValue ?? ''));
-  }
-
-  private isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null;
+    return afDataTableValue(row, key);
   }
 }

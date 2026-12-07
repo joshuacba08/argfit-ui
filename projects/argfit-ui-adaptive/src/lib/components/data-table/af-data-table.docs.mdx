@@ -89,8 +89,9 @@ DataTable no comprime una tabla de desktop. En mobile transforma cada fila en un
 ### Orden y paginación
 
 <Canvas of={DataTableStories.SortingAndPagination} sourceState="shown" />
+<Canvas of={DataTableStories.ServerPagination} sourceState="shown" />
 
-El componente ordena y pagina el array recibido en `rows`. `sortChange` y `pageChange` notifican la intención, pero no mutan los inputs. Si los datos proceden de una API, la aplicación sigue siendo responsable del fetching, caché, filtros y errores; no ocultes esa lógica dentro de la tabla.
+El componente ordena y pagina el array recibido en `rows`. Si `totalItems` supera las filas recibidas y estas caben en una página, entiende que ya vienen recortadas por el servidor y no las vuelve a cortar (el orden en ese caso solo reacomoda la página: pide los datos ya ordenados). Si la página pedida deja de existir, muestra la última. `sortChange` y `pageChange` notifican la intención, pero no mutan los inputs. Si los datos proceden de una API, la aplicación sigue siendo responsable del fetching, caché, filtros y errores; no ocultes esa lógica dentro de la tabla.
 
 ### Celdas y detalle de dominio
 
@@ -118,7 +119,8 @@ No combines `loading`, `error` y datos como mensajes externos desconectados: ent
     segunda interacción sólo para ratón.
   </li>
   <li>
-    La selección y la expansión tienen controles independientes de <code>rowPressed</code>.
+    La selección y la expansión tienen controles independientes de <code>rowPressed</code>. Un
+    botón, enlace o campo proyectado en una celda tampoco activa la fila.
   </li>
   <li>
     El estado de error usa <code>role="alert"</code> y la selección usa una región de estado.

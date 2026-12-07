@@ -12,6 +12,7 @@ export * from './lib/calendar/af-calendar-mutation';
 export * from './lib/calendar/af-calendar-range';
 export * from './lib/calendar/af-calendar-time';
 export * from './lib/calendar/af-calendar-widgets';
+export * from './lib/data-table/af-data-table-rows';
 export * from './lib/kanban/af-kanban-move';
 export * from './lib/listbox/af-listbox-navigation';
 export * from './lib/order-list/af-order-list-move';

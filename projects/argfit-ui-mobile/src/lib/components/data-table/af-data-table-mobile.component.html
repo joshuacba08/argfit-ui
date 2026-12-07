@@ -41,15 +41,15 @@
     </div>
   } @else {
     <div class="af-data-table-mobile__list" role="list">
-      @for (row of displayRows(); track rowId(row, $index); let rowIndex = $index) {
+      @for (row of displayRows(); track rowId(row); let rowIndex = $index) {
         <article
           class="af-data-table-mobile__item"
           role="listitem"
           tabindex="0"
           [attr.data-selected]="isRowSelected(row, rowIndex) ? '' : null"
-          (click)="pressRow(row)"
-          (keydown.enter)="pressRow(row)"
-          (keydown.space)="pressRow(row); $event.preventDefault()"
+          (click)="pressRow(row, $event)"
+          (keydown.enter)="pressRow(row, $event)"
+          (keydown.space)="pressRow(row, $event)"
         >
           <div class="af-data-table-mobile__item-head">
             @if (selectionMode() !== 'none') {
@@ -58,7 +58,9 @@
                 class="af-data-table-mobile__checkbox"
                 [class.af-data-table-mobile__checkbox--checked]="isRowSelected(row, rowIndex)"
                 (click)="$event.stopPropagation(); toggleRowSelection(row, rowIndex)"
-                [attr.aria-label]="isRowSelected(row, rowIndex) ? 'Quitar seleccion' : 'Seleccionar fila'"
+                role="checkbox"
+                      [attr.aria-checked]="isRowSelected(row, rowIndex)"
+                      [attr.aria-label]="selectLabel(row)"
               >
                 @if (isRowSelected(row, rowIndex)) {
                   <af-icon name="check" size="xs" [decorative]="true" />
@@ -108,15 +110,20 @@
 
           @if (isRowExpanded(row, rowIndex)) {
             <div class="af-data-table-mobile__details">
-              @if (expandedRowTemplate(); as expandedTemplate) {
-                <ng-container *ngTemplateOutlet="expandedTemplate; context: expandedRowContext(row, rowIndex)" />
-              } @else {
-                @for (column of tertiaryColumns(); track column.key) {
-                  <div>
-                    <span>{{ column.header }}</span>
+              @for (column of tertiaryColumns(); track column.key) {
+                <div class="af-data-table-mobile__field">
+                  <span>{{ column.header }}</span>
+                  @if (cellTemplateFor(column); as cellTemplate) {
+                    <ng-container *ngTemplateOutlet="cellTemplate; context: cellContext(row, column, rowIndex)" />
+                  } @else {
                     <strong>{{ displayValue(row, column) }}</strong>
-                  </div>
-                }
+                  }
+                </div>
+              }
+              @if (expandedRowTemplate(); as expandedTemplate) {
+                <div class="af-data-table-mobile__custom">
+                  <ng-container *ngTemplateOutlet="expandedTemplate; context: expandedRowContext(row, rowIndex)" />
+                </div>
               }
             </div>
           }

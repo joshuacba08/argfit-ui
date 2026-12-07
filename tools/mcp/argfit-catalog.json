@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.7.0",
-    "gitSha": "7e478fa5d45d",
-    "generatedAt": "2026-12-07T10:42:40-03:00",
-    "sourceDigest": "f8206541a5028029545ddd6b6b41c400e35965c2aff2760b375dda9f7e533dec",
+    "gitSha": "070e5400e2d3",
+    "generatedAt": "2026-12-07T10:55:28-03:00",
+    "sourceDigest": "0ec57daa2843b8d4dae8a545f57e64128413ca37a7ce42e74965c904311a0153",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -4563,6 +4563,11 @@
           "id": "data-datatable--sorting-and-pagination",
           "name": "SortingAndPagination",
           "url": "/storybook/?path=/story/data-datatable--sorting-and-pagination"
+        },
+        {
+          "id": "data-datatable--server-pagination",
+          "name": "ServerPagination",
+          "url": "/storybook/?path=/story/data-datatable--server-pagination"
         },
         {
           "id": "data-datatable--custom-content",

@@ -78,6 +78,7 @@ const expectedFiles = [
   'projects/argfit-ui-docs/src/app/pages/docs-search.page.ts',
   'projects/argfit-ui-core/src/lib/hierarchy/af-hierarchy.ts',
   'projects/argfit-ui-core/src/lib/organization-chart/af-organization-chart-nodes.ts',
+  'projects/argfit-ui-core/src/lib/data-table/af-data-table-rows.ts',
   'projects/argfit-ui-core/src/lib/listbox/af-listbox-navigation.ts',
   'projects/argfit-ui-core/src/lib/tree-table/af-tree-table-rows.ts',
   'tools/integration-guard.mjs',
@@ -923,6 +924,19 @@ for (const name of ['checkbox', 'date-picker', 'input-count', 'listbox', 'multi-
   expectIncludes(component, ['= linkedSignal']);
   expectNotIncludes(component, ['hasInternal']);
 }
+
+// La tabla decide orden, pagina e identidad en un solo sitio, y una tecla sobre
+// un control de la fila no activa la fila.
+for (const platform of ['desktop', 'mobile']) {
+  const base = `projects/argfit-ui-${platform}/src/lib/components/data-table/af-data-table-${platform}.component`;
+  expectIncludes(`${base}.ts`, ['afDataTableView(', 'afDataTableIsRowEvent(']);
+  expectNotIncludes(`${base}.html`, ['$event.preventDefault()', 'track rowId(row, $index)']);
+}
+
+expectNotIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/data-table/af-data-table-mobile.component.scss',
+  ['__details span', '__details div'],
+);
 
 // La jerarquia se anuncia en el rol y en `aria-level`, no en la sangria: sin
 // esto la tabla vuelve a leerse plana sin que ningun test de render lo note.
