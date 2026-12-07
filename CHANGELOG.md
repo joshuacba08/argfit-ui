@@ -25,6 +25,7 @@ Improves crowded calendars and keyboard navigation across Kanban, lists and hier
 - Form controls follow later `value` and `checked` changes after user input.
 - Listbox is one Tab stop and exposes search and naming inputs.
 - Data Table paginates server-sliced rows, leaves keys to controls inside rows and exposes selection as checkboxes.
+- Stacked overlays release page scroll. Dialog and Drawer ignore drags that end on the backdrop, keep Escape and take focus.
 - MCP `get_component` returns type definitions and template directives, and its examples use the real selectors.
 
 ### Release

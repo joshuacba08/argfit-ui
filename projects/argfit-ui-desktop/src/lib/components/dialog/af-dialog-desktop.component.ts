@@ -20,6 +20,7 @@ import type {
   AfIconName,
   AfIconTone,
 } from '@argfit-ui/core';
+import { afLockBodyScroll } from '@argfit-ui/core';
 import {
     AfEscapeKeyDirective,
     AfFocusInitialDirective,
@@ -113,8 +114,7 @@ export class AfDialogDesktopComponent {
   });
 
   private previousActiveElement: HTMLElement | null = null;
-  private previousBodyOverflow: string | null = null;
-  private previousBodyPaddingRight: string | null = null;
+  private releaseBodyScroll: (() => void) | null = null;
   private readonly wasOpen = signal(false);
 
   constructor() {
@@ -140,8 +140,17 @@ export class AfDialogDesktopComponent {
     }
   }
 
+  /** A click ends on the backdrop even if the press (a text selection) began inside. */
+  private pressStartedInside = false;
+
+  protected onBackdropPointerDown(event: MouseEvent): void {
+    this.pressStartedInside = event.target !== event.currentTarget;
+  }
+
   protected onBackdropClick(event: MouseEvent): void {
-    if (event.target !== event.currentTarget) {
+    const startedInside = this.pressStartedInside;
+    this.pressStartedInside = false;
+    if (startedInside || event.target !== event.currentTarget) {
       return;
     }
     this.backdropPress.emit();
@@ -153,10 +162,13 @@ export class AfDialogDesktopComponent {
 
   protected onEscape(event: KeyboardEvent): void {
     this.escapePress.emit(event);
+    // The overlay is modal: a locked one must not hand Escape to the one behind it.
+    event.stopPropagation();
+
     if (!this.dismissible() || !this.closeOnEscape()) {
       return;
     }
-    event.stopPropagation();
+
     this.requestClose();
   }
 
@@ -186,31 +198,12 @@ export class AfDialogDesktopComponent {
   }
 
   private lockBodyScroll(): void {
-    const body = this.document.body;
-    if (!body) {
-      return;
-    }
-    const view = this.document.defaultView;
-    const scrollbarWidth = view
-      ? view.innerWidth - this.document.documentElement.clientWidth
-      : 0;
-    this.previousBodyOverflow = body.style.overflow;
-    this.previousBodyPaddingRight = body.style.paddingRight;
-    body.style.overflow = 'hidden';
-    if (scrollbarWidth > 0) {
-      body.style.paddingRight = `${scrollbarWidth}px`;
-    }
+    this.releaseBodyScroll ??= afLockBodyScroll(this.document);
   }
 
   private unlockBodyScroll(): void {
-    const body = this.document.body;
-    if (!body) {
-      return;
-    }
-    body.style.overflow = this.previousBodyOverflow ?? '';
-    body.style.paddingRight = this.previousBodyPaddingRight ?? '';
-    this.previousBodyOverflow = null;
-    this.previousBodyPaddingRight = null;
+    this.releaseBodyScroll?.();
+    this.releaseBodyScroll = null;
   }
 
   private restoreFocus(): void {

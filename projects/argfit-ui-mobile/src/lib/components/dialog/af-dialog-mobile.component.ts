@@ -21,6 +21,7 @@ import type {
   AfIconName,
   AfIconTone,
 } from '@argfit-ui/core';
+import { afLockBodyScroll } from '@argfit-ui/core';
 import {
     AfEscapeKeyDirective,
     AfFocusInitialDirective,
@@ -116,7 +117,7 @@ export class AfDialogMobileComponent {
   });
 
   private previousActiveElement: HTMLElement | null = null;
-  private previousBodyOverflow: string | null = null;
+  private releaseBodyScroll: (() => void) | null = null;
   private readonly wasOpen = signal(false);
 
   constructor() {
@@ -142,8 +143,17 @@ export class AfDialogMobileComponent {
     }
   }
 
+  /** A click ends on the backdrop even if the press (a text selection) began inside. */
+  private pressStartedInside = false;
+
+  protected onBackdropPointerDown(event: MouseEvent): void {
+    this.pressStartedInside = event.target !== event.currentTarget;
+  }
+
   protected onBackdropClick(event: MouseEvent): void {
-    if (event.target !== event.currentTarget) {
+    const startedInside = this.pressStartedInside;
+    this.pressStartedInside = false;
+    if (startedInside || event.target !== event.currentTarget) {
       return;
     }
     this.backdropPress.emit();
@@ -155,10 +165,13 @@ export class AfDialogMobileComponent {
 
   protected onEscape(event: KeyboardEvent): void {
     this.escapePress.emit(event);
+    // The overlay is modal: a locked one must not hand Escape to the one behind it.
+    event.stopPropagation();
+
     if (!this.dismissible() || !this.closeOnEscape()) {
       return;
     }
-    event.stopPropagation();
+
     this.requestClose();
   }
 
@@ -188,21 +201,12 @@ export class AfDialogMobileComponent {
   }
 
   private lockBodyScroll(): void {
-    const body = this.document.body;
-    if (!body) {
-      return;
-    }
-    this.previousBodyOverflow = body.style.overflow;
-    body.style.overflow = 'hidden';
+    this.releaseBodyScroll ??= afLockBodyScroll(this.document);
   }
 
   private unlockBodyScroll(): void {
-    const body = this.document.body;
-    if (!body) {
-      return;
-    }
-    body.style.overflow = this.previousBodyOverflow ?? '';
-    this.previousBodyOverflow = null;
+    this.releaseBodyScroll?.();
+    this.releaseBodyScroll = null;
   }
 
   private restoreFocus(): void {

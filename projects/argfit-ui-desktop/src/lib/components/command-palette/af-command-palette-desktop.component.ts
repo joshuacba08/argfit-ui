@@ -25,6 +25,7 @@ import type {
   AfCommandPaletteResultContext,
   AfCommandPaletteResultTemplate,
 } from '@argfit-ui/core';
+import { afLockBodyScroll } from '@argfit-ui/core';
 import {
   AfEscapeKeyDirective,
   AfFocusInitialDirective,
@@ -69,7 +70,7 @@ export class AfCommandPaletteDesktopComponent implements OnDestroy {
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   private readonly instanceId = ++nextAfCommandPaletteDesktopId;
   private focusTimer: ReturnType<typeof setTimeout> | null = null;
-  private previousBodyOverflow: string | null = null;
+  private releaseBodyScroll: (() => void) | null = null;
   private wasOpen = false;
 
   readonly open = input(false, { transform: booleanAttribute });
@@ -272,17 +273,15 @@ export class AfCommandPaletteDesktopComponent implements OnDestroy {
   }
 
   private lockBodyScroll(): void {
-    const body = this.document.body;
-    this.previousBodyOverflow = body.style.overflow;
-    body.style.overflow = 'hidden';
+    this.releaseBodyScroll ??= afLockBodyScroll(this.document);
   }
 
   private unlockBodyScroll(): void {
-    if (!this.isBrowser || this.previousBodyOverflow === null) {
+    if (!this.releaseBodyScroll) {
       return;
     }
-    this.document.body.style.overflow = this.previousBodyOverflow;
-    this.previousBodyOverflow = null;
+    this.releaseBodyScroll();
+    this.releaseBodyScroll = null;
     this.wasOpen = false;
   }
 }

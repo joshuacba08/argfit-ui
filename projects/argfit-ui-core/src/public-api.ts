@@ -90,4 +90,5 @@ export * from './lib/types/tooltip.types';
 export * from './lib/types/tree-table.types';
 export * from './lib/types/tree.types';
 export * from './lib/types/virtual-scroller.types';
+export * from './lib/utils/body-scroll-lock';
 export * from './lib/utils/shared-lazy-loader';

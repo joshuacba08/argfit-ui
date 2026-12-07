@@ -950,6 +950,16 @@ expectIncludes(
   ['role="tree"', 'role="treeitem"', '[attr.aria-level]="entry.level + 1"'],
 );
 
+// Overlays share one scroll lock; a private copy would leave the page frozen when
+// they close out of order.
+for (const platform of ['desktop', 'mobile']) {
+  for (const overlay of ['dialog', 'drawer', 'command-palette']) {
+    const component = `projects/argfit-ui-${platform}/src/lib/components/${overlay}/af-${overlay}-${platform}.component.ts`;
+    expectIncludes(component, ['afLockBodyScroll(']);
+    expectNotIncludes(component, ['body.style.overflow']);
+  }
+}
+
 if (failures.length > 0) {
   console.error('Regression guard failed:');
   for (const failure of failures) {
