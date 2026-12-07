@@ -4,20 +4,45 @@
     {
       "name": "showcase",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["exec", "ng", "serve", "showcase", "--port", "5420"],
+      "runtimeArgs": [
+        "exec",
+        "ng",
+        "serve",
+        "showcase",
+        "--port",
+        "5420"
+      ],
       "port": 5420
     },
     {
       "name": "argfit-docs",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["exec", "ng", "serve", "argfit-ui-docs", "--port", "4301"],
+      "runtimeArgs": [
+        "exec",
+        "ng",
+        "serve",
+        "argfit-ui-docs",
+        "--port",
+        "4301"
+      ],
       "port": 4301
     },
     {
       "name": "storybook",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["storybook"],
+      "runtimeArgs": [
+        "storybook"
+      ],
       "port": 6006
+    },
+    {
+      "name": "ds-test",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/Ander/AppData/Local/Temp/claude/s/172987322557/scratchpad/serve.cjs",
+        "dist/design-system"
+      ],
+      "port": 4399
     }
   ]
 }
