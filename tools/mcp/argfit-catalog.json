@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.7.0",
-    "gitSha": "070e5400e2d3",
-    "generatedAt": "2026-12-07T10:55:28-03:00",
-    "sourceDigest": "0ec57daa2843b8d4dae8a545f57e64128413ca37a7ce42e74965c904311a0153",
+    "gitSha": "15a2c1284a6c",
+    "generatedAt": "2026-12-07T12:57:00-03:00",
+    "sourceDigest": "128377d469705d1bbf7def232540df39b5d8b7aa37bf31c71ef09147d1295231",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -14189,7 +14189,7 @@
   "releaseNotes": [
     {
       "version": "2.7.0",
-      "markdown": "Improves crowded calendars and keyboard navigation across Kanban, lists and hierarchies.\n\n### Added\n\n- Calendar displays multi-day all-day events as continuous bars, with continuation markers at the visible range boundaries. The month grid exposes a keyboard-accessible overflow control and sizes its visible event list to the cell height and density.\n- Kanban animates card moves and respects reduced-motion preferences. Set `animateMoves` to false to disable the animation.\n\n### Changed\n\n- The documentation portal updates component discovery and preview layouts. Storybook loads a smaller Compodoc file in the preview.\n- Tree and Tree Table put keyboard focus on the semantic row. DOM tests can target the Tree `treeitem` and the Tree Table desktop row or mobile `treeitem`.\n\n### Fixed\n\n- The calendar day layout retains the continuation of timed events that cross midnight.\n- Kanban resolves card moves from the visible board, preserving the position of filtered cards.\n- Order List reports only items that moved. Pick List avoids duplicate transfers and preserves the other column's selection. Both widgets announce actions and preserve keyboard focus.\n- Tree and Tree Table expose hierarchy, expansion and selection to assistive technology and support keyboard traversal.\n\n### Release\n\n- All seven packages use `2.7.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
+      "markdown": "Improves crowded calendars and keyboard navigation across Kanban, lists and hierarchies.\n\n### Added\n\n- Calendar displays multi-day all-day events as continuous bars, with continuation markers at the visible range boundaries. The month grid exposes a keyboard-accessible overflow control and sizes its visible event list to the cell height and density.\n- Kanban animates card moves and respects reduced-motion preferences. Set `animateMoves` to false to disable the animation.\n\n### Changed\n\n- The documentation portal updates component discovery and preview layouts. Storybook loads a smaller Compodoc file in the preview.\n- Tree and Tree Table put keyboard focus on the semantic row. DOM tests can target the Tree `treeitem` and the Tree Table desktop row or mobile `treeitem`.\n\n### Fixed\n\n- The calendar day layout retains the continuation of timed events that cross midnight.\n- Kanban resolves card moves from the visible board, preserving the position of filtered cards.\n- Order List reports only items that moved. Pick List avoids duplicate transfers and preserves the other column's selection. Both widgets announce actions and preserve keyboard focus.\n- Tree and Tree Table expose hierarchy, expansion and selection to assistive technology and support keyboard traversal.\n- Form controls follow later `value` and `checked` changes after user input.\n- Listbox is one Tab stop and exposes search and naming inputs.\n- Data Table paginates server-sliced rows, leaves keys to controls inside rows and exposes selection as checkboxes.\n\n### Release\n\n- All seven packages use `2.7.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
     },
     {
       "version": "2.6.0",

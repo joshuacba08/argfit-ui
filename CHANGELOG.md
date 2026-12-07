@@ -22,6 +22,9 @@ Improves crowded calendars and keyboard navigation across Kanban, lists and hier
 - Kanban resolves card moves from the visible board, preserving the position of filtered cards.
 - Order List reports only items that moved. Pick List avoids duplicate transfers and preserves the other column's selection. Both widgets announce actions and preserve keyboard focus.
 - Tree and Tree Table expose hierarchy, expansion and selection to assistive technology and support keyboard traversal.
+- Form controls follow later `value` and `checked` changes after user input.
+- Listbox is one Tab stop and exposes search and naming inputs.
+- Data Table paginates server-sliced rows, leaves keys to controls inside rows and exposes selection as checkboxes.
 
 ### Release
 

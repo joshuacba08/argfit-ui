@@ -36,7 +36,7 @@ These budgets are enforced by `pnpm measure:production-performance:dist`.
 | `@argfit-ui/core` tarball | `190 kB` |
 | `@argfit-ui/chart-runtime` tarball | `75 kB` |
 | `@argfit-ui/primitives` tarball | `34.5 kB` |
-| `@argfit-ui/adaptive` tarball | `238 kB` |
+| `@argfit-ui/adaptive` tarball | `245 kB` |
 | `@argfit-ui/desktop` tarball | `397 kB` |
 | `@argfit-ui/mobile` tarball | `341 kB` |
 | `@argfit-ui/mcp` tarball | `90.5 kB` |
@@ -52,8 +52,13 @@ source maps account for growth in the published artifacts.
 
 The 2.7.0 candidate measured 179,961 bytes for core, 32,796 for primitives,
 376,217 for desktop, 323,420 for mobile and 1,313,451 in total. The eager
-showcase, adaptive, chart runtime and MCP thresholds retain their existing
-limits.
+showcase, chart runtime and MCP thresholds retain their existing limits.
+
+The adaptive threshold moved from 238 kB to 245 kB later in the 2.7.0 cycle.
+Twelve form controls and the listbox now keep following their `value` or
+`checked` input after the user changes it, and the listbox exposes its search and
+accessible name inputs. The package measured 242,434 bytes, including source
+maps.
 
 If a budget ever needs to move, the exception must be documented in this file in the same change that updates the threshold and the rationale must explain why the increase is unavoidable.
 

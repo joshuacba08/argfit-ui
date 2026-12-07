@@ -16,6 +16,7 @@ import {
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { PRODUCTIVE_COMPONENT_DOCS, PRODUCTIVE_COMPONENT_GROUPS } from '../docs-data';
+import { LandingAdaptivePwaShowcaseComponent } from './landing/landing-adaptive-pwa-showcase.component';
 import { LandingConsoleShowcaseComponent } from './landing/landing-console-showcase.component';
 import { LandingThemingShowcaseComponent } from './landing/landing-theming-showcase.component';
 
@@ -51,6 +52,7 @@ type PackageManager = 'pnpm' | 'npm' | 'yarn';
     AfInlineMessage,
     AfProgress,
     AfSkeleton,
+    LandingAdaptivePwaShowcaseComponent,
     LandingConsoleShowcaseComponent,
     LandingThemingShowcaseComponent,
   ],

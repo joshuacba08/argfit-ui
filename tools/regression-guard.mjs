@@ -366,7 +366,7 @@ expectIncludes('docs/productive/quality-gates.md', [
   '190 kB',
   '75 kB',
   '34.5 kB',
-  '238 kB',
+  '245 kB',
   '397 kB',
   '341 kB',
   '90.5 kB',

@@ -31,7 +31,9 @@ const budgets = {
     'argfit-ui-core': 190_000,
     'argfit-ui-chart-runtime': 75_000,
     'argfit-ui-primitives': 34_500,
-    'argfit-ui-adaptive': 238_000,
+    // 2.7 form controls keep following their inputs and the listbox adds search and
+    // naming inputs (242,434 B measured).
+    'argfit-ui-adaptive': 245_000,
     'argfit-ui-desktop': 397_000,
     'argfit-ui-mobile': 341_000,
     // 2.5 ships the changelog and searchable release history (86,125 B measured).
