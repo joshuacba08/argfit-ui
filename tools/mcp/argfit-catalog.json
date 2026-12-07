@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.6.0",
-    "gitSha": "d6e566e63023",
-    "generatedAt": "2026-12-07T06:21:44-03:00",
-    "sourceDigest": "5e2a90286a8c5e58210f0a19ee04078645647d556b82e7bdb370cd454fd8c036",
+    "gitSha": "8eb2561f9ec5",
+    "generatedAt": "2026-12-07T08:14:05-03:00",
+    "sourceDigest": "c9a1d5da756d30d413f056c6300cd5a5d23c8e2c6cbfbb0a52e52c304f3d397c",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -12045,7 +12045,7 @@
       "title": "Data/TreeTable",
       "category": "Data",
       "status": "documented",
-      "description": "Tabla jerárquica adaptativa con expansión, selección y columnas vendor-neutral.",
+      "description": "Tabla jerárquica adaptativa con expansión, selección y columnas vendor-neutral. En escritorio es un `treegrid` y en móvil un `tree` de tarjetas: la fila es la unidad que recibe el foco, lleva su nivel en `aria-level` y su estado en `aria-expanded` y `aria-selected`. Toda la tabla es una sola parada de Tab y se recorre con las flechas. `expandedChange` y `selectionChange` son intenciones: la tabla propone el siguiente estado y espera que la aplicación lo acepte.",
       "platforms": [
         "desktop",
         "mobile"
@@ -12205,16 +12205,41 @@
           "url": "/storybook/?path=/story/data-treetable--default"
         },
         {
+          "id": "data-treetable--one-tab-stop",
+          "name": "OneTabStop",
+          "url": "/storybook/?path=/story/data-treetable--one-tab-stop"
+        },
+        {
+          "id": "data-treetable--locked-node",
+          "name": "LockedNode",
+          "url": "/storybook/?path=/story/data-treetable--locked-node"
+        },
+        {
+          "id": "data-treetable--multiple-selection",
+          "name": "MultipleSelection",
+          "url": "/storybook/?path=/story/data-treetable--multiple-selection"
+        },
+        {
+          "id": "data-treetable--no-selection",
+          "name": "NoSelection",
+          "url": "/storybook/?path=/story/data-treetable--no-selection"
+        },
+        {
           "id": "data-treetable--loading",
           "name": "Loading",
           "url": "/storybook/?path=/story/data-treetable--loading"
+        },
+        {
+          "id": "data-treetable--empty",
+          "name": "Empty",
+          "url": "/storybook/?path=/story/data-treetable--empty"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/data-treetable--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfTreeTable } from '@argfit-ui/adaptive';",
-        "template": "<af-tree-table [columns]=\"columns\" [nodes]=\"nodes\" [treeColumnKey]=\"treeColumnKey\" [expandedIds]=\"expandedIds\" [selectedIds]=\"selectedIds\" [selectionMode]=\"selectionMode\" [density]=\"density\" [loading]=\"loading\" (selectionChange)=\"selectionChange($event)\" />"
+        "template": "<af-tree-table-story-host\n      [columns]=\"columns\"\n      [nodes]=\"nodes\"\n      [treeColumnKey]=\"treeColumnKey\"\n      [expandedIds]=\"expandedIds\"\n      [selectedIds]=\"selectedIds\"\n      [selectionMode]=\"selectionMode\"\n      [density]=\"density\"\n      [disabled]=\"disabled\"\n      [loading]=\"loading\"\n      [emptyTitle]=\"emptyTitle\"\n      [emptyDescription]=\"emptyDescription\"\n      [expandedChange]=\"expandedChange\"\n      [selectionChange]=\"selectionChange\"\n      [nodePressed]=\"nodePressed\"\n    />"
       }
     },
     {

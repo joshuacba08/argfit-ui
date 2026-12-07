@@ -1,3 +1,5 @@
+<p class="af-tree-table-mobile__live" role="status" aria-live="polite">{{ liveMessage() }}</p>
+
 @if (actionsTemplate(); as actionsTemplateRef) {
   <div class="af-tree-table-mobile__actions">
     <ng-container *ngTemplateOutlet="actionsTemplateRef" />
@@ -38,23 +40,49 @@
   }
 
   @default {
-    <div class="af-tree-table-mobile__list" [attr.aria-label]="ariaLabel()">
+    <!--
+      En movil la jerarquia se lee como una lista plana con el nivel anunciado,
+      que es lo que pide `tree`: antes el `aria-label` estaba en un `div` sin
+      rol, asi que el nombre de la lista no lo leia nadie, y la anidacion vivia
+      solo en el margen.
+    -->
+    <div
+      class="af-tree-table-mobile__list"
+      role="tree"
+      [attr.aria-label]="ariaLabel()"
+      [attr.aria-disabled]="disabled() ? 'true' : null"
+    >
       @for (entry of flatRows(); track entry.node.id) {
         <article
           class="af-tree-table-mobile__item"
+          role="treeitem"
+          [attr.data-node-id]="entry.node.id"
+          [attr.data-parent-id]="entry.parentId"
           [attr.data-selected]="entry.selected ? '' : null"
-          [attr.data-disabled]="entry.node.disabled ? '' : null"
+          [attr.data-disabled]="entry.disabled ? '' : null"
+          [attr.aria-level]="entry.level + 1"
+          [attr.aria-posinset]="entry.position"
+          [attr.aria-setsize]="entry.siblingCount"
+          [attr.aria-expanded]="entry.hasChildren ? entry.expanded : null"
+          [attr.aria-selected]="selectionEnabled() ? entry.selected : null"
+          [attr.aria-disabled]="entry.disabled ? 'true' : null"
+          [attr.tabindex]="tabbableNodeId() === entry.node.id ? 0 : -1"
           [style.margin-inline-start.px]="entry.level * 16"
-          (click)="onNodePressed(entry.node)"
+          (click)="onNodeClick(entry)"
+          (focus)="onNodeFocus(entry)"
+          (keydown)="onNodeKeydown($event, entry)"
         >
           <div class="af-tree-table-mobile__header">
             <div class="af-tree-table-mobile__header-start">
               @if (entry.hasChildren) {
-                <button
-                  type="button"
+                <!--
+                  El nodo lleva `aria-expanded` y el teclado actua sobre el
+                  nodo: el control de expansion es un adorno, no una segunda
+                  parada de Tab por fila.
+                -->
+                <span
                   class="af-tree-table-mobile__toggle"
-                  [attr.aria-label]="entry.expanded ? 'Contraer nodo' : 'Expandir nodo'"
-                  [disabled]="disabled() || entry.node.disabled"
+                  aria-hidden="true"
                   (click)="onToggleClick($event, entry.node.id)"
                 >
                   <af-icon
@@ -63,7 +91,7 @@
                     tone="muted"
                     [decorative]="true"
                   />
-                </button>
+                </span>
               } @else {
                 <span class="af-tree-table-mobile__toggle-placeholder"></span>
               }
@@ -104,16 +132,13 @@
             </div>
 
             @if (selectionEnabled()) {
-              <button
-                type="button"
+              <span
                 class="af-tree-table-mobile__selection-toggle"
-                [attr.aria-label]="entry.selected ? 'Deseleccionar fila' : 'Seleccionar fila'"
-                [attr.aria-pressed]="entry.selected"
-                [disabled]="disabled() || entry.node.disabled"
-                (click)="onSelectionToggle($event, entry.node.id)"
+                aria-hidden="true"
+                (click)="onSelectionToggle($event, entry)"
               >
                 <span class="af-tree-table-mobile__selection-indicator"></span>
-              </button>
+              </span>
             }
           </div>
 

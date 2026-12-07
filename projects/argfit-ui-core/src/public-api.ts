@@ -16,6 +16,7 @@ export * from './lib/kanban/af-kanban-move';
 export * from './lib/order-list/af-order-list-move';
 export * from './lib/pick-list/af-pick-list-transfer';
 export * from './lib/tree/af-tree-navigation';
+export * from './lib/tree-table/af-tree-table-rows';
 export * from './lib/command-palette/af-command-context-expression';
 export * from './lib/command-palette/af-command-palette-config';
 export * from './lib/providers/provide-af-calendar-event-types';

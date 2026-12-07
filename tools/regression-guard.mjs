@@ -76,6 +76,8 @@ const expectedFiles = [
   'projects/argfit-ui-docs/src/app/pages/docs-guides.page.ts',
   'projects/argfit-ui-docs/src/app/pages/docs-release.page.ts',
   'projects/argfit-ui-docs/src/app/pages/docs-search.page.ts',
+  'projects/argfit-ui-core/src/lib/hierarchy/af-hierarchy.ts',
+  'projects/argfit-ui-core/src/lib/tree-table/af-tree-table-rows.ts',
   'tools/integration-guard.mjs',
   'tools/prune-compodoc.mjs',
   'tools/alpha-smoke.mjs',
@@ -836,6 +838,30 @@ for (const specifier of Object.keys(rootPaths)) {
     );
   }
 }
+
+// `AfTree` y `AfTreeTable` responden las mismas preguntas sobre nodos de tipos
+// distintos, y antes cada uno la contestaba por su cuenta en escritorio y en
+// movil: cuatro copias de la misma regla. Lo unico que avisa si una vuelve a
+// escribirse aparte es que estas dos sigan delegando.
+expectIncludes('projects/argfit-ui-core/src/lib/tree/af-tree-navigation.ts', [
+  "from '../hierarchy/af-hierarchy'",
+]);
+
+expectIncludes('projects/argfit-ui-core/src/lib/tree-table/af-tree-table-rows.ts', [
+  "from '../hierarchy/af-hierarchy'",
+]);
+
+// La jerarquia se anuncia en el rol y en `aria-level`, no en la sangria: sin
+// esto la tabla vuelve a leerse plana sin que ningun test de render lo note.
+expectIncludes(
+  'projects/argfit-ui-desktop/src/lib/components/tree-table/af-tree-table-desktop.component.html',
+  ['role="treegrid"', '[attr.aria-level]="entry.level + 1"'],
+);
+
+expectIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/tree-table/af-tree-table-mobile.component.html',
+  ['role="tree"', 'role="treeitem"', '[attr.aria-level]="entry.level + 1"'],
+);
 
 if (failures.length > 0) {
   console.error('Regression guard failed:');

@@ -8,17 +8,22 @@ import {
     inject,
     input,
     output,
+    signal,
     type TemplateRef,
     ViewEncapsulation,
 } from '@angular/core';
 
 import {
+    afTreeTableNextSelection,
+    afTreeTableRows,
+    afTreeTableToggleExpanded,
     type AfDataTableColumn,
     type AfTreeTableCellContext,
     type AfTreeTableCellTemplate,
     type AfTreeTableDensity,
     type AfTreeTableExpandedIds,
     type AfTreeTableNode,
+    type AfTreeTableRow,
     type AfTreeTableSelectedIds,
     type AfTreeTableSelectionMode,
 } from '@argfit-ui/core';
@@ -27,15 +32,6 @@ import { AfIconComponent } from '@argfit-ui/primitives';
 import { AfBadgeDesktopComponent } from '../badge/af-badge-desktop.component';
 
 type AfTreeTableDesktopState = 'ready' | 'loading' | 'empty' | 'error';
-
-interface AfTreeTableDesktopEntry {
-  readonly node: AfTreeTableNode;
-  readonly parentId: string | null;
-  readonly level: number;
-  readonly hasChildren: boolean;
-  readonly expanded: boolean;
-  readonly selected: boolean;
-}
 
 @Component({
   selector: 'af-tree-table-desktop',
@@ -88,8 +84,6 @@ export class AfTreeTableDesktopComponent {
     return this.nodes().length > 0 ? 'ready' : 'empty';
   });
 
-  protected readonly selectedIdSet = computed(() => new Set(this.selectedIds()));
-  protected readonly expandedIdSet = computed(() => new Set(this.expandedIds()));
   protected readonly selectionEnabled = computed(() => this.selectionMode() !== 'none');
   protected readonly cellTemplateMap = computed(
     () => new Map(this.cellTemplates().map((item) => [item.columnKey, item.template])),
@@ -103,7 +97,43 @@ export class AfTreeTableDesktopComponent {
   protected readonly skeletonColumns = computed(() =>
     Array.from({ length: this.tableColumnCount() }, (_, index) => index),
   );
-  protected readonly flatRows = computed(() => this.flattenNodes(this.nodes()));
+
+  /**
+   * Las filas que se ven, con su nivel y su lugar entre hermanos.
+   *
+   * El aplanado vive en `@argfit-ui/core`: era idéntico línea por línea al de
+   * móvil y nada obligaba a que las dos copias siguieran coincidiendo.
+   */
+  protected readonly flatRows = computed(() =>
+    afTreeTableRows(this.nodes(), this.expandedIds(), this.selectedIds(), {
+      disabled: this.disabled(),
+    }),
+  );
+
+  /** La fila con el foco, para que la tabla entera sea una sola parada de Tab. */
+  private readonly focusedNodeId = signal<string | undefined>(undefined);
+
+  /**
+   * La tabla se declara `role="treegrid"`: se recorre con flechas y entera es
+   * una parada de Tab. Con una parada por fila, una jerarquía de treinta nodos
+   * son treinta Tabs para pasar de largo.
+   *
+   * La parada sigue existiendo con la tabla deshabilitada: lo que no se puede
+   * es actuar, no mirar.
+   */
+  protected readonly tabbableNodeId = computed(() => {
+    const rows = this.flatRows();
+    const focused = this.focusedNodeId();
+
+    if (focused && rows.some((row) => row.node.id === focused)) {
+      return focused;
+    }
+
+    return (rows.find((row) => row.selected) ?? rows[0])?.node.id;
+  });
+
+  /** Lo último que pasó, para quien no ve la tabla. */
+  protected readonly liveMessage = signal('');
 
   protected columnStyle(column: AfDataTableColumn): Record<string, string> | null {
     if (!column.width && !column.minWidth) {
@@ -127,29 +157,26 @@ export class AfTreeTableDesktopComponent {
   }
 
   protected cellContext(
-    entry: AfTreeTableDesktopEntry,
+    row: AfTreeTableRow,
     column: AfDataTableColumn,
   ): AfTreeTableCellContext {
-    const value = this.cellValue(entry.node, column);
+    const value = this.cellValue(row.node, column);
 
     return {
       $implicit: value,
       value,
-      node: entry.node,
-      data: entry.node.data,
+      node: row.node,
+      data: row.node.data,
       column,
-      nodeId: entry.node.id,
-      level: entry.level,
-      expanded: entry.expanded,
-      selected: entry.selected,
-      hasChildren: entry.hasChildren,
+      nodeId: row.node.id,
+      level: row.level,
+      expanded: row.expanded,
+      selected: row.selected,
+      hasChildren: row.hasChildren,
     };
   }
 
-  protected displayValue(
-    node: AfTreeTableNode,
-    column: AfDataTableColumn,
-  ): string {
+  protected displayValue(node: AfTreeTableNode, column: AfDataTableColumn): string {
     const labelledValue = column.valueLabel?.(node.data);
     if (labelledValue !== undefined) {
       return labelledValue;
@@ -169,35 +196,21 @@ export class AfTreeTableDesktopComponent {
     this.toggleExpanded(nodeId);
   }
 
-  protected onSelectionToggle(event: MouseEvent, nodeId: string): void {
+  protected onSelectionToggle(event: MouseEvent, row: AfTreeTableRow): void {
     event.preventDefault();
     event.stopPropagation();
-
-    if (this.disabled()) {
-      return;
-    }
-
-    this.selectionChange.emit(this.nextSelection(nodeId));
+    this.changeSelection(row);
   }
 
-  protected onRowPressed(node: AfTreeTableNode): void {
-    if (this.disabled() || node.disabled) {
-      return;
-    }
-
-    if (this.selectionEnabled()) {
-      this.selectionChange.emit(this.nextSelection(node.id));
-    }
-
-    this.nodePressed.emit(node);
+  protected onRowClick(row: AfTreeTableRow): void {
+    this.onRowPressed(row);
   }
 
-  protected onTreeButtonClick(event: MouseEvent, node: AfTreeTableNode): void {
-    event.stopPropagation();
-    this.onRowPressed(node);
+  protected onRowFocus(row: AfTreeTableRow): void {
+    this.focusedNodeId.set(row.node.id);
   }
 
-  protected onTreeKeydown(event: KeyboardEvent, entry: AfTreeTableDesktopEntry): void {
+  protected onRowKeydown(event: KeyboardEvent, row: AfTreeTableRow): void {
     const currentTarget = event.currentTarget as HTMLElement | null;
 
     switch (event.key) {
@@ -205,27 +218,27 @@ export class AfTreeTableDesktopComponent {
       case ' ':
       case 'Spacebar':
         event.preventDefault();
-        this.onRowPressed(entry.node);
+        this.onRowPressed(row);
         return;
       case 'ArrowRight':
         event.preventDefault();
-        if (entry.hasChildren) {
-          if (!entry.expanded) {
-            this.toggleExpanded(entry.node.id);
+        if (row.hasChildren) {
+          if (!row.expanded) {
+            this.toggleExpanded(row.node.id);
             return;
           }
 
-          this.focusFirstChild(entry.node.id);
+          this.focusFirstChild(row.node.id);
         }
         return;
       case 'ArrowLeft':
         event.preventDefault();
-        if (entry.hasChildren && entry.expanded) {
-          this.toggleExpanded(entry.node.id);
+        if (row.hasChildren && row.expanded) {
+          this.toggleExpanded(row.node.id);
           return;
         }
 
-        this.focusByNodeId(entry.parentId);
+        this.focusByNodeId(row.parentId);
         return;
       case 'ArrowDown':
         event.preventDefault();
@@ -248,38 +261,65 @@ export class AfTreeTableDesktopComponent {
     }
   }
 
-  private flattenNodes(
-    nodes: readonly AfTreeTableNode[],
-    level = 0,
-    parentId: string | null = null,
-  ): readonly AfTreeTableDesktopEntry[] {
-    const entries: AfTreeTableDesktopEntry[] = [];
-
-    for (const node of nodes) {
-      const hasChildren = (node.children?.length ?? 0) > 0;
-      const expanded = this.expandedIdSet().has(node.id);
-
-      entries.push({
-        node,
-        parentId,
-        level,
-        hasChildren,
-        expanded,
-        selected: this.selectedIdSet().has(node.id),
-      });
-
-      if (hasChildren && expanded) {
-        entries.push(...this.flattenNodes(node.children ?? [], level + 1, node.id));
-      }
+  private onRowPressed(row: AfTreeTableRow): void {
+    if (row.disabled) {
+      return;
     }
 
-    return entries;
+    this.changeSelection(row);
+    this.nodePressed.emit(row.node);
   }
 
-  private cellValue(
-    node: AfTreeTableNode,
-    column: AfDataTableColumn,
-  ): unknown {
+  /**
+   * El nombre con el que se anuncia la fila: el de la columna del árbol, que es
+   * lo que se lee en la pantalla, y el id sólo si no hay nada mejor.
+   */
+  private nodeName(node: AfTreeTableNode): string {
+    const treeColumn = this.resolvedTreeColumn();
+    const shown = treeColumn ? this.displayValue(node, treeColumn) : '-';
+    return shown === '-' ? (node.label ?? node.id) : shown;
+  }
+
+  private changeSelection(row: AfTreeTableRow): void {
+    if (row.disabled) {
+      return;
+    }
+
+    const next = afTreeTableNextSelection(
+      this.nodes(),
+      this.selectedIds(),
+      row.node.id,
+      this.selectionMode(),
+    );
+
+    if (!next) {
+      return;
+    }
+
+    const name = this.nodeName(row.node);
+    this.liveMessage.set(
+      next.includes(row.node.id) ? `${name} seleccionado` : `${name} deseleccionado`,
+    );
+    this.selectionChange.emit(next);
+  }
+
+  private toggleExpanded(nodeId: string): void {
+    const next = afTreeTableToggleExpanded(this.nodes(), this.expandedIds(), nodeId);
+
+    if (!next) {
+      return;
+    }
+
+    const row = this.flatRows().find((entry) => entry.node.id === nodeId);
+    if (row) {
+      const name = this.nodeName(row.node);
+      this.liveMessage.set(next.includes(nodeId) ? `${name} expandido` : `${name} contraido`);
+    }
+
+    this.expandedChange.emit(next);
+  }
+
+  private cellValue(node: AfTreeTableNode, column: AfDataTableColumn): unknown {
     const value = this.valueByKey(node.data, column.key);
     if ((value === null || value === undefined || value === '') && this.isTreeColumn(column)) {
       return node.label ?? value;
@@ -296,71 +336,33 @@ export class AfTreeTableDesktopComponent {
     return value[key];
   }
 
-  private toggleExpanded(nodeId: string): void {
-    if (this.disabled()) {
-      return;
-    }
-
-    const next = [...this.expandedIds()];
-    const index = next.indexOf(nodeId);
-
-    if (index >= 0) {
-      next.splice(index, 1);
-    } else {
-      next.push(nodeId);
-    }
-
-    this.expandedChange.emit(next);
-  }
-
-  private nextSelection(nodeId: string): AfTreeTableSelectedIds {
-    if (this.selectionMode() === 'multiple') {
-      const next = [...this.selectedIds()];
-      const index = next.indexOf(nodeId);
-
-      if (index >= 0) {
-        next.splice(index, 1);
-      } else {
-        next.push(nodeId);
-      }
-
-      return next;
-    }
-
-    if (this.selectionMode() === 'single') {
-      return [nodeId];
-    }
-
-    return this.selectedIds();
-  }
-
   private focusRelative(currentTarget: HTMLElement | null, delta: number): void {
     if (!currentTarget) {
       return;
     }
 
-    const buttons = this.visibleTreeButtons();
-    const currentIndex = buttons.indexOf(currentTarget);
+    const rows = this.rowElements();
+    const currentIndex = rows.indexOf(currentTarget);
     if (currentIndex < 0) {
       return;
     }
 
     const nextIndex = currentIndex + delta;
-    if (nextIndex < 0 || nextIndex >= buttons.length) {
+    if (nextIndex < 0 || nextIndex >= rows.length) {
       return;
     }
 
-    buttons[nextIndex]?.focus();
+    rows[nextIndex]?.focus();
   }
 
   private focusEdge(edge: 'start' | 'end'): void {
-    const buttons = this.visibleTreeButtons();
-    const target = edge === 'start' ? buttons[0] : buttons[buttons.length - 1];
+    const rows = this.rowElements();
+    const target = edge === 'start' ? rows[0] : rows[rows.length - 1];
     target?.focus();
   }
 
   private focusFirstChild(parentId: string): void {
-    const target = this.visibleTreeButtons().find((button) => button.dataset['parentId'] === parentId);
+    const target = this.rowElements().find((row) => row.dataset['parentId'] === parentId);
     target?.focus();
   }
 
@@ -369,13 +371,20 @@ export class AfTreeTableDesktopComponent {
       return;
     }
 
-    const target = this.visibleTreeButtons().find((button) => button.dataset['nodeId'] === nodeId);
+    const target = this.rowElements().find((row) => row.dataset['nodeId'] === nodeId);
     target?.focus();
   }
 
-  private visibleTreeButtons(): HTMLElement[] {
-    return Array.from(this.hostRef.nativeElement.querySelectorAll('.af-tree-table-desktop__tree-button')).filter(
-      (element): element is HTMLElement => element instanceof HTMLElement && element.dataset['disabled'] !== 'true',
+  /**
+   * Las filas que se ven, incluidas las bloqueadas: una fila deshabilitada se
+   * anuncia con `aria-disabled` y sigue siendo navegable, así que las flechas
+   * no la saltan. Con el `disabled` nativo el navegador la sacaba del foco y
+   * quien usa el teclado no se enteraba de que estaba ahí ni de que tenía
+   * hijos.
+   */
+  private rowElements(): HTMLElement[] {
+    return Array.from(
+      this.hostRef.nativeElement.querySelectorAll<HTMLElement>('[role="row"][data-node-id]'),
     );
   }
 
