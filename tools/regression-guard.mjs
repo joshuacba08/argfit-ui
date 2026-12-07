@@ -77,6 +77,7 @@ const expectedFiles = [
   'projects/argfit-ui-docs/src/app/pages/docs-release.page.ts',
   'projects/argfit-ui-docs/src/app/pages/docs-search.page.ts',
   'tools/integration-guard.mjs',
+  'tools/prune-compodoc.mjs',
   'tools/alpha-smoke.mjs',
   'tools/beta-smoke.mjs',
   'tools/pack-beta.mjs',
@@ -562,6 +563,11 @@ expectIncludes('projects/argfit-ui-docs/src/app/pages/docs-release.page.ts', [
   'PRODUCTIVE_RELEASE_ASSETS',
   'The docs app is now its own Angular project.',
 ]);
+
+// El volcado de Compodoc entero entra en el chunk de entrada del preview, así
+// que si la poda se desengancha el bundle se vuelve a inflar sin que nadie lo
+// note: lo único que avisa es que esto siga acá.
+expectIncludes('tools/storybook/package.json', ['node ../prune-compodoc.mjs']);
 
 expectIncludes('package.json', [
   `"version": "${productionVersion}"`,

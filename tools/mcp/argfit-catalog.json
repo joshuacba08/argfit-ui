@@ -3,8 +3,8 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.6.0",
-    "gitSha": "e9769c833854",
-    "generatedAt": "2026-12-07T05:41:24-03:00",
+    "gitSha": "d6e566e63023",
+    "generatedAt": "2026-12-07T06:21:44-03:00",
     "sourceDigest": "5e2a90286a8c5e58210f0a19ee04078645647d556b82e7bdb370cd454fd8c036",
     "storybookBaseUrl": "/storybook"
   },
