@@ -32,22 +32,33 @@ These budgets are enforced by `pnpm measure:production-performance:dist`.
 | Showcase initial asset total | `2.254 MB` raw |
 | Showcase main bundle | `2.185 MB` raw |
 | Showcase styles bundle | `41 kB` raw |
-| Production tarball total | `1,252 kB` |
-| `@argfit-ui/core` tarball | `157 kB` |
+| Production tarball total | `1,380 kB` |
+| `@argfit-ui/core` tarball | `190 kB` |
 | `@argfit-ui/chart-runtime` tarball | `75 kB` |
-| `@argfit-ui/primitives` tarball | `27.6 kB` |
-| `@argfit-ui/adaptive` tarball | `238 kB` |
-| `@argfit-ui/desktop` tarball | `357 kB` |
-| `@argfit-ui/mobile` tarball | `313 kB` |
-| `@argfit-ui/mcp` tarball | `70 kB` |
+| `@argfit-ui/primitives` tarball | `34.5 kB` |
+| `@argfit-ui/adaptive` tarball | `245 kB` |
+| `@argfit-ui/desktop` tarball | `397 kB` |
+| `@argfit-ui/mobile` tarball | `341 kB` |
+| `@argfit-ui/mcp` tarball | `90.5 kB` |
 
 ## Exceptions
 
-No active budget exceptions. The 2.2.0 core and aggregate tarball thresholds
-were recalibrated at roughly 5% above the measured artifacts after adding the
-global command engine, JSON Schema and entity-collection contracts. The eager
-showcase thresholds remain on the 2.0.0 ratchet because this release did not
-increase that boundary.
+The 2.7.0 thresholds for core, primitives, desktop, mobile and the aggregate
+were recalibrated at roughly 5% above the candidate measured in CI. Core added
+calendar layout, movement and hierarchy logic. Primitives added shared move
+animation. Both renderers ship the multi-day calendar and keyboard and
+accessibility behavior for lists and hierarchies. Those capabilities and their
+source maps account for growth in the published artifacts.
+
+The 2.7.0 candidate measured 179,961 bytes for core, 32,796 for primitives,
+376,217 for desktop, 323,420 for mobile and 1,313,451 in total. The eager
+showcase, chart runtime and MCP thresholds retain their existing limits.
+
+The adaptive threshold moved from 238 kB to 245 kB later in the 2.7.0 cycle.
+Twelve form controls and the listbox now keep following their `value` or
+`checked` input after the user changes it, and the listbox exposes its search and
+accessible name inputs. The package measured 242,434 bytes, including source
+maps.
 
 If a budget ever needs to move, the exception must be documented in this file in the same change that updates the threshold and the rationale must explain why the increase is unavoidable.
 

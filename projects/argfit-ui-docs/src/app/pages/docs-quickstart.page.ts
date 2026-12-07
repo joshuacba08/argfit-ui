@@ -1,232 +1,356 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import {
-    AfBadge,
-    AfCard,
-    AfCardContentDirective,
-    AfCardEyebrowDirective,
-    AfCardFooterDirective,
-    AfCardHeaderDirective,
-    AfCardTitleDirective,
-} from '@argfit-ui/adaptive';
+import type { AfIconName } from '@argfit-ui/core';
+import { AfIconComponent } from '@argfit-ui/primitives';
 
 import {
-    PRODUCTIVE_ADAPTIVE_EXAMPLE,
-    PRODUCTIVE_BOOTSTRAP_EXAMPLE,
-    PRODUCTIVE_QUICKSTART_STEPS,
-    PRODUCTIVE_VALIDATION_COMMANDS,
+  PRODUCTIVE_COMPONENT_DOCS,
+  PRODUCTIVE_VALIDATION_COMMANDS,
 } from '../docs-data';
-import { DocsCodeBlockComponent, type AfCodeBlockLanguage } from '../shared/code-block.component';
+import { DocsCodeBlockComponent } from '../shared/code-block.component';
 
-interface QuickstartStep {
-  readonly index: number;
-  readonly title: string;
-  readonly summary: string;
-  readonly code?: string;
-  readonly codeLanguage?: AfCodeBlockLanguage;
-  readonly codeFilename?: string;
-  readonly bullets?: readonly string[];
-}
+type PackageManager = 'pnpm' | 'npm' | 'yarn';
+
+const VERSION = '2.7.0';
 
 const REQUIREMENTS: ReadonlyArray<{ readonly label: string; readonly value: string }> = [
   { label: 'Angular', value: '21.x standalone' },
   { label: 'TypeScript', value: '5.9.x' },
-  { label: 'Node', value: '22.x (24.x supported)' },
-  { label: 'Package manager', value: 'pnpm 10.x' },
-  { label: 'Rendering', value: 'Browser SPA' },
-  { label: 'Theme runtime', value: 'Token-first, dark-first' },
+  { label: 'Node.js', value: '22.x / 24.x' },
+  { label: 'Package manager', value: 'pnpm 10.x (or npm/yarn)' },
+  { label: 'Rendering', value: 'Browser SPA / PWA' },
+  { label: 'Theming', value: 'Token-first (Dark & Light)' },
 ];
 
-const INSTALL_COMMANDS = [
-  'pnpm add @argfit-ui/core@2.6.0 @argfit-ui/primitives@2.6.0 @argfit-ui/adaptive@2.6.0',
-  'pnpm add @argfit-ui/desktop@2.6.0 @argfit-ui/mobile@2.6.0 @argfit-ui/chart-runtime@2.6.0',
+const BOOTSTRAP_CODE = [
+  "import { ApplicationConfig } from '@angular/core';",
+  "import { provideIonicAngular } from '@ionic/angular/standalone';",
+  "import { providePrimeNG } from 'primeng/config';",
+  "import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';",
+  '',
+  'export const appConfig: ApplicationConfig = {',
+  '  providers: [',
+  '    provideArgfitUi({',
+  '      theme: ARGFIT_DARK_THEME,',
+  "      platform: 'auto',",
+  '    }),',
+  '    provideIonicAngular(),',
+  '    providePrimeNG(),',
+  '  ],',
+  '};',
 ].join('\n');
 
-const STEPS: readonly QuickstartStep[] = [
+const COMPONENT_CODE = [
+  "import { ChangeDetectionStrategy, Component } from '@angular/core';",
+  'import {',
+  '  AfBadge,',
+  '  AfButton,',
+  '  AfCard,',
+  '  AfCardContentDirective,',
+  '  AfCardHeaderDirective,',
+  '  AfCardTitleDirective,',
+  "} from '@argfit-ui/adaptive';",
+  '',
+  '@Component({',
+  "  selector: 'app-dashboard-page',",
+  '  imports: [',
+  '    AfBadge,',
+  '    AfButton,',
+  '    AfCard,',
+  '    AfCardHeaderDirective,',
+  '    AfCardTitleDirective,',
+  '    AfCardContentDirective,',
+  '  ],',
+  '  template: `',
+  '    <af-card variant="panel" tone="primary">',
+  '      <header afCardHeader>',
+  '        <h2 afCardTitle>Workspace overview</h2>',
+  '        <af-badge tone="success" dot>Ready</af-badge>',
+  '      </header>',
+  '      <div afCardContent>',
+  '        <af-button variant="primary" icon="zap">Launch workflow</af-button>',
+  '      </div>',
+  '    </af-card>',
+  '  `,',
+  '  changeDetection: ChangeDetectionStrategy.OnPush,',
+  '})',
+  'export class DashboardPageComponent {}',
+].join('\n');
+
+const SECONDARY_ENTRY_POINTS_CODE = [
+  '// Lazy-friendly chart surface (ECharts stays out of your initial bundle)',
+  "import { AfChart, AfChartCard } from '@argfit-ui/adaptive/chart';",
+  '',
+  '// Tree-shakeable calendar & scheduling suite',
+  "import { AfCalendar, AfCalendarWeekLoad } from '@argfit-ui/adaptive/calendar';",
+].join('\n');
+
+const NEXT_STEPS: ReadonlyArray<{
+  readonly icon: AfIconName;
+  readonly title: string;
+  readonly body: string;
+  readonly route: string;
+}> = [
   {
-    index: 1,
-    title: 'Install the framework packages',
-    summary: 'Use the same version for the adaptive package and its peers.',
-    code: INSTALL_COMMANDS,
-    codeLanguage: 'bash',
-    codeFilename: 'terminal',
+    icon: 'grid-2x2',
+    title: 'Component catalog',
+    body: 'Explore live interactive demos, examples and API tables for all 72 adaptive components.',
+    route: '/components',
   },
   {
-    index: 2,
-    title: 'Bootstrap the runtime',
-    summary: 'provideArgfitUi wires the theme, platform and toast runtime. It is the only setup boundary required for an adaptive application.',
-    code: PRODUCTIVE_BOOTSTRAP_EXAMPLE,
-    codeLanguage: 'typescript',
-    codeFilename: 'src/app/app.config.ts',
+    icon: 'table',
+    title: 'API reference',
+    body: 'Inspect packages, bootstrap providers, shared types and slot directive families.',
+    route: '/api',
   },
   {
-    index: 3,
-    title: 'Use adaptive components in your screens',
-    summary: 'Application code stays adaptive-first. Renderer packages remain an explicit, intentional integration path.',
-    code: PRODUCTIVE_ADAPTIVE_EXAMPLE,
-    codeLanguage: 'typescript',
-    codeFilename: 'src/app/pages/dashboard.page.ts',
-  },
-  {
-    index: 4,
-    title: 'Validate the productive contract',
-    summary: 'release:production:check is the real gate. Run it locally before tagging or opening a release workflow.',
-    bullets: PRODUCTIVE_VALIDATION_COMMANDS,
+    icon: 'layout-dashboard',
+    title: 'Guides & theming',
+    body: 'Deep-dive into WCAG AA accessibility, token theming, PWA setup and migration notes.',
+    route: '/guides',
   },
 ];
 
-const NEXT_STEPS = [
-  {
-    eyebrow: 'Catalog',
-    title: 'Browse the stable component catalog',
-    body: 'Foundation, forms, data, overlays and layout — documented by intent, not by vendor internals.',
-    route: '/components',
-    cta: 'Open components',
-  },
-  {
-    eyebrow: 'Reference',
-    title: 'Read the public API contract',
-    body: 'Packages, services, shared types and slot directives that make up the 1.0 surface.',
-    route: '/api',
-    cta: 'Open API reference',
-  },
-  {
-    eyebrow: 'Operate',
-    title: 'Theming, accessibility and migration guides',
-    body: 'Cross-cutting guidance to keep enterprise screens consistent and accessible.',
-    route: '/guides',
-    cta: 'Open guides',
-  },
+const QUICKSTART_TOC = [
+  { id: 'requirements', label: 'Requirements' },
+  { id: 'step-install', label: '1. Install packages' },
+  { id: 'step-bootstrap', label: '2. Bootstrap runtime' },
+  { id: 'step-component', label: '3. First component' },
+  { id: 'step-entrypoints', label: '4. Entry points' },
+  { id: 'step-validate', label: '5. Validate build' },
+  { id: 'next-steps', label: 'Next steps' },
 ] as const;
 
 @Component({
   selector: 'app-docs-quickstart-page',
-  imports: [
-    RouterLink,
-    AfBadge,
-    AfCard,
-    AfCardContentDirective,
-    AfCardEyebrowDirective,
-    AfCardFooterDirective,
-    AfCardHeaderDirective,
-    AfCardTitleDirective,
-    DocsCodeBlockComponent,
-  ],
+  imports: [RouterLink, AfIconComponent, DocsCodeBlockComponent],
   host: {
     class: 'docs-page',
   },
+  styleUrl: './docs-quickstart.page.scss',
   template: `
-    <div class="docs-page__header docs-page__header--hero">
-      <span class="docs-kicker">Get started</span>
-      <h1>Quickstart</h1>
-      <p class="docs-page__lead">
-        Set up an Angular 21 standalone application with ArgFit UI.
-        Keep imports adaptive-first and validate the productive gate before shipping.
-      </p>
-      <div class="docs-pill-row">
-        <af-badge tone="primary">adaptive first</af-badge>
-        <af-badge tone="success" dot>release:production:check</af-badge>
-        <af-badge tone="neutral">Angular 21</af-badge>
-      </div>
-      <div class="docs-action-row">
-        <a routerLink="/components" class="docs-action-link">Browse components</a>
-        <a routerLink="/api" class="docs-action-link docs-action-link--secondary">API reference</a>
-      </div>
-    </div>
+    <div class="docs-qs-layout">
+      <div class="docs-qs-content">
+        <nav class="docs-qs-breadcrumb" aria-label="Breadcrumb">
+          <span>Documentation</span>
+          <span class="docs-qs-breadcrumb__sep" aria-hidden="true">&rsaquo;</span>
+          <span>Quickstart</span>
+        </nav>
 
-    <section class="docs-card-grid docs-card-grid--three" aria-label="Requirements">
-      @for (requirement of requirements; track requirement.label) {
-        <div class="docs-stat-card">
-          <span>{{ requirement.label }}</span>
-          <strong class="docs-stat-card__value">{{ requirement.value }}</strong>
-        </div>
-      }
-    </section>
+        <header class="docs-qs-header">
+          <div class="docs-qs-header__title-row">
+            <h1>Quickstart</h1>
+            <span class="docs-qs-version">v{{ version }} &middot; Angular 21</span>
+          </div>
+          <p class="docs-qs-header__lead">
+            Set up an Angular 21 standalone application with ArgFit UI in five minutes.
+            Keep imports adaptive-first and run the production gate before shipping.
+          </p>
+          <div class="docs-qs-actions">
+            <a routerLink="/components" class="docs-qs-btn docs-qs-btn--primary">
+              Browse {{ componentCount }} components <af-icon name="arrow-right" size="xs" />
+            </a>
+            <a routerLink="/api" class="docs-qs-btn">API reference</a>
+            <a routerLink="/pwa" class="docs-qs-btn docs-qs-btn--ghost">PWA setup</a>
+          </div>
+        </header>
 
-    <section class="docs-quickstart-steps" aria-label="Quickstart steps">
-      @for (step of steps; track step.index) {
-        <af-card variant="panel" tone="primary" class="docs-card docs-quickstart-step">
-          <header afCardHeader>
-            <div class="docs-quickstart-step__heading">
-              <span class="docs-step-badge">{{ step.index }}</span>
-              <div>
-                <span afCardEyebrow>Step {{ step.index }}</span>
-                <h2 afCardTitle>{{ step.title }}</h2>
+        <section id="requirements" class="docs-qs-section" aria-labelledby="qs-req-heading">
+          <h2 id="qs-req-heading">Requirements</h2>
+          <dl class="docs-qs-reqs">
+            @for (req of requirements; track req.label) {
+              <div class="docs-qs-req">
+                <dt>{{ req.label }}</dt>
+                <dd>{{ req.value }}</dd>
               </div>
-            </div>
-          </header>
-          <div afCardContent class="docs-stack">
-            <p>{{ step.summary }}</p>
-            @if (step.code) {
-              <docs-code-block
-                [code]="step.code"
-                [language]="step.codeLanguage ?? 'typescript'"
-                [filename]="step.codeFilename ?? null"
-              />
             }
-            @if (step.bullets) {
+          </dl>
+        </section>
+
+        <div class="docs-qs-timeline" aria-label="Setup steps">
+          <section id="step-install" class="docs-qs-step">
+            <span class="docs-qs-step__num" aria-hidden="true">1</span>
+            <div class="docs-qs-step__body">
+              <div class="docs-qs-step__head">
+                <h2>Install the framework packages</h2>
+                <div class="docs-qs-pm" role="group" aria-label="Package manager">
+                  <button type="button" [class.is-active]="packageManager() === 'pnpm'" (click)="packageManager.set('pnpm')">pnpm</button>
+                  <button type="button" [class.is-active]="packageManager() === 'npm'" (click)="packageManager.set('npm')">npm</button>
+                  <button type="button" [class.is-active]="packageManager() === 'yarn'" (click)="packageManager.set('yarn')">yarn</button>
+                </div>
+              </div>
+              <p>
+                Keep every <code>&#64;argfit-ui/*</code> package aligned to the same version (<code>{{ version }}</code>) so adaptive bridges and core types stay in sync.
+              </p>
               <docs-code-block
-                [code]="step.bullets.join('\n')"
+                [code]="installCommands()"
                 language="bash"
                 filename="terminal"
               />
-            }
-          </div>
-        </af-card>
-      }
-    </section>
-
-    <section class="docs-quickstart-posture">
-      <af-card variant="panel" tone="primary" class="docs-card">
-        <header afCardHeader>
-          <div>
-            <span afCardEyebrow>Posture</span>
-            <h2 afCardTitle>Productive posture in one paragraph</h2>
-          </div>
-        </header>
-        <div afCardContent class="docs-stack">
-          <ul>
-            @for (note of postureNotes; track note) {
-              <li>{{ note }}</li>
-            }
-          </ul>
-        </div>
-        <footer afCardFooter class="docs-action-row">
-          <a routerLink="/guides" class="docs-action-link">See guides</a>
-          <a routerLink="/release" class="docs-action-link docs-action-link--secondary">Release contract</a>
-        </footer>
-      </af-card>
-    </section>
-
-    <section class="docs-card-grid docs-card-grid--three" aria-label="What to read next">
-      @for (item of nextSteps; track item.route) {
-        <af-card variant="panel" tone="primary" class="docs-card">
-          <header afCardHeader>
-            <div>
-              <span afCardEyebrow>{{ item.eyebrow }}</span>
-              <h2 afCardTitle>{{ item.title }}</h2>
             </div>
-          </header>
-          <div afCardContent class="docs-stack">
-            <p>{{ item.body }}</p>
+          </section>
+
+          <section id="step-bootstrap" class="docs-qs-step">
+            <span class="docs-qs-step__num" aria-hidden="true">2</span>
+            <div class="docs-qs-step__body">
+              <h2>Bootstrap the adaptive runtime</h2>
+              <p>
+                Register <code>provideArgfitUi()</code> in your application config to wire theme tokens, runtime platform detection and global toast orchestration.
+              </p>
+              <docs-code-block
+                [code]="bootstrapCode"
+                language="typescript"
+                filename="src/app/app.config.ts"
+                [showLineNumbers]="true"
+              />
+            </div>
+          </section>
+
+          <section id="step-component" class="docs-qs-step">
+            <span class="docs-qs-step__num" aria-hidden="true">3</span>
+            <div class="docs-qs-step__body">
+              <h2>Use adaptive components in your screens</h2>
+              <p>
+                Import standalone components directly from <code>&#64;argfit-ui/adaptive</code>. The runtime automatically switches between desktop and mobile renderers.
+              </p>
+              <docs-code-block
+                [code]="componentCode"
+                language="typescript"
+                filename="src/app/pages/dashboard.page.ts"
+                [showLineNumbers]="true"
+              />
+            </div>
+          </section>
+
+          <section id="step-entrypoints" class="docs-qs-step">
+            <span class="docs-qs-step__num" aria-hidden="true">4</span>
+            <div class="docs-qs-step__body">
+              <h2>Opt into lazy secondary entry points</h2>
+              <p>
+                Heavy charting and calendar surfaces live under dedicated secondary entry points so your main application bundle stays fast.
+              </p>
+              <docs-code-block
+                [code]="secondaryEntryPointsCode"
+                language="typescript"
+                filename="secondary-entry-points.ts"
+                [showLineNumbers]="true"
+              />
+            </div>
+          </section>
+
+          <section id="step-validate" class="docs-qs-step">
+            <span class="docs-qs-step__num" aria-hidden="true">5</span>
+            <div class="docs-qs-step__body">
+              <h2>Validate the productive contract</h2>
+              <p>
+                Run the local build and production quality gate before tagging or publishing a release.
+              </p>
+              <docs-code-block
+                [code]="validationCommands.join('\n')"
+                language="bash"
+                filename="terminal"
+              />
+              <div class="docs-qs-note">
+                <af-icon name="info" size="sm" />
+                <span>
+                  <code>pnpm release:production:check</code> verifies architecture boundaries, accessibility, bundle budgets and consumer smoke tests in one pass.
+                </span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section id="next-steps" class="docs-qs-section" aria-labelledby="qs-next-heading">
+          <h2 id="qs-next-heading">What to read next</h2>
+          <div class="docs-qs-next-grid">
+            @for (item of nextSteps; track item.route) {
+              <a [routerLink]="item.route" class="docs-qs-next-card">
+                <span class="docs-qs-next-card__icon"><af-icon [name]="item.icon" size="md" /></span>
+                <div class="docs-qs-next-card__body">
+                  <h3>{{ item.title }}</h3>
+                  <p>{{ item.body }}</p>
+                </div>
+                <af-icon class="docs-qs-next-card__arrow" name="arrow-right" size="xs" />
+              </a>
+            }
           </div>
-          <footer afCardFooter class="docs-action-row">
-            <a [routerLink]="item.route" class="docs-action-link">{{ item.cta }}</a>
-          </footer>
-        </af-card>
-      }
-    </section>
+        </section>
+      </div>
+
+      <aside class="docs-qs-rail" aria-label="Quickstart resources and table of contents">
+        <div class="docs-qs-rail__inner">
+          <section class="docs-qs-rail__group">
+            <span class="docs-qs-rail__heading">Resources</span>
+            <ul class="docs-qs-rail__list">
+              <li><a routerLink="/overview" class="docs-qs-rail__item">Overview</a></li>
+              <li>
+                <a routerLink="/components" class="docs-qs-rail__item">
+                  <span>Components</span>
+                  <span class="docs-qs-rail__badge">{{ componentCount }}</span>
+                </a>
+              </li>
+              <li><a routerLink="/pwa" class="docs-qs-rail__item">PWA Setup</a></li>
+              <li><a routerLink="/llms" class="docs-qs-rail__item">LLMs.txt</a></li>
+              <li>
+                <a href="/storybook/" class="docs-qs-rail__item">
+                  <span>Storybook</span>
+                  <span class="docs-qs-rail__ext" aria-hidden="true">&nearr;</span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="docs-qs-rail__group">
+            <span class="docs-qs-rail__heading">On this page</span>
+            <ul class="docs-qs-rail__list">
+              @for (item of tocItems; track item.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="docs-qs-rail__item"
+                    [class.is-active]="activeSection() === item.id"
+                    (click)="scrollTo(item.id)"
+                  >
+                    {{ item.label }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        </div>
+      </aside>
+    </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocsQuickstartPageComponent {
+  protected readonly version = VERSION;
+  protected readonly componentCount = PRODUCTIVE_COMPONENT_DOCS.length;
   protected readonly requirements = REQUIREMENTS;
-  protected readonly steps = STEPS;
+  protected readonly bootstrapCode = BOOTSTRAP_CODE;
+  protected readonly componentCode = COMPONENT_CODE;
+  protected readonly secondaryEntryPointsCode = SECONDARY_ENTRY_POINTS_CODE;
+  protected readonly validationCommands = PRODUCTIVE_VALIDATION_COMMANDS;
   protected readonly nextSteps = NEXT_STEPS;
-  protected readonly postureNotes: readonly string[] = [
-    ...PRODUCTIVE_QUICKSTART_STEPS,
-    'Renderer-specific packages remain opt-in for intentional integration work.',
-    'The productive markdown corpus in docs/productive is the authored source of truth.',
-  ];
+  protected readonly tocItems = QUICKSTART_TOC;
+  protected readonly packageManager = signal<PackageManager>('pnpm');
+  protected readonly activeSection = signal<string>('requirements');
+
+  protected readonly installCommands = computed(() => {
+    const pm = this.packageManager();
+    const verb = pm === 'npm' ? 'npm install' : `${pm} add`;
+    return [
+      `${verb} @argfit-ui/core@${VERSION} @argfit-ui/primitives@${VERSION} @argfit-ui/adaptive@${VERSION}`,
+      `${verb} @argfit-ui/desktop@${VERSION} @argfit-ui/mobile@${VERSION} @argfit-ui/chart-runtime@${VERSION}`,
+    ].join('\n');
+  });
+
+  protected scrollTo(id: string): void {
+    this.activeSection.set(id);
+    if (typeof document === 'undefined') {
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }

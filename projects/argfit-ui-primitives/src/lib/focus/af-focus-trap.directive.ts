@@ -105,7 +105,8 @@ export class AfFocusTrapDirective implements OnDestroy {
     ].join(',');
 
     const candidate = this.elementRef.nativeElement.querySelector<HTMLElement>(selector);
-    candidate?.focus();
+    // With nothing to tab to, focus the host: otherwise it stays behind the overlay.
+    (candidate ?? this.elementRef.nativeElement).focus();
   }
 
   private restoreFocus(): void {

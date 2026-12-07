@@ -1,7 +1,7 @@
 @if (open()) {
   <div
     class="af-dialog-desktop__backdrop"
-    (click)="onBackdropClick($event)"
+    (mousedown)="onBackdropPointerDown($event)" (click)="onBackdropClick($event)"
     data-af-dialog-backdrop
   >
     <div
@@ -19,7 +19,7 @@
       (afEscape)="onEscape($event)"
       tabindex="-1"
     >
-      @if (title() || dismissible()) {
+      @if (title() || dismissible() || (description() && tone() !== 'danger')) {
         <header class="af-dialog-desktop__header af-dialog__header">
           @if (toneIconName(); as iconName) {
             <span class="af-dialog-desktop__tone-icon" aria-hidden="true">

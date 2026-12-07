@@ -72,16 +72,18 @@
   min-width: 0;
 }
 
-.af-data-table-mobile__primary span,
+// Sólo las etiquetas propias: un selector descendiente se metía en las
+// plantillas de quien usa la tabla y les ponía la nota en mayúsculas.
+.af-data-table-mobile__primary > span,
 .af-data-table-mobile__meta dt,
-.af-data-table-mobile__details span {
+.af-data-table-mobile__field > span {
   color: var(--af-text-soft);
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-semibold);
   text-transform: uppercase;
 }
 
-.af-data-table-mobile__primary strong {
+.af-data-table-mobile__primary > strong {
   color: var(--af-text-main);
   font-size: var(--af-text-base);
   line-height: var(--af-leading-tight);
@@ -94,8 +96,8 @@
   margin: 0;
 }
 
-.af-data-table-mobile__meta div,
-.af-data-table-mobile__details div {
+.af-data-table-mobile__meta > div,
+.af-data-table-mobile__field {
   display: grid;
   gap: var(--af-space-1);
   min-width: 0;
@@ -116,9 +118,14 @@
   padding-top: var(--af-space-3);
 }
 
-.af-data-table-mobile__details strong {
+.af-data-table-mobile__field > strong {
   color: var(--af-text-main);
   font-size: var(--af-text-sm);
+}
+
+.af-data-table-mobile__custom {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
 .af-data-table-mobile__checkbox,

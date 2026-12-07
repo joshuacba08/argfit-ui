@@ -723,7 +723,9 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-height: 104px;
+  // El alto lo fija el consumidor con `monthCellHeightPx`, que es el mismo
+  // número con el que se calcula cuántos chips entran antes del «+N más».
+  min-height: var(--af-calendar-month-cell-height, 104px);
   padding: var(--af-space-1);
 }
 
@@ -972,4 +974,63 @@
   color: var(--af-text-main);
   font-family: var(--af-font-mono);
   line-height: var(--af-leading-tight);
+}
+
+// ── Barras de todo el día ─────────────────────────────────────────────
+// Una ocurrencia de varios días es una sola barra que atraviesa columnas, no
+// un chip repetido por día: la grilla de carriles se declara en filas para que
+// `grid-row` de cada barra caiga en un carril real y los separadores
+// verticales de las columnas lleguen hasta abajo.
+.af-calendar-desktop__allday {
+  align-items: start;
+  grid-auto-rows: minmax(22px, auto);
+  grid-template-rows: repeat(var(--af-calendar-lanes, 1), minmax(22px, auto));
+  padding-bottom: 3px;
+}
+
+.af-calendar-desktop__allday .af-calendar-desktop__axis-label,
+.af-calendar-desktop__allday-lane {
+  grid-row: 1 / -1;
+}
+
+.af-calendar-desktop__allday-bar {
+  margin: 3px;
+  // La barra se dibuja sobre los carriles: sin esto el borde de la columna
+  // siguiente la cruzaría por la mitad.
+  position: relative;
+  z-index: 1;
+}
+
+// Los extremos abiertos se achatan: un borde redondeado contra el límite del
+// rango leería como el final de la ocurrencia, que es justo lo contrario.
+.af-calendar-desktop__allday-bar--before {
+  border-bottom-left-radius: 0;
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  margin-left: 0;
+}
+
+.af-calendar-desktop__allday-bar--after {
+  border-bottom-right-radius: 0;
+  border-top-right-radius: 0;
+  margin-right: 0;
+}
+
+.af-calendar-desktop__chip--dragging {
+  opacity: 0.65;
+}
+
+// El enlace de overflow es un botón: antes era texto y las actividades que
+// contaba no se podían abrir de ninguna forma.
+.af-calendar-desktop__more {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.af-calendar-desktop__more:hover {
+  color: var(--af-text-main);
+  text-decoration: underline;
 }

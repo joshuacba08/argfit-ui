@@ -11,6 +11,7 @@ import {
   afCalendarVisibleRange,
   afCalendarWeekLoad,
   type AfCalendarRangeOptions,
+  afCalendarMonthWeeks,
 } from './af-calendar-range';
 
 const options: AfCalendarRangeOptions = {
@@ -96,7 +97,30 @@ describe('afCalendarNavigate', () => {
     expect(afCalendarNavigate('three-day', '2026-08-12', 1, options)).toBe('2026-08-15');
     expect(afCalendarNavigate('week', '2026-08-12', -1, options)).toBe('2026-08-05');
     expect(afCalendarNavigate('work-week', '2026-08-12', 1, options)).toBe('2026-08-19');
-    expect(afCalendarNavigate('month', '2026-08-12', 1, options)).toBe('2026-09-12');
+    expect(afCalendarNavigate('month', '2026-08-12', 1, options)).toBe('2026-09-01');
+  });
+
+  it('normalises the month anchor so navigation is reversible', () => {
+    // Conservar el dia del mes hacia que ida y vuelta no cerraran: desde el 31
+    // de enero, avanzar daba el 28 de febrero y volver, el 28 de enero.
+    const forward = afCalendarNavigate('month', '2026-01-31', 1, options);
+    expect(forward).toBe('2026-02-01');
+    expect(afCalendarNavigate('month', forward, -1, options)).toBe('2026-01-01');
+
+    let anchor = '2026-01-15';
+    for (let step = 0; step < 14; step += 1) anchor = afCalendarNavigate('month', anchor, 1, options);
+    for (let step = 0; step < 14; step += 1) anchor = afCalendarNavigate('month', anchor, -1, options);
+    expect(anchor).toBe('2026-01-01');
+  });
+
+  it('keeps the rendered month stable across a round trip from a short month', () => {
+    const anchor = afCalendarNavigate(
+      'month',
+      afCalendarNavigate('month', '2026-03-31', -1, options),
+      1,
+      options,
+    );
+    expect(afCalendarVisibleRange('month', anchor, options).title).toBe('Marzo 2026');
   });
 });
 
@@ -145,5 +169,54 @@ describe('event helpers', () => {
     expect(load.map((day) => day.eventCount)).toEqual([1, 1, 0]);
     expect(load[0].intensity).toBe(1);
     expect(load[1].intensity).toBe(0.5);
+  });
+});
+
+describe('afCalendarMonthWeeks', () => {
+  it('uses four rows when the month fits exactly', () => {
+    expect(afCalendarMonthWeeks('2027-02-10', 1)).toBe(4);
+  });
+
+  it('uses five rows for a month that spills into one extra week', () => {
+    expect(afCalendarMonthWeeks('2026-12-06', 1)).toBe(5);
+  });
+
+  it('uses six rows only when the month really needs them', () => {
+    expect(afCalendarMonthWeeks('2026-08-12', 1)).toBe(6);
+  });
+
+  it('follows the first day of the week', () => {
+    expect(afCalendarMonthWeeks('2026-11-10', 1)).toBe(6);
+    expect(afCalendarMonthWeeks('2026-11-10', 0)).toBe(5);
+  });
+});
+
+describe('afCalendarVisibleRange month height', () => {
+  it('renders only the weeks the month occupies', () => {
+    // Seis filas fijas colgaban una semana entera del mes siguiente abajo de
+    // casi todos los meses: un sexto de la superficie para algo ajeno al mes.
+    expect(afCalendarVisibleRange('month', '2027-02-10', options).days).toHaveLength(28);
+    expect(afCalendarVisibleRange('month', '2026-12-06', options).days).toHaveLength(35);
+    expect(afCalendarVisibleRange('month', '2026-08-12', options).days).toHaveLength(42);
+  });
+
+  it('keeps the whole month inside the rendered grid', () => {
+    for (const anchor of ['2027-02-10', '2026-12-06', '2026-08-12', '2026-11-10']) {
+      const range = afCalendarVisibleRange('month', anchor, options);
+      const month = anchor.slice(0, 7);
+      const inMonth = range.days.filter((date) => date.startsWith(month));
+      const daysInMonth = new Date(
+        Number(anchor.slice(0, 4)),
+        Number(anchor.slice(5, 7)),
+        0,
+      ).getDate();
+      expect(inMonth).toHaveLength(daysInMonth);
+    }
+  });
+
+  it('keeps start and end consistent with the rendered days', () => {
+    const range = afCalendarVisibleRange('month', '2027-02-10', options);
+    expect(range.start).toBe(range.days[0]);
+    expect(range.end).toBe('2027-03-01');
   });
 });

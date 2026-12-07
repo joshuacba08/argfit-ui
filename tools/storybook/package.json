@@ -2,7 +2,7 @@
   "name": "@argfit-ui/storybook-tooling",
   "private": true,
   "scripts": {
-    "compodoc": "compodoc -p ../../projects/showcase/.storybook/tsconfig.doc.json -e json -d ../../projects/showcase",
+    "compodoc": "compodoc -p ../../projects/showcase/.storybook/tsconfig.doc.json -e json -d ../../projects/showcase && node ../prune-compodoc.mjs",
     "predev": "pnpm compodoc",
     "dev": "storybook dev -p 6006 --config-dir ../../projects/showcase/.storybook",
     "prebuild": "pnpm compodoc",

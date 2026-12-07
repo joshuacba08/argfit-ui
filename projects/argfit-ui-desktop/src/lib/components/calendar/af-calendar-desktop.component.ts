@@ -20,10 +20,14 @@ import {
 
 import {
   AF_CALENDAR_DEFAULT_LABELS,
+  AF_CALENDAR_MONTH_CELL_PX,
   AF_CALENDAR_REQUEST_ID,
   afCalendarActivateInteraction,
+  afCalendarAddDays,
+  afCalendarAllDayLanes,
   afCalendarApplyDelta,
   afCalendarBeginInteraction,
+  afCalendarClamp,
   afCalendarConvertInteraction,
   afCalendarDayOfWeek,
   afCalendarDurationLabel,
@@ -34,20 +38,26 @@ import {
   afCalendarIsWeekend,
   afCalendarKeyboardDelta,
   afCalendarBoundaryGroups,
+  afCalendarKeyboardMinutes,
   afCalendarLayoutDay,
   afCalendarLongDate,
   afCalendarMinutesToPixels,
+  afCalendarMonthCapacity,
   afCalendarMonthOverflow,
   afCalendarMutationRequest,
+  afCalendarNormalizeBounds,
   afCalendarNowMinutes,
   afCalendarPixelsToMinutes,
   afCalendarProposedInterval,
+  afCalendarResolveEndMinutes,
   afCalendarSlotHeight,
+  afCalendarSnap,
   afCalendarToday,
   afCalendarToHhMm,
   afCalendarToMinutes,
   afCalendarValidateMutation,
   afCalendarVisibleRange,
+  type AfCalendarAllDaySegment,
   type AfCalendarDayHeaderTemplate,
   type AfCalendarDensity,
   type AfCalendarEvent,
@@ -113,9 +123,6 @@ const VIEW_ICON: Readonly<Record<AfCalendarView, AfIconName>> = {
 /** Estados en los que el evento no se puede mover ni redimensionar. */
 const LOCKED_STATES: ReadonlySet<string> = new Set(['readonly', 'cancelled']);
 
-/** Actividades visibles por celda de mes antes de colapsar en «+N más». */
-const MONTH_CELL_CAPACITY = 3;
-
 /**
  * Alto mínimo del bloque para el layout de tres líneas.
  *
@@ -124,7 +131,36 @@ const MONTH_CELL_CAPACITY = 3;
  */
 const COMPACT_BLOCK_PX = 56;
 
+/** Franja del borde horizontal que pide avanzar de rango durante un arrastre. */
+const EDGE_NAVIGATION_PX = 36;
+
+/**
+ * Permanencia en el borde antes de pedir el rango siguiente.
+ *
+ * Sin espera, rozar la última columna saltaba de semana y el evento se perdía
+ * de vista. Se mide por movimiento del puntero, igual que el auto-scroll.
+ */
+const EDGE_NAVIGATION_DWELL_MS = 450;
+
 type AfCalendarDesktopState = 'ready' | 'loading' | 'empty' | 'error';
+
+interface AfCalendarSlotLike {
+  readonly date: string;
+  readonly kind?: 'timed' | 'all-day';
+  readonly start?: string;
+  readonly end?: string;
+  readonly endDate?: string;
+}
+
+/** `true` cuando dos descripciones apuntan al mismo lugar del calendario. */
+function sameSlot(a: AfCalendarSlotLike, b: AfCalendarSlotLike): boolean {
+  const kindA = a.kind ?? 'timed';
+  const kindB = b.kind ?? 'timed';
+  if (a.date !== b.date || kindA !== kindB) return false;
+  return kindA === 'all-day'
+    ? (a.endDate ?? '') === (b.endDate ?? '')
+    : a.start === b.start && a.end === b.end;
+}
 
 export interface AfCalendarDesktopBlock {
   readonly startsBeforeGrid?: boolean;
@@ -173,6 +209,26 @@ export interface AfCalendarDesktopColumn {
   readonly selection: AfCalendarDesktopSelection | null;
 }
 
+/**
+ * Barra de todo el día: una sola para la ocurrencia completa.
+ *
+ * Se posiciona por columna de grilla, no por carril dentro de cada día, para
+ * que una ocurrencia de varios días se lea como un tramo continuo.
+ */
+export interface AfCalendarDesktopAllDayBar {
+  readonly event: AfCalendarEvent;
+  /** Columna de CSS grid donde empieza; la 1 es el eje horario. */
+  readonly gridColumn: number;
+  readonly gridSpan: number;
+  readonly lane: number;
+  readonly continuesBefore: boolean;
+  readonly continuesAfter: boolean;
+  readonly ariaLabel: string;
+  readonly icon: AfIconName;
+  readonly movable: boolean;
+  readonly dragging: boolean;
+}
+
 export interface AfCalendarDesktopMonthCell {
   readonly date: string;
   readonly dayNumber: string;
@@ -182,6 +238,8 @@ export interface AfCalendarDesktopMonthCell {
   readonly visible: readonly AfCalendarEvent[];
   readonly overflowCount: number;
   readonly overflowLabel: string;
+  /** `true` cuando la celda está mostrando todo su contenido. */
+  readonly expanded: boolean;
 }
 
 export interface AfCalendarDesktopAgendaRow {
@@ -269,10 +327,33 @@ export class AfCalendarDesktopComponent {
   readonly minDurationMinutes = input(15);
   readonly maxDurationMinutes = input<number | undefined>(undefined);
   readonly autoScroll = input(true, { transform: booleanAttribute });
+  /**
+   * Avanza de rango al sostener un arrastre contra el borde lateral.
+   *
+   * Sin esto, mover una actividad a la semana siguiente obliga a soltarla,
+   * navegar y volver a tomarla, y el destino nunca se ve junto al origen.
+   */
+  readonly edgeNavigation = input(true, { transform: booleanAttribute });
   readonly timedAllDayConversion = input(false, { transform: booleanAttribute });
   readonly allowMutation = input<AfCalendarAllowMutation | undefined>(undefined);
   readonly mutationTimeoutMs = input(8_000);
   readonly selectable = input(false, { transform: booleanAttribute });
+  /**
+   * Duración de la franja que crea un click sobre un hueco.
+   *
+   * Dibujar un rango exige arrastrar, y un click limpio sobre la grilla no
+   * producía nada: el camino corto para cargar una actividad era el más
+   * exigente en motricidad.
+   */
+  readonly createDurationMinutes = input(60);
+  /**
+   * Alto de la celda de mes, en píxeles.
+   *
+   * Define el `min-height` de la celda y, con la densidad, cuántas actividades
+   * entran antes del «+N más»: un alto mayor sin más capacidad deja la celda
+   * medio vacía con eventos escondidos detrás del enlace.
+   */
+  readonly monthCellHeightPx = input(AF_CALENDAR_MONTH_CELL_PX);
   readonly createButton = input(false, { transform: booleanAttribute });
   readonly labels = input<AfCalendarLabels>(AF_CALENDAR_DEFAULT_LABELS);
   readonly height = input('640px');
@@ -329,15 +410,50 @@ export class AfCalendarDesktopComponent {
 
   protected readonly announcement = signal('');
 
+  /**
+   * Celda de mes expandida, si hay alguna.
+   *
+   * El «+N más» era texto muerto: decía cuántas actividades había escondidas y
+   * no daba forma de verlas. Una sola celda a la vez, porque expandir varias
+   * descoloca la grilla entera.
+   */
+  private readonly expandedCell = signal<string | null>(null);
+
   private pending: PendingInteraction | null = null;
   private columnWidthPx = 0;
   private dragScrollStart = 0;
+  /**
+   * Columna desde la que se miden los pasos horizontales.
+   *
+   * Al cambiar de rango a mitad del gesto el desplazamiento acumulado deja de
+   * servir: se reapoya acá, junto al `deltaX` del momento, y el arrastre sigue
+   * contando pasos desde la columna que quedó bajo el puntero.
+   */
+  private dragColumnKey: string | null = null;
+  private dragColumnOffsetPx = 0;
+  private lastPointerClientX = 0;
+  private lastPointerDeltaX = 0;
+  private edgeEnteredAt = 0;
+  /** Distingue un cambio de ancla propio de uno llegado desde la aplicación. */
+  private selfNavigating = false;
   private optimisticTimer: ReturnType<typeof setTimeout> | null = null;
   /**
    * El navegador dispara `click` después de `pointerup`, también cuando hubo
    * arrastre: sin esto, soltar un evento abriría su detalle.
    */
   private suppressNextClick = false;
+
+  /**
+   * Un gesto nuevo cancela el guardia del anterior.
+   *
+   * El guardia se arma al soltar un arrastre para que el navegador no abra el
+   * detalle del evento. Si no llega ningun `click` despues — se soltó fuera del
+   * bloque, o el puntero se cancelo — el guardia quedaba armado y se comia el
+   * siguiente click legitimo sobre cualquier evento.
+   */
+  private armGesture(): void {
+    this.suppressNextClick = false;
+  }
 
   constructor() {
     if (this.isBrowser) {
@@ -350,15 +466,21 @@ export class AfCalendarDesktopComponent {
       if (!optimistic || events === optimistic.sourceEvents) return;
       const current = events.find((event) => event.id === optimistic.event.id);
       const proposed = afCalendarProposedInterval(optimistic.state);
-      const accepted =
-        current?.date === proposed.date &&
-        current.kind === proposed.kind &&
-        (current.kind === 'all-day'
-          ? (current.endDate ?? '') === (proposed.endDate ?? '')
-          : current.start === proposed.start && current.end === proposed.end);
-      if (accepted) this.clearOptimistic();
-      else if (current?.state === 'conflict') this.rejectOptimistic('conflict');
-      else this.rejectOptimistic('rejected');
+      if (current && sameSlot(current, proposed)) {
+        this.clearOptimistic();
+        return;
+      }
+      if (current?.state === 'conflict') {
+        this.rejectOptimistic('conflict');
+        return;
+      }
+      // Mientras la ocurrencia siga donde estaba, la aplicacion todavia no
+      // respondio: una nueva referencia del array no es un rechazo. Cualquier
+      // re-emision ajena revertia el preview a mitad de un guardado en curso.
+      // El rechazo real llega por `resolveMutation`, por un valor distinto al
+      // propuesto y al original, o por el vencimiento del timeout.
+      if (current && sameSlot(current, optimistic.event)) return;
+      this.rejectOptimistic('rejected');
     });
     this.destroyRef.onDestroy(() => this.clearOptimistic());
     let context = `${this.view()}|${this.anchorDate()}`;
@@ -367,7 +489,17 @@ export class AfCalendarDesktopComponent {
       const nextContext = `${this.view()}|${this.anchorDate()}`;
       const nextEvents = this.events();
       const active = untracked(this.interaction);
-      if (active && (nextContext !== context || nextEvents !== sourceEvents)) {
+      const contextChanged = nextContext !== context;
+      const eventsChanged = nextEvents !== sourceEvents;
+
+      // Un cambio de ancla que pidió el propio arrastre no es una interrupción:
+      // es el rango siguiente entrando bajo el puntero. Cancelarlo volvía
+      // imposible mover una actividad a la semana que viene.
+      if (active && contextChanged && !eventsChanged && this.selfNavigating) {
+        this.selfNavigating = false;
+        this.rebaseInteraction();
+      } else if (active && (contextChanged || eventsChanged)) {
+        this.selfNavigating = false;
         this.pending = null;
         this.interaction.set(null);
         this.interactionCancel.emit({
@@ -375,15 +507,36 @@ export class AfCalendarDesktopComponent {
           eventId: active.eventId ?? undefined,
         });
       }
+      // Cambiar de mes con una celda abierta dejaba expandido el mismo día del
+      // mes nuevo, que no es el que se había pedido ver.
+      if (contextChanged) this.expandedCell.set(null);
       context = nextContext;
       sourceEvents = nextEvents;
     });
   }
 
+  /**
+   * Las vistas de lista colapsan en vacio; las grillas, nunca.
+   *
+   * Una semana sin actividades sigue siendo una semana: ocultar la grilla deja
+   * al usuario sin ejes, sin indicador de ahora y sin franja donde dibujar un
+   * rango nuevo, que es justo lo que hace falta cuando no hay nada cargado.
+   */
+  private readonly gridViews: ReadonlySet<AfCalendarView> = new Set<AfCalendarView>([
+    'day',
+    'three-day',
+    'week',
+    'work-week',
+    'month',
+    'resources',
+  ]);
+
   protected readonly state = computed<AfCalendarDesktopState>(() => {
     if (this.error()) return 'error';
     if (this.loading()) return 'loading';
-    return this.empty() || this.events().length === 0 ? 'empty' : 'ready';
+    if (this.empty()) return 'empty';
+    if (this.events().length > 0) return 'ready';
+    return this.gridViews.has(this.view()) ? 'ready' : 'empty';
   });
 
   protected readonly slotHeightPx = computed(() => afCalendarSlotHeight(this.density()));
@@ -397,10 +550,9 @@ export class AfCalendarDesktopComponent {
     }),
   );
 
-  protected readonly bounds = computed(() => ({
-    minMinutes: afCalendarToMinutes(this.minTime()),
-    maxMinutes: afCalendarToMinutes(this.maxTime()),
-  }));
+  protected readonly bounds = computed(() =>
+    afCalendarNormalizeBounds(this.minTime(), this.maxTime()),
+  );
 
   protected readonly hours = computed<readonly AfCalendarDesktopHour[]>(() => {
     const { minMinutes, maxMinutes } = this.bounds();
@@ -570,6 +722,48 @@ export class AfCalendarDesktopComponent {
   protected readonly hasBoundaryGroups = computed(() =>
     this.columns().some((column) => Boolean(column.boundaryGroups?.length)),
   );
+  /** Carriles de todo el día: barras continuas, no un chip por columna. */
+  private readonly allDayLanes = computed(() => {
+    if (this.byResource()) return { segments: [], laneCount: 0 };
+    return afCalendarAllDayLanes(this.previewedEvents(), this.visibleRange().days);
+  });
+
+  protected readonly allDayBars = computed<readonly AfCalendarDesktopAllDayBar[]>(() => {
+    const state = this.interaction();
+    return this.allDayLanes().segments.map((segment) => ({
+      event: segment.event,
+      // La primera columna de la grilla es el eje horario: las barras arrancan
+      // en la 2 y por eso el índice del día se corre uno.
+      gridColumn: segment.startIndex + 2,
+      gridSpan: segment.span,
+      lane: segment.lane,
+      continuesBefore: segment.continuesBefore,
+      continuesAfter: segment.continuesAfter,
+      ariaLabel: this.allDayAriaLabel(segment),
+      icon: this.eventIcon(segment.event),
+      movable: this.editable() && !LOCKED_STATES.has(segment.event.state ?? 'normal'),
+      dragging: state?.eventId === segment.event.id && state.active,
+    }));
+  });
+
+  protected readonly visibleAllDayBars = computed(() =>
+    this.allDayBars().filter((bar) => bar.lane < this.visibleAllDayRows()),
+  );
+
+  protected readonly allDayOverflow = computed(() => {
+    const limit = this.visibleAllDayRows();
+    const hidden = this.allDayBars().filter((bar) => bar.lane >= limit);
+    return this.columns().map((_, index) => {
+      const gridColumn = index + 2;
+      return hidden.filter((bar) =>
+        bar.gridColumn <= gridColumn && gridColumn < bar.gridColumn + bar.gridSpan,
+      );
+    });
+  });
+
+  protected readonly allDayLaneCount = computed(() =>
+    Math.max(1, Math.min(this.allDayLanes().laneCount, this.visibleAllDayRows())),
+  );
 
   protected readonly nowLabel = computed(() => afCalendarToHhMm(this.now()));
 
@@ -584,11 +778,15 @@ export class AfCalendarDesktopComponent {
     const anchor = this.anchorDate();
     const today = afCalendarToday();
 
+    const capacity = afCalendarMonthCapacity(this.density(), this.monthCellHeightPx());
+    const expandedDate = this.expandedCell();
+
     return this.visibleRange().days.map((date) => {
-      const { visible, overflowCount } = afCalendarMonthOverflow(
-        afCalendarEventsOn(this.events(), date),
-        MONTH_CELL_CAPACITY,
-      );
+      const dayEvents = afCalendarEventsOn(this.previewedEvents(), date);
+      const expanded = date === expandedDate;
+      const { visible, overflowCount } = expanded
+        ? { visible: dayEvents, overflowCount: 0 }
+        : afCalendarMonthOverflow(dayEvents, capacity);
       return {
         date,
         dayNumber: String(Number(date.slice(8, 10))),
@@ -597,7 +795,10 @@ export class AfCalendarDesktopComponent {
         isOutside: !afCalendarIsSameMonth(date, anchor),
         visible,
         overflowCount,
-        overflowLabel: labels.moreTemplate.replace('{count}', String(overflowCount)),
+        overflowLabel: expanded
+          ? (labels.showLess ?? 'Ver menos')
+          : labels.moreTemplate.replace('{count}', String(overflowCount)),
+        expanded,
       };
     });
   });
@@ -613,9 +814,16 @@ export class AfCalendarDesktopComponent {
         monthLabel: labels.monthsShort[Number(date.slice(5, 7)) - 1],
         weekdayLabel: labels.weekdaysShort[afCalendarDayOfWeek(date)],
         isToday: date === today,
-        events: [...afCalendarEventsOn(this.events(), date)].sort(
-          (a, b) => afCalendarToMinutes(a.start) - afCalendarToMinutes(b.start),
-        ),
+        // Todo el dia primero: su `start` es ignorado por contrato y ordenarlo
+        // como hora lo intercala en cualquier punto de la lista.
+        events: [...afCalendarEventsOn(this.previewedEvents(), date)].sort((a, b) => {
+          if (a.kind !== b.kind) return a.kind === 'all-day' ? -1 : 1;
+          if (a.kind === 'all-day') return a.title.localeCompare(b.title);
+          return (
+            afCalendarToMinutes(a.start) - afCalendarToMinutes(b.start) ||
+            afCalendarToMinutes(a.end) - afCalendarToMinutes(b.end)
+          );
+        }),
       }))
       .filter((row) => row.events.length > 0);
   });
@@ -636,7 +844,7 @@ export class AfCalendarDesktopComponent {
   protected eventDurationLabel(event: AfCalendarEvent): string {
     if (event.kind === 'all-day') return this.labels().allDay;
     return afCalendarDurationLabel(
-      afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start),
+      afCalendarResolveEndMinutes(event.start, event.end) - afCalendarToMinutes(event.start),
     );
   }
 
@@ -671,7 +879,7 @@ export class AfCalendarDesktopComponent {
       durationMinutes:
         event.kind === 'all-day'
           ? 0
-          : afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start),
+          : afCalendarResolveEndMinutes(event.start, event.end) - afCalendarToMinutes(event.start),
     };
   }
 
@@ -683,6 +891,35 @@ export class AfCalendarDesktopComponent {
       isWeekend: column.isWeekend,
       eventCount: column.eventCount,
     };
+  }
+
+  /**
+   * Nombre accesible de una barra de todo el día.
+   *
+   * El de un bloque normal nombra un solo día; acá hace falta el rango, porque
+   * la continuidad se comunica con el largo de la barra y con las flechas.
+   */
+  private allDayAriaLabel(segment: AfCalendarAllDaySegment): string {
+    const labels = this.labels();
+    const event = segment.event;
+    const lastDay = afCalendarAddDays(event.endDate ?? afCalendarAddDays(event.date, 1), -1);
+    const span =
+      lastDay > event.date
+        ? (labels.spanTemplate ?? 'del {start} al {end}')
+            .replace('{start}', afCalendarLongDate(event.date, labels))
+            .replace('{end}', afCalendarLongDate(lastDay, labels))
+        : afCalendarLongDate(event.date, labels);
+
+    const parts = [event.title, labels.allDay, span];
+    if (event.subtitle) parts.push(event.subtitle);
+    const state = this.stateLabel(event);
+    if (state) parts.push(state);
+    if (event.seriesId) parts.push('Serie recurrente');
+    return parts.join(', ');
+  }
+
+  protected onMonthOverflowToggle(cell: AfCalendarDesktopMonthCell): void {
+    this.expandedCell.update((current) => (current === cell.date ? null : cell.date));
   }
 
   protected onEventActivate(event: AfCalendarEvent): void {
@@ -710,6 +947,7 @@ export class AfCalendarDesktopComponent {
     // la columna lo interprete después como una creación de rango y sobrescriba
     // la intención move/resize que corresponde al bloque.
     event.stopPropagation();
+    this.armGesture();
     const modeEnabled =
       mode === 'move'
         ? this.moveEnabled()
@@ -732,6 +970,7 @@ export class AfCalendarDesktopComponent {
   }
 
   protected onColumnPointerDown(event: PointerEvent, column: AfCalendarDesktopColumn): void {
+    this.armGesture();
     if (!this.selectable()) {
       this.pending = null;
       return;
@@ -747,7 +986,53 @@ export class AfCalendarDesktopComponent {
     };
   }
 
+  /**
+   * Crea una franja de duración por defecto con un solo click.
+   *
+   * Es el camino equivalente al arrastre para quien no puede sostener el botón
+   * mientras mueve el puntero. La intención que emite es la misma: el consumidor
+   * no distingue un rango dibujado de uno nacido de un click.
+   */
+  protected onColumnClick(event: MouseEvent, column: AfCalendarDesktopColumn): void {
+    if (!this.selectable()) return;
+    if (this.suppressNextClick) {
+      this.suppressNextClick = false;
+      return;
+    }
+    // El click de un bloque burbujea hasta la columna: crear una franja encima
+    // de la actividad que el usuario acaba de abrir sería una sorpresa.
+    if ((event.target as HTMLElement | null)?.closest('.af-calendar-desktop__event')) return;
+
+    const bounds = this.bounds();
+    const span = bounds.maxMinutes - bounds.minMinutes;
+    const minDuration = Math.max(1, this.minDurationMinutes());
+    const duration = afCalendarClamp(
+      this.createDurationMinutes(),
+      Math.min(minDuration, span),
+      Math.min(this.maxDurationMinutes() ?? span, span),
+    );
+    const startMinutes = afCalendarClamp(
+      afCalendarSnap(this.minuteAtClientY(event.clientY)),
+      bounds.minMinutes,
+      bounds.maxMinutes - duration,
+    );
+
+    this.commit(
+      afCalendarActivateInteraction(
+        afCalendarBeginInteraction({
+          mode: 'create',
+          origin: 'mouse',
+          date: column.date,
+          startMinutes,
+          endMinutes: startMinutes + duration,
+          resourceId: column.resource?.id,
+        }),
+      ),
+    );
+  }
+
   protected onAllDayPointerDown(event: PointerEvent, calendarEvent: AfCalendarEvent): void {
+    this.armGesture();
     if (!this.editable() || LOCKED_STATES.has(calendarEvent.state ?? 'normal')) {
       this.pending = null;
       return;
@@ -760,7 +1045,10 @@ export class AfCalendarDesktopComponent {
         : rect.right - event.clientX <= edge && this.resizeEndEnabled()
           ? 'resize-end'
           : 'move';
-    if (mode === 'move' && !this.moveEnabled()) return;
+    if (mode === 'move' && !this.moveEnabled()) {
+      this.pending = null;
+      return;
+    }
     this.pending = {
       mode,
       event: calendarEvent,
@@ -783,6 +1071,12 @@ export class AfCalendarDesktopComponent {
     const source = this.pending;
     this.columnWidthPx = this.measureColumnWidth();
     this.dragScrollStart = this.scrollSurface()?.scrollTop ?? 0;
+    this.dragColumnKey = this.byResource() ? (source.resourceId ?? '') : source.date;
+    this.dragColumnOffsetPx = 0;
+    this.lastPointerClientX = drag.clientX;
+    this.lastPointerDeltaX = drag.deltaX;
+    this.edgeEnteredAt = 0;
+    this.selfNavigating = false;
     this.interaction.set(
       afCalendarActivateInteraction(
         afCalendarBeginInteraction({
@@ -804,6 +1098,10 @@ export class AfCalendarDesktopComponent {
     const state = this.interaction();
     if (!state) return;
 
+    this.lastPointerClientX = drag.clientX;
+    this.lastPointerDeltaX = drag.deltaX;
+    this.requestEdgeNavigation(drag);
+
     const sourceEvent = this.pending?.event;
     if (
       this.timedAllDayConversion() &&
@@ -817,11 +1115,17 @@ export class AfCalendarDesktopComponent {
     this.autoScrollAt(drag.clientY);
     const scrollDelta = (this.scrollSurface()?.scrollTop ?? 0) - this.dragScrollStart;
     const minutes = afCalendarPixelsToMinutes(drag.deltaY + scrollDelta, this.slotHeightPx());
-    const steps = this.columnWidthPx > 0 ? Math.round(drag.deltaX / this.columnWidthPx) : 0;
-    const target =
-      state.mode === 'move'
-        ? this.columnStep(state.anchorResourceId ?? state.anchorDate, steps)
-        : undefined;
+    const steps =
+      this.columnWidthPx > 0
+        ? Math.round((drag.deltaX - this.dragColumnOffsetPx) / this.columnWidthPx)
+        : 0;
+    // La clave de columna la decide el eje, no el evento: en vista de dias un
+    // evento con `resourceId` buscaria ese id entre fechas, no lo encontraria y
+    // el arrastre horizontal se perderia en silencio.
+    const fromKey =
+      this.dragColumnKey ??
+      (this.byResource() ? (state.anchorResourceId ?? '') : state.anchorDate);
+    const target = state.mode === 'move' ? this.columnStep(fromKey, steps) : undefined;
 
     this.interaction.set(
       afCalendarApplyDelta(state, { minutes, days: steps, ...target }, this.bounds(), {
@@ -836,6 +1140,7 @@ export class AfCalendarDesktopComponent {
     const source = this.pending;
     this.pending = null;
     this.interaction.set(null);
+    this.endGesture();
     if (!state?.active || !source) return;
 
     this.suppressNextClick = true;
@@ -846,6 +1151,7 @@ export class AfCalendarDesktopComponent {
     const state = this.interaction();
     this.pending = null;
     this.interaction.set(null);
+    this.endGesture();
     if (!state) return;
     this.suppressNextClick = true;
     this.interactionCancel.emit({
@@ -934,7 +1240,7 @@ export class AfCalendarDesktopComponent {
       state,
       {
         // El teclado desplaza desde donde quedó, no desde el ancla original.
-        minutes: state.startMinutes - state.anchorStartMinutes + delta.minutes,
+        minutes: afCalendarKeyboardMinutes(delta, state, this.bounds()),
         ...(delta.columns === 0
           ? {}
           : this.columnStep(
@@ -953,6 +1259,13 @@ export class AfCalendarDesktopComponent {
     this.announcement.set(
       afCalendarInteractionAnnouncement(block.event.title, next, this.labels()),
     );
+  }
+
+  private endGesture(): void {
+    this.dragColumnKey = null;
+    this.dragColumnOffsetPx = 0;
+    this.edgeEnteredAt = 0;
+    this.selfNavigating = false;
   }
 
   private endKeyboardMode(): void {
@@ -1068,7 +1381,7 @@ export class AfCalendarDesktopComponent {
           startMinutes: this.minuteAtClientY(drag.clientY),
           durationMinutes:
             event.kind === 'timed'
-              ? afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start)
+              ? afCalendarResolveEndMinutes(event.start, event.end) - afCalendarToMinutes(event.start)
               : 60,
         }),
       );
@@ -1102,6 +1415,66 @@ export class AfCalendarDesktopComponent {
     const bottomRatio = Math.max(0, Math.min(1, (edge - (rect.bottom - clientY)) / edge));
     const velocity = (bottomRatio * bottomRatio - topRatio * topRatio) * 18;
     if (velocity) surface.scrollTop += velocity;
+  }
+
+  /**
+   * Pide el rango siguiente al sostener el arrastre contra un borde lateral.
+   *
+   * Se mide por movimiento del puntero, igual que el auto-scroll: un puntero
+   * completamente quieto sobre el borde no dispara nada, porque no llega
+   * ningún evento. La permanencia evita que rozar la última columna salte de
+   * semana sin que nadie lo haya pedido.
+   */
+  private requestEdgeNavigation(drag: AfPointerDragEvent): void {
+    const state = this.interaction();
+    // Sólo mover y crear cruzan de rango: un resize vive dentro de su día.
+    if (!this.edgeNavigation() || this.byResource()) return;
+    if (!state?.active || (state.mode !== 'move' && state.mode !== 'create')) return;
+
+    const rect = this.gridBody()?.nativeElement.getBoundingClientRect();
+    if (!rect) return;
+
+    const direction: -1 | 1 | 0 =
+      drag.clientX < rect.left + EDGE_NAVIGATION_PX
+        ? -1
+        : drag.clientX > rect.right - EDGE_NAVIGATION_PX
+          ? 1
+          : 0;
+    if (direction === 0) {
+      this.edgeEnteredAt = 0;
+      return;
+    }
+
+    const now = Date.now();
+    if (this.edgeEnteredAt === 0) {
+      this.edgeEnteredAt = now;
+      return;
+    }
+    if (now - this.edgeEnteredAt < EDGE_NAVIGATION_DWELL_MS) return;
+
+    this.edgeEnteredAt = now;
+    this.selfNavigating = true;
+    this.navigate.emit(direction);
+  }
+
+  /**
+   * Reapoya el gesto sobre el rango nuevo.
+   *
+   * El `deltaX` acumulado sigue creciendo desde donde empezó el arrastre, así
+   * que tras navegar se toma como origen la columna que quedó bajo el puntero
+   * y el desplazamiento de ese instante. Sin esto el evento saltaría tantas
+   * columnas como pixeles llevara recorridos.
+   */
+  private rebaseInteraction(): void {
+    const state = untracked(this.interaction);
+    if (!state) return;
+
+    const rect = this.gridBody()?.nativeElement.getBoundingClientRect();
+    const date = rect ? this.dateAtClientX(this.lastPointerClientX, rect) : this.anchorDate();
+
+    this.dragColumnKey = date;
+    this.dragColumnOffsetPx = this.lastPointerDeltaX;
+    this.interaction.set({ ...state, date, anchorDate: date });
   }
 
   private pointerOrigin(pointerType: string): 'mouse' | 'touch' | 'pen' {

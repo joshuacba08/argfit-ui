@@ -135,6 +135,18 @@ export interface AfCalendarLabels {
   readonly startsBeforeGrid?: string;
   /** Describe un bloque cuyo fin queda fuera del rango visible. */
   readonly endsAfterGrid?: string;
+  /**
+   * Texto para volver a colapsar una celda de mes expandida.
+   *
+   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin
+   * valor, el renderer usa `'Ver menos'`.
+   */
+  readonly showLess?: string;
+  /**
+   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`
+   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.
+   */
+  readonly spanTemplate?: string;
   readonly nowIndicator: string;
   readonly moveMode: string;
   /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */

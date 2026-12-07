@@ -6,6 +6,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -61,8 +62,8 @@ export class AfInputCountComponent implements ControlValueAccessor {
   readonly focusChange = output<boolean>();
 
   protected readonly isMobile = this.platform.isMobile;
-  protected readonly internalValue = signal(0);
-  protected readonly hasInternalValue = signal(false);
+  /** Sigue a `value` y se deja pisar por el usuario o por el formulario. */
+  private readonly internalValue = linkedSignal(() => this.value());
   protected readonly cvaDisabled = signal(false);
 
   private onChange: (value: number) => void = () => {
@@ -73,7 +74,7 @@ export class AfInputCountComponent implements ControlValueAccessor {
   };
 
   protected resolvedValue(): number {
-    return this.hasInternalValue() ? this.internalValue() : this.normalizeValue(this.value());
+    return this.normalizeValue(this.internalValue());
   }
 
   protected resolvedDisabled(): boolean {
@@ -82,7 +83,6 @@ export class AfInputCountComponent implements ControlValueAccessor {
 
   protected onInternalValueChange(next: number): void {
     const normalized = this.normalizeValue(next);
-    this.hasInternalValue.set(true);
     this.internalValue.set(normalized);
     this.onChange(normalized);
     this.valueChange.emit(normalized);
@@ -104,7 +104,6 @@ export class AfInputCountComponent implements ControlValueAccessor {
   }
 
   writeValue(value: number | null | undefined): void {
-    this.hasInternalValue.set(true);
     this.internalValue.set(this.normalizeValue(value ?? this.min() ?? 0));
     this.cdr.markForCheck();
   }

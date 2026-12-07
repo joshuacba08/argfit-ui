@@ -60,6 +60,14 @@ export class AfKanbanComponent {
   readonly emptyState = input<AfKanbanEmptyState>(AF_KANBAN_DEFAULT_EMPTY_STATE);
   /** Personaliza los textos de las acciones y el contador del tablero. */
   readonly labels = input<AfKanbanLabels>();
+  /**
+   * Anima el cambio de lugar de las tarjetas, reordenando y entre columnas.
+   *
+   * El tablero no guarda estado: responde a `cardMove` con una lista nueva, y
+   * sin animación la tarjeta aparece dibujada en otro lado sin que se pueda
+   * seguir con la vista. Respeta `prefers-reduced-motion`.
+   */
+  readonly animateMoves = input(true, { transform: booleanAttribute });
 
   readonly cardMove = output<AfKanbanMoveEvent>();
   readonly cardClick = output<AfKanbanCardClickEvent>();

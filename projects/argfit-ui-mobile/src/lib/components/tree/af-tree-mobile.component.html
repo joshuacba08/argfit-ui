@@ -11,37 +11,40 @@
     [attr.aria-label]="level === 1 ? ariaLabel() : null"
     [attr.aria-multiselectable]="level === 1 && selectionMode() === 'multiple' ? 'true' : null"
   >
-    @for (node of nodes; track node.id) {
-      <li class="af-tree-mobile__item" [style.--af-tree-level]="level">
+    @for (node of nodes; track node.id; let nodeIndex = $index, nodeCount = $count) {
+      <li
+        class="af-tree-mobile__item"
+        [style.--af-tree-level]="level"
+        role="treeitem"
+        [attr.data-node-id]="node.id"
+        [attr.data-parent-id]="parentId ?? null"
+        [attr.data-selected]="isSelected(node.id) ? '' : null"
+        [attr.aria-expanded]="hasChildren(node) ? (isExpanded(node.id) ? 'true' : 'false') : null"
+        [attr.aria-selected]="selectionEnabled() ? (isSelected(node.id) ? 'true' : 'false') : null"
+        [attr.aria-labelledby]="labelId(node)"
+        [attr.aria-level]="level"
+        [attr.aria-posinset]="nodeIndex + 1"
+        [attr.aria-setsize]="nodeCount"
+        [attr.aria-disabled]="isNodeDisabled(node) ? 'true' : null"
+        [attr.tabindex]="tabbableNodeId() === node.id ? 0 : -1"
+        (click)="onNodeClick($event, node)"
+        (focus)="onNodeFocus(node)"
+        (keydown)="onNodeKeydown($event, node, parentId)"
+      >
         <div class="af-tree-mobile__row">
           @if (hasChildren(node)) {
-            <button
-              type="button"
+            <span
               class="af-tree-mobile__toggle"
-              [disabled]="disabled() || node.disabled"
-              [attr.aria-label]="isExpanded(node.id) ? 'Contraer nodo' : 'Expandir nodo'"
+              aria-hidden="true"
               (click)="onToggleClick($event, node.id)"
             >
               <af-icon [name]="isExpanded(node.id) ? 'chevron-down' : 'chevron-right'" size="xs" [decorative]="true" />
-            </button>
+            </span>
           } @else {
             <span class="af-tree-mobile__toggle-placeholder" aria-hidden="true"></span>
           }
 
-          <button
-            type="button"
-            class="af-tree-mobile__label"
-            [disabled]="disabled() || node.disabled"
-            [attr.data-node-id]="node.id"
-            [attr.data-parent-id]="parentId ?? null"
-            [attr.data-selected]="isSelected(node.id) ? '' : null"
-            role="treeitem"
-            [attr.aria-expanded]="hasChildren(node) ? (isExpanded(node.id) ? 'true' : 'false') : null"
-            [attr.aria-selected]="selectionEnabled() ? (isSelected(node.id) ? 'true' : 'false') : null"
-            [attr.aria-level]="level"
-            (click)="onNodePressed(node)"
-            (keydown)="onNodeKeydown($event, node, parentId)"
-          >
+          <div class="af-tree-mobile__label" [attr.id]="labelId(node)">
             @if (nodeTemplate(); as nodeTemplateRef) {
               <ng-container *ngTemplateOutlet="nodeTemplateRef; context: nodeContext(node, level)" />
             } @else {
@@ -73,7 +76,7 @@
                 }
               </div>
             }
-          </button>
+          </div>
         </div>
 
         @if (hasChildren(node) && isExpanded(node.id)) {

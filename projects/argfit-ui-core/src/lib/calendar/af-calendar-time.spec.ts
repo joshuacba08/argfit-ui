@@ -7,6 +7,7 @@ import {
     afCalendarSnap,
     afCalendarToHhMm,
     afCalendarToMinutes,
+  afCalendarResolveEndMinutes,
 } from './af-calendar-time';
 
 describe('af-calendar-time', () => {
@@ -49,5 +50,23 @@ describe('af-calendar-time', () => {
 
   it('reads the current minute from the injected clock', () => {
     expect(afCalendarNowMinutes(new Date(2026, 7, 12, 14, 25))).toBe(865);
+  });
+});
+
+describe('afCalendarResolveEndMinutes', () => {
+  it('returns the declared end for an ordinary occurrence', () => {
+    expect(afCalendarResolveEndMinutes('09:00', '10:30')).toBe(630);
+  });
+
+  it('clips an occurrence that crosses midnight to the end of the civil day', () => {
+    expect(afCalendarResolveEndMinutes('22:00', '02:00')).toBe(1440);
+  });
+
+  it('gives a zero length occurrence the minimum visible duration', () => {
+    expect(afCalendarResolveEndMinutes('09:00', '09:00')).toBe(555);
+  });
+
+  it('never reports an end past the civil day', () => {
+    expect(afCalendarResolveEndMinutes('23:55', '23:55')).toBe(1440);
   });
 });

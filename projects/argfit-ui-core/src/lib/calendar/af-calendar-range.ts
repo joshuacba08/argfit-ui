@@ -14,7 +14,7 @@ import {
   afCalendarStartOfMonth,
   afCalendarStartOfWeek,
 } from './af-calendar-date';
-import { afCalendarToMinutes } from './af-calendar-time';
+import { afCalendarResolveEndMinutes, afCalendarToMinutes } from './af-calendar-time';
 
 /**
  * Resolución del rango visible y navegación entre rangos.
@@ -30,16 +30,50 @@ export interface AfCalendarRangeOptions {
   readonly timeZone: string;
 }
 
-/** Días que cada vista abarca antes de descontar los ocultos. */
+/**
+ * Días que cada vista abarca antes de descontar los ocultos.
+ *
+ * `month` no está acá: su alto depende del mes y lo resuelve `afCalendarMonthSpan`.
+ */
 const VIEW_SPAN: Readonly<Record<AfCalendarView, number>> = {
   day: 1,
   'three-day': 3,
   week: 7,
   'work-week': 7,
+  // Valor nominal: la grilla de mes usa `monthSpan`, que mide el mes real.
   month: 42,
   agenda: 7,
   resources: 1,
 };
+
+/** Semanas que ocupa un mes en la grilla: 4, 5 o 6 según dónde caiga el día 1. */
+export function afCalendarMonthWeeks(
+  anchorDate: string,
+  firstDay: AfCalendarWeekday = 1,
+): number {
+  const first = afCalendarStartOfMonth(anchorDate);
+  const offset = (afCalendarDayOfWeek(first) - firstDay + 7) % 7;
+  const year = Number(anchorDate.slice(0, 4));
+  const month = Number(anchorDate.slice(5, 7));
+  const daysInMonth = new Date(year, month, 0).getDate();
+  return Math.ceil((offset + daysInMonth) / 7);
+}
+
+/**
+ * Días de la grilla de mes.
+ *
+ * Seis semanas fijas dejaban una fila entera de días del mes siguiente colgando
+ * abajo en la mayoría de los meses: ocupa un sexto de la superficie y no
+ * pertenece al mes que el usuario está mirando. La grilla crece solo cuando el
+ * mes de verdad la necesita.
+ */
+function monthSpan(anchorDate: string, firstDay: AfCalendarWeekday): number {
+  return afCalendarMonthWeeks(anchorDate, firstDay) * 7;
+}
+
+function viewSpan(view: AfCalendarView, anchorDate: string, firstDay: AfCalendarWeekday): number {
+  return view === 'month' ? monthSpan(anchorDate, firstDay) : VIEW_SPAN[view];
+}
 
 /** Días ocultos implícitos de cada vista, sumados a los del consumidor. */
 const VIEW_HIDDEN_DAYS: Partial<Record<AfCalendarView, readonly AfCalendarWeekday[]>> = {
@@ -59,13 +93,14 @@ function hiddenDaysFor(
   return new Set([...(VIEW_HIDDEN_DAYS[view] ?? []), ...hiddenDays]);
 }
 
-/** Los 42 días de la grilla de mes, incluidos los de relleno. */
 export function afCalendarMonthCells(
   anchorDate: string,
   firstDay: AfCalendarWeekday = 1,
 ): readonly string[] {
   const start = afCalendarStartOfWeek(afCalendarStartOfMonth(anchorDate), firstDay);
-  return Array.from({ length: 42 }, (_, index) => afCalendarAddDays(start, index));
+  return Array.from({ length: monthSpan(anchorDate, firstDay) }, (_, index) =>
+    afCalendarAddDays(start, index),
+  );
 }
 
 function rangeTitle(
@@ -110,7 +145,7 @@ export function afCalendarVisibleRange(
   options: AfCalendarRangeOptions,
 ): AfCalendarVisibleRange {
   const start = rangeStart(view, anchorDate, options.firstDay);
-  const span = VIEW_SPAN[view];
+  const span = viewSpan(view, anchorDate, options.firstDay);
   const hidden = hiddenDaysFor(view, options.hiddenDays);
 
   const all = Array.from({ length: span }, (_, index) => afCalendarAddDays(start, index));
@@ -139,7 +174,12 @@ export function afCalendarNavigate(
   direction: -1 | 1,
   options: AfCalendarRangeOptions,
 ): string {
-  if (view === 'month') return afCalendarAddMonths(anchorDate, direction);
+  // El ancla de mes se normaliza al dia 1 antes de sumar: desde el 31 de enero,
+  // avanzar y volver daria el 28 de enero, y la navegacion dejaria de ser
+  // reversible. Con el dia 1 como ancla, ida y vuelta siempre cierran.
+  if (view === 'month') {
+    return afCalendarAddMonths(afCalendarStartOfMonth(anchorDate), direction);
+  }
   const step = view === 'week' || view === 'work-week' || view === 'agenda' ? 7 : VIEW_SPAN[view];
   return afCalendarAddDays(anchorDate, step * direction);
 }
@@ -160,7 +200,12 @@ export function afCalendarEventsOn(
 
 export function afCalendarEventDuration(event: AfCalendarEvent): number {
   if (event.kind === 'all-day') return 0;
-  return Math.max(0, afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start));
+  // El mismo fin efectivo que usa la grilla: una ocurrencia que cruza la
+  // medianoche dura hasta el final del día, no cero minutos.
+  return Math.max(
+    0,
+    afCalendarResolveEndMinutes(event.start, event.end) - afCalendarToMinutes(event.start),
+  );
 }
 
 /** Minutos planificados por día, normalizados contra el pico del rango. */

@@ -3,6 +3,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   output,
   signal,
@@ -10,6 +12,9 @@ import {
 } from '@angular/core';
 
 import {
+  afListboxFilter,
+  afListboxMoveIndex,
+  afListboxTabbableKey,
   type AfListboxSelectionMode,
   type AfResolvedListboxOption,
   type AfSelectionDensity,
@@ -32,11 +37,14 @@ let nextAfDesktopListboxId = 0;
   },
 })
 export class AfListboxDesktopComponent {
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly defaultInputId = `af-listbox-desktop-${++nextAfDesktopListboxId}`;
 
   readonly options = input<readonly AfResolvedListboxOption[]>([]);
   readonly selectionMode = input<AfListboxSelectionMode>('single');
   readonly label = input<string | undefined>(undefined);
+  /** Nombre de la lista cuando no hay etiqueta visible. */
+  readonly ariaLabel = input<string | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
   readonly helperText = input<string | undefined>(undefined);
   readonly errorText = input<string | undefined>(undefined);
@@ -54,47 +62,61 @@ export class AfListboxDesktopComponent {
   readonly focusChange = output<boolean>();
 
   protected readonly resolvedInputId = computed(() => this.inputId() ?? this.defaultInputId);
+  protected readonly labelId = computed(() => `${this.resolvedInputId()}-label`);
   protected readonly hintId = computed(() => `${this.resolvedInputId()}-hint`);
   protected readonly errorId = computed(() => `${this.resolvedInputId()}-error`);
   protected readonly emptyText = computed(() => this.placeholder() ?? 'No hay opciones disponibles.');
 
   protected readonly query = signal('');
 
-  /** El filtro no altera la selección: solo decide qué se ve. */
-  protected readonly visibleOptions = computed(() => {
-    const query = this.query().trim().toLowerCase();
-    if (!this.searchable() || query === '') {
-      return this.options();
-    }
-    return this.options().filter((option) => option.label.toLowerCase().includes(query));
-  });
+  protected readonly visibleOptions = computed(() =>
+    afListboxFilter(this.options(), this.searchable() ? this.query() : ''),
+  );
+
+  private readonly focusedKey = signal<string | undefined>(undefined);
+
+  /** La lista es una sola parada de Tab; deshabilitada, ninguna. */
+  protected readonly tabbableKey = computed(() =>
+    this.disabled() ? undefined : afListboxTabbableKey(this.visibleOptions(), this.focusedKey()),
+  );
 
   protected onQueryInput(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
   protected onToggle(option: AfResolvedListboxOption): void {
-    if (this.isOptionDisabled(option)) {
+    if (this.readonly() || this.isOptionDisabled(option)) {
       return;
     }
 
     this.valueChange.emit(option.value);
   }
 
-  protected onOptionFocus(): void {
-    this.focusChange.emit(true);
+  protected onOptionFocus(event: FocusEvent, option: AfResolvedListboxOption): void {
+    this.focusedKey.set(option.key);
+    this.onFieldFocus(event);
   }
 
-  protected onOptionBlur(event: FocusEvent): void {
-    const currentTarget = event.currentTarget as HTMLElement | null;
-    const panel = currentTarget?.closest('.af-listbox-desktop__panel');
-    const nextTarget = event.relatedTarget as HTMLElement | null;
+  /** Pasar del buscador a la lista, o entre opciones, no es entrar ni salir. */
+  protected onFieldFocus(event: FocusEvent): void {
+    if (!this.staysInField(event)) {
+      this.focusChange.emit(true);
+    }
+  }
 
-    if (panel && nextTarget && panel.contains(nextTarget)) {
+  protected onFieldBlur(event: FocusEvent): void {
+    if (!this.staysInField(event)) {
+      this.focusChange.emit(false);
+    }
+  }
+
+  protected onSearchKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowDown') {
       return;
     }
 
-    this.focusChange.emit(false);
+    event.preventDefault();
+    this.optionElements().find((item) => item.tabIndex === 0)?.focus();
   }
 
   protected onOptionKeydown(event: KeyboardEvent, option: AfResolvedListboxOption): void {
@@ -104,32 +126,28 @@ export class AfListboxDesktopComponent {
       return;
     }
 
-    const currentTarget = event.currentTarget as HTMLButtonElement | null;
+    const items = this.optionElements();
+    const index = items.indexOf(event.currentTarget as HTMLButtonElement);
+    const next = afListboxMoveIndex(event.key, index, items.length);
 
-    if (!currentTarget) {
+    if (index < 0 || next === undefined) {
       return;
     }
 
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.focusSibling(currentTarget, 'next');
-    }
-
-    if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      this.focusSibling(currentTarget, 'previous');
-    }
+    event.preventDefault();
+    items[next]?.focus();
   }
 
   protected isOptionDisabled(option: AfResolvedListboxOption): boolean {
-    return this.disabled() || this.readonly() || option.disabled === true;
+    return this.disabled() || option.disabled === true;
   }
 
-  private focusSibling(currentTarget: HTMLButtonElement, direction: 'next' | 'previous'): void {
-    const sibling = direction === 'next' ? currentTarget.nextElementSibling : currentTarget.previousElementSibling;
+  private staysInField(event: FocusEvent): boolean {
+    const field = this.hostRef.nativeElement.querySelector('.af-listbox-desktop__field');
+    return field?.contains(event.relatedTarget as Node | null) === true;
+  }
 
-    if (sibling instanceof HTMLButtonElement && !sibling.disabled) {
-      sibling.focus();
-    }
+  private optionElements(): HTMLButtonElement[] {
+    return Array.from(this.hostRef.nativeElement.querySelectorAll<HTMLButtonElement>('[role="option"]'));
   }
 }

@@ -122,6 +122,49 @@ const EVENTS: readonly AfCalendarEvent[] = [
   },
 ];
 
+/**
+ * Ocurrencias de todo el día que abarcan varios días.
+ *
+ * Una se extiende más allá del rango visible por los dos lados, para que la
+ * barra tenga que declarar que continúa en vez de fingir que empieza el lunes.
+ */
+const SPANNING: readonly AfCalendarEvent[] = [
+  ...EVENTS,
+  {
+    id: 's1',
+    date: WEEK[1],
+    endDate: WEEK[5],
+    start: '00:00',
+    end: '24:00',
+    kind: 'all-day',
+    title: 'Gira por Mendoza',
+    subtitle: 'Concentración',
+    colorToken: 'match',
+  },
+  {
+    id: 's2',
+    date: '2026-08-07',
+    endDate: '2026-08-20',
+    start: '00:00',
+    end: '24:00',
+    kind: 'all-day',
+    title: 'Pretemporada',
+    subtitle: 'Bloque de carga',
+    colorToken: 'training',
+  },
+  {
+    id: 's3',
+    date: WEEK[3],
+    endDate: WEEK[6],
+    start: '00:00',
+    end: '24:00',
+    kind: 'all-day',
+    title: 'Torneo juvenil',
+    subtitle: 'Sub-17',
+    colorToken: 'video',
+  },
+];
+
 /** Un día cargado para que el mes muestre el overflow explícito. */
 const CROWDED_DAY: readonly AfCalendarEvent[] = [
   ...EVENTS,
@@ -268,6 +311,18 @@ const meta: Meta<AfCalendarComponent> = {
       description: 'Permite arrastrar entre la franja horaria y la franja de día completo.',
     },
     selectable: { control: 'boolean', description: 'Habilita dibujar un rango para crear.' },
+    createDurationMinutes: {
+      control: 'number',
+      description: 'Duración de la franja que propone un click sobre un hueco.',
+    },
+    monthCellHeightPx: {
+      control: 'number',
+      description: 'Alto de la celda de mes; con la densidad define cuántos chips entran.',
+    },
+    edgeNavigation: {
+      control: 'boolean',
+      description: 'Avanza de rango al sostener un arrastre contra el borde lateral.',
+    },
     createButton: { control: 'boolean' },
     overlays: {
       control: 'boolean',
@@ -328,6 +383,9 @@ const meta: Meta<AfCalendarComponent> = {
         [editable]="editable"
         [timedAllDayConversion]="timedAllDayConversion"
         [selectable]="selectable"
+        [createDurationMinutes]="createDurationMinutes"
+        [monthCellHeightPx]="monthCellHeightPx"
+        [edgeNavigation]="edgeNavigation"
         [createButton]="createButton"
         [overlays]="overlays"
         [height]="height"
@@ -375,6 +433,9 @@ const DEFAULT_ARGS = {
   editable: false,
   timedAllDayConversion: false,
   selectable: false,
+  createDurationMinutes: 60,
+  monthCellHeightPx: 104,
+  edgeNavigation: true,
   createButton: false,
   overlays: true,
   height: '620px',
@@ -451,6 +512,7 @@ export const HorariosConExcedente: Story = {
       ...Array.from({ length: 15 }, (_, index): AfCalendarEvent => ({
         id: `all-day-${index + 1}`, date: ANCHOR, title: `Actividad ${index + 1}`,
         kind: 'all-day', start: '00:00', end: '24:00', colorToken: 'neutral',
+        ...(index === 0 ? { date: WEEK[1], endDate: WEEK[3] } : {}),
       })),
     ],
   },
@@ -458,6 +520,7 @@ export const HorariosConExcedente: Story = {
     await expect(canvas.getByRole('button', { name: /Jornada extendida.*00:00.*23:59.*Empieza antes.*Termina después/ })).toBeVisible();
     const excess = canvas.getByText('+12 más', { exact: true });
     await expect(excess).toBeVisible();
+    await expect(canvas.getByRole('button', { name: /^Actividad 1\b/ })).toBeVisible();
     await expect(canvas.queryByRole('button', { name: /Actividad 15/ })).not.toBeInTheDocument();
     await expect(canvas.getByText('Después de las 22:00 (1)', { exact: true })).toBeVisible();
   },
@@ -523,7 +586,131 @@ export const Loading: Story = {
 
 export const Empty: Story = {
   name: 'Vacío',
-  args: { ...DEFAULT_ARGS, events: [], height: '420px' },
+  // La agenda es una lista: sin ocurrencias colapsa en el estado vacío.
+  args: { ...DEFAULT_ARGS, view: 'agenda' as const, events: [], height: '420px' },
+};
+
+export const QuickCreate: Story = {
+  name: 'Crear con un click',
+  /**
+   * Un click sobre un hueco propone una franja de `createDurationMinutes`.
+   *
+   * Es el camino equivalente al arrastre para quien no puede sostener el botón
+   * mientras mueve el puntero; emite la misma intención `rangeCreateRequest`.
+   */
+  args: {
+    ...DEFAULT_ARGS,
+    selectable: true,
+    createDurationMinutes: 45,
+    createButton: true,
+    height: '560px',
+  },
+};
+
+export const CrossesMidnight: Story = {
+  name: 'Cruza la medianoche',
+  /**
+   * Una ocurrencia cuyo fin es anterior a su inicio describe el tramo que
+   * cruza la medianoche y se recorta contra el final del día civil. Antes
+   * desaparecía de la grilla sin aviso.
+   */
+  args: {
+    ...DEFAULT_ARGS,
+    view: 'day' as const,
+    anchorDate: ANCHOR,
+    minTime: '18:00',
+    maxTime: '24:00',
+    events: [
+      {
+        id: 'night-1',
+        date: ANCHOR,
+        start: '22:00',
+        end: '01:30',
+        kind: 'timed' as const,
+        title: 'Vuelo a Mendoza',
+        subtitle: 'Delegación completa',
+        colorToken: 'neutral' as const,
+      },
+      {
+        id: 'night-2',
+        date: ANCHOR,
+        start: '19:00',
+        end: '20:30',
+        kind: 'timed' as const,
+        title: 'Cena de plantel',
+        subtitle: 'Hotel',
+        colorToken: 'medical' as const,
+      },
+    ],
+    height: '560px',
+  },
+};
+
+export const ShortMonth: Story = {
+  name: 'Mes de cuatro semanas',
+  /**
+   * La grilla de mes crece sólo cuando el mes la necesita: febrero de 2027
+   * empieza lunes y termina domingo, así que ocupa cuatro filas y no seis.
+   */
+  args: { ...DEFAULT_ARGS, view: 'month' as const, anchorDate: '2027-02-10', height: '560px' },
+};
+
+export const MultiDayAllDay: Story = {
+  name: 'Todo el día de varios días',
+  /**
+   * Una ocurrencia de varios días es **una** barra, no un chip por columna.
+   *
+   * Antes se dibujaba una vez por día, así que una gira de cuatro días se leía
+   * como cuatro giras distintas y no había forma de ver dónde empieza ni dónde
+   * termina. Las que siguen más allá del rango lo declaran con una flecha en el
+   * extremo abierto: «Pretemporada» continúa por los dos lados.
+   */
+  args: { ...DEFAULT_ARGS, events: SPANNING, height: '620px' },
+};
+
+export const MultiDayHiddenWeekend: Story = {
+  name: 'Todo el día con fin de semana oculto',
+  /**
+   * Con `hiddenDays` el rango visible tiene huecos, y una barra continua sobre
+   * el hueco afirmaría que ocupa una columna que no está en pantalla. La
+   * ocurrencia se parte en tramos y cada extremo marca que sigue.
+   */
+  args: {
+    ...DEFAULT_ARGS,
+    events: SPANNING,
+    view: 'week' as const,
+    hiddenDays: [0, 6] as const,
+    height: '620px',
+  },
+};
+
+export const MonthCapacity: Story = {
+  name: 'Capacidad de la celda de mes',
+  /**
+   * Cuántas actividades entran en una celda sale de la densidad y del alto, no
+   * de un número fijo: con chips de 18 px en `compact` entra una fila más que
+   * en `comfortable`. El «+N más» es un botón: expande la celda y vuelve a
+   * colapsarla, porque antes contaba actividades que no se podían abrir.
+   */
+  args: {
+    ...DEFAULT_ARGS,
+    view: 'month' as const,
+    density: 'compact' as const,
+    events: CROWDED_DAY,
+    height: '680px',
+  },
+};
+
+export const EmptyGrid: Story = {
+  name: 'Grilla sin actividades',
+  /**
+   * Una semana sin actividades sigue siendo una semana.
+   *
+   * La grilla no colapsa en el estado vacío: sin eje horario, sin indicador de
+   * ahora y sin franja donde dibujar un rango, el calendario queda inservible
+   * justo cuando hay que cargar la primera actividad.
+   */
+  args: { ...DEFAULT_ARGS, events: [], selectable: true, createButton: true, height: '520px' },
 };
 
 export const ErrorState: Story = {
@@ -611,6 +798,9 @@ export const Editable: Story = {
         [editable]="editable"
         [timedAllDayConversion]="timedAllDayConversion"
         [selectable]="selectable"
+        [createDurationMinutes]="createDurationMinutes"
+        [monthCellHeightPx]="monthCellHeightPx"
+        [edgeNavigation]="edgeNavigation"
         [createButton]="createButton"
         [overlays]="overlays"
         [height]="height"

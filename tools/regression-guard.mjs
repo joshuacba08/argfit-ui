@@ -76,6 +76,13 @@ const expectedFiles = [
   'projects/argfit-ui-docs/src/app/pages/docs-guides.page.ts',
   'projects/argfit-ui-docs/src/app/pages/docs-release.page.ts',
   'projects/argfit-ui-docs/src/app/pages/docs-search.page.ts',
+  'projects/argfit-ui-core/src/lib/hierarchy/af-hierarchy.ts',
+  'projects/argfit-ui-core/src/lib/organization-chart/af-organization-chart-nodes.ts',
+  'projects/argfit-ui-core/src/lib/data-table/af-data-table-rows.ts',
+  'projects/argfit-ui-core/src/lib/listbox/af-listbox-navigation.ts',
+  'projects/argfit-ui-core/src/lib/tree-table/af-tree-table-rows.ts',
+  'tools/integration-guard.mjs',
+  'tools/prune-compodoc.mjs',
   'tools/alpha-smoke.mjs',
   'tools/beta-smoke.mjs',
   'tools/pack-beta.mjs',
@@ -353,16 +360,16 @@ expectIncludes('docs/productive/semver-policy.md', [
 expectIncludes('docs/productive/quality-gates.md', [
   'Productive Quality Gates',
   'pnpm release:production:check',
-  'No active budget exceptions.',
+  'The 2.7.0 thresholds',
   '2.254 MB',
-  '1,252 kB',
-  '157 kB',
+  '1,380 kB',
+  '190 kB',
   '75 kB',
-  '27.6 kB',
-  '238 kB',
-  '357 kB',
-  '313 kB',
-  '70 kB',
+  '34.5 kB',
+  '245 kB',
+  '397 kB',
+  '341 kB',
+  '90.5 kB',
   'Production tarball total',
 ]);
 
@@ -562,8 +569,17 @@ expectIncludes('projects/argfit-ui-docs/src/app/pages/docs-release.page.ts', [
   'The docs app is now its own Angular project.',
 ]);
 
+// El volcado de Compodoc entero entra en el chunk de entrada del preview, así
+// que si la poda se desengancha el bundle se vuelve a inflar sin que nadie lo
+// note: lo único que avisa es que esto siga acá.
+expectIncludes('tools/storybook/package.json', ['node ../prune-compodoc.mjs']);
+
 expectIncludes('package.json', [
   `"version": "${productionVersion}"`,
+  // La conciliación con develop es obligatoria: el guard corre primero dentro
+  // de test:all, y que esto siga enganchado ahí es parte de la regla.
+  '"guard:integration"',
+  'pnpm guard:integration && pnpm build:libs',
   '"start:docs"',
   '"build:docs"',
   'ng serve argfit-ui-docs --port 4300',
@@ -808,6 +824,142 @@ expectIncludes('projects/showcase/src/app/app.html', [
   '>Eliminar</af-button>',
 ]);
 
+
+// `ng serve` de la app de documentación compila contra las fuentes, y para eso
+// `tsconfig.app.dev.json` reescribe `paths` entero: TypeScript reemplaza el
+// `paths` del tsconfig que extiende en vez de fusionarlo. Un especificador que
+// está en la raíz y falta ahí no se resuelve en desarrollo aunque el build de
+// producción lo encuentre, así que el servidor se cae con un TS2307 por un
+// import que es correcto. Pasó con `@argfit-ui/adaptive/chart`.
+const rootPaths = readJsonc('tsconfig.json').compilerOptions?.paths ?? {};
+const devPaths = readJsonc('projects/argfit-ui-docs/tsconfig.app.dev.json').compilerOptions?.paths ?? {};
+
+for (const specifier of Object.keys(rootPaths)) {
+  if (!Object.hasOwn(devPaths, specifier)) {
+    failures.push(
+      `projects/argfit-ui-docs/tsconfig.app.dev.json: missing path for ${JSON.stringify(specifier)}`,
+    );
+  }
+}
+
+// `AfTree` y `AfTreeTable` responden las mismas preguntas sobre nodos de tipos
+// distintos, y antes cada uno la contestaba por su cuenta en escritorio y en
+// movil: cuatro copias de la misma regla. Lo unico que avisa si una vuelve a
+// escribirse aparte es que estas dos sigan delegando.
+expectIncludes('projects/argfit-ui-core/src/lib/tree/af-tree-navigation.ts', [
+  "from '../hierarchy/af-hierarchy'",
+]);
+
+expectIncludes('projects/argfit-ui-core/src/lib/tree-table/af-tree-table-rows.ts', [
+  "from '../hierarchy/af-hierarchy'",
+]);
+
+expectIncludes('projects/argfit-ui-core/src/lib/organization-chart/af-organization-chart-nodes.ts', [
+  "from '../hierarchy/af-hierarchy'",
+]);
+
+// El organigrama se anuncia como `tree`, y la sangria de movil va en el
+// subarbol: con el margen en el nodo se sumaba al de todos sus ancestros y a la
+// tercera generacion las ramas se iban del ancho del telefono.
+for (const platform of ['desktop', 'mobile']) {
+  expectIncludes(
+    `projects/argfit-ui-${platform}/src/lib/components/organization-chart/af-organization-chart-${platform}.component.html`,
+    ["level === 0 ? 'tree' : 'group'", 'role="treeitem"', '[attr.aria-level]="level + 1"'],
+  );
+}
+
+expectIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.html',
+  ['[style.margin-inline-start.px]="level === 0 ? null : 16"'],
+);
+
+expectNotIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.html',
+  ['[style.margin-inline-start.px]="level * 16"'],
+);
+
+// Un organigrama se lee por sus lineas. El dibujo era un munon de 18px colgando
+// del responsable que no llegaba a ningun lado: con dos o mas personas a cargo
+// nada decia de quien dependian. En escritorio la bajada termina en una barra
+// horizontal recortada en el primer y el ultimo hermano, con un munon a cada
+// uno; en movil la guia corre a lo largo del equipo con una marca por persona.
+expectIncludes(
+  'projects/argfit-ui-desktop/src/lib/components/organization-chart/af-organization-chart-desktop.component.scss',
+  [
+    "__level[role='group'] > .af-organization-chart-desktop__branch",
+    '__branch:first-child::after',
+    '__branch:last-child::after',
+    '__branch:only-child::after',
+  ],
+);
+
+expectIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.scss',
+  ["__level[role='group']", 'border-inline-start'],
+);
+
+// El munon de movil se fue del template: la guia la dibuja el subarbol.
+expectNotIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.html',
+  ['af-organization-chart-mobile__connector'],
+);
+
+// El listbox es una sola parada de Tab y una opcion bloqueada se sigue
+// recorriendo: con el `disabled` nativo las flechas se trababan en ella.
+for (const platform of ['desktop', 'mobile']) {
+  const template = `projects/argfit-ui-${platform}/src/lib/components/listbox/af-listbox-${platform}.component.html`;
+  expectIncludes(template, [
+    '[attr.aria-labelledby]="label() ? labelId() : null"',
+    '[attr.tabindex]="tabbableKey() === option.key ? 0 : -1"',
+  ]);
+  expectNotIncludes(template, ['[disabled]="isOptionDisabled(option)"']);
+  // La opcion ya no lleva `disabled` nativo: el estilo tiene que seguir al ARIA.
+  expectIncludes(template.replace('.html', '.scss'), ["__option[aria-disabled='true']"]);
+}
+
+// El input manda cuando la aplicacion lo cambia: con una bandera de «ya hay valor
+// interno», tras el primer cambio del usuario quedaba ignorado para siempre.
+for (const name of ['checkbox', 'date-picker', 'input-count', 'listbox', 'multi-select', 'password', 'radio-group', 'segmented-control', 'select', 'slider', 'textarea', 'time-picker', 'toggle']) {
+  const component = `projects/argfit-ui-adaptive/src/lib/components/${name}/af-${name}.component.ts`;
+  expectIncludes(component, ['= linkedSignal']);
+  expectNotIncludes(component, ['hasInternal']);
+}
+
+// La tabla decide orden, pagina e identidad en un solo sitio, y una tecla sobre
+// un control de la fila no activa la fila.
+for (const platform of ['desktop', 'mobile']) {
+  const base = `projects/argfit-ui-${platform}/src/lib/components/data-table/af-data-table-${platform}.component`;
+  expectIncludes(`${base}.ts`, ['afDataTableView(', 'afDataTableIsRowEvent(']);
+  expectNotIncludes(`${base}.html`, ['$event.preventDefault()', 'track rowId(row, $index)']);
+}
+
+expectNotIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/data-table/af-data-table-mobile.component.scss',
+  ['__details span', '__details div'],
+);
+
+// La jerarquia se anuncia en el rol y en `aria-level`, no en la sangria: sin
+// esto la tabla vuelve a leerse plana sin que ningun test de render lo note.
+expectIncludes(
+  'projects/argfit-ui-desktop/src/lib/components/tree-table/af-tree-table-desktop.component.html',
+  ['role="treegrid"', '[attr.aria-level]="entry.level + 1"'],
+);
+
+expectIncludes(
+  'projects/argfit-ui-mobile/src/lib/components/tree-table/af-tree-table-mobile.component.html',
+  ['role="tree"', 'role="treeitem"', '[attr.aria-level]="entry.level + 1"'],
+);
+
+// Overlays share one scroll lock; a private copy would leave the page frozen when
+// they close out of order.
+for (const platform of ['desktop', 'mobile']) {
+  for (const overlay of ['dialog', 'drawer', 'command-palette']) {
+    const component = `projects/argfit-ui-${platform}/src/lib/components/${overlay}/af-${overlay}-${platform}.component.ts`;
+    expectIncludes(component, ['afLockBodyScroll(']);
+    expectNotIncludes(component, ['body.style.overflow']);
+  }
+}
+
 if (failures.length > 0) {
   console.error('Regression guard failed:');
   for (const failure of failures) {
@@ -861,4 +1013,14 @@ function countOccurrences(source, needle) {
 
 function resolve(relativePath) {
   return join(workspaceRoot, relativePath);
+}
+
+function readJsonc(relativePath) {
+  const source = readFile(relativePath).replace(/\/\*[\s\S]*?\*\//g, '');
+  try {
+    return JSON.parse(source);
+  } catch {
+    failures.push(`${relativePath}: expected valid JSON`);
+    return {};
+  }
 }

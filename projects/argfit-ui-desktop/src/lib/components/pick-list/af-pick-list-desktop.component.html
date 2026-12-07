@@ -1,3 +1,5 @@
+<div class="af-pick-list-desktop__live" aria-live="polite" role="status">{{ liveMessage() }}</div>
+
 @if (actionsTemplate(); as actionsTemplateRef) {
   <div class="af-pick-list-desktop__actions">
     <ng-container *ngTemplateOutlet="actionsTemplateRef" />
@@ -55,11 +57,14 @@
                 type="button"
                 class="af-pick-list-desktop__item"
                 data-list="source"
+                [attr.data-item-id]="item.id"
                 [attr.data-selected]="isSelected('source', item.id) ? '' : null"
-                [disabled]="isItemDisabled(item)"
+                [attr.aria-disabled]="isItemDisabled(item) ? 'true' : null"
+                [attr.tabindex]="sourceTabbableId() === item.id ? 0 : -1"
                 role="option"
                 [attr.aria-selected]="isSelected('source', item.id) ? 'true' : 'false'"
                 (click)="onItemPressed('source', item)"
+                (focus)="onItemFocus('source', item)"
                 (keydown)="onItemKeydown($event, 'source', item)"
               >
                 @if (itemTemplate(); as itemTemplateRef) {
@@ -99,7 +104,7 @@
         }
       </section>
 
-      <div class="af-pick-list-desktop__controls" aria-label="Transferir items seleccionados">
+      <div class="af-pick-list-desktop__controls" role="group" aria-label="Transferir items seleccionados">
         @for (direction of transferDirections; track direction) {
           <button
             type="button"
@@ -144,11 +149,14 @@
                 type="button"
                 class="af-pick-list-desktop__item"
                 data-list="target"
+                [attr.data-item-id]="item.id"
                 [attr.data-selected]="isSelected('target', item.id) ? '' : null"
-                [disabled]="isItemDisabled(item)"
+                [attr.aria-disabled]="isItemDisabled(item) ? 'true' : null"
+                [attr.tabindex]="targetTabbableId() === item.id ? 0 : -1"
                 role="option"
                 [attr.aria-selected]="isSelected('target', item.id) ? 'true' : 'false'"
                 (click)="onItemPressed('target', item)"
+                (focus)="onItemFocus('target', item)"
                 (keydown)="onItemKeydown($event, 'target', item)"
               >
                 @if (itemTemplate(); as itemTemplateRef) {

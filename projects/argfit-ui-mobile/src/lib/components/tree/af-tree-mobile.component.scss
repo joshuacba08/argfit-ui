@@ -14,8 +14,16 @@
   padding: 0;
 }
 
-.af-tree-mobile__item {
-  margin-inline-start: calc((var(--af-tree-level) - 1) * var(--af-space-3));
+.af-tree-mobile__item:focus,
+.af-tree-mobile__item:focus-visible {
+  outline: none;
+}
+
+// La sangría va en el subárbol, no en cada nodo: los `li` anidan unos dentro
+// de otros, así que un margen por nivel se suma al de todos sus ancestros y
+// la sangría crece el doble en cada nivel hasta sacar las ramas del panel.
+.af-tree-mobile__list[role='group'] {
+  margin-inline-start: var(--af-space-3);
 }
 
 .af-tree-mobile__row {
@@ -61,18 +69,18 @@
   width: 100%;
 }
 
-.af-tree-mobile__label:focus-visible {
+.af-tree-mobile__item:focus-visible > .af-tree-mobile__row > .af-tree-mobile__label {
   border-color: var(--af-primary);
   box-shadow: var(--af-focus-ring);
   outline: none;
 }
 
-.af-tree-mobile__label[data-selected] {
+.af-tree-mobile__item[data-selected] > .af-tree-mobile__row > .af-tree-mobile__label {
   background: color-mix(in srgb, var(--af-primary) 8%, var(--af-bg-surface));
   border-color: color-mix(in srgb, var(--af-primary) 36%, var(--af-border-soft));
 }
 
-.af-tree-mobile__label:disabled,
+.af-tree-mobile__item[aria-disabled] > .af-tree-mobile__row > .af-tree-mobile__label,
 .af-tree-mobile[data-disabled] .af-tree-mobile__toggle {
   cursor: default;
   opacity: 0.64;

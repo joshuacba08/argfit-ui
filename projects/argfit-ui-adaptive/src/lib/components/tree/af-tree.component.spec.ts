@@ -100,14 +100,16 @@ describe('AfTreeComponent', () => {
     expect(root.querySelector('.tree-actions')?.textContent).toContain('Acciones tree');
     expect(root.querySelector('.tree-template')?.textContent).toContain('Club ArgFit');
 
-    const nodeButtons = root.querySelectorAll('.af-tree-desktop__label');
-    const teamButton = nodeButtons[1] as HTMLButtonElement;
-    teamButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    // El treeitem es el `li`, no el contenido: ahí viven el foco, el tabindex y
+    // el teclado, que es lo que pide `role="tree"`.
+    const items = root.querySelectorAll('[role="treeitem"]');
+    const teamItem = items[1] as HTMLElement;
+    teamItem.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     fixture.detectChanges();
 
     expect(fixture.componentInstance.expandedIds()).toEqual(['club', 'team-performance']);
 
-    teamButton.click();
+    teamItem.click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.selectedIds()).toEqual(['team-performance']);

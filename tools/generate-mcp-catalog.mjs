@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
   existsSync,
+  mkdirSync,
   readFileSync,
   readdirSync,
   statSync,
@@ -9,6 +10,7 @@ import {
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { storyNameFromExport, toId } from 'storybook/internal/csf';
 import ts from 'typescript';
 
 const workspaceRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -33,6 +35,7 @@ const workflowPath = resolve(
 const changelogPath = resolve(workspaceRoot, 'CHANGELOG.md');
 const outputPath = resolve(workspaceRoot, 'tools/mcp/argfit-catalog.json');
 const storybookIndexPath = resolve(workspaceRoot, 'dist/storybook/showcase/index.json');
+const docsCatalogPath = resolve(workspaceRoot, 'projects/argfit-ui-docs/src/app/generated/component-catalog.json');
 const checkOnly = process.argv.includes('--check');
 const validateStorybookIndex = process.argv.includes('--validate-storybook-index');
 
@@ -54,6 +57,12 @@ const storyByClass = new Map(storyRecords.map((story) => [story.componentClass, 
 const tokens = readTokens();
 const tokenNames = new Set(tokens.map((token) => token.name));
 const errors = [];
+const typeDeclarations = readTypeDeclarations([
+  resolve(workspaceRoot, 'projects/argfit-ui-core/src/lib'),
+  resolve(workspaceRoot, 'projects/argfit-ui-chart-runtime/src'),
+  resolve(workspaceRoot, 'projects/argfit-ui-adaptive/src/lib'),
+]);
+const directivesByFolder = readDirectives(publicApiPath);
 
 for (const story of storyRecords) {
   validateStory(story, tokenNames, errors);
@@ -72,12 +81,34 @@ if (components.length !== (compodoc.components ?? []).length) {
 }
 
 const componentNames = new Set(components.map((component) => component.name));
+
+// Storybook, the documentation app and the MCP server list the same components: a
+// public one without a story, or left out of the catalog, breaks that.
+for (const component of components.filter((record) => record.status === 'legacy-undocumented')) {
+  errors.push(`${component.name} is public but has no story`);
+}
+for (const publicName of publicExports.values()) {
+  if (!componentNames.has(publicName)) errors.push(`${publicName} is public but missing from the catalog`);
+}
 const componentIds = new Set();
 for (const component of components) {
   if (componentIds.has(component.id)) {
     errors.push(`Duplicate component id: ${component.id}`);
   }
   componentIds.add(component.id);
+  // An agent copies the example verbatim: a selector that only exists in a story
+  // file would not compile in the consumer application.
+  const template = component.example?.template;
+  if (template && (!template.includes(`<${component.selector}`) || template.includes('-story-host'))) {
+    errors.push(`${component.name} example must use <${component.selector}>, not a story-only wrapper`);
+  }
+  for (const member of [...component.api.inputs, ...component.api.outputs]) {
+    for (const [name] of member.type.matchAll(/Afw+/g)) {
+      if (!typeDeclarations.has(name)) {
+        errors.push(`${component.name}.${member.name} names ${name}, which has no exported type definition`);
+      }
+    }
+  }
   for (const related of component.related) {
     if (!componentNames.has(related)) {
       errors.push(`${component.name} references unknown related component ${related}`);
@@ -119,6 +150,9 @@ const catalog = {
     storybookBaseUrl: '/storybook',
   },
   components,
+  types: [...new Set(components.flatMap((component) => component.typeNames))]
+    .sort()
+    .map((name) => ({ name, declaration: typeDeclarations.get(name) })),
   tokens,
   releaseNotes: readReleaseNotes(),
   guides: [
@@ -133,14 +167,65 @@ const catalog = {
 };
 
 const serialized = `${JSON.stringify(catalog, null, 2)}\n`;
+const serializedDocsCatalog = `${JSON.stringify(createDocsCatalog(components), null, 2)}\n`;
 if (checkOnly) {
   if (!existsSync(outputPath) || !isCurrentCatalog(outputPath, catalog)) {
     fail('tools/mcp/argfit-catalog.json is stale. Run pnpm generate:mcp-catalog.');
   }
+  if (!existsSync(docsCatalogPath) || normalizeText(readFileSync(docsCatalogPath, 'utf8')) !== serializedDocsCatalog) {
+    fail('The documentation app catalog is stale. Run pnpm generate:mcp-catalog.');
+  }
   console.log(`MCP catalog is current (${components.length} components, ${tokens.length} tokens).`);
 } else {
   writeFileSync(outputPath, serialized, 'utf8');
+  mkdirSync(dirname(docsCatalogPath), { recursive: true });
+  writeFileSync(docsCatalogPath, serializedDocsCatalog, 'utf8');
   console.log(`Generated ${relative(workspaceRoot, outputPath)} (${components.length} components, ${tokens.length} tokens).`);
+}
+
+// The documentation app lists exactly what the MCP server and Storybook expose. It
+// takes this slice instead of the whole catalog to keep its bundle small.
+function createDocsCatalog(records) {
+  return {
+    components: records.map((component) => ({
+      name: component.name,
+      id: component.id,
+      selector: component.selector,
+      package: component.package,
+      category: component.category,
+      description: component.description,
+      docsUrl: component.docsUrl,
+      template: component.example?.template ?? `<${component.selector} />`,
+      directives: component.directives,
+      inputs: component.api.inputs.map((member) => ({ ...member, values: literalUnion(member.type) })),
+      outputs: component.api.outputs,
+    })),
+  };
+}
+
+// The literal options of a type, following aliases. Icon names are left out: they
+// are a registry of hundreds, not a variation worth listing.
+function literalUnion(type, seen = new Set()) {
+  const source = type
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '')
+    .replace(/;\s*$/, '');
+  const values = [];
+  for (const part of source.split('|').map((entry) => entry.trim()).filter(Boolean)) {
+    if (part === 'undefined' || part === 'null') continue;
+    const literal = part.match(/^(['"])(.*)\1$/);
+    if (literal) {
+      values.push(literal[2]);
+      continue;
+    }
+    const declaration = part !== 'AfIconName' && !seen.has(part) ? typeDeclarations.get(part) : undefined;
+    const nested = declaration?.match(/^type \w+\s*=([\s\S]*)$/)?.[1];
+    if (!nested) return [];
+    const inner = literalUnion(nested, new Set([...seen, part]));
+    if (inner.length === 0) return [];
+    values.push(...inner);
+  }
+  return [...new Set(values)];
 }
 
 function normalizeText(value) {
@@ -184,7 +269,7 @@ function createComponentRecord(component, story) {
   const inputs = (component.inputsClass ?? []).map(cleanApiMember).sort(byName);
   const outputs = (component.outputsClass ?? []).map(cleanApiMember).sort(byName);
   const status = story ? (story.title.startsWith('Experimental/') ? 'experimental' : 'documented') : 'legacy-undocumented';
-  const storybookId = story ? storybookSlug(story.title) : null;
+  const storybookId = story ? toId(story.title) : null;
   const canonicalStory = story?.stories.includes('Default')
     ? 'Default'
     : story?.stories.includes('Primary')
@@ -208,19 +293,22 @@ function createComponentRecord(component, story) {
     related: story?.argfit.related ?? [],
     tokens: story?.argfit.tokens ?? [],
     api: { inputs, outputs },
+    typeNames: referencedTypes([...inputs, ...outputs].map((member) => member.type)),
+    directives: directivesByFolder.get(story ? dirname(story.path) : null) ?? [],
     stories: story
-      ? story.stories.map((name) => ({
-          id: `${storybookId}--${kebab(name)}`,
-          name,
-          url: `/storybook/?path=/story/${storybookId}--${kebab(name)}`,
-        }))
+      ? story.stories.map((name) => {
+          const id = toId(story.title, storyNameFromExport(name));
+          return { id, name, url: `/storybook/?path=/story/${id}` };
+        })
       : [],
     docsUrl: storybookId ? `/storybook/?path=/docs/${storybookId}--docs` : null,
     example: story
       ? {
           story: canonicalStory ?? null,
           typescript: `import { ${exportName} } from '${componentPackage}';`,
-          template: story.template || buildTemplate(component.selector, story.defaultArgs, inputs),
+          template: story.template
+            ? dedent(unwrapStorySurface(unwrapStoryHost(story.template, component.selector, inputs, outputs)))
+            : buildTemplate(component.selector, story.defaultArgs, inputs),
         }
       : null,
   };
@@ -251,6 +339,89 @@ function buildTemplate(selector, args, inputs) {
   return attributes.length > 0
     ? `<${selector}\n  ${attributes.join('\n  ')}\n/>`
     : `<${selector} />`;
+}
+
+// Stateful stories render through a local `*-story-host` that forwards the public
+// API. The consumer has no such element, so rewrite it as the real component.
+function unwrapStoryHost(template, selector, inputs, outputs) {
+  if (!template.includes(`<${selector}-story-host`)) return template;
+  const inputNames = new Set(inputs.map((input) => input.name));
+  const outputNames = new Set(outputs.map((output) => output.name));
+  const attributes = [...template.matchAll(/\[([\w-]+)\]="([^"]*)"/g)].flatMap(([, name, value]) => {
+    const expression = value.split('??')[0].trim();
+    if (outputNames.has(name)) return [`(${name})="${expression}($event)"`];
+    if (inputNames.has(name)) return [`[${name}]="${expression}"`];
+    return inputNames.has(expression) ? [`[${expression}]="${expression}"`] : [];
+  });
+  return `<${selector}\n  ${attributes.join('\n  ')}\n/>`;
+}
+
+// A story may frame the component to give it room in the canvas.
+function unwrapStorySurface(template) {
+  const framed = template.match(/^<div class="af-story-[\w-]+"[^>]*>([\s\S]*)<\/div>$/);
+  return (framed?.[1].trim() ?? template).replace(/ class="af-story-[\w-]+"/g, '');
+}
+
+// Story templates keep the indentation of the file they live in.
+function dedent(template) {
+  const [first, ...rest] = normalizeText(template).split('\n');
+  const indents = rest.filter((line) => line.trim()).map((line) => line.match(/^ */)[0].length);
+  const indent = indents.length > 0 ? Math.min(...indents) : 0;
+  return [first, ...rest.map((line) => line.slice(indent))].join('\n');
+}
+
+function readTypeDeclarations(roots) {
+  const declarations = new Map();
+  const files = roots.flatMap(walk).filter((path) => path.endsWith('.ts') && !/\.(spec|stories)\.ts$/.test(path));
+  for (const path of files.sort()) {
+    const sourceFile = ts.createSourceFile(path, normalizeText(readFileSync(path, 'utf8')), ts.ScriptTarget.Latest, true);
+    for (const statement of sourceFile.statements) {
+      if (!ts.isInterfaceDeclaration(statement) && !ts.isTypeAliasDeclaration(statement)) continue;
+      if (!hasExport(statement)) continue;
+      declarations.set(statement.name.text, statement.getText(sourceFile).replace(/^export /, ''));
+    }
+  }
+  return declarations;
+}
+
+function referencedTypes(sources) {
+  const found = new Set();
+  const pending = [...sources];
+  while (pending.length > 0) {
+    for (const [name] of pending.pop().matchAll(/\bAf\w+/g)) {
+      if (found.has(name) || !typeDeclarations.has(name)) continue;
+      found.add(name);
+      pending.push(typeDeclarations.get(name));
+    }
+  }
+  return [...found].sort();
+}
+
+// Slot and template directives are how a consumer customizes a component. They are
+// grouped by folder, which is where each component keeps its own.
+function readDirectives(apiPath) {
+  const byFolder = new Map();
+  const sourceFile = ts.createSourceFile(apiPath, readFileSync(apiPath, 'utf8'), ts.ScriptTarget.Latest, true);
+  for (const statement of sourceFile.statements) {
+    if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier || !statement.exportClause) continue;
+    const specifier = statement.moduleSpecifier.text;
+    if (!specifier.endsWith('.directive') || !ts.isNamedExports(statement.exportClause)) continue;
+    const path = resolve(dirname(apiPath), `${specifier}.ts`);
+    const exported = new Set(statement.exportClause.elements.map((element) => element.name.text));
+    const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+    for (const node of source.statements) {
+      if (!ts.isClassDeclaration(node) || !exported.has(node.name?.text)) continue;
+      const decorator = ts.getDecorators(node)?.find((entry) => entry.expression.expression?.text === 'Directive');
+      const selector = literalValue(property(asObject(decorator?.expression.arguments[0]), 'selector'));
+      if (!selector) continue;
+      const inputs = node.members
+        .filter((member) => /^input\b/.test(member.initializer?.getText(source) ?? ''))
+        .map((member) => member.initializer.getText(source).match(/alias:\s*'([^']+)'/)?.[1] ?? member.name.getText(source));
+      const folder = dirname(path);
+      byFolder.set(folder, [...(byFolder.get(folder) ?? []), { name: node.name.text, selector, inputs }]);
+    }
+  }
+  return byFolder;
 }
 
 function readStory(path) {
@@ -486,15 +657,6 @@ function walk(root) {
     else files.push(path);
   }
   return files;
-}
-
-function storybookSlug(value) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 }
 
 function kebab(value) {

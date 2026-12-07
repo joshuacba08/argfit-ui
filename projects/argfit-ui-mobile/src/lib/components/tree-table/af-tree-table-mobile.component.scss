@@ -1,3 +1,15 @@
+.af-tree-table-mobile__live {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .af-tree-table-mobile {
   display: block;
 }
@@ -25,6 +37,19 @@
 
 .af-tree-table-mobile__item[data-disabled] {
   opacity: 0.64;
+}
+
+// El nodo es lo que recibe el foco: el anillo va en la tarjeta, no en un
+// control de adentro. Antes la tarjeta no era enfocable y no habia forma de
+// apretarla con el teclado.
+.af-tree-table-mobile__item:focus {
+  outline: none;
+}
+
+.af-tree-table-mobile__item:focus-visible {
+  border-color: var(--af-primary);
+  box-shadow: var(--af-focus-ring);
+  outline: none;
 }
 
 .af-tree-table-mobile__header,
@@ -93,10 +118,16 @@
   width: 32px;
 }
 
-.af-tree-table-mobile__selection-toggle:focus-visible,
-.af-tree-table-mobile__toggle:focus-visible {
-  box-shadow: var(--af-focus-ring);
-  outline: none;
+// El indicador de seleccion y el de expansion son adornos: el nodo anuncia
+// `aria-selected` y `aria-expanded`, y el teclado actua sobre el nodo.
+.af-tree-table-mobile__selection-toggle,
+.af-tree-table-mobile__toggle {
+  cursor: pointer;
+}
+
+.af-tree-table-mobile__item[data-disabled] .af-tree-table-mobile__selection-toggle,
+.af-tree-table-mobile__item[data-disabled] .af-tree-table-mobile__toggle {
+  cursor: default;
 }
 
 .af-tree-table-mobile__selection-indicator {

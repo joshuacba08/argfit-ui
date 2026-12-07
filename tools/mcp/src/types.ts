@@ -23,6 +23,17 @@ export interface ComponentExample {
   readonly template: string;
 }
 
+export interface CatalogType {
+  readonly name: string;
+  readonly declaration: string;
+}
+
+export interface CatalogDirective {
+  readonly name: string;
+  readonly selector: string;
+  readonly inputs: readonly string[];
+}
+
 export interface CatalogComponent {
   readonly id: string;
   readonly name: string;
@@ -43,6 +54,8 @@ export interface CatalogComponent {
     readonly inputs: readonly ApiMember[];
     readonly outputs: readonly ApiMember[];
   };
+  readonly typeNames: readonly string[];
+  readonly directives: readonly CatalogDirective[];
   readonly stories: readonly StoryReference[];
   readonly docsUrl: string | null;
   readonly example: ComponentExample | null;
@@ -73,6 +86,7 @@ export interface ArgfitCatalog {
     readonly storybookBaseUrl: string;
   };
   readonly components: readonly CatalogComponent[];
+  readonly types: readonly CatalogType[];
   readonly tokens: readonly DesignToken[];
   readonly guides: readonly CatalogGuide[];
   readonly releaseNotes?: readonly {

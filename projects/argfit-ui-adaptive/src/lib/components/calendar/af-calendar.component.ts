@@ -17,6 +17,7 @@ import {
 
 import {
   AF_CALENDAR_DEFAULT_LABELS,
+  AF_CALENDAR_MONTH_CELL_PX,
   AF_CALENDAR_REQUEST_ID,
   afCalendarAddDays,
   afCalendarMutationRequest,
@@ -127,12 +128,31 @@ export class AfCalendarComponent {
   readonly minDurationMinutes = input(15);
   readonly maxDurationMinutes = input<number | undefined>(undefined);
   readonly autoScroll = input(true, { transform: booleanAttribute });
+  /**
+   * Avanza de rango al sostener un arrastre contra el borde lateral, en
+   * escritorio. Emite `anchorDateChange` como cualquier otra navegación.
+   */
+  readonly edgeNavigation = input(true, { transform: booleanAttribute });
   readonly timedAllDayConversion = input(false, { transform: booleanAttribute });
   /** Regla síncrona del producto aplicada antes de cualquier preview o output. */
   readonly allowMutation = input<AfCalendarAllowMutation | undefined>(undefined);
   readonly mutationTimeoutMs = input(8_000);
   /** Habilita dibujar un rango sobre una franja vacía para crear. */
   readonly selectable = input(false, { transform: booleanAttribute });
+  /**
+   * Duración de la franja que crea un click sobre un hueco, en escritorio.
+   *
+   * Con `selectable`, un click limpio sobre la grilla propone esta franja sin
+   * obligar a arrastrar.
+   */
+  readonly createDurationMinutes = input(60);
+  /**
+   * Alto de la celda de mes, en píxeles.
+   *
+   * Define el `min-height` y, junto con `density`, cuántas actividades entran
+   * antes del «+N más». Solo aplica en escritorio: móvil no tiene vista de mes.
+   */
+  readonly monthCellHeightPx = input(AF_CALENDAR_MONTH_CELL_PX);
   readonly createButton = input(false, { transform: booleanAttribute });
   /**
    * Hospeda el detalle y el editor en un modal propio.

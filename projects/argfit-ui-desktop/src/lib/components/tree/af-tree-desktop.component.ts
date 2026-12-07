@@ -8,11 +8,15 @@ import {
     inject,
     input,
     output,
+    signal,
     type TemplateRef,
     ViewEncapsulation,
 } from '@angular/core';
 
 import {
+    afTreeNextSelection,
+    afTreeToggleExpanded,
+    afTreeVisibleIds,
     type AfTreeDensity,
     type AfTreeExpandedIds,
     type AfTreeNode,
@@ -26,6 +30,12 @@ import { AfIconComponent } from '@argfit-ui/primitives';
 import { AfBadgeDesktopComponent } from '../badge/af-badge-desktop.component';
 
 type AfTreeDesktopState = 'ready' | 'loading' | 'empty' | 'error';
+
+/**
+ * Los ids de las filas tienen que ser únicos en el documento, y nada impide que
+ * dos árboles de la misma pantalla compartan los ids de sus nodos.
+ */
+let nextTreeInstance = 0;
 
 @Component({
   selector: 'af-tree-desktop',
@@ -43,6 +53,7 @@ type AfTreeDesktopState = 'ready' | 'loading' | 'empty' | 'error';
 })
 export class AfTreeDesktopComponent {
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly instance = `af-tree-${(nextTreeInstance += 1)}`;
 
   readonly nodes = input<readonly AfTreeNode[]>([]);
   readonly selectedIds = input<AfTreeSelectedIds>([]);
@@ -81,6 +92,49 @@ export class AfTreeDesktopComponent {
   protected readonly selectionEnabled = computed(() => this.selectionMode() !== 'none');
   protected readonly skeletonItems = computed(() => Array.from({ length: 4 }, (_, index) => index));
 
+  /** El nodo con el foco, para que el árbol entero sea una sola parada de Tab. */
+  private readonly focusedNodeId = signal<string | undefined>(undefined);
+
+  /**
+   * El árbol se declara `role="tree"`: se recorre con flechas y entero es una
+   * parada de Tab. Con un botón tabulable por nodo, un árbol de treinta nodos
+   * son treinta Tabs para pasar de largo.
+   *
+   * La parada sigue existiendo con el árbol deshabilitado: lo que no se puede
+   * es actuar, no mirar.
+   */
+  protected readonly tabbableNodeId = computed(() => {
+    const visible = afTreeVisibleIds(this.nodes(), this.expandedIds());
+    const focused = this.focusedNodeId();
+
+    if (focused && visible.includes(focused)) {
+      return focused;
+    }
+
+    const selected = this.selectedIdSet();
+    return visible.find((id) => selected.has(id)) ?? visible[0];
+  });
+
+  /**
+   * De dónde sale el nombre del nodo.
+   *
+   * El subárbol cuelga del treeitem, que es lo que pide `tree`. Sin esto el
+   * cálculo del nombre baja por todo lo que hay adentro, y la raíz de un árbol
+   * de veinte nodos se llama con los veinte: un nodo con hijos deja de ser
+   * distinguible por su nombre.
+   */
+  protected labelId(node: AfTreeNode): string {
+    return `${this.instance}-${node.id}`;
+  }
+
+  protected isNodeDisabled(node: AfTreeNode): boolean {
+    return this.disabled() || node.disabled === true;
+  }
+
+  protected onNodeFocus(node: AfTreeNode): void {
+    this.focusedNodeId.set(node.id);
+  }
+
   protected hasChildren(node: AfTreeNode): boolean {
     return (node.children?.length ?? 0) > 0;
   }
@@ -111,20 +165,42 @@ export class AfTreeDesktopComponent {
     this.toggleExpanded(nodeId);
   }
 
+  /**
+   * Los treeitem ahora anidan unos dentro de otros, que es lo que pide `tree`:
+   * un click o una tecla en un hijo pasa por todos sus ancestros. El dueño del
+   * evento es el treeitem más cercano al origen, no cada uno que lo ve pasar.
+   */
+  private isOwnEvent(event: Event, nodeId: string): boolean {
+    const target = event.target as HTMLElement | null;
+    return target?.closest('[role="treeitem"]')?.getAttribute('data-node-id') === nodeId;
+  }
+
+  protected onNodeClick(event: MouseEvent, node: AfTreeNode): void {
+    if (this.isOwnEvent(event, node.id)) {
+      this.onNodePressed(node);
+    }
+  }
+
   protected onNodePressed(node: AfTreeNode): void {
-    if (this.disabled() || node.disabled) {
+    if (this.isNodeDisabled(node)) {
       return;
     }
 
-    if (this.selectionEnabled()) {
-      this.selectionChange.emit(this.nextSelection(node.id));
+    const next = afTreeNextSelection(this.nodes(), this.selectedIds(), node.id, this.selectionMode());
+
+    if (next) {
+      this.selectionChange.emit(next);
     }
 
     this.nodePressed.emit(node);
   }
 
   protected onNodeKeydown(event: KeyboardEvent, node: AfTreeNode, parentId: string | null): void {
-    const currentTarget = event.currentTarget as HTMLButtonElement | null;
+    if (!this.isOwnEvent(event, node.id)) {
+      return;
+    }
+
+    const currentTarget = event.currentTarget as HTMLElement | null;
 
     switch (event.key) {
       case 'Enter':
@@ -179,40 +255,14 @@ export class AfTreeDesktopComponent {
       return;
     }
 
-    const next = [...this.expandedIds()];
-    const index = next.indexOf(nodeId);
+    const next = afTreeToggleExpanded(this.nodes(), this.expandedIds(), nodeId);
 
-    if (index >= 0) {
-      next.splice(index, 1);
-    } else {
-      next.push(nodeId);
+    if (next) {
+      this.expandedChange.emit(next);
     }
-
-    this.expandedChange.emit(next);
   }
 
-  private nextSelection(nodeId: string): AfTreeSelectedIds {
-    if (this.selectionMode() === 'multiple') {
-      const next = [...this.selectedIds()];
-      const index = next.indexOf(nodeId);
-
-      if (index >= 0) {
-        next.splice(index, 1);
-      } else {
-        next.push(nodeId);
-      }
-
-      return next;
-    }
-
-    if (this.selectionMode() === 'single') {
-      return [nodeId];
-    }
-
-    return this.selectedIds();
-  }
-
-  private focusRelative(currentTarget: HTMLButtonElement | null, delta: number): void {
+  private focusRelative(currentTarget: HTMLElement | null, delta: number): void {
     if (!currentTarget) {
       return;
     }
@@ -251,9 +301,16 @@ export class AfTreeDesktopComponent {
     target?.focus();
   }
 
-  private visibleNodeButtons(): HTMLButtonElement[] {
-    return Array.from(this.hostRef.nativeElement.querySelectorAll('.af-tree-desktop__label')).filter(
-      (button): button is HTMLButtonElement => button instanceof HTMLButtonElement && !button.disabled,
+  /**
+   * Los nodos que se ven, incluidos los bloqueados: un nodo deshabilitado se
+   * anuncia con `aria-disabled` y sigue siendo navegable, así que las flechas
+   * no lo saltan. Con el `disabled` nativo el navegador lo sacaba del foco y
+   * quien usa el teclado no se enteraba de que estaba ahí ni de que tenía
+   * hijos.
+   */
+  private visibleNodeButtons(): HTMLElement[] {
+    return Array.from(
+      this.hostRef.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]'),
     );
   }
 }

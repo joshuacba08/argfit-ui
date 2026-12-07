@@ -1,6 +1,12 @@
 import type { AfCalendarEvent, AfCalendarLabels } from '../types/calendar.types';
 
-import { afCalendarClamp, afCalendarToHhMm, afCalendarToMinutes } from './af-calendar-time';
+import { afCalendarAddDays } from './af-calendar-date';
+import {
+  AF_CALENDAR_SLOT_MINUTES,
+  afCalendarClamp,
+  afCalendarToHhMm,
+  afCalendarToMinutes,
+} from './af-calendar-time';
 
 /**
  * Layout de solapamientos: columnas deterministas, independiente del DOM.
@@ -13,6 +19,24 @@ import { afCalendarClamp, afCalendarToHhMm, afCalendarToMinutes } from './af-cal
 export interface AfCalendarLayoutBounds {
   readonly minMinutes: number;
   readonly maxMinutes: number;
+}
+
+/**
+ * Limites utiles de la grilla a partir de `minTime` y `maxTime`.
+ *
+ * Un rango invertido o vacio no es un estado valido: deja la grilla sin altura,
+ * descarta todos los eventos y no avisa de nada. Antes de llegar al layout se
+ * ordena el par y se garantiza al menos una banda de alto.
+ */
+export function afCalendarNormalizeBounds(minTime: string, maxTime: string): AfCalendarLayoutBounds {
+  const first = afCalendarClamp(afCalendarToMinutes(minTime), 0, 24 * 60);
+  const second = afCalendarClamp(afCalendarToMinutes(maxTime), 0, 24 * 60);
+  const minMinutes = Math.min(first, second);
+  const maxMinutes = Math.max(first, second);
+  return {
+    minMinutes: Math.min(minMinutes, 24 * 60 - AF_CALENDAR_SLOT_MINUTES),
+    maxMinutes: Math.max(maxMinutes, Math.min(minMinutes, 24 * 60 - AF_CALENDAR_SLOT_MINUTES) + AF_CALENDAR_SLOT_MINUTES),
+  };
 }
 
 export interface AfCalendarLaidOutEvent {
@@ -175,4 +199,102 @@ export function afCalendarMonthOverflow(
   // peor que mostrar N-1 y decir "+2 más".
   const keep = Math.max(0, visibleCount - 1);
   return { visible: ordered.slice(0, keep), overflowCount: ordered.length - keep };
+}
+
+export interface AfCalendarAllDaySegment {
+  readonly event: AfCalendarEvent;
+  /** Índice de la primera columna visible que ocupa, base 0. */
+  readonly startIndex: number;
+  /** Columnas visibles que abarca el tramo, siempre >= 1. */
+  readonly span: number;
+  /** Carril vertical dentro de la franja; 0 es el de arriba. */
+  readonly lane: number;
+  /** La ocurrencia sigue antes de `startIndex`: fuera del rango u oculta. */
+  readonly continuesBefore: boolean;
+  /** La ocurrencia sigue después del tramo: fuera del rango u oculta. */
+  readonly continuesAfter: boolean;
+}
+
+export interface AfCalendarAllDayLanes {
+  readonly segments: readonly AfCalendarAllDaySegment[];
+  /** Carriles ocupados: cuántas filas necesita la franja para no solaparse. */
+  readonly laneCount: number;
+}
+
+/**
+ * Empaqueta las ocurrencias de todo el día en barras continuas por carril.
+ *
+ * Una ocurrencia de varios días se dibujaba una vez por columna, así que un
+ * viaje de tres días se leía como tres viajes distintos y no había forma de
+ * ver dónde empieza ni dónde termina. Acá se resuelve como un tramo con
+ * `startIndex` y `span` sobre las columnas visibles.
+ *
+ * El rango visible puede tener huecos — `hiddenDays` saca días del medio —, así
+ * que una ocurrencia que cruza un día oculto produce **dos tramos**: una barra
+ * continua sobre un hueco afirmaría que ocupa una columna que no existe.
+ * `continuesBefore` y `continuesAfter` marcan ambos casos, el borde del rango y
+ * el día oculto, porque para quien mira significan lo mismo: sigue más allá.
+ */
+export function afCalendarAllDayLanes(
+  events: readonly AfCalendarEvent[],
+  days: readonly string[],
+): AfCalendarAllDayLanes {
+  const runs: Omit<AfCalendarAllDaySegment, 'lane'>[] = [];
+
+  for (const event of events) {
+    if (event.kind !== 'all-day') continue;
+    const endDate = event.endDate ?? afCalendarAddDays(event.date, 1);
+    if (endDate <= event.date) continue;
+
+    let startIndex = -1;
+    let previous = -1;
+
+    const flush = (lastIndex: number): void => {
+      if (startIndex < 0) return;
+      runs.push({
+        event,
+        startIndex,
+        span: lastIndex - startIndex + 1,
+        // Si el día civil anterior al tramo también está ocupado, la barra
+        // viene de más atrás, esté fuera del rango o detrás de un día oculto.
+        continuesBefore: afCalendarAddDays(days[startIndex], -1) >= event.date,
+        continuesAfter: afCalendarAddDays(days[lastIndex], 1) < endDate,
+      });
+      startIndex = -1;
+    };
+
+    for (const [position, date] of days.entries()) {
+      if (date < event.date || date >= endDate) continue;
+      if (startIndex < 0) startIndex = position;
+      else if (afCalendarAddDays(days[previous], 1) !== date) {
+        // La continuidad se mide en días civiles: los índices de columna son
+        // consecutivos por construcción y nunca delatan un día oculto.
+        flush(previous);
+        startIndex = position;
+      }
+      previous = position;
+    }
+    flush(previous);
+  }
+
+  // Los tramos largos se ubican primero: así una barra de cinco días queda
+  // arriba y las de un día se acomodan debajo, en vez de partirla en carriles.
+  const ordered = [...runs].sort(
+    (a, b) =>
+      a.startIndex - b.startIndex ||
+      b.span - a.span ||
+      a.event.title.localeCompare(b.event.title) ||
+      a.event.id.localeCompare(b.event.id),
+  );
+
+  const lanes: number[] = [];
+  const segments = ordered.map((run) => {
+    const end = run.startIndex + run.span;
+    let lane = lanes.findIndex((free) => free <= run.startIndex);
+    if (lane < 0) lane = lanes.length;
+    lanes[lane] = end;
+    return { ...run, lane };
+  });
+
+  return { segments, laneCount: lanes.length };
 }

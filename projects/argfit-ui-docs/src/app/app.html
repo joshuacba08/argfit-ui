@@ -1,4 +1,4 @@
-<div class="docs-shell">
+<div class="docs-shell" [class.docs-shell--components]="isComponentsSection()">
   <div
     class="docs-shell__backdrop"
     [class.is-open]="mobileNavOpen()"
@@ -57,45 +57,98 @@
       }
     </section>
 
-    <nav class="docs-nav" aria-label="Documentation sections">
-      @for (item of navItems; track item.route) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-          class="docs-nav__link"
-        >
-          <strong>{{ item.label }}</strong>
-        </a>
+    <nav class="docs-nav" [class.docs-nav--compact]="isComponentsSection()" aria-label="Documentation sections">
+      @if (isComponentsSection()) {
+        @for (item of primaryNavItems; track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: item.route !== '/components' }"
+            ariaCurrentWhenActive="page"
+            class="docs-nav__link"
+          >
+            <strong>{{ item.label }}</strong>
+          </a>
+        }
+        <details class="docs-nav-more">
+          <summary class="docs-nav__link docs-nav-more__summary">Resources &amp; Guides</summary>
+          <div class="docs-nav-more__items">
+            @for (item of secondaryNavItems; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="is-active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                ariaCurrentWhenActive="page"
+                class="docs-nav__link"
+              >
+                <strong>{{ item.label }}</strong>
+              </a>
+            }
+            <a href="/storybook/" class="docs-nav__link">Storybook</a>
+            <a href="/storybook/?path=/docs/getting-started-ai-mcp--docs" class="docs-nav__link">MCP guide</a>
+          </div>
+        </details>
+      } @else {
+        @for (item of navItems; track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page"
+            class="docs-nav__link"
+          >
+            <strong>{{ item.label }}</strong>
+          </a>
+        }
+        <a href="/storybook/" class="docs-nav__link">Storybook</a>
+        <a href="/storybook/?path=/docs/getting-started-ai-mcp--docs" class="docs-nav__link">MCP guide</a>
       }
-      <a href="/storybook/" class="docs-nav__link">Storybook</a>
-      <a href="/storybook/?path=/docs/getting-started-ai-mcp--docs" class="docs-nav__link">MCP guide</a>
     </nav>
 
     @if (isComponentsSection()) {
       <section class="docs-component-nav" aria-label="Component navigation">
-        <div class="docs-component-nav__header">
-          <strong>Component index</strong>
+        <div class="docs-component-nav__filter">
+          <input
+            #componentFilterInput
+            type="search"
+            class="docs-component-nav__filter-input"
+            [value]="componentFilter()"
+            placeholder="Filter components..."
+            aria-label="Filter components"
+            (input)="updateComponentFilter(componentFilterInput.value)"
+          />
         </div>
 
         <div class="docs-component-nav__list">
           @for (group of componentNavGroups(); track group.family) {
             <div class="docs-component-nav__group">
-              <span class="docs-nav__eyebrow">{{ group.family }} · {{ group.components.length }}</span>
+              <span class="docs-nav__eyebrow">{{ group.shortLabel }}</span>
               @for (component of group.components; track component.slug) {
-                <a [routerLink]="component.route" routerLinkActive="is-active" ariaCurrentWhenActive="page" class="docs-component-nav__link">
+                <a
+                  [routerLink]="component.route"
+                  routerLinkActive="is-active"
+                  [class.is-current]="activeComponentSlugFromRoot() === component.slug"
+                  ariaCurrentWhenActive="page"
+                  class="docs-component-nav__link"
+                >
                   <span>{{ component.name }}</span>
-                  <small>{{ component.category }}</small>
                 </a>
               }
             </div>
+          } @empty {
+            <p class="docs-component-nav__empty">No components match.</p>
           }
         </div>
 
-        <a routerLink="/components" class="docs-action-link docs-action-link--secondary">
-          Browse full catalog
-        </a>
+        <div class="docs-component-nav__footer">
+          <a
+            routerLink="/components"
+            [queryParams]="{ view: 'catalog' }"
+            class="docs-component-nav__catalog-link"
+          >
+            Browse full catalog
+          </a>
+        </div>
       </section>
     }
   </aside>
@@ -114,7 +167,7 @@
           <span></span><span></span><span></span>
         </button>
 
-        <p class="docs-shell__title">Documentation</p>
+        <p class="docs-shell__title">{{ isComponentsSection() ? 'Components' : 'Documentation' }}</p>
       </div>
 
       <div class="docs-shell__controls">

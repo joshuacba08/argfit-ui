@@ -1,6 +1,6 @@
 {
   "name": "argfit-ui",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "scripts": {
     "ng": "ng",
     "start": "pnpm build:libs && ng serve",
@@ -45,6 +45,7 @@
     "release:beta:check": "pnpm guard:architecture && pnpm build:all && pnpm test:all && pnpm pack:beta:dry-run:dist && pnpm pack:beta:dist && pnpm beta:consumer-smoke:dist && pnpm visual:beta:dist && pnpm measure:beta-performance && pnpm smoke:beta",
     "release:beta-plus:check": "pnpm guard:architecture && pnpm build:all && pnpm test:all && pnpm audit:accessibility && pnpm pack:beta-plus:dry-run:dist && pnpm pack:beta-plus:dist && pnpm guard:beta-plus:api:dist && pnpm beta-plus:consumer-smoke:dist && pnpm audit:accessibility:beta-plus:dist && pnpm visual:beta-plus:dist",
     "release:production:check": "pnpm release:beta-plus:check && pnpm build:all && pnpm pack:production:dry-run:dist && pnpm pack:production:dist && pnpm production:chart-bundle-smoke:dist && pnpm measure:production-performance:dist && pnpm smoke:production:dist",
+    "guard:integration": "node tools/integration-guard.mjs",
     "guard:architecture": "node tools/architecture-guard.mjs",
     "guard:regression": "node tools/regression-guard.mjs",
     "guard:beta-plus:api:dist": "node tools/beta-plus-api-guard.mjs",
@@ -64,7 +65,7 @@
     "audit:accessibility": "ng test argfit-ui-chart-runtime --watch=false && ng test argfit-ui-primitives --watch=false && ng test argfit-ui-desktop --watch=false && ng test argfit-ui-mobile --watch=false && ng test argfit-ui-adaptive --watch=false && ng test showcase --watch=false",
     "audit:accessibility:beta-plus:dist": "node tools/beta-plus-accessibility.mjs",
     "audit:accessibility:beta-plus": "pnpm build:libs && pnpm pack:beta-plus:dist && pnpm guard:beta-plus:api:dist && pnpm beta-plus:consumer-smoke:dist && pnpm audit:accessibility:beta-plus:dist",
-    "test:all": "pnpm build:libs && pnpm smoke:icons && pnpm guard:architecture && pnpm guard:regression && pnpm guard:storybook && pnpm guard:mcp-catalog && pnpm --dir tools/mcp test && ng test argfit-ui-core --watch=false && ng test argfit-ui-chart-runtime --watch=false && ng test argfit-ui-primitives --watch=false && ng test argfit-ui-desktop --watch=false && ng test argfit-ui-mobile --watch=false && ng test argfit-ui-adaptive --watch=false && ng test showcase --watch=false",
+    "test:all": "pnpm guard:integration && pnpm build:libs && pnpm smoke:icons && pnpm guard:architecture && pnpm guard:regression && pnpm guard:storybook && pnpm guard:mcp-catalog && pnpm --dir tools/mcp test && ng test argfit-ui-core --watch=false && ng test argfit-ui-chart-runtime --watch=false && ng test argfit-ui-primitives --watch=false && ng test argfit-ui-desktop --watch=false && ng test argfit-ui-mobile --watch=false && ng test argfit-ui-adaptive --watch=false && ng test showcase --watch=false",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "release:current": "node scripts/release.mjs current",
@@ -79,6 +80,7 @@
     "test-storybook:a11y": "pnpm build-storybook && node tools/storybook-visual.mjs --a11y",
     "test-storybook:visual": "pnpm build-storybook && node tools/storybook-visual.mjs --visual",
     "generate:mcp-catalog": "pnpm --dir tools/storybook compodoc && node tools/generate-mcp-catalog.mjs",
+    "generate:design-system": "node tools/design-system/generate.mjs",
     "guard:mcp-catalog": "pnpm --dir tools/storybook compodoc && node tools/generate-mcp-catalog.mjs --check",
     "mcp": "pnpm --silent --dir tools/mcp dev",
     "mcp:build": "pnpm generate:mcp-catalog && pnpm --dir tools/mcp build",

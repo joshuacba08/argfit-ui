@@ -43,6 +43,8 @@ export const AF_CALENDAR_DEFAULT_LABELS: AfCalendarLabels = {
   allDay: 'Todo el día',
   noEvents: 'Sin actividades',
   moreTemplate: '+{count} más',
+  showLess: 'Ver menos',
+  spanTemplate: 'del {start} al {end}',
   nowIndicator: 'Hora actual',
   moveMode: 'Modo mover activo',
   moveAnnouncement: '{title} movido a {day} {start}',

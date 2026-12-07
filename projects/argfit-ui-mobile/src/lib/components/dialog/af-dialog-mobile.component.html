@@ -2,7 +2,7 @@
   <div
     class="af-dialog-mobile__backdrop"
     [attr.data-presentation]="presentation()"
-    (click)="onBackdropClick($event)"
+    (mousedown)="onBackdropPointerDown($event)" (click)="onBackdropClick($event)"
     data-af-dialog-backdrop
   >
     <div
@@ -25,7 +25,7 @@
         <div class="af-dialog-mobile__grabber" aria-hidden="true"></div>
       }
 
-      @if (title() || dismissible()) {
+      @if (title() || dismissible() || (description() && tone() !== 'danger')) {
         <header class="af-dialog-mobile__header af-dialog__header">
           @if (toneIconName(); as iconName) {
             <span class="af-dialog-mobile__tone-icon" aria-hidden="true">

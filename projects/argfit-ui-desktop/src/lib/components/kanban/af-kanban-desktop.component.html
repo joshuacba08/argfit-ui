@@ -33,7 +33,12 @@
     </button>
   </header>
 
-  <div cdkDropListGroup class="af-kanban-desktop__board">
+  <div
+    cdkDropListGroup
+    class="af-kanban-desktop__board"
+    afFlip
+    [afFlipDisabled]="!animateMoves()"
+  >
     @for (column of columns(); track trackColumn($index, column)) {
       @let visibleCards = visibleCardsForColumn(column.id);
       <section
@@ -70,6 +75,8 @@
           [cdkDropListData]="visibleCards"
           [cdkDropListConnectedTo]="connectedDropListIds()"
           [cdkDropListDisabled]="dropDisabled(column)"
+          [cdkDropListSortingDisabled]="!allowReorder()"
+          [attr.data-sorting-disabled]="!allowReorder()"
           (cdkDropListDropped)="onDrop($event, column)"
           (cdkDropListEntered)="onDropListEntered(column.id)"
           (cdkDropListExited)="onDropListExited(column.id)"
@@ -91,6 +98,7 @@
             <article
               class="af-kanban-desktop__card"
               cdkDrag
+              [attr.data-af-flip]="trackCard(index, card)"
               [cdkDragData]="card"
               [cdkDragDisabled]="disabled() || readonly() || card.disabled || isFiltering()"
               [attr.data-priority]="card.priority ?? 'medium'"
@@ -99,9 +107,9 @@
                 class="af-kanban-desktop__card-body"
                 role="button"
                 tabindex="0"
-                (click)="onCardClickSelect(card, column.id, index)"
-                (keydown.enter)="onCardClickSelect(card, column.id, index)"
-                (keydown.space)="$event.preventDefault(); onCardClickSelect(card, column.id, index)"
+                (click)="onCardClickSelect(card, column.id, boardIndex(card, column.id), index)"
+                (keydown.enter)="onCardClickSelect(card, column.id, boardIndex(card, column.id), index)"
+                (keydown.space)="$event.preventDefault(); onCardClickSelect(card, column.id, boardIndex(card, column.id), index)"
               >
                 @if (cardTemplate()) {
                   <ng-container [ngTemplateOutlet]="cardTemplate()" [ngTemplateOutletContext]="cardContext(card, column, index)" />
@@ -158,10 +166,16 @@
                 }
 
                 <div class="af-kanban-desktop__move-actions">
-                  <button type="button" [disabled]="!canMove(card, 'up')" (click)="requestMove($event, card, 'up')">↑</button>
-                  <button type="button" [disabled]="!canMove(card, 'down')" (click)="requestMove($event, card, 'down')">↓</button>
-                  <button type="button" [disabled]="!canMove(card, 'previous-column')" (click)="requestMove($event, card, 'previous-column')">←</button>
-                  <button type="button" [disabled]="!canMove(card, 'next-column')" (click)="requestMove($event, card, 'next-column')">→</button>
+                  @for (direction of MOVE_DIRECTIONS; track direction) {
+                    <button
+                      type="button"
+                      [attr.aria-label]="moveLabel(card, direction)"
+                      [disabled]="!canMove(card, direction)"
+                      (click)="requestMove($event, card, direction)"
+                    >
+                      <span aria-hidden="true">{{ moveGlyph(direction) }}</span>
+                    </button>
+                  }
                 </div>
               </footer>
             </article>

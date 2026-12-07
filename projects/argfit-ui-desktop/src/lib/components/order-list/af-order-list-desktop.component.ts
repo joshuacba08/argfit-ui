@@ -1,16 +1,24 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
+  afterEveryRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   output,
+  PLATFORM_ID,
+  signal,
   type TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
 
 import {
+  afOrderListCanMove,
+  afOrderListMove,
   type AfOrderListDensity,
   type AfOrderListItem,
   type AfOrderListItemContext,
@@ -25,6 +33,13 @@ import { AfIconComponent } from '@argfit-ui/primitives';
 import { AfBadgeDesktopComponent } from '../badge/af-badge-desktop.component';
 
 type AfOrderListDesktopState = 'ready' | 'loading' | 'empty' | 'error';
+
+const PLURAL_MOVE: Readonly<Record<AfOrderListMoveDirection, string>> = {
+  up: 'subieron un lugar',
+  down: 'bajaron un lugar',
+  top: 'subieron al inicio',
+  bottom: 'bajaron al final',
+};
 
 @Component({
   selector: 'af-order-list-desktop',
@@ -41,6 +56,24 @@ type AfOrderListDesktopState = 'ready' | 'loading' | 'empty' | 'error';
   },
 })
 export class AfOrderListDesktopComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /**
+   * Item que tiene que quedar con el foco después del próximo render.
+   *
+   * No es una señal porque no la lee ninguna plantilla, y escribir señales
+   * dentro de un hook de render es pedir problemas.
+   */
+  private pendingFocusId: string | undefined;
+
+  constructor() {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    // El foco se aplica después del render, no en el handler del click: al
+    // reordenar, la vista reubica el nodo del item, y tomar el foco antes de
+    // eso deja al teclado donde el nodo ya no está.
+    afterEveryRender({ write: () => this.applyPendingFocus() });
+  }
+
   readonly items = input<readonly AfOrderListItem[]>([]);
   readonly selectedIds = input<AfOrderListSelectedIds>([]);
   readonly selectionMode = input<AfOrderListSelectionMode>('single');
@@ -71,7 +104,27 @@ export class AfOrderListDesktopComponent {
 
     return this.items().length > 0 ? 'ready' : 'empty';
   });
+  protected readonly liveMessage = signal('');
+  /** Item que tiene la parada de Tab; lo mueven el foco y las flechas. */
+  private readonly focusedItemId = signal<string | undefined>(undefined);
   protected readonly selectedIdSet = computed(() => new Set(this.selectedIds()));
+
+  /**
+   * Un `role="listbox"` es una sola parada de Tab y se recorre con flechas.
+   *
+   * Con un botón tabulable por item, una lista de treinta items son treinta
+   * Tabs para pasarla de largo.
+   */
+  protected readonly tabbableItemId = computed(() => {
+    const reachable = this.items().filter((item) => !this.isItemDisabled(item));
+    if (reachable.length === 0) return undefined;
+
+    const focused = this.focusedItemId();
+    if (focused && reachable.some((item) => item.id === focused)) return focused;
+
+    const selected = reachable.find((item) => this.selectedIdSet().has(item.id));
+    return (selected ?? reachable[0]!).id;
+  });
   protected readonly selectedCount = computed(() =>
     this.items().filter((item) => this.selectedIdSet().has(item.id)).length,
   );
@@ -100,7 +153,12 @@ export class AfOrderListDesktopComponent {
       return;
     }
 
+    this.focusedItemId.set(item.id);
     this.selectionChange.emit(this.nextSelection(item.id));
+  }
+
+  protected onItemFocus(item: AfOrderListItem): void {
+    this.focusedItemId.set(item.id);
   }
 
   protected onItemKeydown(event: KeyboardEvent, item: AfOrderListItem): void {
@@ -141,34 +199,35 @@ export class AfOrderListDesktopComponent {
   }
 
   protected onMove(direction: AfOrderListMoveDirection): void {
-    if (!this.canMove(direction)) {
+    if (this.disabled()) {
       return;
     }
 
-    const nextItems = this.reorderItems(direction);
-    this.reorderChange.emit({
-      items: nextItems,
-      movedIds: this.selectedIds(),
-      selectedIds: this.selectedIds(),
-      direction,
-    });
+    const change = afOrderListMove(this.items(), this.selectedIds(), direction);
+    if (!change) {
+      return;
+    }
+
+    this.reorderChange.emit(change);
+    this.liveMessage.set(this.moveAnnouncement(change.items, change.movedIds, direction));
+
+    // El control que se acaba de apretar puede quedar deshabilitado con el
+    // movimiento, y el navegador saca el foco de un botón deshabilitado: el
+    // teclado volvía al principio del documento en medio de la tarea. El foco
+    // pasa al item movido, que es donde está la atención. El elemento es el
+    // mismo —la lista se sigue por `item.id`—, así que tomarlo ahora sobrevive
+    // al reordenamiento del DOM.
+    if (!afOrderListCanMove(change.items, change.selectedIds, direction)) {
+      this.pendingFocusId = change.movedIds[0];
+    }
   }
 
   protected canMove(direction: AfOrderListMoveDirection): boolean {
-    if (this.disabled() || this.selectedIds().length === 0) {
+    if (this.disabled()) {
       return false;
     }
 
-    const items = this.items();
-    const selected = this.selectedIdSet();
-
-    if (direction === 'top' || direction === 'up') {
-      return items.some((item, index) => selected.has(item.id) && index > 0 && !selected.has(items[index - 1]!.id));
-    }
-
-    return items.some(
-      (item, index) => selected.has(item.id) && index < items.length - 1 && !selected.has(items[index + 1]!.id),
-    );
+    return afOrderListCanMove(this.items(), this.selectedIds(), direction);
   }
 
   protected moveButtonText(direction: AfOrderListMoveDirection): string {
@@ -214,37 +273,6 @@ export class AfOrderListDesktopComponent {
     return [itemId];
   }
 
-  private reorderItems(direction: AfOrderListMoveDirection): readonly AfOrderListItem[] {
-    const selected = this.selectedIdSet();
-    const current = [...this.items()];
-
-    if (direction === 'top') {
-      return [...current.filter((item) => selected.has(item.id)), ...current.filter((item) => !selected.has(item.id))];
-    }
-
-    if (direction === 'bottom') {
-      return [...current.filter((item) => !selected.has(item.id)), ...current.filter((item) => selected.has(item.id))];
-    }
-
-    if (direction === 'up') {
-      for (let index = 1; index < current.length; index += 1) {
-        if (selected.has(current[index]!.id) && !selected.has(current[index - 1]!.id)) {
-          [current[index - 1], current[index]] = [current[index]!, current[index - 1]!];
-        }
-      }
-
-      return current;
-    }
-
-    for (let index = current.length - 2; index >= 0; index -= 1) {
-      if (selected.has(current[index]!.id) && !selected.has(current[index + 1]!.id)) {
-        [current[index], current[index + 1]] = [current[index + 1]!, current[index]!];
-      }
-    }
-
-    return current;
-  }
-
   private focusSibling(currentTarget: HTMLButtonElement, direction: 'next' | 'previous'): void {
     const list = currentTarget.closest('.af-order-list-desktop__list');
     const items = Array.from(list?.querySelectorAll('.af-order-list-desktop__item') ?? []).filter(
@@ -257,14 +285,61 @@ export class AfOrderListDesktopComponent {
     }
 
     const nextIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
-    items[nextIndex]?.focus();
+    this.focusTarget(items[nextIndex]);
   }
 
+  /**
+   * Acotado al propio componente, como `focusSibling` con su `closest`.
+   *
+   * Consultaba `document`: con dos listas en la pantalla, Home saltaba a la
+   * primera lista del documento y End a la última, no a la que se usaba.
+   */
   private focusEdge(edge: 'start' | 'end'): void {
-    const items = Array.from(document.querySelectorAll('.af-order-list-desktop__item')).filter(
-      (item): item is HTMLButtonElement => item instanceof HTMLButtonElement && !item.disabled,
-    );
+    const items = Array.from(
+      this.host.nativeElement.querySelectorAll('.af-order-list-desktop__item'),
+    ).filter((item): item is HTMLButtonElement => item instanceof HTMLButtonElement && !item.disabled);
     const target = edge === 'start' ? items[0] : items[items.length - 1];
-    target?.focus();
+    this.focusTarget(target);
+  }
+
+  private applyPendingFocus(): void {
+    const itemId = this.pendingFocusId;
+    if (!itemId) return;
+    this.pendingFocusId = undefined;
+    this.focusItem(itemId);
+  }
+
+  private focusItem(itemId: string | undefined): void {
+    if (!itemId) return;
+    // Buscar por `dataset` en vez de interpolar el id en un selector: un id es
+    // dato del consumidor y puede traer cualquier carácter, y `CSS.escape` no
+    // existe en todos los entornos donde corre esto.
+    const target = Array.from(
+      this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.af-order-list-desktop__item'),
+    ).find((item) => item.dataset['itemId'] === itemId);
+    this.focusTarget(target);
+  }
+
+  private focusTarget(target: HTMLButtonElement | null | undefined): void {
+    if (!target) return;
+    this.focusedItemId.set(target.dataset['itemId']);
+    target.focus();
+  }
+
+  private moveAnnouncement(
+    items: readonly AfOrderListItem[],
+    movedIds: readonly string[],
+    direction: AfOrderListMoveDirection,
+  ): string {
+    const moved = items.filter((item) => movedIds.includes(item.id));
+
+    if (moved.length !== 1) {
+      // Sin el texto del botón: «subieron a subir» es lo que sale de reusarlo.
+      return `${moved.length} items ${PLURAL_MOVE[direction]}`;
+    }
+
+    const verb = direction === 'up' || direction === 'top' ? 'subió' : 'bajó';
+    const position = items.findIndex((item) => item.id === moved[0]!.id) + 1;
+    return `${moved[0]!.label} ${verb} a la posición ${position} de ${items.length}`;
   }
 }

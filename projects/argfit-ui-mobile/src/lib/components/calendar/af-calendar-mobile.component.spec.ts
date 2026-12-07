@@ -120,6 +120,70 @@ describe('AfCalendarMobileComponent', () => {
     expect(activated.map((item) => item.id)).toEqual(['e1']);
   });
 
+  it('draws a multi-day all-day occurrence as one bar across its columns', async () => {
+    const { host } = await render({
+      view: 'three-day',
+      events: [
+        event({
+          id: 'trip',
+          kind: 'all-day',
+          date: '2026-08-13',
+          endDate: '2026-08-15',
+          start: '00:00',
+          end: '24:00',
+          title: 'Gira por Mendoza',
+        }),
+      ],
+    });
+    const bars = host.querySelectorAll<HTMLElement>('.af-calendar-mobile__allday-bar');
+
+    // Se dibujaba un chip por columna: dos días se leían como dos giras.
+    expect(bars).toHaveLength(1);
+    expect(bars[0].style.gridColumn).toBe('3 / span 2');
+    expect(bars[0].getAttribute('aria-label')).toContain('13 de agosto');
+    expect(bars[0].getAttribute('aria-label')).toContain('14 de agosto');
+  });
+
+  it('marks an all-day bar that runs past both edges of the range', async () => {
+    const { host } = await render({
+      view: 'three-day',
+      events: [
+        event({
+          id: 'season',
+          kind: 'all-day',
+          date: '2026-07-01',
+          endDate: '2026-09-01',
+          start: '00:00',
+          end: '24:00',
+          title: 'Pretemporada',
+        }),
+      ],
+    });
+    const bar = host.querySelector<HTMLElement>('.af-calendar-mobile__allday-bar');
+
+    expect(bar?.style.gridColumn).toBe('2 / span 3');
+    expect(bar?.classList.contains('af-calendar-mobile__allday-bar--before')).toBe(true);
+    expect(bar?.classList.contains('af-calendar-mobile__allday-bar--after')).toBe(true);
+  });
+
+  it('stacks overlapping all-day bars in separate lanes', async () => {
+    const allDay = (id: string, date: string, endDate: string) =>
+      event({ id, kind: 'all-day', date, endDate, start: '00:00', end: '24:00', title: id });
+    const { host } = await render({
+      view: 'three-day',
+      events: [allDay('a', '2026-08-12', '2026-08-15'), allDay('b', '2026-08-13', '2026-08-14')],
+    });
+    const bars = host.querySelectorAll<HTMLElement>('.af-calendar-mobile__allday-bar');
+
+    expect(bars[0].style.gridRow).toBe('1');
+    expect(bars[1].style.gridRow).toBe('2');
+    expect(
+      host
+        .querySelector<HTMLElement>('.af-calendar-mobile__allday')
+        ?.style.getPropertyValue('--af-calendar-lanes'),
+    ).toBe('2');
+  });
+
   it('falls back to the empty state with no events', async () => {
     const { host } = await render({ events: [] });
 

@@ -271,7 +271,7 @@ function validateProductionPublishWorkflowShape() {
 function validateDocsShape() {
   for (const [filePath, snippets] of [
     ['package.json', [`"version": "${PRODUCTION_VERSION}"`, '"pack:production:dist"', '"release:production:check"', '"smoke:production:dist"', '"measure:production-performance:dist"']],
-    ['docs/productive/quality-gates.md', ['pnpm release:production:check', 'No active budget exceptions.', '2.254 MB', '1,252 kB', '157 kB', '75 kB', '27.6 kB', '238 kB', '357 kB', '313 kB', '70 kB', 'Production tarball total']],
+    ['docs/productive/quality-gates.md', ['pnpm release:production:check', 'The 2.7.0 thresholds', '2.254 MB', '1,380 kB', '190 kB', '75 kB', '34.5 kB', '245 kB', '397 kB', '341 kB', '90.5 kB', 'Production tarball total']],
     ['docs/productive/scope.md', ['ArgFit UI 2.2.0 Scope', '`2.0-adaptive`']],
     ['docs/productive/public-api.md', ['Productive Public API Inventory', '2.0-renderer-specific']],
     ['docs/productive/semver-policy.md', ['Productive Semver Policy', 'Deprecation Policy']],

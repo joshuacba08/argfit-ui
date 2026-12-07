@@ -4,19 +4,26 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    ElementRef,
+    inject,
     input,
     output,
+    signal,
     type TemplateRef,
     ViewEncapsulation,
 } from '@angular/core';
 
 import {
+    afTreeTableNextSelection,
+    afTreeTableRows,
+    afTreeTableToggleExpanded,
     type AfDataTableColumn,
     type AfTreeTableCellContext,
     type AfTreeTableCellTemplate,
     type AfTreeTableDensity,
     type AfTreeTableExpandedIds,
     type AfTreeTableNode,
+    type AfTreeTableRow,
     type AfTreeTableSelectedIds,
     type AfTreeTableSelectionMode,
 } from '@argfit-ui/core';
@@ -25,15 +32,6 @@ import { AfIconComponent } from '@argfit-ui/primitives';
 import { AfBadgeMobileComponent } from '../badge/af-badge-mobile.component';
 
 type AfTreeTableMobileState = 'ready' | 'loading' | 'empty' | 'error';
-
-interface AfTreeTableMobileEntry {
-  readonly node: AfTreeTableNode;
-  readonly parentId: string | null;
-  readonly level: number;
-  readonly hasChildren: boolean;
-  readonly expanded: boolean;
-  readonly selected: boolean;
-}
 
 @Component({
   selector: 'af-tree-table-mobile',
@@ -50,6 +48,8 @@ interface AfTreeTableMobileEntry {
   },
 })
 export class AfTreeTableMobileComponent {
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
   readonly columns = input.required<readonly AfDataTableColumn[]>();
   readonly nodes = input<readonly AfTreeTableNode[]>([]);
   readonly treeColumnKey = input<string | undefined>(undefined);
@@ -84,8 +84,6 @@ export class AfTreeTableMobileComponent {
     return this.nodes().length > 0 ? 'ready' : 'empty';
   });
 
-  protected readonly selectedIdSet = computed(() => new Set(this.selectedIds()));
-  protected readonly expandedIdSet = computed(() => new Set(this.expandedIds()));
   protected readonly selectionEnabled = computed(() => this.selectionMode() !== 'none');
   protected readonly cellTemplateMap = computed(
     () => new Map(this.cellTemplates().map((item) => [item.columnKey, item.template])),
@@ -96,8 +94,36 @@ export class AfTreeTableMobileComponent {
   protected readonly secondaryColumns = computed(() =>
     this.columns().filter((column) => column.key !== this.resolvedTreeColumn()?.key),
   );
-  protected readonly flatRows = computed(() => this.flattenNodes(this.nodes()));
   protected readonly skeletonItems = computed(() => Array.from({ length: 4 }, (_, index) => index));
+
+  /**
+   * Las filas que se ven, con su nivel y su lugar entre hermanos.
+   *
+   * El aplanado vive en `@argfit-ui/core`: era idéntico línea por línea al de
+   * escritorio y nada obligaba a que las dos copias siguieran coincidiendo.
+   */
+  protected readonly flatRows = computed(() =>
+    afTreeTableRows(this.nodes(), this.expandedIds(), this.selectedIds(), {
+      disabled: this.disabled(),
+    }),
+  );
+
+  /** El nodo con el foco, para que la lista entera sea una sola parada de Tab. */
+  private readonly focusedNodeId = signal<string | undefined>(undefined);
+
+  protected readonly tabbableNodeId = computed(() => {
+    const rows = this.flatRows();
+    const focused = this.focusedNodeId();
+
+    if (focused && rows.some((row) => row.node.id === focused)) {
+      return focused;
+    }
+
+    return (rows.find((row) => row.selected) ?? rows[0])?.node.id;
+  });
+
+  /** Lo último que pasó, para quien no ve la lista. */
+  protected readonly liveMessage = signal('');
 
   protected cellTemplateFor(
     column: AfDataTableColumn,
@@ -106,29 +132,26 @@ export class AfTreeTableMobileComponent {
   }
 
   protected cellContext(
-    entry: AfTreeTableMobileEntry,
+    row: AfTreeTableRow,
     column: AfDataTableColumn,
   ): AfTreeTableCellContext {
-    const value = this.cellValue(entry.node, column);
+    const value = this.cellValue(row.node, column);
 
     return {
       $implicit: value,
       value,
-      node: entry.node,
-      data: entry.node.data,
+      node: row.node,
+      data: row.node.data,
       column,
-      nodeId: entry.node.id,
-      level: entry.level,
-      expanded: entry.expanded,
-      selected: entry.selected,
-      hasChildren: entry.hasChildren,
+      nodeId: row.node.id,
+      level: row.level,
+      expanded: row.expanded,
+      selected: row.selected,
+      hasChildren: row.hasChildren,
     };
   }
 
-  protected displayValue(
-    node: AfTreeTableNode,
-    column: AfDataTableColumn,
-  ): string {
+  protected displayValue(node: AfTreeTableNode, column: AfDataTableColumn): string {
     const labelledValue = column.valueLabel?.(node.data);
     if (labelledValue !== undefined) {
       return labelledValue;
@@ -142,71 +165,141 @@ export class AfTreeTableMobileComponent {
     return String(value);
   }
 
+  protected isTreeColumn(column: AfDataTableColumn): boolean {
+    return column.key === this.resolvedTreeColumn()?.key;
+  }
+
   protected onToggleClick(event: MouseEvent, nodeId: string): void {
     event.preventDefault();
     event.stopPropagation();
     this.toggleExpanded(nodeId);
   }
 
-  protected onSelectionToggle(event: MouseEvent, nodeId: string): void {
+  protected onSelectionToggle(event: MouseEvent, row: AfTreeTableRow): void {
     event.preventDefault();
     event.stopPropagation();
+    this.changeSelection(row);
+  }
 
-    if (this.disabled()) {
+  protected onNodeClick(row: AfTreeTableRow): void {
+    this.onNodePressed(row);
+  }
+
+  protected onNodeFocus(row: AfTreeTableRow): void {
+    this.focusedNodeId.set(row.node.id);
+  }
+
+  /**
+   * La tarjeta escuchaba `click` y nada más: no era enfocable ni tenía rol, así
+   * que con el teclado no había forma de apretar una fila. Ahora la lista es un
+   * `tree` que se recorre con flechas y es una sola parada de Tab.
+   */
+  protected onNodeKeydown(event: KeyboardEvent, row: AfTreeTableRow): void {
+    const currentTarget = event.currentTarget as HTMLElement | null;
+
+    switch (event.key) {
+      case 'Enter':
+      case ' ':
+      case 'Spacebar':
+        event.preventDefault();
+        this.onNodePressed(row);
+        return;
+      case 'ArrowRight':
+        event.preventDefault();
+        if (row.hasChildren) {
+          if (!row.expanded) {
+            this.toggleExpanded(row.node.id);
+            return;
+          }
+
+          this.focusFirstChild(row.node.id);
+        }
+        return;
+      case 'ArrowLeft':
+        event.preventDefault();
+        if (row.hasChildren && row.expanded) {
+          this.toggleExpanded(row.node.id);
+          return;
+        }
+
+        this.focusByNodeId(row.parentId);
+        return;
+      case 'ArrowDown':
+        event.preventDefault();
+        this.focusRelative(currentTarget, 1);
+        return;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.focusRelative(currentTarget, -1);
+        return;
+      case 'Home':
+        event.preventDefault();
+        this.focusEdge('start');
+        return;
+      case 'End':
+        event.preventDefault();
+        this.focusEdge('end');
+        return;
+      default:
+        return;
+    }
+  }
+
+  private onNodePressed(row: AfTreeTableRow): void {
+    if (row.disabled) {
       return;
     }
 
-    this.selectionChange.emit(this.nextSelection(nodeId));
+    this.changeSelection(row);
+    this.nodePressed.emit(row.node);
   }
 
-  protected onNodePressed(node: AfTreeTableNode): void {
-    if (this.disabled() || node.disabled) {
+  private nodeName(node: AfTreeTableNode): string {
+    const treeColumn = this.resolvedTreeColumn();
+    const shown = treeColumn ? this.displayValue(node, treeColumn) : '-';
+    return shown === '-' ? (node.label ?? node.id) : shown;
+  }
+
+  private changeSelection(row: AfTreeTableRow): void {
+    if (row.disabled) {
       return;
     }
 
-    if (this.selectionEnabled()) {
-      this.selectionChange.emit(this.nextSelection(node.id));
+    const next = afTreeTableNextSelection(
+      this.nodes(),
+      this.selectedIds(),
+      row.node.id,
+      this.selectionMode(),
+    );
+
+    if (!next) {
+      return;
     }
 
-    this.nodePressed.emit(node);
+    const name = this.nodeName(row.node);
+    this.liveMessage.set(
+      next.includes(row.node.id) ? `${name} seleccionado` : `${name} deseleccionado`,
+    );
+    this.selectionChange.emit(next);
   }
 
-  protected isTreeColumn(column: AfDataTableColumn): boolean {
-    return column.key === this.resolvedTreeColumn()?.key;
-  }
+  private toggleExpanded(nodeId: string): void {
+    const next = afTreeTableToggleExpanded(this.nodes(), this.expandedIds(), nodeId);
 
-  private flattenNodes(
-    nodes: readonly AfTreeTableNode[],
-    level = 0,
-    parentId: string | null = null,
-  ): readonly AfTreeTableMobileEntry[] {
-    const entries: AfTreeTableMobileEntry[] = [];
-
-    for (const node of nodes) {
-      const hasChildren = (node.children?.length ?? 0) > 0;
-      const expanded = this.expandedIdSet().has(node.id);
-
-      entries.push({
-        node,
-        parentId,
-        level,
-        hasChildren,
-        expanded,
-        selected: this.selectedIdSet().has(node.id),
-      });
-
-      if (hasChildren && expanded) {
-        entries.push(...this.flattenNodes(node.children ?? [], level + 1, node.id));
-      }
+    if (!next) {
+      return;
     }
 
-    return entries;
+    const row = this.flatRows().find((entry) => entry.node.id === nodeId);
+    if (row) {
+      const name = this.nodeName(row.node);
+      this.liveMessage.set(next.includes(nodeId) ? `${name} expandido` : `${name} contraido`);
+    }
+
+    this.expandedChange.emit(next);
   }
 
-  private cellValue(
-    node: AfTreeTableNode,
-    column: AfDataTableColumn,
-  ): unknown {
+  private cellValue(node: AfTreeTableNode, column: AfDataTableColumn): unknown {
     const value = this.valueByKey(node.data, column.key);
     if ((value === null || value === undefined || value === '') && this.isTreeColumn(column)) {
       return node.label ?? value;
@@ -223,42 +316,54 @@ export class AfTreeTableMobileComponent {
     return value[key];
   }
 
-  private toggleExpanded(nodeId: string): void {
-    if (this.disabled()) {
+  private focusRelative(currentTarget: HTMLElement | null, delta: number): void {
+    if (!currentTarget) {
       return;
     }
 
-    const next = [...this.expandedIds()];
-    const index = next.indexOf(nodeId);
-
-    if (index >= 0) {
-      next.splice(index, 1);
-    } else {
-      next.push(nodeId);
+    const items = this.itemElements();
+    const currentIndex = items.indexOf(currentTarget);
+    if (currentIndex < 0) {
+      return;
     }
 
-    this.expandedChange.emit(next);
+    const nextIndex = currentIndex + delta;
+    if (nextIndex < 0 || nextIndex >= items.length) {
+      return;
+    }
+
+    items[nextIndex]?.focus();
   }
 
-  private nextSelection(nodeId: string): AfTreeTableSelectedIds {
-    if (this.selectionMode() === 'multiple') {
-      const next = [...this.selectedIds()];
-      const index = next.indexOf(nodeId);
+  private focusEdge(edge: 'start' | 'end'): void {
+    const items = this.itemElements();
+    const target = edge === 'start' ? items[0] : items[items.length - 1];
+    target?.focus();
+  }
 
-      if (index >= 0) {
-        next.splice(index, 1);
-      } else {
-        next.push(nodeId);
-      }
+  private focusFirstChild(parentId: string): void {
+    const target = this.itemElements().find((item) => item.dataset['parentId'] === parentId);
+    target?.focus();
+  }
 
-      return next;
+  private focusByNodeId(nodeId: string | null): void {
+    if (!nodeId) {
+      return;
     }
 
-    if (this.selectionMode() === 'single') {
-      return [nodeId];
-    }
+    const target = this.itemElements().find((item) => item.dataset['nodeId'] === nodeId);
+    target?.focus();
+  }
 
-    return this.selectedIds();
+  /**
+   * Los nodos que se ven, incluidos los bloqueados: un nodo deshabilitado se
+   * anuncia con `aria-disabled` y sigue siendo navegable, así que las flechas
+   * no lo saltan.
+   */
+  private itemElements(): HTMLElement[] {
+    return Array.from(
+      this.hostRef.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]'),
+    );
   }
 
   private isRecord(value: unknown): value is Record<string, unknown> {

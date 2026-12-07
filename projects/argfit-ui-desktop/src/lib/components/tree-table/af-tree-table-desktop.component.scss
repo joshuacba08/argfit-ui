@@ -1,3 +1,15 @@
+.af-tree-table-desktop__live {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .af-tree-table-desktop {
   display: block;
 }
@@ -39,8 +51,20 @@
   transition: background var(--af-duration-fast) var(--af-ease-out);
 }
 
-.af-tree-table-desktop__row:hover {
+.af-tree-table-desktop__row:not([data-disabled]):hover {
   background: color-mix(in srgb, var(--af-bg-surface) 78%, var(--af-primary) 22%);
+}
+
+// La fila es lo que recibe el foco: el anillo va en la fila, no en un control
+// de adentro. Antes el foco vivia en un `div role="button"` por fila, que era
+// una parada de Tab por nodo.
+.af-tree-table-desktop__row:focus {
+  outline: none;
+}
+
+.af-tree-table-desktop__row:focus-visible {
+  outline: 2px solid var(--af-primary);
+  outline-offset: -2px;
 }
 
 .af-tree-table-desktop__row[data-selected] {
@@ -69,11 +93,16 @@
   width: 32px;
 }
 
-.af-tree-table-desktop__selection-toggle:focus-visible,
-.af-tree-table-desktop__toggle:focus-visible,
-.af-tree-table-desktop__tree-button:focus-visible {
-  box-shadow: var(--af-focus-ring);
-  outline: none;
+// El indicador de seleccion y el de expansion son adornos: la fila anuncia
+// `aria-selected` y `aria-expanded`, y el teclado actua sobre la fila.
+.af-tree-table-desktop__selection-toggle,
+.af-tree-table-desktop__toggle {
+  cursor: pointer;
+}
+
+.af-tree-table-desktop__row[data-disabled] .af-tree-table-desktop__selection-toggle,
+.af-tree-table-desktop__row[data-disabled] .af-tree-table-desktop__toggle {
+  cursor: default;
 }
 
 .af-tree-table-desktop__selection-indicator {
@@ -110,7 +139,7 @@
   padding: var(--af-space-1) var(--af-space-2);
 }
 
-.af-tree-table-desktop__tree-button[data-disabled='true'] {
+.af-tree-table-desktop__row[data-disabled] .af-tree-table-desktop__tree-button {
   cursor: default;
 }
 

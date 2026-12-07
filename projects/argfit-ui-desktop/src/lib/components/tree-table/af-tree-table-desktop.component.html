@@ -1,3 +1,5 @@
+<p class="af-tree-table-desktop__live" role="status" aria-live="polite">{{ liveMessage() }}</p>
+
 @if (actionsTemplate(); as actionsTemplateRef) {
   <div class="af-tree-table-desktop__actions">
     <ng-container *ngTemplateOutlet="actionsTemplateRef" />
@@ -47,52 +49,74 @@
 
   @default {
     <div class="af-tree-table-desktop__table-shell">
-      <table class="af-tree-table-desktop__table" [attr.aria-label]="ariaLabel()">
-        <thead>
-          <tr>
+      <!--
+        `treegrid` es lo que convierte la sangría en jerarquía: cada fila
+        declara su nivel y si está abierta, y el recorrido es con flechas.
+        Como tabla plana, la anidación existía sólo en el `padding` de la celda.
+      -->
+      <table
+        class="af-tree-table-desktop__table"
+        role="treegrid"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-disabled]="disabled() ? 'true' : null"
+      >
+        <thead role="rowgroup">
+          <tr role="row">
             @if (selectionEnabled()) {
-              <th class="af-tree-table-desktop__selection-column"></th>
+              <th class="af-tree-table-desktop__selection-column" role="columnheader"></th>
             }
 
             @for (column of columns(); track column.key) {
-              <th [ngStyle]="columnStyle(column)">{{ column.header }}</th>
+              <th role="columnheader" [ngStyle]="columnStyle(column)">{{ column.header }}</th>
             }
           </tr>
         </thead>
 
-        <tbody>
+        <tbody role="rowgroup">
           @for (entry of flatRows(); track entry.node.id) {
             <tr
               class="af-tree-table-desktop__row"
+              role="row"
+              [attr.data-node-id]="entry.node.id"
+              [attr.data-parent-id]="entry.parentId"
               [attr.data-selected]="entry.selected ? '' : null"
-              [attr.data-disabled]="entry.node.disabled ? '' : null"
-              (click)="onRowPressed(entry.node)"
+              [attr.data-disabled]="entry.disabled ? '' : null"
+              [attr.aria-level]="entry.level + 1"
+              [attr.aria-posinset]="entry.position"
+              [attr.aria-setsize]="entry.siblingCount"
+              [attr.aria-expanded]="entry.hasChildren ? entry.expanded : null"
+              [attr.aria-selected]="selectionEnabled() ? entry.selected : null"
+              [attr.aria-disabled]="entry.disabled ? 'true' : null"
+              [attr.tabindex]="tabbableNodeId() === entry.node.id ? 0 : -1"
+              (click)="onRowClick(entry)"
+              (focus)="onRowFocus(entry)"
+              (keydown)="onRowKeydown($event, entry)"
             >
               @if (selectionEnabled()) {
-                <td class="af-tree-table-desktop__selection-column">
-                  <button
-                    type="button"
+                <td class="af-tree-table-desktop__selection-column" role="gridcell">
+                  <!--
+                    La fila lleva `aria-selected`, así que el indicador no se
+                    anuncia ni se tabula: era una segunda parada de Tab por fila
+                    para decir lo mismo que la fila ya dice.
+                  -->
+                  <span
                     class="af-tree-table-desktop__selection-toggle"
-                    [attr.aria-label]="entry.selected ? 'Deseleccionar fila' : 'Seleccionar fila'"
-                    [attr.aria-pressed]="entry.selected"
-                    [disabled]="disabled() || entry.node.disabled"
-                    (click)="onSelectionToggle($event, entry.node.id)"
+                    aria-hidden="true"
+                    (click)="onSelectionToggle($event, entry)"
                   >
                     <span class="af-tree-table-desktop__selection-indicator"></span>
-                  </button>
+                  </span>
                 </td>
               }
 
               @for (column of columns(); track column.key) {
-                <td [ngStyle]="columnStyle(column)">
+                <td role="gridcell" [ngStyle]="columnStyle(column)">
                   @if (isTreeColumn(column)) {
                     <div class="af-tree-table-desktop__tree-cell" [style.padding-inline-start.px]="entry.level * 20">
                       @if (entry.hasChildren) {
-                        <button
-                          type="button"
+                        <span
                           class="af-tree-table-desktop__toggle"
-                          [attr.aria-label]="entry.expanded ? 'Contraer nodo' : 'Expandir nodo'"
-                          [disabled]="disabled() || entry.node.disabled"
+                          aria-hidden="true"
                           (click)="onToggleClick($event, entry.node.id)"
                         >
                           <af-icon
@@ -101,21 +125,12 @@
                             tone="muted"
                             [decorative]="true"
                           />
-                        </button>
+                        </span>
                       } @else {
                         <span class="af-tree-table-desktop__toggle-placeholder"></span>
                       }
 
-                      <div
-                        class="af-tree-table-desktop__tree-button"
-                        role="button"
-                        [attr.tabindex]="disabled() || entry.node.disabled ? -1 : 0"
-                        [attr.data-node-id]="entry.node.id"
-                        [attr.data-parent-id]="entry.parentId"
-                        [attr.data-disabled]="disabled() || entry.node.disabled ? 'true' : 'false'"
-                        (click)="onTreeButtonClick($event, entry.node)"
-                        (keydown)="onTreeKeydown($event, entry)"
-                      >
+                      <div class="af-tree-table-desktop__tree-button">
                         @if (cellTemplateFor(column); as cellTemplateRef) {
                           <ng-container *ngTemplateOutlet="cellTemplateRef; context: cellContext(entry, column)" />
                         } @else {

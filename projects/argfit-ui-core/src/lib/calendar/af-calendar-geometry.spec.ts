@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    AF_CALENDAR_MONTH_CELL_PX,
     AF_CALENDAR_SLOT_HEIGHT_PX,
+    afCalendarMonthCapacity,
     afCalendarMinutesToPixels,
     afCalendarPixelsToMinutes,
     afCalendarSlotHeight,
@@ -28,5 +30,29 @@ describe('af-calendar-geometry', () => {
 
   it('returns zero minutes rather than dividing by a zero slot height', () => {
     expect(afCalendarPixelsToMinutes(100, 0)).toBe(0);
+  });
+});
+
+describe('afCalendarMonthCapacity', () => {
+  it('keeps three chips at the default cell height and comfortable density', () => {
+    expect(afCalendarMonthCapacity('comfortable')).toBe(3);
+    expect(afCalendarMonthCapacity('comfortable', AF_CALENDAR_MONTH_CELL_PX)).toBe(3);
+  });
+
+  it('fits one more chip in compact and one fewer in touch', () => {
+    // Era un 3 fijo: en compact sobraba una fila sin usar y en touch el tercer
+    // chip quedaba cortado por abajo.
+    expect(afCalendarMonthCapacity('compact')).toBe(4);
+    expect(afCalendarMonthCapacity('touch')).toBe(2);
+  });
+
+  it('grows with the cell height', () => {
+    expect(afCalendarMonthCapacity('comfortable', 200)).toBe(7);
+    expect(afCalendarMonthCapacity('compact', 200)).toBe(9);
+  });
+
+  it('never drops below one chip, however small the cell', () => {
+    expect(afCalendarMonthCapacity('touch', 0)).toBe(1);
+    expect(afCalendarMonthCapacity('comfortable', -40)).toBe(1);
   });
 });

@@ -257,9 +257,11 @@ const DEFAULT_ARGS = {
 export const Default: Story = {
   args: DEFAULT_ARGS,
   play: async ({ args, canvas }) => {
-    const rowCheckboxes = canvas.getAllByRole('button', { name: 'Seleccionar fila' });
-    await userEvent.click(rowCheckboxes[0]);
+    // Con el teclado: el Espacio es del checkbox, no de la fila que lo contiene.
+    canvas.getByRole('checkbox', { name: 'Seleccionar fila: Lucía Gómez' }).focus();
+    await userEvent.keyboard(' ');
     await expect(args.selectionChange).toHaveBeenCalledWith(['1', '2']);
+    await expect(args.rowPressed).not.toHaveBeenCalled();
   },
 };
 
@@ -275,6 +277,26 @@ export const SortingAndPagination: Story = {
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Atleta/ }));
     await expect(args.sortChange).toHaveBeenCalledWith({ key: 'name', direction: 'desc' });
+  },
+};
+
+export const ServerPagination: Story = {
+  name: 'Paginación en servidor',
+  /**
+   * `rows` trae sólo la página pedida y `totalItems` el total: la tabla no la
+   * vuelve a recortar y numera las páginas con el total.
+   */
+  args: {
+    ...DEFAULT_ARGS,
+    selectionMode: 'none',
+    selectedRowIds: [],
+    rows: ROWS.slice(3, 6),
+    pagination: { pageIndex: 1, pageSize: 3, totalItems: 120 },
+  },
+  play: async ({ args, canvas }) => {
+    await expect(canvas.getByText(/Emma Fernández/)).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Pagina siguiente' }));
+    await expect(args.pageChange).toHaveBeenCalledWith({ pageIndex: 2, pageSize: 3 });
   },
 };
 

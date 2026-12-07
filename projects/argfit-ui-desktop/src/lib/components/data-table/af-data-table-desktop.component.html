@@ -7,9 +7,11 @@
 @if (hasSelection() && selectedRowIds().length > 0) {
   <div class="af-data-table-desktop__selection-bar" role="status">
     <strong>{{ selectionLabel() }}</strong>
-    <button type="button" (click)="toggleVisibleSelection()">
-      {{ allVisibleRowsSelected() ? 'Limpiar visibles' : 'Seleccionar visibles' }}
-    </button>
+    @if (selectionMode() === 'multiple') {
+      <button type="button" (click)="toggleVisibleSelection()">
+        {{ allVisibleRowsSelected() ? 'Limpiar visibles' : 'Seleccionar visibles' }}
+      </button>
+    }
     <button type="button" (click)="clearSelection()">Limpiar</button>
   </div>
 }
@@ -40,17 +42,21 @@
           <tr>
             @if (hasSelection()) {
               <th class="af-data-table-desktop__select-cell" scope="col">
-                <button
-                  type="button"
-                  class="af-data-table-desktop__checkbox"
-                  [class.af-data-table-desktop__checkbox--checked]="allVisibleRowsSelected()"
-                  (click)="toggleVisibleSelection()"
-                  [attr.aria-label]="allVisibleRowsSelected() ? 'Limpiar seleccion visible' : 'Seleccionar filas visibles'"
-                >
-                  @if (allVisibleRowsSelected()) {
-                    <af-icon name="check" size="xs" [decorative]="true" />
-                  }
-                </button>
+                @if (selectionMode() === 'multiple') {
+                  <button
+                    type="button"
+                    role="checkbox"
+                    class="af-data-table-desktop__checkbox"
+                    [class.af-data-table-desktop__checkbox--checked]="allVisibleRowsSelected()"
+                    (click)="toggleVisibleSelection()"
+                    [attr.aria-checked]="allVisibleRowsSelected() ? 'true' : someVisibleRowsSelected() ? 'mixed' : 'false'"
+                    aria-label="Seleccionar filas visibles"
+                  >
+                    @if (allVisibleRowsSelected()) {
+                      <af-icon name="check" size="xs" [decorative]="true" />
+                    }
+                  </button>
+                }
               </th>
             }
 
@@ -93,12 +99,12 @@
               </tr>
             }
           } @else {
-            @for (row of displayRows(); track rowId(row, $index); let rowIndex = $index) {
+            @for (row of displayRows(); track rowId(row); let rowIndex = $index) {
               <tr
                 tabindex="0"
-                (click)="pressRow(row)"
-                (keydown.enter)="pressRow(row)"
-                (keydown.space)="pressRow(row); $event.preventDefault()"
+                (click)="pressRow(row, $event)"
+                (keydown.enter)="pressRow(row, $event)"
+                (keydown.space)="pressRow(row, $event)"
                 [attr.data-selected]="isRowSelected(row, rowIndex) ? '' : null"
               >
                 @if (hasSelection()) {
@@ -108,7 +114,9 @@
                       class="af-data-table-desktop__checkbox"
                       [class.af-data-table-desktop__checkbox--checked]="isRowSelected(row, rowIndex)"
                       (click)="$event.stopPropagation(); toggleRowSelection(row, rowIndex)"
-                      [attr.aria-label]="isRowSelected(row, rowIndex) ? 'Quitar seleccion' : 'Seleccionar fila'"
+                      role="checkbox"
+                      [attr.aria-checked]="isRowSelected(row, rowIndex)"
+                      [attr.aria-label]="selectLabel(row)"
                     >
                       @if (isRowSelected(row, rowIndex)) {
                         <af-icon name="check" size="xs" [decorative]="true" />
@@ -165,15 +173,19 @@
           <button type="button" (click)="previousPage()" [disabled]="!canGoPrevious()" aria-label="Pagina anterior">
             <af-icon name="chevron-left" size="xs" [decorative]="true" />
           </button>
-          @for (pageIndex of pageNumbers(); track pageIndex) {
-            <button
-              type="button"
-              [class.af-data-table-desktop__page--active]="pagination()?.pageIndex === pageIndex"
-              (click)="goToPage(pageIndex)"
-              [attr.aria-current]="pagination()?.pageIndex === pageIndex ? 'page' : null"
-            >
-              {{ pageIndex + 1 }}
-            </button>
+          @for (pageIndex of pageWindow(); track $index) {
+            @if (pageIndex === null) {
+              <span aria-hidden="true">…</span>
+            } @else {
+              <button
+                type="button"
+                [class.af-data-table-desktop__page--active]="currentPage() === pageIndex"
+                (click)="goToPage(pageIndex)"
+                [attr.aria-current]="currentPage() === pageIndex ? 'page' : null"
+              >
+                {{ pageIndex + 1 }}
+              </button>
+            }
           }
           <button type="button" (click)="nextPage()" [disabled]="!canGoNext()" aria-label="Pagina siguiente">
             <af-icon name="chevron-right" size="xs" [decorative]="true" />
