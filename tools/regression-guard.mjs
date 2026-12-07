@@ -78,6 +78,7 @@ const expectedFiles = [
   'projects/argfit-ui-docs/src/app/pages/docs-search.page.ts',
   'projects/argfit-ui-core/src/lib/hierarchy/af-hierarchy.ts',
   'projects/argfit-ui-core/src/lib/organization-chart/af-organization-chart-nodes.ts',
+  'projects/argfit-ui-core/src/lib/listbox/af-listbox-navigation.ts',
   'projects/argfit-ui-core/src/lib/tree-table/af-tree-table-rows.ts',
   'tools/integration-guard.mjs',
   'tools/prune-compodoc.mjs',
@@ -901,6 +902,19 @@ expectNotIncludes(
   'projects/argfit-ui-mobile/src/lib/components/organization-chart/af-organization-chart-mobile.component.html',
   ['af-organization-chart-mobile__connector'],
 );
+
+// El listbox es una sola parada de Tab y una opcion bloqueada se sigue
+// recorriendo: con el `disabled` nativo las flechas se trababan en ella.
+for (const platform of ['desktop', 'mobile']) {
+  const template = `projects/argfit-ui-${platform}/src/lib/components/listbox/af-listbox-${platform}.component.html`;
+  expectIncludes(template, [
+    '[attr.aria-labelledby]="label() ? labelId() : null"',
+    '[attr.tabindex]="tabbableKey() === option.key ? 0 : -1"',
+  ]);
+  expectNotIncludes(template, ['[disabled]="isOptionDisabled(option)"']);
+  // La opcion ya no lleva `disabled` nativo: el estilo tiene que seguir al ARIA.
+  expectIncludes(template.replace('.html', '.scss'), ["__option[aria-disabled='true']"]);
+}
 
 // La jerarquia se anuncia en el rol y en `aria-level`, no en la sangria: sin
 // esto la tabla vuelve a leerse plana sin que ningun test de render lo note.

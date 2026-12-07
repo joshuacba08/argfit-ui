@@ -79,4 +79,41 @@ describe('AfListboxComponent', () => {
     expect(root.querySelector('af-listbox-mobile')).not.toBeNull();
     expect(root.querySelector('af-listbox-desktop')).toBeNull();
   });
+
+  it('sigue obedeciendo a [value] después de que el usuario elige', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AfListboxComponent],
+      providers: [provideArgfitUi({ platform: 'desktop' })],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AfListboxComponent);
+    fixture.componentRef.setInput('options', ['a', 'b', 'c']);
+    fixture.componentRef.setInput('value', 'a');
+    fixture.detectChanges();
+    const options = () =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="option"]'));
+    const selected = () => options().map((item) => item.getAttribute('aria-selected'));
+
+    options()[1]!.click();
+    fixture.detectChanges();
+    expect(selected()).toEqual(['false', 'true', 'false']);
+
+    fixture.componentRef.setInput('value', 'c');
+    fixture.detectChanges();
+    expect(selected()).toEqual(['false', 'false', 'true']);
+  });
+
+  it('expone la búsqueda que los renderers ya tenían', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AfListboxComponent],
+      providers: [provideArgfitUi({ platform: 'desktop' })],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AfListboxComponent);
+    fixture.componentRef.setInput('options', ['a', 'b']);
+    fixture.componentRef.setInput('searchable', true);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('input[type="search"]')).not.toBeNull();
+  });
 });

@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.7.0",
-    "gitSha": "d4cf45ad9209",
-    "generatedAt": "2026-12-07T10:18:02-03:00",
-    "sourceDigest": "6439e670f55bdbda9af8649719ffc901aee1ec66a14214944be0aabc194f7b5f",
+    "gitSha": "7aec47a9e806",
+    "generatedAt": "2026-12-07T10:31:42-03:00",
+    "sourceDigest": "f8206541a5028029545ddd6b6b41c400e35965c2aff2760b375dda9f7e533dec",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -7198,7 +7198,7 @@
       "title": "Components/Forms/Listbox",
       "category": "Forms",
       "status": "documented",
-      "description": "Lista de opciones siempre visible con selección simple o múltiple.",
+      "description": "Lista de opciones siempre visible con selección simple o múltiple. Es una sola parada de Tab y se recorre con flechas, Home y End; Enter o Espacio eligen. Una opción con `disabled` se anuncia y se recorre, pero no se elige; en `readonly` se puede leer sin cambiar. Sin `label`, usa `ariaLabel` para darle nombre.",
       "platforms": [
         "desktop",
         "mobile"
@@ -7219,6 +7219,14 @@
       ],
       "api": {
         "inputs": [
+          {
+            "name": "ariaLabel",
+            "type": "string | undefined",
+            "required": false,
+            "defaultValue": "undefined",
+            "description": "<p>Nombre de la lista cuando no hay etiqueta visible.</p>\n",
+            "deprecated": false
+          },
           {
             "name": "density",
             "type": "AfSelectionDensity",
@@ -7316,6 +7324,30 @@
             "deprecated": false
           },
           {
+            "name": "searchable",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "<p>Muestra un buscador que filtra por etiqueta, ayuda y <code>searchText</code>.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "searchEmptyText",
+            "type": "string",
+            "required": false,
+            "defaultValue": "'Sin resultados'",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "required": false,
+            "defaultValue": "'Buscar…'",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "selectionMode",
             "type": "AfListboxSelectionMode",
             "required": false,
@@ -7361,13 +7393,33 @@
           "id": "components-forms-listbox--multiple",
           "name": "Multiple",
           "url": "/storybook/?path=/story/components-forms-listbox--multiple"
+        },
+        {
+          "id": "components-forms-listbox--searchable",
+          "name": "Searchable",
+          "url": "/storybook/?path=/story/components-forms-listbox--searchable"
+        },
+        {
+          "id": "components-forms-listbox--locked-option",
+          "name": "LockedOption",
+          "url": "/storybook/?path=/story/components-forms-listbox--locked-option"
+        },
+        {
+          "id": "components-forms-listbox--read-only",
+          "name": "ReadOnly",
+          "url": "/storybook/?path=/story/components-forms-listbox--read-only"
+        },
+        {
+          "id": "components-forms-listbox--disabled",
+          "name": "Disabled",
+          "url": "/storybook/?path=/story/components-forms-listbox--disabled"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-forms-listbox--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfListbox } from '@argfit-ui/adaptive';",
-        "template": "<af-listbox [label]=\"label\" [options]=\"options\" [optionLabel]=\"optionLabel\" [optionValue]=\"optionValue\" [value]=\"value\" [selectionMode]=\"selectionMode\" [disabled]=\"disabled\" (valueChange)=\"valueChange($event)\" />"
+        "template": "<af-listbox [label]=\"label\" [options]=\"options\" optionLabel=\"label\" optionValue=\"id\" [value]=\"value\" [selectionMode]=\"selectionMode\" [disabled]=\"disabled\" [readonly]=\"readonly\" [searchable]=\"searchable\" (valueChange)=\"valueChange($event)\" />"
       }
     },
     {

@@ -7,6 +7,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -54,19 +55,27 @@ export class AfListboxComponent implements ControlValueAccessor {
   readonly required = input(false, { transform: booleanAttribute });
   readonly density = input<AfSelectionDensity>('comfortable');
   readonly inputId = input<string | undefined>(undefined);
+  /** Nombre de la lista cuando no hay etiqueta visible. */
+  readonly ariaLabel = input<string | undefined>(undefined);
+  /** Muestra un buscador que filtra por etiqueta, ayuda y `searchText`. */
+  readonly searchable = input(false, { transform: booleanAttribute });
+  readonly searchPlaceholder = input('Buscar…');
+  readonly searchEmptyText = input('Sin resultados');
 
   readonly valueChange = output<AfListboxValue>();
   readonly focusChange = output<boolean>();
 
   protected readonly isMobile = this.platform.isMobile;
-  protected readonly internalValue = signal<AfListboxValue>(null);
-  protected readonly hasInternalValue = signal(false);
+  /**
+   * Sigue a `value` y se deja pisar por el usuario o por el formulario: con una
+   * bandera de «ya hay valor interno», tras el primer click `[value]` quedaba
+   * ignorado para siempre.
+   */
+  private readonly internalValue = linkedSignal<AfListboxValue>(() => this.value());
   protected readonly cvaDisabled = signal(false);
 
   protected readonly resolvedValue = computed<AfListboxValue>(() =>
-    this.hasInternalValue()
-      ? this.normalizeSelection(this.internalValue())
-      : this.normalizeSelection(this.value()),
+    this.normalizeSelection(this.internalValue()),
   );
   protected readonly resolvedDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly resolvedOptions = computed<readonly AfResolvedListboxOption[]>(() => {
@@ -103,7 +112,6 @@ export class AfListboxComponent implements ControlValueAccessor {
   }
 
   writeValue(value: AfListboxValue | null | undefined): void {
-    this.hasInternalValue.set(true);
     this.internalValue.set(this.normalizeSelection(value));
     this.cdr.markForCheck();
   }
@@ -123,7 +131,6 @@ export class AfListboxComponent implements ControlValueAccessor {
 
   private commitValue(next: AfListboxValue): void {
     const normalized = this.normalizeSelection(next);
-    this.hasInternalValue.set(true);
     this.internalValue.set(normalized);
     this.onChange(normalized);
     this.valueChange.emit(normalized);

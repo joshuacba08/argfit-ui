@@ -58,7 +58,7 @@
   outline: none;
 }
 
-.af-listbox-mobile__option:disabled {
+.af-listbox-mobile__option[aria-disabled='true'] {
   opacity: 0.5;
 }
 

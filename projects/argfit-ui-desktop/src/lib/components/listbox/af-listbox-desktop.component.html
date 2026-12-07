@@ -1,6 +1,6 @@
 <div class="af-listbox-desktop__field">
   @if (label(); as labelText) {
-    <p class="af-listbox-desktop__label">
+    <p class="af-listbox-desktop__label" [id]="labelId()">
       {{ labelText }}
       @if (required()) {
         <span class="af-listbox-desktop__required" aria-hidden="true">*</span>
@@ -19,6 +19,9 @@
         [attr.aria-controls]="resolvedInputId()"
         [disabled]="disabled()"
         (input)="onQueryInput($event)"
+        (keydown)="onSearchKeydown($event)"
+        (focus)="onFieldFocus($event)"
+        (blur)="onFieldBlur($event)"
       />
     </div>
   }
@@ -27,6 +30,10 @@
     class="af-listbox-desktop__panel"
     [attr.id]="resolvedInputId()"
     role="listbox"
+    [attr.aria-labelledby]="label() ? labelId() : null"
+    [attr.aria-label]="label() ? null : ariaLabel()"
+    [attr.aria-disabled]="disabled() ? 'true' : null"
+    [attr.aria-readonly]="readonly() ? 'true' : null"
     [attr.aria-multiselectable]="selectionMode() === 'multiple' ? 'true' : null"
     [attr.aria-describedby]="errorText() ? errorId() : helperText() ? hintId() : null"
     [attr.aria-invalid]="errorText() ? 'true' : null"
@@ -39,10 +46,11 @@
         role="option"
         [attr.aria-selected]="option.selected"
         [attr.data-selected]="option.selected ? '' : null"
-        [disabled]="isOptionDisabled(option)"
+        [attr.aria-disabled]="isOptionDisabled(option) ? 'true' : null"
+        [attr.tabindex]="tabbableKey() === option.key ? 0 : -1"
         (click)="onToggle(option)"
-        (focus)="onOptionFocus()"
-        (blur)="onOptionBlur($event)"
+        (focus)="onOptionFocus($event, option)"
+        (blur)="onFieldBlur($event)"
         (keydown)="onOptionKeydown($event, option)"
       >
         <span class="af-listbox-desktop__option-mark" aria-hidden="true">{{ option.selected ? '✓' : selectionMode() === 'multiple' ? '' : '•' }}</span>
