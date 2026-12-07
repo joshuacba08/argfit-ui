@@ -6,6 +6,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -77,8 +78,8 @@ export class AfSliderComponent implements ControlValueAccessor {
   readonly focusChange = output<boolean>();
 
   protected readonly isMobile = this.platform.isMobile;
-  protected readonly internalValue = signal(0);
-  protected readonly hasInternalValue = signal(false);
+  /** Sigue a `value` y se deja pisar por el usuario o por el formulario. */
+  private readonly internalValue = linkedSignal(() => this.value());
   protected readonly cvaDisabled = signal(false);
 
   private onChange: (value: number) => void = () => {
@@ -89,7 +90,7 @@ export class AfSliderComponent implements ControlValueAccessor {
   };
 
   protected resolvedValue(): number {
-    return this.hasInternalValue() ? this.internalValue() : this.value();
+    return this.internalValue();
   }
 
   protected resolvedDisabled(): boolean {
@@ -97,7 +98,6 @@ export class AfSliderComponent implements ControlValueAccessor {
   }
 
   protected onInternalValueChange(next: number): void {
-    this.hasInternalValue.set(true);
     this.internalValue.set(next);
     this.onChange(next);
     this.valueChange.emit(next);
@@ -111,7 +111,6 @@ export class AfSliderComponent implements ControlValueAccessor {
   }
 
   writeValue(value: number | null | undefined): void {
-    this.hasInternalValue.set(true);
     this.internalValue.set(typeof value === 'number' && Number.isFinite(value) ? value : this.min());
     this.cdr.markForCheck();
   }

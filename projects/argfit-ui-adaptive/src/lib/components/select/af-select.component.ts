@@ -1,13 +1,14 @@
 import {
-    booleanAttribute,
-    ChangeDetectionStrategy,
-    ChangeDetectorRef,
-    Component,
-    forwardRef,
-    inject,
-    input,
-    output,
-    signal,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  forwardRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -81,8 +82,8 @@ export class AfSelectComponent implements ControlValueAccessor {
   readonly clearSearch = output<void>();
 
   protected readonly isMobile = this.platform.isMobile;
-  protected readonly internalValue = signal('');
-  protected readonly hasInternalValue = signal(false);
+  /** Sigue a `value` y se deja pisar por el usuario o por el formulario. */
+  private readonly internalValue = linkedSignal(() => this.value());
   protected readonly cvaDisabled = signal(false);
 
   private onChange: (value: string) => void = () => {
@@ -93,7 +94,7 @@ export class AfSelectComponent implements ControlValueAccessor {
   };
 
   protected resolvedValue(): string {
-    return this.hasInternalValue() ? this.internalValue() : this.value();
+    return this.internalValue();
   }
 
   protected resolvedDisabled(): boolean {
@@ -101,7 +102,6 @@ export class AfSelectComponent implements ControlValueAccessor {
   }
 
   protected onInternalValueChange(next: string): void {
-    this.hasInternalValue.set(true);
     this.internalValue.set(next);
     this.onChange(next);
     this.valueChange.emit(next);
@@ -115,7 +115,6 @@ export class AfSelectComponent implements ControlValueAccessor {
   }
 
   writeValue(value: string | null | undefined): void {
-    this.hasInternalValue.set(true);
     this.internalValue.set(value ?? '');
     this.cdr.markForCheck();
   }

@@ -916,6 +916,14 @@ for (const platform of ['desktop', 'mobile']) {
   expectIncludes(template.replace('.html', '.scss'), ["__option[aria-disabled='true']"]);
 }
 
+// El input manda cuando la aplicacion lo cambia: con una bandera de «ya hay valor
+// interno», tras el primer cambio del usuario quedaba ignorado para siempre.
+for (const name of ['checkbox', 'date-picker', 'input-count', 'listbox', 'multi-select', 'password', 'radio-group', 'segmented-control', 'select', 'slider', 'textarea', 'time-picker', 'toggle']) {
+  const component = `projects/argfit-ui-adaptive/src/lib/components/${name}/af-${name}.component.ts`;
+  expectIncludes(component, ['= linkedSignal']);
+  expectNotIncludes(component, ['hasInternal']);
+}
+
 // La jerarquia se anuncia en el rol y en `aria-level`, no en la sangria: sin
 // esto la tabla vuelve a leerse plana sin que ningun test de render lo note.
 expectIncludes(

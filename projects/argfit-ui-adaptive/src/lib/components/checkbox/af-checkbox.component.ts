@@ -1,13 +1,14 @@
 import {
-    booleanAttribute,
-    ChangeDetectionStrategy,
-    ChangeDetectorRef,
-    Component,
-    forwardRef,
-    inject,
-    input,
-    output,
-    signal,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  forwardRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -48,8 +49,8 @@ export class AfCheckboxComponent implements ControlValueAccessor {
   readonly focusChange = output<boolean>();
 
   protected readonly isMobile = this.platform.isMobile;
-  protected readonly internalChecked = signal(false);
-  protected readonly hasInternalChecked = signal(false);
+  /** Sigue a `checked` y se deja pisar por el usuario o por el formulario. */
+  private readonly internalChecked = linkedSignal(() => this.checked());
   protected readonly cvaDisabled = signal(false);
 
   private onChange: (value: boolean) => void = () => {
@@ -60,7 +61,7 @@ export class AfCheckboxComponent implements ControlValueAccessor {
   };
 
   protected resolvedChecked(): boolean {
-    return this.hasInternalChecked() ? this.internalChecked() : this.checked();
+    return this.internalChecked();
   }
 
   protected resolvedDisabled(): boolean {
@@ -68,7 +69,6 @@ export class AfCheckboxComponent implements ControlValueAccessor {
   }
 
   protected onInternalCheckedChange(next: boolean): void {
-    this.hasInternalChecked.set(true);
     this.internalChecked.set(next);
     this.onChange(next);
     this.checkedChange.emit(next);
@@ -82,7 +82,6 @@ export class AfCheckboxComponent implements ControlValueAccessor {
   }
 
   writeValue(value: boolean | null | undefined): void {
-    this.hasInternalChecked.set(true);
     this.internalChecked.set(Boolean(value));
     this.cdr.markForCheck();
   }

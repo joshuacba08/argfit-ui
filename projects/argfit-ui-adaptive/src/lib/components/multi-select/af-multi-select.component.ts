@@ -7,6 +7,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -64,12 +65,12 @@ export class AfMultiSelectComponent implements ControlValueAccessor {
   protected readonly isMobile = this.platform.isMobile;
   protected readonly open = signal(false);
   protected readonly searchValue = signal('');
-  protected readonly internalValue = signal<readonly unknown[]>([]);
-  protected readonly hasInternalValue = signal(false);
+  /** Sigue a `value` y se deja pisar por el usuario o por el formulario. */
+  private readonly internalValue = linkedSignal(() => this.value());
   protected readonly cvaDisabled = signal(false);
 
   protected readonly resolvedValue = computed(() =>
-    this.hasInternalValue() ? this.internalValue() : this.normalizeSelection(this.value()),
+    this.normalizeSelection(this.internalValue()),
   );
   protected readonly resolvedDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly resolvedPlaceholder = computed(() => this.placeholder() ?? 'Selecciona opciones');
@@ -159,7 +160,6 @@ export class AfMultiSelectComponent implements ControlValueAccessor {
   }
 
   writeValue(value: readonly unknown[] | null | undefined): void {
-    this.hasInternalValue.set(true);
     this.internalValue.set(this.normalizeSelection(value));
     this.cdr.markForCheck();
   }
@@ -179,7 +179,6 @@ export class AfMultiSelectComponent implements ControlValueAccessor {
 
   private commitValue(next: readonly unknown[]): void {
     const normalized = this.normalizeSelection(next);
-    this.hasInternalValue.set(true);
     this.internalValue.set(normalized);
     this.onChange(normalized);
     this.valueChange.emit(normalized);
