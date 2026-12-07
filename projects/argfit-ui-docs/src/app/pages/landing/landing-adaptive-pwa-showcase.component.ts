@@ -1,13 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import {
+  AfAvatar,
+  AfBadge,
+  AfButton,
+  AfInlineMessage,
+  AfProgress,
+  AfToggle,
+} from '@argfit-ui/adaptive';
 import type { AfIconName } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { DocsCodeBlockComponent } from '../../shared/code-block.component';
 
-type DevicePlatform = 'android' | 'ios' | 'custom';
+type DeviceMode = 'ios' | 'android' | 'tablet';
 type PhoneTab = 'returns' | 'activity' | 'balance';
+type TabletNav = 'overview' | 'devices' | 'sync';
 type RangeKey = '1D' | '1W' | '1M' | '3M' | '6M' | '1Y';
 type PlaygroundTab = 'sheet' | 'calendar' | 'dialog' | 'progress';
 
@@ -65,8 +74,21 @@ const TICKER_ITEMS = [
   { symbol: 'MSFT', company: 'Microsoft Corp.', price: '418.40', change: '+1.42', up: true },
 ] as const;
 
+const MOBILE_ACTIVITY = [
+  { title: 'Buy BTC', meta: 'Today · 09:14', amount: '+0.42 BTC', positive: true },
+  { title: 'USD Settlement', meta: 'Yesterday · 17:40', amount: '+$4,250', positive: true },
+  { title: 'Sell ETH', meta: 'Jun 18 · 11:05', amount: '-1.20 ETH', positive: false },
+  { title: 'Yield payout', meta: 'Jun 16 · 08:00', amount: '+$184.20', positive: true },
+] as const;
+
+const MOBILE_ALLOCATION = [
+  { label: 'USD Cash', pct: 44, amount: '$1,051.20', color: '#00D4FF' },
+  { label: 'Equities', pct: 34, amount: '$812.28', color: '#00C853' },
+  { label: 'Digital Assets', pct: 22, amount: '$525.60', color: '#FFB300' },
+] as const;
+
 const PLAYGROUND_TABS: readonly { readonly id: PlaygroundTab; readonly label: string }[] = [
-  { id: 'sheet', label: 'Action Sheet' },
+  { id: 'sheet', label: 'Drawer / Sheet' },
   { id: 'calendar', label: 'Calendar' },
   { id: 'dialog', label: 'Dialog' },
   { id: 'progress', label: 'Offline Sync' },
@@ -74,29 +96,27 @@ const PLAYGROUND_TABS: readonly { readonly id: PlaygroundTab; readonly label: st
 
 const PLAYGROUND_SNIPPETS: Readonly<Record<PlaygroundTab, { readonly filename: string; readonly code: string }>> = {
   sheet: {
-    filename: 'action-sheet.component.ts',
+    filename: 'workspace-drawer.component.ts',
     code: [
       "import { Component, signal } from '@angular/core';",
-      "import { AfButton, AfDrawer } from '@argfit-ui/adaptive';",
+      "import { AfBadge, AfButton, AfDrawer, AfInlineMessage } from '@argfit-ui/adaptive';",
       '',
       '@Component({',
-      "  selector: 'app-share-sheet',",
-      '  imports: [AfButton, AfDrawer],',
+      "  selector: 'app-workspace-drawer',",
+      '  imports: [AfBadge, AfButton, AfDrawer, AfInlineMessage],',
       '  template: `',
-      '    <af-button variant="primary" (pressed)="open.set(true)">',
-      '      Show Action Sheet',
+      '    <af-inline-message severity="info" title="Ready to publish" />',
+      '    <af-button variant="primary" icon="share-2" (pressed)="open.set(true)">',
+      '      Open Actions',
       '    </af-button>',
       '',
-      '    <af-drawer',
-      '      title="Workspace Actions"',
-      '      position="bottom"',
-      '      [(open)]="open"',
-      '    >',
-      '      <!-- Renders native mobile sheet or desktop drawer -->',
+      '    <!-- Mobile: bottom action sheet | Tablet: side drawer -->',
+      '    <af-drawer title="Workspace Actions" [(open)]="open">',
+      '      <p>Share PWA link, export JSON or archive draft.</p>',
       '    </af-drawer>',
       '  `,',
       '})',
-      'export class ShareSheetComponent {',
+      'export class WorkspaceDrawerComponent {',
       '  open = signal(false);',
       '}',
     ].join('\n'),
@@ -111,6 +131,7 @@ const PLAYGROUND_SNIPPETS: Readonly<Record<PlaygroundTab, { readonly filename: s
       "  selector: 'app-schedule-picker',",
       '  imports: [AfCalendarMiniMonth],',
       '  template: `',
+      '    <!-- Mobile: compact month | Tablet: month + day agenda -->',
       '    <af-calendar-mini-month',
       '      [selectedDate]="selected()"',
       '      (dateSelected)="selected.set($event)"',
@@ -126,22 +147,20 @@ const PLAYGROUND_SNIPPETS: Readonly<Record<PlaygroundTab, { readonly filename: s
     filename: 'confirm-dialog.component.ts',
     code: [
       "import { Component, signal } from '@angular/core';",
-      "import { AfButton, AfDialog } from '@argfit-ui/adaptive';",
+      "import { AfBadge, AfButton, AfDialog } from '@argfit-ui/adaptive';",
       '',
       '@Component({',
       "  selector: 'app-confirm-dialog',",
-      '  imports: [AfButton, AfDialog],',
+      '  imports: [AfBadge, AfButton, AfDialog],',
       '  template: `',
-      '    <af-button variant="primary" (pressed)="open.set(true)">',
+      '    <af-badge tone="primary" dot>v2.7.0 ready</af-badge>',
+      '    <af-button variant="primary" icon="refresh-cw" (pressed)="open.set(true)">',
       '      Publish PWA Build',
       '    </af-button>',
       '',
-      '    <af-dialog',
-      '      title="Update Service Worker?"',
-      '      tone="info"',
-      '      [(open)]="open"',
-      '    >',
-      '      Clients will receive v2.7.0 on next safe reload.',
+      '    <!-- Mobile: native alert | Tablet: centered dialog -->',
+      '    <af-dialog title="Update Service Worker?" tone="info" [(open)]="open">',
+      '      Clients will receive v2.7.0 on their next safe reload.',
       '    </af-dialog>',
       '  `,',
       '})',
@@ -154,24 +173,22 @@ const PLAYGROUND_SNIPPETS: Readonly<Record<PlaygroundTab, { readonly filename: s
     filename: 'offline-sync.component.ts',
     code: [
       "import { Component, signal } from '@angular/core';",
-      "import { AfButton, AfProgress } from '@argfit-ui/adaptive';",
+      "import { AfButton, AfProgress, AfToggle } from '@argfit-ui/adaptive';",
       '',
       '@Component({',
       "  selector: 'app-offline-sync',",
-      '  imports: [AfButton, AfProgress],',
+      '  imports: [AfButton, AfProgress, AfToggle],',
       '  template: `',
-      '    <af-progress',
-      '      tone="primary"',
-      '      [value]="progress()"',
-      '      ariaLabel="App shell cache sync"',
-      '    />',
-      '    <af-button variant="primary" (pressed)="sync()">',
+      '    <af-progress tone="primary" [value]="progress()" />',
+      '    <af-toggle label="Background sync" [(checked)]="bgSync" />',
+      '    <af-button variant="primary" icon="download" (pressed)="sync()">',
       '      Sync Offline Shell',
       '    </af-button>',
       '  `,',
       '})',
       'export class OfflineSyncComponent {',
       '  progress = signal(72);',
+      '  bgSync = signal(true);',
       '}',
     ].join('\n'),
   },
@@ -185,8 +202,8 @@ const PWA_PILLARS: readonly { readonly icon: AfIconName; readonly title: string;
   },
   {
     icon: 'monitor',
-    title: 'Desktop & Mobile bridges',
-    body: 'The same @argfit-ui/adaptive component resolves to dense PrimeNG views on desktop and touch-first Ionic on mobile.',
+    title: 'Desktop, Tablet & Mobile',
+    body: 'One @argfit-ui/adaptive contract adapts automatically from compact mobile sheets to tablet split-views and desktop consoles.',
   },
   {
     icon: 'bluetooth',
@@ -195,42 +212,68 @@ const PWA_PILLARS: readonly { readonly icon: AfIconName; readonly title: string;
   },
 ];
 
-const CALENDAR_DAYS = [
-  { day: 9, dim: false }, { day: 10, dim: false }, { day: 11, dim: false },
-  { day: 12, dim: false }, { day: 13, dim: false }, { day: 14, dim: false }, { day: 15, dim: false },
-  { day: 16, dim: false }, { day: 17, dim: false }, { day: 18, dim: false },
-  { day: 19, dim: false }, { day: 20, dim: false }, { day: 21, dim: false }, { day: 22, dim: false },
-] as const;
+const CALENDAR_DAYS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22] as const;
+
+const DAY_AGENDA: Readonly<Record<number, readonly { readonly time: string; readonly title: string; readonly tag: string }[]>> = {
+  12: [
+    { time: '09:30', title: 'Pitch Telemetry Sync', tag: 'BLE' },
+    { time: '14:00', title: 'PWA Release Review', tag: 'v2.7' },
+  ],
+};
 
 @Component({
   selector: 'app-landing-adaptive-pwa-showcase',
-  imports: [RouterLink, AfIconComponent, DocsCodeBlockComponent],
+  imports: [
+    RouterLink,
+    AfIconComponent,
+    AfAvatar,
+    AfBadge,
+    AfButton,
+    AfInlineMessage,
+    AfProgress,
+    AfToggle,
+    DocsCodeBlockComponent,
+  ],
   styleUrl: './landing-adaptive-pwa-showcase.component.scss',
   template: `
     <div class="pwa-showcase">
-      <!-- PART A: Dual Mobile Device Showcase (Adaptive Styling) -->
+      <!-- PART A: Adaptive Mobile + Tablet Showcase -->
       <div class="pwa-hero">
         <div class="pwa-hero__copy">
-          <span class="pwa-eyebrow">Adaptive PWA &middot; Desktop &amp; Mobile</span>
+          <span class="pwa-eyebrow">Adaptive PWA &middot; Mobile, Tablet &amp; Desktop</span>
           <h2 id="portal-pwa-heading">
-            UIs that feel at home wherever they are deployed.
+            UIs that feel at home on every device.
           </h2>
           <p class="pwa-lead">
-            Start with pre-built Desktop, iOS and Material Design renderers powered by <code>&#64;argfit-ui/adaptive</code>.
-            Every component automatically adapts its layout, touch ergonomics and chrome to the device &mdash; or lets
-            you tailor custom tokens to match your brand.
+            Write one Angular template with <code>&#64;argfit-ui/adaptive</code>. Switch between
+            <strong>iOS</strong>, <strong>Android Material</strong>, and <strong>Tablet split-view</strong> below to
+            see how ArgFit&rsquo;s dark-first tokens, navigation, and layouts adapt automatically.
           </p>
 
-          <!-- Platform + Light/Dark Controls (Image 1) -->
+          <!-- Platform + Theme Switcher -->
           <div class="pwa-controls">
-            <div class="pwa-platform-group" role="radiogroup" aria-label="Preview platform style">
+            <div class="pwa-platform-group" role="radiogroup" aria-label="Preview device mode">
               <button
                 type="button"
                 role="radio"
                 class="pwa-plat-btn"
-                [attr.aria-checked]="devicePlatform() === 'android'"
-                [class.is-active]="devicePlatform() === 'android'"
-                (click)="devicePlatform.set('android')"
+                [attr.aria-checked]="deviceMode() === 'ios'"
+                [class.is-active]="deviceMode() === 'ios'"
+                (click)="deviceMode.set('ios')"
+              >
+                <span class="pwa-plat-btn__box" aria-hidden="true">
+                  <af-icon name="panel-top" size="md" />
+                </span>
+                <span>iOS</span>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                class="pwa-plat-btn"
+                [attr.aria-checked]="deviceMode() === 'android'"
+                [class.is-active]="deviceMode() === 'android'"
+                (click)="deviceMode.set('android')"
               >
                 <span class="pwa-plat-btn__box" aria-hidden="true">
                   <af-icon name="cpu" size="md" />
@@ -242,28 +285,14 @@ const CALENDAR_DAYS = [
                 type="button"
                 role="radio"
                 class="pwa-plat-btn"
-                [attr.aria-checked]="devicePlatform() === 'ios'"
-                [class.is-active]="devicePlatform() === 'ios'"
-                (click)="devicePlatform.set('ios')"
+                [attr.aria-checked]="deviceMode() === 'tablet'"
+                [class.is-active]="deviceMode() === 'tablet'"
+                (click)="deviceMode.set('tablet')"
               >
                 <span class="pwa-plat-btn__box" aria-hidden="true">
-                  <af-icon name="monitor" size="md" />
+                  <af-icon name="columns-3" size="md" />
                 </span>
-                <span>iOS</span>
-              </button>
-
-              <button
-                type="button"
-                role="radio"
-                class="pwa-plat-btn"
-                [attr.aria-checked]="devicePlatform() === 'custom'"
-                [class.is-active]="devicePlatform() === 'custom'"
-                (click)="devicePlatform.set('custom')"
-              >
-                <span class="pwa-plat-btn__box" aria-hidden="true">
-                  <af-icon name="zap" size="md" />
-                </span>
-                <span>Custom</span>
+                <span>Tablet</span>
               </button>
             </div>
 
@@ -272,13 +301,13 @@ const CALENDAR_DAYS = [
             <button
               type="button"
               class="pwa-theme-switch"
-              [class.is-dark]="phoneDark()"
-              [attr.aria-pressed]="phoneDark()"
-              aria-label="Toggle phone preview theme"
-              (click)="phoneDark.set(!phoneDark())"
+              [class.is-dark]="previewDark()"
+              [attr.aria-pressed]="previewDark()"
+              aria-label="Toggle device preview theme"
+              (click)="previewDark.set(!previewDark())"
             >
               <span class="pwa-theme-switch__thumb" aria-hidden="true"></span>
-              <span class="pwa-theme-switch__label">{{ phoneDark() ? 'Dark' : 'Light' }}</span>
+              <span class="pwa-theme-switch__label">{{ previewDark() ? 'Dark' : 'Light' }}</span>
             </button>
           </div>
 
@@ -287,141 +316,289 @@ const CALENDAR_DAYS = [
           </a>
         </div>
 
-        <!-- Dual overlapping phone mockups -->
+        <!-- Stage: Interactive Mobile Phone OR Tablet Split-View PWA -->
         <div
-          class="pwa-phones"
-          [attr.data-platform]="devicePlatform()"
-          [class.is-dark]="phoneDark()"
+          class="pwa-device-stage"
+          [attr.data-mode]="deviceMode()"
+          [class.is-light]="!previewDark()"
         >
-          <!-- Front Phone: Portfolio PWA -->
-          <div class="phone-frame phone-frame--front">
-            <div class="phone-status">
-              <span>9:41</span>
-              <span class="phone-status__notch" aria-hidden="true"></span>
-              <span class="phone-status__icons" aria-hidden="true">
-                <af-icon name="wifi" size="xs" />
-                <af-icon name="battery" size="xs" />
-              </span>
-            </div>
-
-            <div class="phone-appbar">
-              <strong>Portfolio</strong>
-              <af-icon name="bell" size="xs" />
-            </div>
-
-            <div class="phone-tabs" role="tablist" aria-label="Portfolio sections">
-              <button type="button" [class.is-active]="phoneTab() === 'returns'" (click)="phoneTab.set('returns')">Returns</button>
-              <button type="button" [class.is-active]="phoneTab() === 'activity'" (click)="phoneTab.set('activity')">Activity</button>
-              <button type="button" [class.is-active]="phoneTab() === 'balance'" (click)="phoneTab.set('balance')">Balance</button>
-            </div>
-
-            <div class="phone-body">
-              <div class="phone-balance">
-                <span class="phone-balance__label">Your Balance</span>
-                <strong>{{ activeSeries().balance }}</strong>
-                <span class="phone-balance__delta">&#8593; {{ activeSeries().delta }}</span>
+          @if (deviceMode() === 'tablet') {
+            <!-- TABLET SPLIT-VIEW PWA FRAME -->
+            <div class="tablet-frame" aria-label="Interactive Tablet PWA split-view demo">
+              <div class="tablet-status">
+                <span>9:41 &middot; ArgFit Field PWA</span>
+                <span class="tablet-status__right">
+                  <span class="tablet-status__badge">Offline cached</span>
+                  <af-icon name="wifi" size="xs" />
+                  <af-icon name="battery" size="xs" />
+                </span>
               </div>
 
-              <svg class="phone-spark" viewBox="0 0 226 98" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="argfitSparkFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.22" />
-                    <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
-                  </linearGradient>
-                </defs>
-                <path [attr.d]="activeSeries().area" fill="url(#argfitSparkFill)" />
-                <path [attr.d]="activeSeries().path" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <div class="tablet-split">
+                <aside class="tablet-sidebar" aria-label="Tablet navigation">
+                  <div class="tablet-brand">
+                    <span class="tablet-brand__mark">AF</span>
+                    <div>
+                      <strong>ArgFit</strong>
+                      <span>Tablet PWA</span>
+                    </div>
+                  </div>
 
-              <div class="phone-ranges" role="group" aria-label="Chart range">
-                @for (r of ranges; track r) {
-                  <button type="button" [class.is-active]="activeRange() === r" (click)="activeRange.set(r)">{{ r }}</button>
+                  <nav class="tablet-nav">
+                    <button type="button" [class.is-active]="tabletNav() === 'overview'" (click)="tabletNav.set('overview')">
+                      <af-icon name="activity" size="xs" />
+                      <span>Portfolio</span>
+                    </button>
+                    <button type="button" [class.is-active]="tabletNav() === 'devices'" (click)="tabletNav.set('devices')">
+                      <af-icon name="bluetooth" size="xs" />
+                      <span>BLE Devices</span>
+                    </button>
+                    <button type="button" [class.is-active]="tabletNav() === 'sync'" (click)="tabletNav.set('sync')">
+                      <af-icon name="download" size="xs" />
+                      <span>Offline Shell</span>
+                    </button>
+                  </nav>
+
+                  <div class="tablet-sidebar__foot">
+                    <span class="tablet-dot"></span>
+                    <span>SW v2.7 active</span>
+                  </div>
+                </aside>
+
+                <div class="tablet-main">
+                  @if (tabletNav() === 'overview') {
+                    <div class="tablet-head">
+                      <div>
+                        <strong>Portfolio overview</strong>
+                        <span>Split-view layout activates automatically on tablet</span>
+                      </div>
+                      <div class="phone-ranges phone-ranges--compact" role="group" aria-label="Tablet chart range">
+                        @for (r of ranges; track r) {
+                          <button type="button" [class.is-active]="activeRange() === r" (click)="activeRange.set(r)">{{ r }}</button>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="tablet-kpis">
+                      <div class="tablet-kpi">
+                        <span>Total Balance</span>
+                        <strong>{{ activeSeries().balance }}</strong>
+                        <em>&#8593; {{ activeSeries().delta }}</em>
+                      </div>
+                      <div class="tablet-kpi">
+                        <span>Active Sensors</span>
+                        <strong>4 BLE</strong>
+                        <em>Secure origin</em>
+                      </div>
+                    </div>
+
+                    <div class="tablet-chart-box">
+                      <svg class="phone-spark" viewBox="0 0 226 98" fill="none" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="argfitTabletSpark" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="currentColor" stop-opacity="0.24" />
+                            <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+                          </linearGradient>
+                        </defs>
+                        <path [attr.d]="activeSeries().area" fill="url(#argfitTabletSpark)" />
+                        <path [attr.d]="activeSeries().path" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </div>
+
+                    <div class="tablet-tickers">
+                      @for (item of tickers; track item.symbol) {
+                        <div class="tablet-ticker">
+                          <strong>{{ item.symbol }}</strong>
+                          <span>{{ item.price }}</span>
+                          <em [class.is-up]="item.up">{{ item.change }}</em>
+                        </div>
+                      }
+                    </div>
+                  } @else if (tabletNav() === 'devices') {
+                    <div class="tablet-head">
+                      <div>
+                        <strong>Web Bluetooth devices</strong>
+                        <span>Capability-aware transport on HTTPS / localhost</span>
+                      </div>
+                    </div>
+                    <div class="tablet-device-list">
+                      <div class="tablet-device-row">
+                        <span class="tablet-device-row__icon"><af-icon name="bluetooth" size="xs" /></span>
+                        <div>
+                          <strong>Polar H10 #4821</strong>
+                          <span>Battery 92% &middot; Heart rate service</span>
+                        </div>
+                        <span class="tablet-pill-ok">Connected</span>
+                      </div>
+                      <div class="tablet-device-row">
+                        <span class="tablet-device-row__icon"><af-icon name="activity" size="xs" /></span>
+                        <div>
+                          <strong>GPS Pod · Squad A</strong>
+                          <span>Battery 81% &middot; 10Hz telemetry</span>
+                        </div>
+                        <span class="tablet-pill-ok">Streaming</span>
+                      </div>
+                      <div class="tablet-device-row">
+                        <span class="tablet-device-row__icon"><af-icon name="wifi-off" size="xs" /></span>
+                        <div>
+                          <strong>Force Plate #02</strong>
+                          <span>Standby &middot; Tap to pair</span>
+                        </div>
+                        <span class="tablet-pill-idle">Ready</span>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="tablet-head">
+                      <div>
+                        <strong>Offline shell &amp; cache</strong>
+                        <span>ngsw-worker.js pre-caches routes and static assets</span>
+                      </div>
+                    </div>
+                    <div class="tablet-sync-cards">
+                      <div class="tablet-sync-row">
+                        <span>App Shell (HTML / CSS / JS)</span>
+                        <strong>100% cached</strong>
+                      </div>
+                      <div class="tablet-sync-row">
+                        <span>Component Fonts &amp; Icons</span>
+                        <strong>100% cached</strong>
+                      </div>
+                      <div class="tablet-sync-row">
+                        <span>Pending Offline Queue</span>
+                        <strong>0 mutations</strong>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          } @else {
+            <!-- MOBILE PHONE FRAME (ArgFit UI Dark/Light + iOS / Material chrome) -->
+            <div class="phone-frame phone-frame--hero" [attr.data-os]="deviceMode()">
+              <div class="phone-status">
+                <span>9:41</span>
+                <span class="phone-status__notch" aria-hidden="true"></span>
+                <span class="phone-status__icons" aria-hidden="true">
+                  <af-icon name="wifi" size="xs" />
+                  <af-icon name="battery" size="xs" />
+                </span>
+              </div>
+
+              <div class="phone-appbar" [class.phone-appbar--ios]="deviceMode() === 'ios'">
+                <strong>Portfolio</strong>
+                <span class="phone-os-chip">{{ deviceMode() === 'ios' ? 'iOS' : 'Material' }}</span>
+              </div>
+
+              <div class="phone-tabs" [class.phone-tabs--ios]="deviceMode() === 'ios'" role="tablist" aria-label="Portfolio sections">
+                <button type="button" [class.is-active]="phoneTab() === 'returns'" (click)="phoneTab.set('returns')">Returns</button>
+                <button type="button" [class.is-active]="phoneTab() === 'activity'" (click)="phoneTab.set('activity')">Activity</button>
+                <button type="button" [class.is-active]="phoneTab() === 'balance'" (click)="phoneTab.set('balance')">Balance</button>
+              </div>
+
+              <div class="phone-body">
+                @if (phoneTab() === 'returns') {
+                  <div class="phone-balance">
+                    <span class="phone-balance__label">Your Balance</span>
+                    <strong>{{ activeSeries().balance }}</strong>
+                    <span class="phone-balance__delta">&#8593; {{ activeSeries().delta }}</span>
+                  </div>
+
+                  <svg class="phone-spark" viewBox="0 0 226 98" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="argfitSparkFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="currentColor" stop-opacity="0.24" />
+                        <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path [attr.d]="activeSeries().area" fill="url(#argfitSparkFill)" />
+                    <path [attr.d]="activeSeries().path" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+
+                  <div class="phone-ranges" role="group" aria-label="Chart range">
+                    @for (r of ranges; track r) {
+                      <button type="button" [class.is-active]="activeRange() === r" (click)="activeRange.set(r)">{{ r }}</button>
+                    }
+                  </div>
+
+                  <div class="phone-list-head">Positions</div>
+                  <ul class="phone-tickers">
+                    @for (item of tickers; track item.symbol) {
+                      <li>
+                        <div class="phone-tickers__left">
+                          <strong>{{ item.symbol }}</strong>
+                          <span>{{ item.company }}</span>
+                        </div>
+                        <div class="phone-tickers__right">
+                          <span class="phone-tickers__price">{{ item.price }}</span>
+                          <span class="phone-tickers__delta" [class.is-up]="item.up">{{ item.change }}</span>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                } @else if (phoneTab() === 'activity') {
+                  <div class="phone-list-head">Recent mobile settlements</div>
+                  <ul class="phone-tickers">
+                    @for (act of mobileActivity; track act.title) {
+                      <li>
+                        <div class="phone-tickers__left">
+                          <strong>{{ act.title }}</strong>
+                          <span>{{ act.meta }}</span>
+                        </div>
+                        <span class="phone-tickers__delta" [class.is-up]="act.positive">{{ act.amount }}</span>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <div class="phone-balance">
+                    <span class="phone-balance__label">Available Equity</span>
+                    <strong>{{ activeSeries().balance }}</strong>
+                    <span class="phone-balance__delta">Offline balance snapshot</span>
+                  </div>
+
+                  <div class="phone-alloc-bar">
+                    @for (alloc of mobileAllocation; track alloc.label) {
+                      <span [style.width.%]="alloc.pct" [style.background]="alloc.color"></span>
+                    }
+                  </div>
+
+                  <ul class="phone-tickers">
+                    @for (alloc of mobileAllocation; track alloc.label) {
+                      <li>
+                        <div class="phone-tickers__left">
+                          <strong>{{ alloc.label }}</strong>
+                          <span>{{ alloc.pct }}% of wallet</span>
+                        </div>
+                        <span class="phone-tickers__price">{{ alloc.amount }}</span>
+                      </li>
+                    }
+                  </ul>
                 }
               </div>
 
-              <div class="phone-list-head">Positions</div>
-              <ul class="phone-tickers">
-                @for (item of tickers; track item.symbol) {
-                  <li>
-                    <div class="phone-tickers__left">
-                      <strong>{{ item.symbol }}</strong>
-                      <span>{{ item.company }}</span>
-                    </div>
-                    <div class="phone-tickers__right">
-                      <span class="phone-tickers__price">{{ item.price }}</span>
-                      <span class="phone-tickers__delta" [class.is-up]="item.up">{{ item.change }}</span>
-                    </div>
-                  </li>
-                }
-              </ul>
+              <nav class="phone-tabbar" [class.phone-tabbar--md]="deviceMode() === 'android'" aria-label="Mobile bottom navigation">
+                <span class="is-active"><af-icon name="activity" size="xs" /><em>Portfolio</em></span>
+                <span><af-icon name="calendar" size="xs" /><em>Schedule</em></span>
+                <span><af-icon name="bluetooth" size="xs" /><em>Devices</em></span>
+                <span><af-icon name="user" size="xs" /><em>Profile</em></span>
+              </nav>
+
+              @if (deviceMode() === 'ios') {
+                <span class="phone-home-bar" aria-hidden="true"></span>
+              }
             </div>
-
-            <nav class="phone-tabbar" aria-label="Mobile bottom navigation">
-              <span class="is-active"><af-icon name="activity" size="xs" /><em>Portfolio</em></span>
-              <span><af-icon name="calendar" size="xs" /><em>Schedule</em></span>
-              <span><af-icon name="search" size="xs" /><em>Search</em></span>
-              <span><af-icon name="user" size="xs" /><em>Profile</em></span>
-            </nav>
-          </div>
-
-          <!-- Back Phone: Offline Field PWA -->
-          <div class="phone-frame phone-frame--back" aria-hidden="true">
-            <div class="phone-status">
-              <span>9:41</span>
-              <span class="phone-status__icons">
-                <af-icon name="wifi" size="xs" />
-                <af-icon name="battery" size="xs" />
-              </span>
-            </div>
-
-            <div class="phone-appbar">
-              <strong>Field PWA</strong>
-              <span class="phone-offline-chip">Offline ready</span>
-            </div>
-
-            <div class="phone-body">
-              <div class="phone-cards-row">
-                <div class="phone-mini-tile phone-mini-tile--a">
-                  <af-icon name="bluetooth" size="sm" />
-                  <strong>BLE Sensor</strong>
-                  <span>Connected</span>
-                </div>
-                <div class="phone-mini-tile phone-mini-tile--b">
-                  <af-icon name="download" size="sm" />
-                  <strong>App Shell</strong>
-                  <span>Cached v2.7</span>
-                </div>
-              </div>
-
-              <div class="phone-list-head">Today&rsquo;s sessions</div>
-              <div class="phone-session-banner phone-session-banner--a">
-                <strong>Pitch Telemetry</strong>
-                <span>Synced &middot; 14 athletes</span>
-              </div>
-              <div class="phone-session-banner phone-session-banner--b">
-                <strong>Recovery Check</strong>
-                <span>Offline queue &middot; 3 pending</span>
-              </div>
-            </div>
-
-            <nav class="phone-tabbar">
-              <span class="is-active"><af-icon name="home" size="xs" /><em>Console</em></span>
-              <span><af-icon name="search" size="xs" /><em>Devices</em></span>
-              <span><af-icon name="settings" size="xs" /><em>Sync</em></span>
-            </nav>
-          </div>
+          }
         </div>
       </div>
 
-      <!-- PART B: Interactive Code Window + Live Phone Component Playground (Image 2) -->
-      <div class="pwa-playground">
+      <!-- PART B: Interactive Code Window + Live ArgFit UI Device Playground -->
+      <div class="pwa-playground" [class.is-tablet]="deviceMode() === 'tablet'">
         <div class="pwa-editor">
           <header class="pwa-editor__bar">
             <div class="pwa-editor__dots" aria-hidden="true">
               <span></span><span></span><span></span>
             </div>
 
-            <div class="pwa-editor__tabs" role="tablist" aria-label="Mobile component examples">
+            <div class="pwa-editor__tabs" role="tablist" aria-label="Adaptive component examples">
               @for (tab of playgroundTabs; track tab.id) {
                 <button
                   type="button"
@@ -443,6 +620,7 @@ const CALENDAR_DAYS = [
               language="typescript"
               [filename]="activeSnippet().filename"
               [showLineNumbers]="true"
+              [compact]="true"
               [frameless]="true"
             />
           </div>
@@ -450,119 +628,240 @@ const CALENDAR_DAYS = [
 
         <div class="pwa-live-device">
           <div class="pwa-live-device__controls">
-            <div class="pwa-live-device__seg" role="group" aria-label="Live phone OS">
-              <button type="button" [class.is-active]="devicePlatform() === 'ios'" (click)="devicePlatform.set('ios')">iOS</button>
-              <button type="button" [class.is-active]="devicePlatform() !== 'ios'" (click)="devicePlatform.set('android')">Android</button>
+            <div class="pwa-live-device__seg" role="group" aria-label="Playground device target">
+              <button type="button" [class.is-active]="deviceMode() === 'ios'" (click)="deviceMode.set('ios')">iOS</button>
+              <button type="button" [class.is-active]="deviceMode() === 'android'" (click)="deviceMode.set('android')">Android</button>
+              <button type="button" [class.is-active]="deviceMode() === 'tablet'" (click)="deviceMode.set('tablet')">Tablet</button>
             </div>
             <button
               type="button"
               class="pwa-live-device__theme"
-              (click)="phoneDark.set(!phoneDark())"
-              [attr.aria-label]="phoneDark() ? 'Switch preview to light' : 'Switch preview to dark'"
+              (click)="previewDark.set(!previewDark())"
+              [attr.aria-label]="previewDark() ? 'Switch preview to light' : 'Switch preview to dark'"
             >
-              {{ phoneDark() ? 'Dark' : 'Light' }}
+              {{ previewDark() ? 'Dark' : 'Light' }}
             </button>
           </div>
 
           <div
             class="phone-frame phone-frame--playground"
-            [attr.data-platform]="devicePlatform()"
-            [class.is-dark]="phoneDark()"
+            [class.phone-frame--tablet]="deviceMode() === 'tablet'"
+            [attr.data-os]="deviceMode()"
+            [class.is-light]="!previewDark()"
           >
             <div class="phone-status">
               <span>9:41</span>
-              <span class="phone-status__notch" aria-hidden="true"></span>
+              @if (deviceMode() !== 'tablet') {
+                <span class="phone-status__notch" aria-hidden="true"></span>
+              }
               <span class="phone-status__icons" aria-hidden="true">
                 <af-icon name="wifi" size="xs" />
                 <af-icon name="battery" size="xs" />
               </span>
             </div>
 
-            <div class="phone-appbar phone-appbar--center">
+            <div class="phone-appbar" [class.phone-appbar--center]="deviceMode() === 'ios'">
               <strong>
                 {{
                   playgroundTab() === 'sheet'
-                    ? 'Action Sheet'
+                    ? (deviceMode() === 'tablet' ? 'Side Drawer' : 'Action Sheet')
                     : playgroundTab() === 'calendar'
                       ? 'Calendar'
                       : playgroundTab() === 'dialog'
-                        ? 'Dialog'
+                        ? 'PWA Update'
                         : 'Offline Sync'
                 }}
               </strong>
+              <span class="phone-os-chip">{{ deviceMode() === 'tablet' ? 'Tablet' : deviceMode() === 'ios' ? 'iOS' : 'Material' }}</span>
             </div>
 
             <div class="phone-play-body">
               @if (playgroundTab() === 'sheet') {
-                <button type="button" class="phone-cta" (click)="sheetOpen.set(true)">
-                  Show Action Sheet
-                </button>
-                <p class="phone-hint">
-                  Tap above to test the adaptive mobile sheet ({{ devicePlatform() === 'ios' ? 'iOS' : 'Material' }} style).
-                </p>
+                <!-- Rich ArgFit UI screen context -->
+                <div class="af-demo-card">
+                  <div class="af-demo-card__head">
+                    <af-avatar size="sm" initials="AF" tone="primary" ariaLabel="Squad A" />
+                    <div class="af-demo-card__meta">
+                      <strong>Microcycle 14</strong>
+                      <span>Squad A &middot; 14 athletes</span>
+                    </div>
+                    <af-badge tone="success" size="sm" dot>Synced</af-badge>
+                  </div>
+                  <div class="af-demo-stats">
+                    <div><span>Readiness</span><strong>94%</strong></div>
+                    <div><span>Load</span><strong>86%</strong></div>
+                  </div>
+                </div>
+
+                <af-inline-message
+                  severity="info"
+                  title="Ready to publish"
+                  description="Tap below to test the adaptive ArgFit drawer."
+                />
+
+                <af-button
+                  variant="primary"
+                  size="sm"
+                  icon="share-2"
+                  [fullWidth]="true"
+                  (pressed)="sheetOpen.set(true)"
+                >
+                  {{ deviceMode() === 'tablet' ? 'Open Side Drawer' : 'Open Action Sheet' }}
+                </af-button>
+
+                @if (lastAction()) {
+                  <span class="af-demo-toast">{{ lastAction() }}</span>
+                }
 
                 @if (sheetOpen()) {
-                  <div class="phone-backdrop" (click)="sheetOpen.set(false)">
-                    <div class="phone-sheet" (click)="$event.stopPropagation()">
-                      <div class="phone-sheet__group">
-                        <span class="phone-sheet__title">Workspace Actions</span>
-                        <button type="button" class="phone-sheet__item is-danger" (click)="sheetOpen.set(false)">Delete Draft</button>
-                        <button type="button" class="phone-sheet__item" (click)="sheetOpen.set(false)">Share PWA Link</button>
-                        <button type="button" class="phone-sheet__item" (click)="sheetOpen.set(false)">Export JSON</button>
+                  <div
+                    class="phone-backdrop"
+                    [class.phone-backdrop--drawer]="deviceMode() === 'tablet'"
+                    (click)="sheetOpen.set(false)"
+                  >
+                    @if (deviceMode() === 'tablet') {
+                      <div class="tablet-drawer" (click)="$event.stopPropagation()">
+                        <div class="tablet-drawer__head">
+                          <strong>Workspace Actions</strong>
+                          <button type="button" (click)="sheetOpen.set(false)" aria-label="Close drawer">&times;</button>
+                        </div>
+                        <button type="button" class="tablet-drawer__item" (click)="runAction('PWA link copied')">
+                          <af-icon name="share-2" size="xs" /> Share PWA Link
+                        </button>
+                        <button type="button" class="tablet-drawer__item" (click)="runAction('Exported JSON snapshot')">
+                          <af-icon name="download" size="xs" /> Export JSON Snapshot
+                        </button>
+                        <button type="button" class="tablet-drawer__item is-danger" (click)="runAction('Draft archived')">
+                          <af-icon name="trash" size="xs" /> Delete Draft
+                        </button>
                       </div>
-                      <button type="button" class="phone-sheet__cancel" (click)="sheetOpen.set(false)">Cancel</button>
-                    </div>
+                    } @else {
+                      <div class="phone-sheet" [class.phone-sheet--md]="deviceMode() === 'android'" (click)="$event.stopPropagation()">
+                        <div class="phone-sheet__group">
+                          <span class="phone-sheet__title">Workspace Actions</span>
+                          <button type="button" class="phone-sheet__item" (click)="runAction('PWA link copied')">
+                            <af-icon name="share-2" size="xs" /> Share PWA Link
+                          </button>
+                          <button type="button" class="phone-sheet__item" (click)="runAction('Exported JSON snapshot')">
+                            <af-icon name="download" size="xs" /> Export JSON
+                          </button>
+                          <button type="button" class="phone-sheet__item is-danger" (click)="runAction('Draft archived')">
+                            <af-icon name="trash" size="xs" /> Delete Draft
+                          </button>
+                        </div>
+                        @if (deviceMode() === 'ios') {
+                          <button type="button" class="phone-sheet__cancel" (click)="sheetOpen.set(false)">Cancel</button>
+                        }
+                      </div>
+                    }
                   </div>
                 }
               } @else if (playgroundTab() === 'calendar') {
-                <div class="phone-cal">
-                  <div class="phone-cal__head">
-                    <strong>August 2026</strong>
-                    <span>Selected: Aug {{ selectedDay() }}</span>
+                <div class="phone-cal-layout" [class.is-split]="deviceMode() === 'tablet'">
+                  <div class="phone-cal">
+                    <div class="phone-cal__head">
+                      <strong>August 2026</strong>
+                      <span>Aug {{ selectedDay() }}</span>
+                    </div>
+                    <div class="phone-cal__grid">
+                      @for (day of calendarDays; track day) {
+                        <button
+                          type="button"
+                          class="phone-cal__day"
+                          [class.is-selected]="selectedDay() === day"
+                          (click)="selectedDay.set(day)"
+                        >
+                          {{ day }}
+                        </button>
+                      }
+                    </div>
                   </div>
-                  <div class="phone-cal__grid">
-                    @for (d of calendarDays; track d.day) {
-                      <button
-                        type="button"
-                        class="phone-cal__day"
-                        [class.is-selected]="selectedDay() === d.day"
-                        (click)="selectedDay.set(d.day)"
-                      >
-                        {{ d.day }}
-                      </button>
+
+                  <div class="tablet-agenda">
+                    <strong>Agenda &middot; Aug {{ selectedDay() }}</strong>
+                    @for (ev of selectedAgenda(); track ev.title) {
+                      <div class="tablet-agenda__item">
+                        <span>{{ ev.time }}</span>
+                        <strong>{{ ev.title }}</strong>
+                        <em>{{ ev.tag }}</em>
+                      </div>
                     }
                   </div>
                 </div>
               } @else if (playgroundTab() === 'dialog') {
-                <button type="button" class="phone-cta" (click)="dialogOpen.set(true)">
+                <div class="af-demo-card">
+                  <div class="af-demo-card__head">
+                    <div class="af-demo-card__meta">
+                      <strong>Service Worker v2.7.0</strong>
+                      <span>App shell update verified</span>
+                    </div>
+                    <af-badge tone="primary" size="sm" dot>Ready</af-badge>
+                  </div>
+                  <div class="af-demo-stats">
+                    <div><span>Bundle</span><strong>224 kB</strong></div>
+                    <div><span>BLE State</span><strong>Idle</strong></div>
+                  </div>
+                </div>
+
+                <af-button
+                  variant="primary"
+                  size="sm"
+                  icon="refresh-cw"
+                  [fullWidth]="true"
+                  (pressed)="dialogOpen.set(true)"
+                >
                   Publish PWA Build
-                </button>
-                <p class="phone-hint">Non-disruptive service worker prompt adapting to iOS and Material dialogs.</p>
+                </af-button>
 
                 @if (dialogOpen()) {
                   <div class="phone-backdrop phone-backdrop--center" (click)="dialogOpen.set(false)">
-                    <div class="phone-dialog" (click)="$event.stopPropagation()">
+                    <div class="phone-dialog" [class.phone-dialog--tablet]="deviceMode() === 'tablet'" (click)="$event.stopPropagation()">
                       <strong>Update Service Worker?</strong>
-                      <p>Clients will receive v2.7.0 on their next safe reload.</p>
+                      <p>Clients will receive v2.7.0 on their next safe reload without interrupting active BLE sessions.</p>
                       <div class="phone-dialog__actions">
                         <button type="button" (click)="dialogOpen.set(false)">Later</button>
-                        <button type="button" class="is-primary" (click)="dialogOpen.set(false)">Reload</button>
+                        <button type="button" class="is-primary" (click)="dialogOpen.set(false)">Reload now</button>
                       </div>
                     </div>
                   </div>
                 }
               } @else {
                 <div class="phone-sync">
-                  <div class="phone-sync__row">
-                    <span>App shell cache</span>
-                    <strong>{{ syncProgress() }}%</strong>
+                  <div class="af-demo-card">
+                    <div class="phone-sync__row">
+                      <span>App shell cache</span>
+                      <strong>{{ syncProgress() }}%</strong>
+                    </div>
+                    <af-progress tone="primary" size="sm" [value]="syncProgress()" ariaLabel="App shell cache" />
                   </div>
-                  <div class="phone-sync__track">
-                    <span class="phone-sync__fill" [style.width.%]="syncProgress()"></span>
+
+                  <div class="tablet-sync-cards">
+                    <div class="tablet-sync-row">
+                      <span>Static bundle &amp; fonts</span>
+                      <strong>Cached</strong>
+                    </div>
+                    <div class="tablet-sync-row">
+                      <span>Offline mutation queue</span>
+                      <strong>0 pending</strong>
+                    </div>
                   </div>
-                  <button type="button" class="phone-cta" (click)="runSync()">
+
+                  <af-toggle
+                    label="Background sync"
+                    size="sm"
+                    [checked]="bgSync()"
+                    (checkedChange)="bgSync.set($event)"
+                  />
+
+                  <af-button
+                    variant="primary"
+                    size="sm"
+                    icon="download"
+                    [fullWidth]="true"
+                    (pressed)="runSync()"
+                  >
                     {{ syncProgress() === 100 ? 'Shell Cached ✓' : 'Sync Offline Shell' }}
-                  </button>
+                  </af-button>
                 </div>
               }
             </div>
@@ -570,7 +869,7 @@ const CALENDAR_DAYS = [
         </div>
       </div>
 
-      <!-- Bottom 3-column PWA Pillars (Image 2) -->
+      <!-- Bottom 3-column PWA Pillars -->
       <div class="pwa-pillars">
         @for (pillar of pillars; track pillar.title) {
           <article class="pwa-pillar">
@@ -587,12 +886,15 @@ const CALENDAR_DAYS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingAdaptivePwaShowcaseComponent {
-  protected readonly devicePlatform = signal<DevicePlatform>('android');
-  protected readonly phoneDark = signal(false);
+  protected readonly deviceMode = signal<DeviceMode>('tablet');
+  protected readonly previewDark = signal(true);
   protected readonly phoneTab = signal<PhoneTab>('returns');
+  protected readonly tabletNav = signal<TabletNav>('overview');
   protected readonly activeRange = signal<RangeKey>('6M');
   protected readonly ranges = RANGES;
   protected readonly tickers = TICKER_ITEMS;
+  protected readonly mobileActivity = MOBILE_ACTIVITY;
+  protected readonly mobileAllocation = MOBILE_ALLOCATION;
 
   protected readonly playgroundTabs = PLAYGROUND_TABS;
   protected readonly playgroundTab = signal<PlaygroundTab>('sheet');
@@ -600,16 +902,33 @@ export class LandingAdaptivePwaShowcaseComponent {
   protected readonly dialogOpen = signal(false);
   protected readonly selectedDay = signal(12);
   protected readonly syncProgress = signal(72);
+  protected readonly bgSync = signal(true);
+  protected readonly lastAction = signal('');
   protected readonly calendarDays = CALENDAR_DAYS;
   protected readonly pillars = PWA_PILLARS;
 
   protected readonly activeSeries = computed(() => RANGE_SERIES[this.activeRange()]);
   protected readonly activeSnippet = computed(() => PLAYGROUND_SNIPPETS[this.playgroundTab()]);
+  protected readonly selectedAgenda = computed(
+    () =>
+      DAY_AGENDA[this.selectedDay()] ?? [
+        { time: '10:00', title: `Squad Session · Aug ${this.selectedDay()}`, tag: 'PWA' },
+        { time: '15:30', title: 'Offline Sync Audit', tag: 'SW' },
+      ],
+  );
 
   protected selectPlaygroundTab(tab: PlaygroundTab): void {
     this.playgroundTab.set(tab);
     this.sheetOpen.set(false);
     this.dialogOpen.set(false);
+  }
+
+  protected runAction(message: string): void {
+    this.sheetOpen.set(false);
+    this.lastAction.set(message);
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => this.lastAction.set(''), 2200);
+    }
   }
 
   protected runSync(): void {
