@@ -183,20 +183,17 @@
         (dragEnd)="onDragEnd()"
         (dragCancel)="onDragCancel($event)"
       >
-        <span class="af-calendar-mobile__axis-label">{{ labels().allDay }}</span>
-        @for (column of columns(); track column.date) {
-          <div class="af-calendar-mobile__allday-lane" aria-hidden="true"></div>
-        }
-
-        @for (bar of allDayBars(); track bar.event.id + '@' + bar.gridColumn) {
+        <span class="af-calendar-mobile__axis-label" [style.grid-column]="1">{{ labels().allDay }}</span>
+        <ng-template #allDayBar let-bar let-grid="grid">
           <button
             type="button"
-            class="af-calendar-mobile__allday-event af-calendar-mobile__allday-bar"
-            [class.af-calendar-mobile__allday-bar--before]="bar.continuesBefore"
-            [class.af-calendar-mobile__allday-bar--after]="bar.continuesAfter"
+            class="af-calendar-mobile__allday-event"
+            [class.af-calendar-mobile__allday-bar]="grid"
+            [class.af-calendar-mobile__allday-bar--before]="grid && bar.continuesBefore"
+            [class.af-calendar-mobile__allday-bar--after]="grid && bar.continuesAfter"
             [class.af-calendar-mobile__allday-bar--dragging]="bar.dragging"
-            [style.grid-column]="bar.gridColumn + ' / span ' + bar.gridSpan"
-            [style.grid-row]="bar.lane + 1"
+            [style.grid-column]="grid ? bar.gridColumn + ' / span ' + bar.gridSpan : null"
+            [style.grid-row]="grid ? bar.lane + 1 : null"
             [attr.data-color]="bar.event.colorToken"
             [attr.data-state]="bar.event.state ?? 'normal'"
             [attr.aria-label]="bar.ariaLabel"
@@ -215,6 +212,31 @@
               <af-icon name="chevron-right" size="xs" aria-hidden="true" />
             }
           </button>
+        </ng-template>
+
+        @for (column of columns(); track column.date; let index = $index) {
+          <div class="af-calendar-mobile__allday-lane" [style.grid-column]="index + 2" aria-hidden="true"></div>
+        }
+
+        @for (bar of visibleAllDayBars(); track bar.event.id + '@' + bar.gridColumn) {
+          <ng-container *ngTemplateOutlet="allDayBar; context: { $implicit: bar, grid: true }" />
+        }
+
+        @for (hidden of allDayOverflow(); track $index) {
+          @if (hidden.length) {
+            <details
+              class="af-calendar-mobile__overflow"
+              [style.grid-column]="$index + 2"
+              [style.grid-row]="visibleAllDayRows() + 1"
+            >
+              <summary>{{ labels().moreTemplate.replace('{count}', hidden.length.toString()) }}</summary>
+              <div class="af-calendar-mobile__overflow-list">
+                @for (bar of hidden; track bar.event.id) {
+                  <ng-container *ngTemplateOutlet="allDayBar; context: { $implicit: bar, grid: false }" />
+                }
+              </div>
+            </details>
+          }
         }
       </div>
 
