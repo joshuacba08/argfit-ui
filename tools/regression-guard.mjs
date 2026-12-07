@@ -76,6 +76,7 @@ const expectedFiles = [
   'projects/argfit-ui-docs/src/app/pages/docs-guides.page.ts',
   'projects/argfit-ui-docs/src/app/pages/docs-release.page.ts',
   'projects/argfit-ui-docs/src/app/pages/docs-search.page.ts',
+  'tools/integration-guard.mjs',
   'tools/alpha-smoke.mjs',
   'tools/beta-smoke.mjs',
   'tools/pack-beta.mjs',
@@ -564,6 +565,10 @@ expectIncludes('projects/argfit-ui-docs/src/app/pages/docs-release.page.ts', [
 
 expectIncludes('package.json', [
   `"version": "${productionVersion}"`,
+  // La conciliación con develop es obligatoria: el guard corre primero dentro
+  // de test:all, y que esto siga enganchado ahí es parte de la regla.
+  '"guard:integration"',
+  'pnpm guard:integration && pnpm build:libs',
   '"start:docs"',
   '"build:docs"',
   'ng serve argfit-ui-docs --port 4300',
