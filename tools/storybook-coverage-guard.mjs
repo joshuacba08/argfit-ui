@@ -2,6 +2,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import ts from 'typescript';
+
 const toolsDirectory = dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = resolve(toolsDirectory, '..');
 const componentsDirectory = resolve(
@@ -56,6 +58,38 @@ const storiesWithoutMcpMetadata = componentDirectories.filter((name) => {
   ].every((field) => storySource.includes(field));
 });
 
+/**
+ * Que el archivo de stories se pueda parsear.
+ *
+ * Este guard lee las stories con `includes`, así que un archivo que no compila
+ * le pasa por al lado entero. Ya ocurrió: una resolución de merge dejó una
+ * story sin cerrar, y nada lo vio —los tests no compilan stories y el build de
+ * las librerías no las incluye— hasta que Storybook no pudo indexar el
+ * componente y se cayó al arrancar. El error estaba en `develop` para entonces.
+ */
+const storiesThatDoNotParse = componentDirectories.flatMap((name) => {
+  const directory = resolve(componentsDirectory, name);
+  const storyFile = readdirSync(directory).find((file) => file.endsWith('.stories.ts'));
+  if (!storyFile) return [];
+
+  const storyPath = resolve(directory, storyFile);
+  const source = ts.createSourceFile(
+    storyPath,
+    readFileSync(storyPath, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS,
+  );
+  // `parseDiagnostics` no es API pública, pero es la única forma de leer los
+  // errores de sintaxis sin levantar un programa entero de TypeScript.
+  const diagnostics = source.parseDiagnostics ?? [];
+  return diagnostics.slice(0, 1).map((diagnostic) => {
+    const { line } = source.getLineAndCharacterOfPosition(diagnostic.start ?? 0);
+    const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ');
+    return `${name}/${storyFile}:${line + 1} ${message}`;
+  });
+});
+
 const uncovered = missingStories.filter((name) => !allowlist.has(name));
 const staleAllowlist = [...allowlist].filter(
   (name) => !missingStories.includes(name) || !existsSync(resolve(componentsDirectory, name)),
@@ -63,6 +97,7 @@ const staleAllowlist = [...allowlist].filter(
 
 if (
   uncovered.length > 0 ||
+  storiesThatDoNotParse.length > 0 ||
   undocumentedStories.length > 0 ||
   storiesWithoutMcpMetadata.length > 0 ||
   staleAllowlist.length > 0
@@ -70,6 +105,10 @@ if (
   if (uncovered.length > 0) {
     console.error('Adaptive components without a Storybook story:');
     uncovered.forEach((name) => console.error(`- ${name}`));
+  }
+  if (storiesThatDoNotParse.length > 0) {
+    console.error('Adaptive stories that do not parse (Storybook cannot index them):');
+    storiesThatDoNotParse.forEach((entry) => console.error(`- ${entry}`));
   }
   if (staleAllowlist.length > 0) {
     console.error('Remove resolved or invalid entries from the Storybook allowlist:');

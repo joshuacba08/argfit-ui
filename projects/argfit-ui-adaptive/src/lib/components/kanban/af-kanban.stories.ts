@@ -235,6 +235,7 @@ export const Readonly: Story = {
   name: 'Solo lectura',
   /** El tablero se lee completo; ningún control de movimiento queda activo. */
   args: { ...DEFAULT_ARGS, readonly: true },
+};
 
 export const TextosPersonalizados: Story = {
   name: 'Textos personalizados',
@@ -262,5 +263,4 @@ export const TextosPersonalizados: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Nueva rutina' }));
     await expect(args.addCard).toHaveBeenCalledWith(expect.objectContaining({ trigger: 'board' }));
   },
-};
 };
