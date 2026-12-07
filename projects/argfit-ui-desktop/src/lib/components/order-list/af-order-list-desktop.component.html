@@ -1,3 +1,5 @@
+<div class="af-order-list-desktop__live" aria-live="polite" role="status">{{ liveMessage() }}</div>
+
 @if (actionsTemplate(); as actionsTemplateRef) {
   <div class="af-order-list-desktop__actions">
     <ng-container *ngTemplateOutlet="actionsTemplateRef" />
@@ -57,11 +59,14 @@
             <button
               type="button"
               class="af-order-list-desktop__item"
+              [attr.data-item-id]="item.id"
               [attr.data-selected]="isSelected(item.id) ? '' : null"
               [disabled]="isItemDisabled(item)"
               role="option"
               [attr.aria-selected]="isSelected(item.id) ? 'true' : 'false'"
+              [attr.tabindex]="tabbableItemId() === item.id ? 0 : -1"
               (click)="onItemPressed(item)"
+              (focus)="onItemFocus(item)"
               (keydown)="onItemKeydown($event, item)"
             >
               @if (itemTemplate(); as itemTemplateRef) {

@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.6.0",
-    "gitSha": "368e63bd6db7",
-    "generatedAt": "2026-12-06T08:31:04-03:00",
-    "sourceDigest": "116e2d1f7b328d826cee3bf12f9b63915929d794ec949a0c3b4372b87f0a56d1",
+    "gitSha": "1de6465b3f7c",
+    "generatedAt": "2026-12-07T04:55:39-03:00",
+    "sourceDigest": "2cb62506e0cb4c96e40855ebc0bbaffa987992008f6b81f858e066a411dc0a61",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -7174,6 +7174,11 @@
           "id": "data-kanban--readonly",
           "name": "Readonly",
           "url": "/storybook/?path=/story/data-kanban--readonly"
+        },
+        {
+          "id": "data-kanban--textos-personalizados",
+          "name": "TextosPersonalizados",
+          "url": "/storybook/?path=/story/data-kanban--textos-personalizados"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/data-kanban--docs",
@@ -7884,7 +7889,7 @@
       "title": "Data/OrderList",
       "category": "Data",
       "status": "documented",
-      "description": "Lista seleccionable con acciones de reordenamiento accesibles.",
+      "description": "Lista seleccionable con acciones de reordenamiento accesibles. Los controles mueven lo seleccionado que se puede mover: la selección no arrastra un item deshabilitado. `reorderChange` informa en `movedIds` sólo lo que cambió de posición.",
       "platforms": [
         "desktop",
         "mobile"
@@ -8012,6 +8017,21 @@
           "url": "/storybook/?path=/story/data-orderlist--default"
         },
         {
+          "id": "data-orderlist--multiple-selection",
+          "name": "MultipleSelection",
+          "url": "/storybook/?path=/story/data-orderlist--multiple-selection"
+        },
+        {
+          "id": "data-orderlist--locked-item",
+          "name": "LockedItem",
+          "url": "/storybook/?path=/story/data-orderlist--locked-item"
+        },
+        {
+          "id": "data-orderlist--edge-of-the-list",
+          "name": "EdgeOfTheList",
+          "url": "/storybook/?path=/story/data-orderlist--edge-of-the-list"
+        },
+        {
           "id": "data-orderlist--loading",
           "name": "Loading",
           "url": "/storybook/?path=/story/data-orderlist--loading"
@@ -8021,7 +8041,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfOrderList } from '@argfit-ui/adaptive';",
-        "template": "<af-order-list [items]=\"items\" [selectedIds]=\"selectedIds\" [selectionMode]=\"selectionMode\" [density]=\"density\" [disabled]=\"disabled\" [loading]=\"loading\" (selectionChange)=\"selectionChange($event)\" (reorderChange)=\"reorderChange($event)\" />"
+        "template": "<af-order-list-story-host\n      [items]=\"items\"\n      [selectedIds]=\"selectedIds\"\n      [selectionMode]=\"selectionMode\"\n      [density]=\"density\"\n      [disabled]=\"disabled\"\n      [loading]=\"loading\"\n      [selectionChange]=\"selectionChange\"\n      [reorderChange]=\"reorderChange\"\n    />"
       }
     },
     {
