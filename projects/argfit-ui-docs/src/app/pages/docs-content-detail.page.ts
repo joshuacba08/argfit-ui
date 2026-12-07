@@ -4,9 +4,13 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
 
-import { AfBadge } from '@argfit-ui/adaptive';
+import { AfIconComponent } from '@argfit-ui/primitives';
 
-import { findProductiveDoc } from '../docs-data';
+import {
+  findProductiveDoc,
+  PRODUCTIVE_GUIDE_CARDS,
+  PRODUCTIVE_RELEASE_ASSETS,
+} from '../docs-data';
 import { DocsMarkdownComponent } from '../shared/docs-markdown.component';
 import type { MarkdownLinkResolver } from '../shared/markdown';
 
@@ -25,50 +29,90 @@ const INITIAL_CONTENT_STATE: ContentState = { status: 'loading' };
 
 @Component({
   selector: 'app-docs-content-detail-page',
-  imports: [RouterLink, AfBadge, DocsMarkdownComponent],
+  imports: [RouterLink, AfIconComponent, DocsMarkdownComponent],
   host: {
     class: 'docs-page',
   },
+  styleUrl: './docs-content-detail.page.scss',
   template: `
-    @if (doc(); as ref) {
-      <div class="docs-page__header">
-        <a [routerLink]="ref.backRoute" class="docs-action-link docs-action-link--secondary">&larr; {{ ref.backLabel }}</a>
-        <span class="docs-kicker">{{ ref.section === 'guide' ? 'Guide' : 'Release asset' }}</span>
-        <h1>{{ ref.title }}</h1>
-        <p class="docs-page__lead">{{ ref.summary }}</p>
-        <div class="docs-pill-row">
-          <af-badge tone="neutral">{{ ref.sourcePath }}</af-badge>
-        </div>
+    <div class="docs-doc-layout">
+      <div class="docs-doc-content">
+        @if (doc(); as ref) {
+          <nav class="docs-doc-breadcrumb" aria-label="Breadcrumb">
+            <a [routerLink]="ref.backRoute">{{ ref.section === 'guide' ? 'Guides' : 'Release' }}</a>
+            <span class="docs-doc-breadcrumb__sep" aria-hidden="true">&rsaquo;</span>
+            <span>{{ ref.title }}</span>
+          </nav>
+
+          <header class="docs-doc-header">
+            <div class="docs-doc-header__title-row">
+              <h1>{{ ref.title }}</h1>
+            </div>
+            <p class="docs-doc-header__lead">{{ ref.summary }}</p>
+            <div class="docs-doc-meta">
+              <a [routerLink]="ref.backRoute" class="docs-doc-back">
+                <af-icon name="arrow-left" size="xs" /> {{ ref.backLabel }}
+              </a>
+              <span class="docs-doc-source">{{ ref.sourcePath }}</span>
+            </div>
+          </header>
+
+          @switch (content().status) {
+            @case ('loading') {
+              <div class="docs-doc-state">
+                <strong>Loading content&hellip;</strong>
+                <span>Fetching <code>{{ ref.sourcePath }}</code>.</span>
+              </div>
+            }
+            @case ('error') {
+              <div class="docs-doc-state">
+                <strong>Could not load this document</strong>
+                <span>
+                  <code>{{ ref.sourcePath }}</code> did not respond. Run <code>pnpm sync:docs-content</code>
+                  and reload, or open the file directly in the repository.
+                </span>
+              </div>
+            }
+            @case ('ready') {
+              <article class="docs-doc-article">
+                <docs-markdown [source]="contentMarkdown()" [linkResolver]="linkResolver" />
+              </article>
+            }
+          }
+        } @else {
+          <section class="docs-doc-state">
+            <h1>Document not found</h1>
+            <p>This guide or release asset does not exist or may have moved.</p>
+            <a routerLink="/guides" class="docs-doc-back">
+              <af-icon name="arrow-left" size="xs" /> Browse guides
+            </a>
+          </section>
+        }
       </div>
 
-      @switch (content().status) {
-        @case ('loading') {
-          <div class="docs-empty-state">
-            <strong>Loading content…</strong>
-            <span>Fetching {{ ref.sourcePath }}.</span>
-          </div>
-        }
-        @case ('error') {
-          <div class="docs-empty-state">
-            <strong>Could not load this document</strong>
-            <span>
-              {{ ref.sourcePath }} did not respond. Run <code class="docs-inline-code">pnpm sync:docs-content</code>
-              and reload, or open the file directly in the repository.
+      <aside class="docs-doc-rail" aria-label="Related documents">
+        <div class="docs-doc-rail__inner">
+          <div class="docs-doc-rail__group">
+            <span class="docs-doc-rail__heading">
+              {{ doc()?.section === 'release' ? 'Release docs' : 'Guides' }}
             </span>
+            <ul class="docs-doc-rail__list">
+              @for (item of siblingDocs(); track item.route) {
+                <li>
+                  <a
+                    [routerLink]="item.route"
+                    class="docs-doc-rail__item"
+                    [class.is-active]="doc()?.slug === item.slug"
+                  >
+                    {{ item.title }}
+                  </a>
+                </li>
+              }
+            </ul>
           </div>
-        }
-        @case ('ready') {
-          <docs-markdown [source]="contentMarkdown()" [linkResolver]="linkResolver" />
-        }
-      }
-    } @else {
-      <div class="docs-page__header">
-        <span class="docs-kicker">Not found</span>
-        <h1>Document not found</h1>
-        <p class="docs-page__lead">This guide or release asset does not exist. It may have moved.</p>
-      </div>
-      <a routerLink="/guides" class="docs-action-link">Browse guides</a>
-    }
+        </div>
+      </aside>
+    </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -80,6 +124,14 @@ export class DocsContentDetailPageComponent {
     this.route.paramMap.pipe(map((params) => findProductiveDoc(params.get('slug') ?? ''))),
     { initialValue: findProductiveDoc(this.route.snapshot.paramMap.get('slug') ?? '') },
   );
+
+  protected readonly siblingDocs = computed(() => {
+    const current = this.doc();
+    if (current?.section === 'release') {
+      return PRODUCTIVE_RELEASE_ASSETS.slice(0, 12);
+    }
+    return PRODUCTIVE_GUIDE_CARDS;
+  });
 
   protected readonly content = toSignal(
     this.route.paramMap.pipe(

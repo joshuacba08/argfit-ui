@@ -1,25 +1,31 @@
 <a class="skip-link" href="#portal-main">Skip to content</a>
+
 <header class="portal-header">
   <div class="portal-container portal-header__inner">
     <a class="portal-brand" routerLink="/">
       <span class="portal-brand__mark" aria-hidden="true">AF</span>
       <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
+      <span class="portal-brand__version">v2.7</span>
     </a>
 
     <nav class="portal-navigation" aria-label="Main navigation">
-      <a routerLink="/overview">Documentation</a>
+      <a routerLink="/overview">Docs</a>
       <a routerLink="/components">Components</a>
+      <a routerLink="/api">API</a>
+      <a routerLink="/llms">LLMs.txt</a>
       <a href="/storybook/">Storybook <af-icon name="external-link" size="xs" /></a>
     </nav>
 
     <div class="portal-header__actions">
       <a class="portal-search" routerLink="/search" aria-label="Search documentation">
-        <af-icon name="search" size="sm" /><span>Search</span>
+        <af-icon name="search" size="sm" />
+        <span>Search docs</span>
       </a>
       <button
         class="portal-icon-button"
         type="button"
         [attr.aria-label]="theme.isDarkTheme() ? 'Switch to light theme' : 'Switch to dark theme'"
+        [title]="theme.isDarkTheme() ? 'Light mode' : 'Dark mode'"
         (click)="theme.toggleTheme()"
       >
         <span class="theme-icon" [class.theme-icon--moon]="theme.isDarkTheme()" aria-hidden="true"></span>
@@ -32,6 +38,8 @@
         <nav aria-label="Mobile navigation">
           <a routerLink="/overview">Documentation</a>
           <a routerLink="/components">Components</a>
+          <a routerLink="/api">API Reference</a>
+          <a routerLink="/llms">LLMs.txt</a>
           <a href="/storybook/">Storybook</a>
           <a href="https://github.com/joshuacba08/argfit-ui">GitHub</a>
         </nav>
@@ -41,118 +49,478 @@
 </header>
 
 <main id="portal-main" tabindex="-1">
+  <!-- HERO + LIVE INTERACTIVE ADAPTIVE STUDIO -->
   <section class="portal-hero" aria-labelledby="portal-heading">
+    <div class="portal-hero__backdrop" aria-hidden="true"></div>
     <div class="portal-container portal-hero__inner">
       <div class="portal-hero__copy">
         <a class="package-link" routerLink="/quickstart">
           <span class="package-link__dot" aria-hidden="true"></span>
           <code>&#64;argfit-ui/adaptive</code>
+          <span class="package-link__sep" aria-hidden="true">&middot;</span>
+          <span>Angular 21</span>
           <af-icon name="chevron-right" size="xs" />
         </a>
-        <h1 id="portal-heading">One Angular UI.<br /><span>Every screen.</span></h1>
-        <p>Build dashboards, forms, and workflows for desktop and mobile with a single component API.</p>
+
+        <h1 id="portal-heading">
+          One Angular UI.<br />
+          <span class="portal-hero__gradient">Every screen.</span>
+        </h1>
+
+        <p class="portal-hero__lead">
+          Build dense enterprise dashboards and touch-first mobile apps from a single vendor-neutral API &mdash;
+          with {{ componentCount }} standalone adaptive components, semantic tokens and built-in MCP tooling.
+        </p>
+
         <div class="portal-actions">
           <a class="portal-action portal-action--primary" routerLink="/quickstart">
             Get started <af-icon name="arrow-right" size="sm" />
           </a>
-          <a class="portal-action portal-action--secondary" routerLink="/components">Browse components</a>
+          <a class="portal-action portal-action--secondary" routerLink="/components">
+            Explore {{ componentCount }} components
+          </a>
         </div>
-        <p class="portal-hero__facts">
-          <span>Angular 21</span><span>{{ componentCount }} components</span><span>MIT licensed</span>
-        </p>
+
+        <div class="portal-quick-install">
+          <code>$ pnpm add &#64;argfit-ui/core &#64;argfit-ui/primitives &#64;argfit-ui/adaptive</code>
+          <button
+            type="button"
+            class="portal-quick-install__copy"
+            (click)="copyQuickInstall()"
+            [attr.aria-label]="heroCopyStatus() === 'copied' ? 'Copied command' : 'Copy install command'"
+          >
+            <af-icon [name]="heroCopyStatus() === 'copied' ? 'check' : 'copy'" size="xs" />
+            <span>{{ heroCopyStatus() === 'copied' ? 'Copied' : 'Copy' }}</span>
+          </button>
+        </div>
+
+        <dl class="portal-hero__stats">
+          <div>
+            <dt>Components</dt>
+            <dd>{{ componentCount }}</dd>
+          </div>
+          <div>
+            <dt>Families</dt>
+            <dd>{{ familyCount }}</dd>
+          </div>
+          <div>
+            <dt>Renderers</dt>
+            <dd>Desktop &amp; Mobile</dd>
+          </div>
+          <div>
+            <dt>AI Ready</dt>
+            <dd>MCP + LLMs.txt</dd>
+          </div>
+        </dl>
       </div>
 
-      <section class="portal-demo" aria-labelledby="portal-demo-title">
-        <div class="portal-demo__titlebar">
-          <span class="workspace-mark" aria-hidden="true"><af-icon name="activity" size="md" /></span>
-          <div class="portal-demo__title">
-            <h2 id="portal-demo-title">Training overview</h2>
-            <p>Sample team data</p>
-          </div>
-          <div class="demo-periods" role="group" aria-label="Training period">
-            @for (option of periods; track option.id) {
-              <button type="button" [attr.aria-pressed]="period() === option.id" (click)="period.set(option.id)">
-                {{ option.label }}
+      <!-- LIVE INTERACTIVE ADAPTIVE WORKSPACE -->
+      <section class="portal-studio" aria-label="Live adaptive component studio">
+        <header class="portal-studio__chrome">
+          <div class="portal-studio__tabs" role="tablist" aria-label="Live studio views">
+            @for (tab of demoTabs; track tab.id) {
+              <button
+                type="button"
+                role="tab"
+                class="portal-studio__tab"
+                [attr.aria-selected]="activeDemoTab() === tab.id"
+                [class.is-active]="activeDemoTab() === tab.id"
+                (click)="activeDemoTab.set(tab.id)"
+              >
+                <af-icon [name]="tab.icon" size="xs" />
+                <span>{{ tab.label }}</span>
               </button>
             }
           </div>
-        </div>
 
-        <div class="portal-demo__metrics" aria-live="polite">
-          <div class="demo-metric"><span>Sessions</span><strong>{{ training().sessions }}</strong></div>
-          <div class="demo-metric"><span>Distance</span><strong>{{ training().distance }}</strong></div>
-          <div class="demo-metric demo-metric--goal">
-            <span>Goal reached</span><strong>{{ training().goal }}%</strong>
-            <af-progress size="sm" tone="success" [value]="training().goal" ariaLabel="Training goal reached" />
+          <div class="portal-studio__renderer" role="group" aria-label="Switch live renderer">
+            <button
+              type="button"
+              [class.is-active]="platform.preference() === 'desktop' || platform.preference() === 'auto'"
+              (click)="setPlatform('desktop')"
+            >
+              <af-icon name="monitor" size="xs" />
+              <span>Desktop</span>
+            </button>
+            <button
+              type="button"
+              [class.is-active]="platform.preference() === 'mobile'"
+              (click)="setPlatform('mobile')"
+            >
+              <af-icon name="cpu" size="xs" />
+              <span>Mobile</span>
+            </button>
           </div>
-        </div>
+        </header>
 
-        <figure class="demo-chart">
-          <figcaption>
-            <span>Training load</span>
-            <span class="demo-chart__legend"><i aria-hidden="true"></i> Load index</span>
-          </figcaption>
-          <div class="demo-chart__plot">
-            <div class="demo-chart__scale" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
-            <ul class="demo-chart__bars" aria-label="Training load by interval">
-              @for (bar of training().bars; track bar.label) {
-                <li>
-                  <div class="demo-chart__column">
-                    <span class="demo-chart__bar" [style.height.%]="bar.value"></span>
+        <div class="portal-studio__body">
+          @if (activeDemoTab() === 'dashboard') {
+            <div class="studio-pane studio-pane--dashboard">
+              <div class="studio-pane__head">
+                <div class="studio-pane__identity">
+                  <div class="studio-avatars">
+                    <af-avatar size="sm" initials="MC" tone="primary" ariaLabel="Maya Chen" />
+                    <af-avatar size="sm" initials="LP" tone="accent" ariaLabel="Lucas Perez" />
+                    <af-avatar size="sm" initials="AR" tone="success" ariaLabel="Ana Ruiz" />
                   </div>
-                  <span class="demo-chart__label">{{ bar.label }}<span class="visually-hidden"> {{ bar.value }} of 100</span></span>
-                </li>
-              }
-            </ul>
-          </div>
-        </figure>
+                  <div>
+                    <strong>Performance Overview</strong>
+                    <span>First Squad &middot; Live adaptive metrics</span>
+                  </div>
+                </div>
 
-        <div class="portal-demo__foot">
-          <af-badge tone="success" dot>Team ready</af-badge>
-          <a routerLink="/components/progress">Explore Progress <af-icon name="arrow-right" size="xs" /></a>
+                <af-segmented-control
+                  size="sm"
+                  [options]="periodOptions"
+                  [value]="period()"
+                  ariaLabel="Reporting interval"
+                  (valueChange)="setPeriodFromControl($event)"
+                />
+              </div>
+
+              <div class="studio-kpis" aria-live="polite">
+                <div class="studio-kpi">
+                  <span>Sessions</span>
+                  <strong>{{ training().sessions }}</strong>
+                  <af-badge tone="success" size="sm">{{ training().delta }}</af-badge>
+                </div>
+                <div class="studio-kpi">
+                  <span>Distance</span>
+                  <strong>{{ training().distance }}</strong>
+                  <af-badge tone="primary" size="sm">On track</af-badge>
+                </div>
+                <div class="studio-kpi">
+                  <span>Goal reached</span>
+                  <strong>{{ training().goal }}%</strong>
+                  <af-progress size="sm" tone="success" [value]="training().goal" ariaLabel="Training goal reached" />
+                </div>
+              </div>
+
+              <figure class="studio-bars-card">
+                <figcaption>
+                  <span>Weekly workload index</span>
+                  <af-badge tone="accent" size="sm" dot>Synced</af-badge>
+                </figcaption>
+                <ul class="studio-bars" aria-label="Workload by interval">
+                  @for (bar of training().bars; track bar.label) {
+                    <li>
+                      <div class="studio-bars__track">
+                        <span class="studio-bars__fill" [style.height.%]="bar.value"></span>
+                      </div>
+                      <span class="studio-bars__label">{{ bar.label }}</span>
+                    </li>
+                  }
+                </ul>
+              </figure>
+
+              <div class="studio-actions-row">
+                <af-button variant="primary" size="sm" icon="save" (pressed)="triggerDemoAction('Snapshot exported from live preview')">
+                  Export report
+                </af-button>
+                <af-button variant="secondary" size="sm" (pressed)="activeDemoTab.set('calendar')">
+                  Open schedule
+                </af-button>
+                <a class="studio-inspect-link" routerLink="/components/progress">
+                  Inspect API <af-icon name="arrow-right" size="xs" />
+                </a>
+              </div>
+            </div>
+          } @else if (activeDemoTab() === 'forms') {
+            <div class="studio-pane studio-pane--forms">
+              <div class="studio-form-grid">
+                <af-input
+                  label="Workspace title"
+                  size="sm"
+                  [value]="workspaceName()"
+                  (valueChange)="workspaceName.set($event)"
+                />
+                <af-select
+                  label="Assigned role"
+                  size="sm"
+                  [options]="roleOptions"
+                  [value]="selectedRole()"
+                  (valueChange)="selectedRole.set($event)"
+                />
+              </div>
+
+              <af-slider
+                label="Target load intensity (%)"
+                [min]="0"
+                [max]="100"
+                [step]="2"
+                size="sm"
+                valueDisplay="inline"
+                [value]="loadIntensity()"
+                (valueChange)="loadIntensity.set($event)"
+              />
+
+              <div class="studio-switches">
+                <af-toggle
+                  label="Offline PWA sync"
+                  size="sm"
+                  [checked]="offlineSync()"
+                  (checkedChange)="offlineSync.set($event)"
+                />
+                <af-checkbox
+                  label="Notify coaching staff"
+                  size="sm"
+                  [checked]="notifyStaff()"
+                  (checkedChange)="notifyStaff.set($event)"
+                />
+              </div>
+
+              <div class="studio-actions-row">
+                <af-button variant="primary" size="sm" icon="check" (pressed)="triggerDemoAction('Saved: ' + workspaceName())">
+                  Save settings
+                </af-button>
+                <a class="studio-inspect-link" routerLink="/components/select">
+                  Inspect Forms <af-icon name="arrow-right" size="xs" />
+                </a>
+              </div>
+            </div>
+          } @else {
+            <div class="studio-pane studio-pane--calendar">
+              <af-calendar-week-load
+                heading="Weekly training load"
+                [events]="calendarEvents"
+                [anchorDate]="calendarAnchor"
+                [now]="calendarNow"
+                [goalMinutes]="360"
+              />
+              <af-calendar-upcoming
+                heading="Next sessions"
+                [events]="calendarEvents"
+                [timeZone]="calendarTimeZone"
+                [now]="calendarNow"
+                [limit]="2"
+              />
+            </div>
+          }
         </div>
+
+        <footer class="portal-studio__foot">
+          <span class="portal-studio__live-dot" aria-hidden="true"></span>
+          <span class="portal-studio__status">{{ demoFeedback() }}</span>
+          <span class="portal-studio__renderer-tag">
+            {{ platform.isMobile() ? 'Mobile bridge' : 'Desktop bridge' }}
+          </span>
+        </footer>
       </section>
     </div>
   </section>
 
+  <!-- INTERACTIVE LIVE COMPONENT BENTO -->
+  <section class="portal-section portal-container" aria-labelledby="portal-bento-heading">
+    <div class="portal-section__head">
+      <div>
+        <span class="portal-eyebrow">Interactive showcase</span>
+        <h2 id="portal-bento-heading">Real components, live on the page</h2>
+        <p>Every control below is a live standalone <code>&#64;argfit-ui/adaptive</code> component. Click, toggle, or switch dark/light mode above.</p>
+      </div>
+      <a class="portal-text-link" routerLink="/components">
+        Open component docs <af-icon name="arrow-right" size="sm" />
+      </a>
+    </div>
+
+    <div class="portal-bento">
+      <article class="bento-card">
+        <header class="bento-card__head">
+          <div>
+            <h3>Actions &amp; Status</h3>
+            <p>Semantic buttons, severity badges and interactive filter chips.</p>
+          </div>
+          <a routerLink="/components/button" class="bento-card__link">AfButton &rarr;</a>
+        </header>
+        <div class="bento-card__stage">
+          <div class="bento-row">
+            <af-button variant="primary" size="sm" icon="zap">Primary</af-button>
+            <af-button variant="secondary" size="sm">Secondary</af-button>
+            <af-button variant="ghost" size="sm">Ghost</af-button>
+            <af-button variant="danger" size="sm">Danger</af-button>
+          </div>
+          <div class="bento-row">
+            <af-badge tone="primary">Adaptive</af-badge>
+            <af-badge tone="success" dot>Stable</af-badge>
+            <af-badge tone="warning">Beta</af-badge>
+            <af-badge tone="accent">v2.7</af-badge>
+          </div>
+          <div class="bento-row">
+            @for (chip of activeChips(); track chip) {
+              <af-chip tone="primary" size="sm" [removable]="true" (removed)="removeChip(chip)">{{ chip }}</af-chip>
+            } @empty {
+              <button type="button" class="bento-reset-btn" (click)="resetChips()">Restore chips</button>
+            }
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <header class="bento-card__head">
+          <div>
+            <h3>Feedback &amp; Loading</h3>
+            <p>Inline operational alerts, progress indicators and prose skeletons.</p>
+          </div>
+          <a routerLink="/components/inline-message" class="bento-card__link">AfInlineMessage &rarr;</a>
+        </header>
+        <div class="bento-card__stage bento-card__stage--stack">
+          <af-inline-message
+            severity="info"
+            title="Adaptive contract verified"
+            description="Desktop and mobile renderers share the same inputs, outputs and design tokens."
+          />
+          <div class="bento-progress-row">
+            <af-progress tone="primary" size="sm" [value]="loadIntensity()" ariaLabel="Completion progress" />
+            <span>{{ loadIntensity() }}%</span>
+          </div>
+          <af-skeleton shape="text" [lines]="2" />
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- WRITE ONCE, ADAPT EVERYWHERE (CODE + ARCHITECTURE) -->
+  <section class="portal-section portal-section--tinted" aria-labelledby="portal-arch-heading">
+    <div class="portal-container">
+      <div class="portal-section__head">
+        <div>
+          <span class="portal-eyebrow">Architecture</span>
+          <h2 id="portal-arch-heading">Write once. Adapt everywhere.</h2>
+          <p>Your application code stays decoupled from UI vendors while delivering native ergonomics per device.</p>
+        </div>
+        <a class="portal-text-link" routerLink="/overview">
+          Read architecture overview <af-icon name="arrow-right" size="sm" />
+        </a>
+      </div>
+
+      <div class="portal-arch-grid">
+        <div class="portal-arch-code">
+          <docs-code-block
+            [code]="adaptiveCodeExample"
+            language="typescript"
+            filename="session-card.component.ts"
+            [showLineNumbers]="true"
+          />
+        </div>
+
+        <div class="portal-pillars">
+          <article class="pillar-card">
+            <span class="pillar-card__icon"><af-icon name="monitor" size="md" /></span>
+            <div>
+              <h3>Zero vendor leakage</h3>
+              <p>Import only from <code>&#64;argfit-ui/adaptive</code> and <code>&#64;argfit-ui/core</code>. PrimeNG and Ionic stay isolated behind internal bridges.</p>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <span class="pillar-card__icon"><af-icon name="zap" size="md" /></span>
+            <div>
+              <h3>Token-first dark &amp; light theming</h3>
+              <p>Semantic <code>--af-*</code> CSS variables adapt surfaces, borders, charts and calendar palettes with WCAG AA contrast built in.</p>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <span class="pillar-card__icon"><af-icon name="columns-3" size="md" /></span>
+            <div>
+              <h3>Lazy secondary entry points</h3>
+              <p>Heavy domains like <code>&#64;argfit-ui/adaptive/chart</code> and <code>&#64;argfit-ui/adaptive/calendar</code> stay tree-shakeable out of your initial bundle.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 COMPONENT FAMILIES + FEATURED COMPONENTS -->
   <section class="portal-section portal-container" aria-labelledby="portal-components">
     <div class="portal-section__head">
       <div>
-        <h2 id="portal-components">Components in practice</h2>
-        <p>Explore examples and the public API for each component.</p>
+        <span class="portal-eyebrow">Complete catalog</span>
+        <h2 id="portal-components">{{ componentCount }} components across {{ familyCount }} families</h2>
+        <p>From foundational buttons and page shells to ECharts visualizations, Kanban boards and full calendar scheduling.</p>
       </div>
-      <a class="portal-text-link" routerLink="/components">View all components <af-icon name="arrow-right" size="sm" /></a>
+      <a class="portal-text-link" routerLink="/components" [queryParams]="{ view: 'catalog' }">
+        Browse full catalog <af-icon name="arrow-right" size="sm" />
+      </a>
     </div>
+
     <div class="portal-catalog">
       @for (component of featuredComponents; track component.slug) {
         <a class="catalog-card" [routerLink]="component.route">
-          <span class="catalog-card__icon"><af-icon [name]="component.icon" size="lg" /></span>
-          <div><h3>{{ component.label }}</h3><p>{{ component.detail }}</p></div>
+          <span class="catalog-card__icon"><af-icon [name]="component.icon" size="md" /></span>
+          <div class="catalog-card__body">
+            <div class="catalog-card__title-row">
+              <h3>{{ component.label }}</h3>
+              <code>&lt;{{ component.selector }}&gt;</code>
+            </div>
+            <p>{{ component.detail }}</p>
+          </div>
           <af-icon class="catalog-card__arrow" name="arrow-right" size="sm" />
         </a>
       }
     </div>
+
+    <div class="portal-families" aria-label="Component families">
+      @for (fam of familyCards; track fam.family) {
+        <article class="family-card">
+          <div class="family-card__head">
+            <span class="family-card__icon"><af-icon [name]="fam.icon" size="sm" /></span>
+            <h3>{{ fam.label }}</h3>
+            <span class="family-card__count">{{ fam.count }}</span>
+          </div>
+          <div class="family-card__pills">
+            @for (item of fam.sampleComponents; track item.slug) {
+              <a [routerLink]="item.route" class="family-pill">{{ item.name }}</a>
+            }
+          </div>
+        </article>
+      }
+    </div>
   </section>
 
+  <!-- INSTALL + STORYBOOK / MCP / LLMS.TXT -->
   <section class="portal-section portal-section--resources portal-container" aria-label="Getting started resources">
     <article class="portal-resource">
-      <div class="resource-icon" aria-hidden="true"><af-icon name="file-text" size="lg" /></div>
-      <h2>Try it in your Angular app</h2>
-      <p>Install the packages, set up the ArgFit providers, and import your first component.</p>
+      <div class="portal-resource__top">
+        <div class="resource-icon" aria-hidden="true"><af-icon name="file-text" size="md" /></div>
+        <div class="pm-switcher" role="group" aria-label="Package manager">
+          <button type="button" [class.is-active]="packageManager() === 'pnpm'" (click)="packageManager.set('pnpm')">pnpm</button>
+          <button type="button" [class.is-active]="packageManager() === 'npm'" (click)="packageManager.set('npm')">npm</button>
+          <button type="button" [class.is-active]="packageManager() === 'yarn'" (click)="packageManager.set('yarn')">yarn</button>
+        </div>
+      </div>
+      <h2>Start in 60 seconds</h2>
+      <p>Install the aligned ArgFit UI packages, register <code>provideArgfitUi()</code> and import standalone adaptive components.</p>
       <div class="portal-terminal">
-        <pre><code>{{ installCommand }}</code></pre>
+        <pre><code>{{ activeInstallCommand() }}</code></pre>
         <button class="portal-icon-button" type="button" (click)="copyInstallCommand()" aria-label="Copy install command" [title]="copyStatus()">
           <af-icon [name]="copyStatus() === 'Copied' ? 'check' : 'copy'" size="sm" />
         </button>
         <span class="portal-terminal__status" role="status">{{ copyStatus() === 'Copy' ? '' : copyStatus() }}</span>
       </div>
-      <a class="portal-text-link" routerLink="/quickstart">Read the quickstart <af-icon name="arrow-right" size="sm" /></a>
+      <div class="resource-links">
+        <a class="portal-text-link" routerLink="/quickstart">Read the quickstart <af-icon name="arrow-right" size="sm" /></a>
+        <a class="portal-text-link" routerLink="/pwa">PWA setup guide <af-icon name="arrow-right" size="sm" /></a>
+      </div>
     </article>
 
-    <article class="portal-resource portal-resource--storybook">
-      <div class="resource-icon" aria-hidden="true"><af-icon name="zap" size="lg" /></div>
-      <h2>Storybook and MCP</h2>
-      <p>Try components in isolation. Connect an MCP client to look up their public API, find examples, and validate usage.</p>
+    <article class="portal-resource portal-resource--ai">
+      <div class="portal-resource__top">
+        <div class="resource-icon" aria-hidden="true"><af-icon name="zap" size="md" /></div>
+        <af-badge tone="accent" size="sm">AI &amp; Tooling</af-badge>
+      </div>
+      <h2>Storybook, MCP &amp; LLMs.txt</h2>
+      <p>Inspect every story in isolation, connect your coding agent via the official <code>&#64;argfit-ui/mcp</code> server, or feed <code>llms-full.txt</code> directly to LLMs.</p>
+      <div class="ai-endpoints">
+        <a routerLink="/llms" class="ai-endpoint">
+          <code>/llms.txt</code>
+          <span>Machine-readable docs index</span>
+        </a>
+        <a [href]="storybookMcp" class="ai-endpoint">
+          <code>&#64;argfit-ui/mcp</code>
+          <span>Live API lookup &amp; snippet validation</span>
+        </a>
+      </div>
       <div class="resource-links">
         <a class="portal-text-link" href="/storybook/">Open Storybook <af-icon name="external-link" size="sm" /></a>
         <a class="portal-text-link" [href]="storybookMcp">Read the MCP guide <af-icon name="external-link" size="sm" /></a>
@@ -162,14 +530,44 @@
 </main>
 
 <footer class="portal-footer">
-  <div class="portal-container portal-footer__inner">
-    <a class="portal-brand" routerLink="/">
-      <span class="portal-brand__mark" aria-hidden="true">AF</span><span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
-    </a>
-    <nav aria-label="Footer navigation">
-      <a routerLink="/guides">Guides</a>
-      <a routerLink="/release">Releases</a>
-      <a href="https://github.com/joshuacba08/argfit-ui">GitHub</a>
-    </nav>
+  <div class="portal-container portal-footer__grid">
+    <div class="portal-footer__brand">
+      <a class="portal-brand" routerLink="/">
+        <span class="portal-brand__mark" aria-hidden="true">AF</span>
+        <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
+      </a>
+      <p>Adaptive Angular 21 UI library for desktop dashboards and touch-first mobile applications.</p>
+      <span class="portal-footer__meta">v2.7.0 &middot; MIT License</span>
+    </div>
+
+    <div class="portal-footer__col">
+      <h4>Documentation</h4>
+      <nav aria-label="Documentation links">
+        <a routerLink="/overview">Overview</a>
+        <a routerLink="/quickstart">Quickstart</a>
+        <a routerLink="/pwa">PWA Guide</a>
+        <a routerLink="/guides">Guides</a>
+      </nav>
+    </div>
+
+    <div class="portal-footer__col">
+      <h4>Components</h4>
+      <nav aria-label="Component links">
+        <a routerLink="/components">Component Docs</a>
+        <a routerLink="/components" [queryParams]="{ view: 'catalog' }">Full Catalog ({{ componentCount }})</a>
+        <a routerLink="/api">API Reference</a>
+        <a routerLink="/llms">LLMs.txt</a>
+      </nav>
+    </div>
+
+    <div class="portal-footer__col">
+      <h4>Ecosystem</h4>
+      <nav aria-label="Footer navigation">
+        <a href="/storybook/">Storybook</a>
+        <a [href]="storybookMcp">MCP Server</a>
+        <a routerLink="/release">Releases</a>
+        <a href="https://github.com/joshuacba08/argfit-ui">GitHub</a>
+      </nav>
+    </div>
   </div>
 </footer>
