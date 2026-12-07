@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.7.0",
-    "gitSha": "af5ca05f8306",
-    "generatedAt": "2026-12-07T13:28:33-03:00",
-    "sourceDigest": "dd5649a1b7c2df9b204fef01397766df60c894220c2c659afcb6299d640eebc0",
+    "gitSha": "c5f24c88eea3",
+    "generatedAt": "2026-12-07T13:36:28-03:00",
+    "sourceDigest": "bba3ff67d12b817cc9d4c078a9a29bc9cfc3c757a2ae48e0a82b618de078cc1b",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -444,7 +444,7 @@
       "example": {
         "story": "Access",
         "typescript": "import { AfAuthShell } from '@argfit-ui/adaptive';",
-        "template": "<af-auth-shell [variant]=\"variant\" ariaLabel=\"Acceso unificado a ArgFit\">\n        <div afAuthShellBackground class=\"af-auth-story__background\"></div>\n\n        <div afAuthShellBrand class=\"af-auth-story__brand\" aria-label=\"ArgFit\">\n          <span class=\"af-auth-story__mark\">AF</span>\n          <span>ARGFIT</span>\n        </div>\n\n        <div afAuthShellAside class=\"af-auth-story__aside\">\n          <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n          <h2>La ciencia del deporte merece tecnología real.</h2>\n          <p>Plantel, entrenamientos y rendimiento en un único espacio operativo.</p>\n        </div>\n\n        <div class=\"af-auth-story__content\">\n          @if (state === 'preparing') {\n            <header>\n              <p class=\"af-auth-story__eyebrow\">PREPARANDO TU ESPACIO</p>\n              <h1>ArgFit Football</h1>\n              <p>Estamos restaurando permisos, equipo y datos locales.</p>\n            </header>\n            <ol class=\"af-auth-story__steps\">\n              <li data-state=\"done\">Identidad validada</li>\n              <li data-state=\"active\">Cargando permisos</li>\n              <li>Restaurando equipo y temporada</li>\n              <li>Preparando datos locales</li>\n            </ol>\n            <af-progress [value]=\"42\" ariaLabel=\"Preparación completada al 42 por ciento\" />\n          } @else {\n            <header>\n              <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n              <h1>Acceso unificado</h1>\n              <p>Autentícate una sola vez y accede a todo el ecosistema ArgFit.</p>\n            </header>\n\n            @if (state === 'expired') {\n              <af-inline-message severity=\"warning\" title=\"Tu sesión expiró\" description=\"Vuelve a ingresar para continuar. Conservamos la pantalla en la que estabas.\" />\n            }\n\n            @if (state === 'error') {\n              <af-inline-message severity=\"danger\" title=\"No pudimos preparar tu espacio\" description=\"Conservamos tus datos locales. Puedes reintentar sin perder cambios.\" />\n              <div class=\"af-story-row\"><af-button>Reintentar</af-button><af-button variant=\"secondary\">Volver</af-button></div>\n            } @else {\n              <af-button size=\"lg\" fullWidth icon=\"log-in\" ariaLabel=\"Ingresar con ArgFit Identity\">Ingresar</af-button>\n              <p class=\"af-auth-story__hint\">Single sign-on · OAuth 2.0 / OIDC</p>\n            }\n          }\n        </div>\n\n        <p afAuthShellFooter>Sports technology · Buenos Aires</p>\n      </af-auth-shell>"
+        "template": "<af-auth-shell [variant]=\"variant\" ariaLabel=\"Acceso unificado a ArgFit\">\n  <div afAuthShellBackground class=\"af-auth-story__background\"></div>\n\n  <div afAuthShellBrand class=\"af-auth-story__brand\" aria-label=\"ArgFit\">\n    <span class=\"af-auth-story__mark\">AF</span>\n    <span>ARGFIT</span>\n  </div>\n\n  <div afAuthShellAside class=\"af-auth-story__aside\">\n    <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n    <h2>La ciencia del deporte merece tecnología real.</h2>\n    <p>Plantel, entrenamientos y rendimiento en un único espacio operativo.</p>\n  </div>\n\n  <div class=\"af-auth-story__content\">\n    @if (state === 'preparing') {\n      <header>\n        <p class=\"af-auth-story__eyebrow\">PREPARANDO TU ESPACIO</p>\n        <h1>ArgFit Football</h1>\n        <p>Estamos restaurando permisos, equipo y datos locales.</p>\n      </header>\n      <ol class=\"af-auth-story__steps\">\n        <li data-state=\"done\">Identidad validada</li>\n        <li data-state=\"active\">Cargando permisos</li>\n        <li>Restaurando equipo y temporada</li>\n        <li>Preparando datos locales</li>\n      </ol>\n      <af-progress [value]=\"42\" ariaLabel=\"Preparación completada al 42 por ciento\" />\n    } @else {\n      <header>\n        <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n        <h1>Acceso unificado</h1>\n        <p>Autentícate una sola vez y accede a todo el ecosistema ArgFit.</p>\n      </header>\n\n      @if (state === 'expired') {\n        <af-inline-message severity=\"warning\" title=\"Tu sesión expiró\" description=\"Vuelve a ingresar para continuar. Conservamos la pantalla en la que estabas.\" />\n      }\n\n      @if (state === 'error') {\n        <af-inline-message severity=\"danger\" title=\"No pudimos preparar tu espacio\" description=\"Conservamos tus datos locales. Puedes reintentar sin perder cambios.\" />\n        <div class=\"af-story-row\"><af-button>Reintentar</af-button><af-button variant=\"secondary\">Volver</af-button></div>\n      } @else {\n        <af-button size=\"lg\" fullWidth icon=\"log-in\" ariaLabel=\"Ingresar con ArgFit Identity\">Ingresar</af-button>\n        <p class=\"af-auth-story__hint\">Single sign-on · OAuth 2.0 / OIDC</p>\n      }\n    }\n  </div>\n\n  <p afAuthShellFooter>Sports technology · Buenos Aires</p>\n</af-auth-shell>"
       }
     },
     {
@@ -891,7 +891,7 @@
       "example": {
         "story": "Primary",
         "typescript": "import { AfButton } from '@argfit-ui/adaptive';",
-        "template": "<af-button\n      [variant]=\"variant\"\n      [size]=\"size\"\n      [type]=\"type\"\n      [disabled]=\"disabled\"\n      [loading]=\"loading\"\n      [fullWidth]=\"fullWidth\"\n      [icon]=\"icon\"\n      [iconPosition]=\"iconPosition\"\n      [ariaLabel]=\"ariaLabel\"\n      (pressed)=\"pressed($event)\"\n    >Click Me</af-button>"
+        "template": "<af-button\n  [variant]=\"variant\"\n  [size]=\"size\"\n  [type]=\"type\"\n  [disabled]=\"disabled\"\n  [loading]=\"loading\"\n  [fullWidth]=\"fullWidth\"\n  [icon]=\"icon\"\n  [iconPosition]=\"iconPosition\"\n  [ariaLabel]=\"ariaLabel\"\n  (pressed)=\"pressed($event)\"\n>Click Me</af-button>"
       }
     },
     {
@@ -1595,7 +1595,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendar } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\">\n      <af-calendar\n        [events]=\"events\"\n        [view]=\"view\"\n        [views]=\"views\"\n        [anchorDate]=\"anchorDate\"\n        [timeZone]=\"timeZone\"\n        [density]=\"density\"\n        [firstDay]=\"firstDay\"\n        [hiddenDays]=\"hiddenDays\"\n        [minTime]=\"minTime\"\n        [allDayMaxRows]=\"allDayMaxRows\"\n        [maxTime]=\"maxTime\"\n        [nowIndicator]=\"nowIndicator\"\n        [showToolbar]=\"showToolbar\"\n        [editable]=\"editable\"\n        [timedAllDayConversion]=\"timedAllDayConversion\"\n        [selectable]=\"selectable\"\n        [createDurationMinutes]=\"createDurationMinutes\"\n        [monthCellHeightPx]=\"monthCellHeightPx\"\n        [edgeNavigation]=\"edgeNavigation\"\n        [createButton]=\"createButton\"\n        [overlays]=\"overlays\"\n        [height]=\"height\"\n        [loading]=\"loading\"\n        [partial]=\"partial\"\n        [offline]=\"offline\"\n        [empty]=\"empty\"\n        [error]=\"error\"\n        [ariaLabel]=\"ariaLabel\"\n        (visibleRangeChange)=\"visibleRangeChange($event)\"\n        (viewChange)=\"viewChange($event)\"\n        (anchorDateChange)=\"anchorDateChange($event)\"\n        (eventActivate)=\"eventActivate($event)\"\n        (eventMoveRequest)=\"eventMoveRequest($event)\"\n        (eventResizeRequest)=\"eventResizeRequest($event)\"\n        (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n        (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n        (interactionCancel)=\"interactionCancel($event)\"\n        (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n        (eventSave)=\"eventSave($event)\"\n        (eventDelete)=\"eventDelete($event)\"\n        (retry)=\"retry()\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\">\n  <af-calendar\n    [events]=\"events\"\n    [view]=\"view\"\n    [views]=\"views\"\n    [anchorDate]=\"anchorDate\"\n    [timeZone]=\"timeZone\"\n    [density]=\"density\"\n    [firstDay]=\"firstDay\"\n    [hiddenDays]=\"hiddenDays\"\n    [minTime]=\"minTime\"\n    [allDayMaxRows]=\"allDayMaxRows\"\n    [maxTime]=\"maxTime\"\n    [nowIndicator]=\"nowIndicator\"\n    [showToolbar]=\"showToolbar\"\n    [editable]=\"editable\"\n    [timedAllDayConversion]=\"timedAllDayConversion\"\n    [selectable]=\"selectable\"\n    [createDurationMinutes]=\"createDurationMinutes\"\n    [monthCellHeightPx]=\"monthCellHeightPx\"\n    [edgeNavigation]=\"edgeNavigation\"\n    [createButton]=\"createButton\"\n    [overlays]=\"overlays\"\n    [height]=\"height\"\n    [loading]=\"loading\"\n    [partial]=\"partial\"\n    [offline]=\"offline\"\n    [empty]=\"empty\"\n    [error]=\"error\"\n    [ariaLabel]=\"ariaLabel\"\n    (visibleRangeChange)=\"visibleRangeChange($event)\"\n    (viewChange)=\"viewChange($event)\"\n    (anchorDateChange)=\"anchorDateChange($event)\"\n    (eventActivate)=\"eventActivate($event)\"\n    (eventMoveRequest)=\"eventMoveRequest($event)\"\n    (eventResizeRequest)=\"eventResizeRequest($event)\"\n    (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n    (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n    (interactionCancel)=\"interactionCancel($event)\"\n    (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n    (eventSave)=\"eventSave($event)\"\n    (eventDelete)=\"eventDelete($event)\"\n    (retry)=\"retry()\"\n  />\n</div>"
       }
     },
     {
@@ -1747,7 +1747,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarDayTimeline } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width:620px\">\n      <af-calendar-day-timeline\n        [events]=\"events\"\n        [date]=\"date\"\n        [minTime]=\"minTime\"\n        [maxTime]=\"maxTime\"\n        [nowIndicator]=\"nowIndicator\"\n        [now]=\"now\"\n        (eventActivate)=\"eventActivate($event)\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width:620px\">\n  <af-calendar-day-timeline\n    [events]=\"events\"\n    [date]=\"date\"\n    [minTime]=\"minTime\"\n    [maxTime]=\"maxTime\"\n    [nowIndicator]=\"nowIndicator\"\n    [now]=\"now\"\n    (eventActivate)=\"eventActivate($event)\"\n  />\n</div>"
       }
     },
     {
@@ -1927,7 +1927,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarEventDetail } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width:480px\">\n      <af-calendar-event-detail\n        [event]=\"event\"\n        [canEdit]=\"canEdit\"\n        [canDelete]=\"canDelete\"\n        [canDuplicate]=\"canDuplicate\"\n        [showClose]=\"showClose\"\n        (editRequest)=\"editRequest($event)\"\n        (deleteRequest)=\"deleteRequest($event)\"\n        (duplicateRequest)=\"duplicateRequest($event)\"\n        (closed)=\"closed()\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width:480px\">\n  <af-calendar-event-detail\n    [event]=\"event\"\n    [canEdit]=\"canEdit\"\n    [canDelete]=\"canDelete\"\n    [canDuplicate]=\"canDuplicate\"\n    [showClose]=\"showClose\"\n    (editRequest)=\"editRequest($event)\"\n    (deleteRequest)=\"deleteRequest($event)\"\n    (duplicateRequest)=\"duplicateRequest($event)\"\n    (closed)=\"closed()\"\n  />\n</div>"
       }
     },
     {
@@ -2176,7 +2176,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarEventEditor } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width:640px\">\n      <af-calendar-event-editor\n        [draft]=\"draft\"\n        [mode]=\"mode\"\n        [eventTypes]=\"eventTypes\"\n        [resources]=\"resources\"\n        [timeZone]=\"timeZone\"\n        [recurrenceScopes]=\"recurrenceScopes\"\n        [eventId]=\"eventId\"\n        [seriesId]=\"seriesId\"\n        [busy]=\"busy\"\n        [allowDelete]=\"allowDelete\"\n        [error]=\"error\"\n        (save)=\"save($event)\"\n        (deleteRequest)=\"deleteRequest($event)\"\n        (draftChange)=\"draftChange($event)\"\n        (cancelled)=\"cancelled()\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width:640px\">\n  <af-calendar-event-editor\n    [draft]=\"draft\"\n    [mode]=\"mode\"\n    [eventTypes]=\"eventTypes\"\n    [resources]=\"resources\"\n    [timeZone]=\"timeZone\"\n    [recurrenceScopes]=\"recurrenceScopes\"\n    [eventId]=\"eventId\"\n    [seriesId]=\"seriesId\"\n    [busy]=\"busy\"\n    [allowDelete]=\"allowDelete\"\n    [error]=\"error\"\n    (save)=\"save($event)\"\n    (deleteRequest)=\"deleteRequest($event)\"\n    (draftChange)=\"draftChange($event)\"\n    (cancelled)=\"cancelled()\"\n  />\n</div>"
       }
     },
     {
@@ -2361,7 +2361,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarMiniMonth } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width:320px\">\n      <af-calendar-mini-month\n        [events]=\"events\"\n        [selectedDate]=\"selectedDate\"\n        [rangeStart]=\"rangeStart\"\n        [rangeEnd]=\"rangeEnd\"\n        [showAgenda]=\"showAgenda\"\n        [heading]=\"heading\"\n        [now]=\"now\"\n        (dateSelect)=\"dateSelect($event)\"\n        (monthChange)=\"monthChange($event)\"\n        (eventActivate)=\"eventActivate($event)\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width:320px\">\n  <af-calendar-mini-month\n    [events]=\"events\"\n    [selectedDate]=\"selectedDate\"\n    [rangeStart]=\"rangeStart\"\n    [rangeEnd]=\"rangeEnd\"\n    [showAgenda]=\"showAgenda\"\n    [heading]=\"heading\"\n    [now]=\"now\"\n    (dateSelect)=\"dateSelect($event)\"\n    (monthChange)=\"monthChange($event)\"\n    (eventActivate)=\"eventActivate($event)\"\n  />\n</div>"
       }
     },
     {
@@ -2534,7 +2534,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarNextSession } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width:380px\">\n      <af-calendar-next-session\n        [events]=\"events\"\n        [timeZone]=\"timeZone\"\n        [heading]=\"heading\"\n        [actionLabel]=\"actionLabel\"\n        [secondaryActionLabel]=\"secondaryActionLabel\"\n        [loading]=\"loading\"\n        [now]=\"now\"\n        (eventActivate)=\"eventActivate($event)\"\n        (secondaryActionPressed)=\"secondaryActionPressed($event)\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width:380px\">\n  <af-calendar-next-session\n    [events]=\"events\"\n    [timeZone]=\"timeZone\"\n    [heading]=\"heading\"\n    [actionLabel]=\"actionLabel\"\n    [secondaryActionLabel]=\"secondaryActionLabel\"\n    [loading]=\"loading\"\n    [now]=\"now\"\n    (eventActivate)=\"eventActivate($event)\"\n    (secondaryActionPressed)=\"secondaryActionPressed($event)\"\n  />\n</div>"
       }
     },
     {
@@ -2716,7 +2716,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarStripAgenda } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n      <af-calendar-strip-agenda\n        [events]=\"events\"\n        [timeZone]=\"timeZone\"\n        [selectedDate]=\"selectedDate\"\n        [heading]=\"heading\"\n        [createButton]=\"createButton\"\n        [now]=\"now\"\n        (dateSelect)=\"dateSelect($event)\"\n        (todayPressed)=\"todayPressed()\"\n        (eventActivate)=\"eventActivate($event)\"\n        (createPressed)=\"createPressed($event)\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n  <af-calendar-strip-agenda\n    [events]=\"events\"\n    [timeZone]=\"timeZone\"\n    [selectedDate]=\"selectedDate\"\n    [heading]=\"heading\"\n    [createButton]=\"createButton\"\n    [now]=\"now\"\n    (dateSelect)=\"dateSelect($event)\"\n    (todayPressed)=\"todayPressed()\"\n    (eventActivate)=\"eventActivate($event)\"\n    (createPressed)=\"createPressed($event)\"\n  />\n</div>"
       }
     },
     {
@@ -2897,7 +2897,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarUpcoming } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n      <af-calendar-upcoming\n        [events]=\"events\"\n        [timeZone]=\"timeZone\"\n        [limit]=\"limit\"\n        [heading]=\"heading\"\n        [loading]=\"loading\"\n        [showLink]=\"showLink\"\n        [now]=\"now\"\n        (eventActivate)=\"eventActivate($event)\"\n        (linkPressed)=\"linkPressed()\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n  <af-calendar-upcoming\n    [events]=\"events\"\n    [timeZone]=\"timeZone\"\n    [limit]=\"limit\"\n    [heading]=\"heading\"\n    [loading]=\"loading\"\n    [showLink]=\"showLink\"\n    [now]=\"now\"\n    (eventActivate)=\"eventActivate($event)\"\n    (linkPressed)=\"linkPressed()\"\n  />\n</div>"
       }
     },
     {
@@ -3047,7 +3047,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarWeekLoad } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n      <af-calendar-week-load\n        [events]=\"events\"\n        [anchorDate]=\"anchorDate\"\n        [goalMinutes]=\"goalMinutes\"\n        [heading]=\"heading\"\n        [now]=\"now\"\n        (daySelect)=\"daySelect($event)\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width:400px\">\n  <af-calendar-week-load\n    [events]=\"events\"\n    [anchorDate]=\"anchorDate\"\n    [goalMinutes]=\"goalMinutes\"\n    [heading]=\"heading\"\n    [now]=\"now\"\n    (daySelect)=\"daySelect($event)\"\n  />\n</div>"
       }
     },
     {
@@ -3199,7 +3199,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCard } from '@argfit-ui/adaptive';",
-        "template": "<af-card\n      [variant]=\"variant\"\n      [density]=\"density\"\n      [tone]=\"tone\"\n      [interactive]=\"interactive\"\n      [selected]=\"selected\"\n      (pressed)=\"pressed($event)\"\n    >\n      <h3>Card Title</h3>\n      <p>This is the content of the card projected via ng-content.</p>\n    </af-card>"
+        "template": "<af-card\n  [variant]=\"variant\"\n  [density]=\"density\"\n  [tone]=\"tone\"\n  [interactive]=\"interactive\"\n  [selected]=\"selected\"\n  (pressed)=\"pressed($event)\"\n>\n  <h3>Card Title</h3>\n  <p>This is the content of the card projected via ng-content.</p>\n</af-card>"
       }
     },
     {
@@ -3849,7 +3849,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfChart } from '@argfit-ui/adaptive/chart';",
-        "template": "<af-chart\n      [title]=\"title\"\n      [description]=\"description\"\n      [type]=\"type\"\n      [tone]=\"tone\"\n      [density]=\"density\"\n      [categories]=\"categories\"\n      [series]=\"series\"\n      [indicators]=\"indicators\"\n      [bands]=\"bands\"\n      [regions]=\"regions\"\n      [thresholds]=\"thresholds\"\n      [xAxis]=\"xAxis\"\n      [yAxis]=\"yAxis\"\n      [secondaryAxis]=\"secondaryAxis\"\n      [toolbox]=\"toolbox\"\n      [showPoints]=\"showPoints\"\n      [annotations]=\"annotations\"\n      [graph]=\"graph\"\n      [tree]=\"tree\"\n      [dateRange]=\"dateRange\"\n      [spans]=\"spans\"\n      [webglMessage]=\"webglMessage\"\n      [renderErrorMessage]=\"renderErrorMessage\"\n      [retryLabel]=\"retryLabel\"\n      [height]=\"height\"\n      [legend]=\"legend\"\n      [showGrid]=\"showGrid\"\n      [dataTable]=\"dataTable\"\n      [loading]=\"loading\"\n      [ariaLabel]=\"ariaLabel\"\n      (pointSelect)=\"pointSelect($event)\"\n    />"
+        "template": "<af-chart\n  [title]=\"title\"\n  [description]=\"description\"\n  [type]=\"type\"\n  [tone]=\"tone\"\n  [density]=\"density\"\n  [categories]=\"categories\"\n  [series]=\"series\"\n  [indicators]=\"indicators\"\n  [bands]=\"bands\"\n  [regions]=\"regions\"\n  [thresholds]=\"thresholds\"\n  [xAxis]=\"xAxis\"\n  [yAxis]=\"yAxis\"\n  [secondaryAxis]=\"secondaryAxis\"\n  [toolbox]=\"toolbox\"\n  [showPoints]=\"showPoints\"\n  [annotations]=\"annotations\"\n  [graph]=\"graph\"\n  [tree]=\"tree\"\n  [dateRange]=\"dateRange\"\n  [spans]=\"spans\"\n  [webglMessage]=\"webglMessage\"\n  [renderErrorMessage]=\"renderErrorMessage\"\n  [retryLabel]=\"retryLabel\"\n  [height]=\"height\"\n  [legend]=\"legend\"\n  [showGrid]=\"showGrid\"\n  [dataTable]=\"dataTable\"\n  [loading]=\"loading\"\n  [ariaLabel]=\"ariaLabel\"\n  (pointSelect)=\"pointSelect($event)\"\n/>"
       }
     },
     {
@@ -4786,7 +4786,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCommandPalette } from '@argfit-ui/adaptive';",
-        "template": "<div style=\"width: min(42rem, 90vw)\">\n        <af-command-palette (commandExecution)=\"commandExecution($event)\" />\n      </div>"
+        "template": "<div style=\"width: min(42rem, 90vw)\">\n  <af-command-palette (commandExecution)=\"commandExecution($event)\" />\n</div>"
       }
     },
     {
@@ -5067,7 +5067,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfDataTable } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\">\n      <af-data-table\n        [columns]=\"columns\"\n        [rows]=\"rows\"\n        [rowIdKey]=\"rowIdKey\"\n        [density]=\"density\"\n        [selectionMode]=\"selectionMode\"\n        [selectedRowIds]=\"selectedRowIds\"\n        [expandedRowIds]=\"expandedRowIds\"\n        [sort]=\"sort\"\n        [pagination]=\"pagination\"\n        [loading]=\"loading\"\n        [error]=\"error\"\n        [emptyTitle]=\"emptyTitle\"\n        [emptyDescription]=\"emptyDescription\"\n        [ariaLabel]=\"ariaLabel\"\n        (sortChange)=\"sortChange($event)\"\n        (pageChange)=\"pageChange($event)\"\n        (rowPressed)=\"rowPressed($event)\"\n        (selectionChange)=\"selectionChange($event)\"\n        (rowExpandedChange)=\"rowExpandedChange($event)\"\n      />\n    </div>"
+        "template": "<div class=\"af-story-surface\">\n  <af-data-table\n    [columns]=\"columns\"\n    [rows]=\"rows\"\n    [rowIdKey]=\"rowIdKey\"\n    [density]=\"density\"\n    [selectionMode]=\"selectionMode\"\n    [selectedRowIds]=\"selectedRowIds\"\n    [expandedRowIds]=\"expandedRowIds\"\n    [sort]=\"sort\"\n    [pagination]=\"pagination\"\n    [loading]=\"loading\"\n    [error]=\"error\"\n    [emptyTitle]=\"emptyTitle\"\n    [emptyDescription]=\"emptyDescription\"\n    [ariaLabel]=\"ariaLabel\"\n    (sortChange)=\"sortChange($event)\"\n    (pageChange)=\"pageChange($event)\"\n    (rowPressed)=\"rowPressed($event)\"\n    (selectionChange)=\"selectionChange($event)\"\n    (rowExpandedChange)=\"rowExpandedChange($event)\"\n  />\n</div>"
       }
     },
     {
@@ -5643,7 +5643,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfDialog } from '@argfit-ui/adaptive';",
-        "template": "<af-dialog [open]=\"open\" [title]=\"title\" [description]=\"description\" [size]=\"size\" [tone]=\"tone\" [mobilePresentation]=\"mobilePresentation\" [dismissible]=\"dismissible\">\n      <p>La sesión contiene cambios sin publicar.</p>\n      <div afDialogFooter class=\"af-story-row\"><af-button variant=\"secondary\">Cancelar</af-button><af-button>Publicar</af-button></div>\n    </af-dialog>"
+        "template": "<af-dialog [open]=\"open\" [title]=\"title\" [description]=\"description\" [size]=\"size\" [tone]=\"tone\" [mobilePresentation]=\"mobilePresentation\" [dismissible]=\"dismissible\">\n  <p>La sesión contiene cambios sin publicar.</p>\n  <div afDialogFooter class=\"af-story-row\"><af-button variant=\"secondary\">Cancelar</af-button><af-button>Publicar</af-button></div>\n</af-dialog>"
       }
     },
     {
@@ -6504,7 +6504,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfFileUpload } from '@argfit-ui/adaptive';",
-        "template": "<div style=\"max-width: 600px; margin: 0 auto;\">\n      <af-file-upload\n        [label]=\"label\"\n        [accept]=\"accept\"\n        [multiple]=\"multiple\"\n        [maxSizeBytes]=\"maxSizeBytes\"\n        [maxFiles]=\"maxFiles\"\n        [helperText]=\"helperText\"\n        [errorText]=\"errorText\"\n        [disabled]=\"disabled\"\n        [buttonLabel]=\"buttonLabel\"\n        [dropLabel]=\"dropLabel\"\n      />\n    </div>"
+        "template": "<div style=\"max-width: 600px; margin: 0 auto;\">\n  <af-file-upload\n    [label]=\"label\"\n    [accept]=\"accept\"\n    [multiple]=\"multiple\"\n    [maxSizeBytes]=\"maxSizeBytes\"\n    [maxFiles]=\"maxFiles\"\n    [helperText]=\"helperText\"\n    [errorText]=\"errorText\"\n    [disabled]=\"disabled\"\n    [buttonLabel]=\"buttonLabel\"\n    [dropLabel]=\"dropLabel\"\n  />\n</div>"
       }
     },
     {
@@ -6847,7 +6847,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfImageCropper } from '@argfit-ui/adaptive';",
-        "template": "<div style=\"max-width: 640px; margin: 0 auto;\">\n      <af-image-cropper\n        [src]=\"src\"\n        [aspectRatio]=\"aspectRatio\"\n        [maintainAspectRatio]=\"maintainAspectRatio\"\n        [resizeWidth]=\"resizeWidth\"\n        [resizeHeight]=\"resizeHeight\"\n        [format]=\"format\"\n        [quality]=\"quality\"\n        [circularCrop]=\"circularCrop\"\n        [disabled]=\"disabled\"\n        [showControls]=\"showControls\"\n        [fileName]=\"fileName\"\n      />\n    </div>"
+        "template": "<div style=\"max-width: 640px; margin: 0 auto;\">\n  <af-image-cropper\n    [src]=\"src\"\n    [aspectRatio]=\"aspectRatio\"\n    [maintainAspectRatio]=\"maintainAspectRatio\"\n    [resizeWidth]=\"resizeWidth\"\n    [resizeHeight]=\"resizeHeight\"\n    [format]=\"format\"\n    [quality]=\"quality\"\n    [circularCrop]=\"circularCrop\"\n    [disabled]=\"disabled\"\n    [showControls]=\"showControls\"\n    [fileName]=\"fileName\"\n  />\n</div>"
       }
     },
     {
@@ -7195,7 +7195,7 @@
       "example": {
         "story": "Primary",
         "typescript": "import { AfInput } from '@argfit-ui/adaptive';",
-        "template": "<af-input\n      [label]=\"label\"\n      [placeholder]=\"placeholder\"\n      [hint]=\"hint\"\n      [error]=\"error\"\n      [type]=\"type\"\n      [size]=\"size\"\n      [tone]=\"tone\"\n      [required]=\"required\"\n      [disabled]=\"disabled\"\n      [readonly]=\"readonly\"\n      [prefix]=\"prefix\"\n      [suffix]=\"suffix\"\n      [prefixIcon]=\"prefixIcon\"\n      (valueChange)=\"valueChange($event)\"\n    ></af-input>"
+        "template": "<af-input\n  [label]=\"label\"\n  [placeholder]=\"placeholder\"\n  [hint]=\"hint\"\n  [error]=\"error\"\n  [type]=\"type\"\n  [size]=\"size\"\n  [tone]=\"tone\"\n  [required]=\"required\"\n  [disabled]=\"disabled\"\n  [readonly]=\"readonly\"\n  [prefix]=\"prefix\"\n  [suffix]=\"suffix\"\n  [prefixIcon]=\"prefixIcon\"\n  (valueChange)=\"valueChange($event)\"\n></af-input>"
       }
     },
     {
@@ -10265,7 +10265,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfPopover } from '@argfit-ui/adaptive';",
-        "template": "<af-popover [open]=\"open\" [title]=\"title\" [placement]=\"placement\" [tone]=\"tone\" [variant]=\"variant ?? 'default'\" (openChange)=\"openChange($event)\">\n        <ng-template afPopoverTrigger><span>Abrir acciones</span></ng-template>\n        <ng-template afPopoverContent>\n          <div style=\"min-width:15rem\">\n            <af-button variant=\"ghost\" icon=\"calendar\">Editar horario</af-button>\n            <af-button variant=\"ghost\" icon=\"copy\">Duplicar sesión</af-button>\n          </div>\n        </ng-template>\n      </af-popover>"
+        "template": "<af-popover [open]=\"open\" [title]=\"title\" [placement]=\"placement\" [tone]=\"tone\" [variant]=\"variant ?? 'default'\" (openChange)=\"openChange($event)\">\n  <ng-template afPopoverTrigger><span>Abrir acciones</span></ng-template>\n  <ng-template afPopoverContent>\n    <div style=\"min-width:15rem\">\n      <af-button variant=\"ghost\" icon=\"calendar\">Editar horario</af-button>\n      <af-button variant=\"ghost\" icon=\"copy\">Duplicar sesión</af-button>\n    </div>\n  </ng-template>\n</af-popover>"
       }
     },
     {
@@ -11117,7 +11117,7 @@
       "example": {
         "story": "Primary",
         "typescript": "import { AfSelect } from '@argfit-ui/adaptive';",
-        "template": "<div style=\"max-width: 34rem\">\n    <af-select\n      [options]=\"options\"\n      [label]=\"label\"\n      [placeholder]=\"placeholder\"\n      [hint]=\"hint\"\n      [searchable]=\"searchable\"\n      [searchPlaceholder]=\"searchPlaceholder\"\n      [searchEmptyText]=\"searchEmptyText\"\n      [searchMode]=\"searchMode\"\n      [loading]=\"loading\"\n      [loadingMore]=\"loadingMore\"\n      [scrollLoad]=\"scrollLoad\"\n      [hasMore]=\"hasMore\"\n      [scrollThreshold]=\"scrollThreshold\"\n      [debounceTime]=\"debounceTime\"\n      [error]=\"error\"\n      [state]=\"state\"\n      [size]=\"size\"\n      [required]=\"required\"\n      [disabled]=\"disabled\"\n      (valueChange)=\"valueChange($event)\"\n      (searchChange)=\"searchChange($event)\"\n      (loadMore)=\"loadMore($event)\"\n    ></af-select>\n    </div>"
+        "template": "<div style=\"max-width: 34rem\">\n<af-select\n  [options]=\"options\"\n  [label]=\"label\"\n  [placeholder]=\"placeholder\"\n  [hint]=\"hint\"\n  [searchable]=\"searchable\"\n  [searchPlaceholder]=\"searchPlaceholder\"\n  [searchEmptyText]=\"searchEmptyText\"\n  [searchMode]=\"searchMode\"\n  [loading]=\"loading\"\n  [loadingMore]=\"loadingMore\"\n  [scrollLoad]=\"scrollLoad\"\n  [hasMore]=\"hasMore\"\n  [scrollThreshold]=\"scrollThreshold\"\n  [debounceTime]=\"debounceTime\"\n  [error]=\"error\"\n  [state]=\"state\"\n  [size]=\"size\"\n  [required]=\"required\"\n  [disabled]=\"disabled\"\n  (valueChange)=\"valueChange($event)\"\n  (searchChange)=\"searchChange($event)\"\n  (loadMore)=\"loadMore($event)\"\n></af-select>\n</div>"
       }
     },
     {
@@ -12092,7 +12092,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfTextarea } from '@argfit-ui/adaptive';",
-        "template": "<div class=\"af-story-surface\" style=\"max-width: 34rem\"><af-textarea\n      [label]=\"label\" [placeholder]=\"placeholder\" [hint]=\"hint\" [error]=\"error\"\n      [state]=\"state\" [size]=\"size\" [rows]=\"rows\" [maxLength]=\"maxLength\"\n      [required]=\"required\" [disabled]=\"disabled\" [readonly]=\"readonly\"\n    /></div>"
+        "template": "<div class=\"af-story-surface\" style=\"max-width: 34rem\"><af-textarea\n  [label]=\"label\" [placeholder]=\"placeholder\" [hint]=\"hint\" [error]=\"error\"\n  [state]=\"state\" [size]=\"size\" [rows]=\"rows\" [maxLength]=\"maxLength\"\n  [required]=\"required\" [disabled]=\"disabled\" [readonly]=\"readonly\"\n/></div>"
       }
     },
     {
@@ -16403,7 +16403,7 @@
   "releaseNotes": [
     {
       "version": "2.7.0",
-      "markdown": "Improves crowded calendars and keyboard navigation across Kanban, lists and hierarchies.\n\n### Added\n\n- Calendar displays multi-day all-day events as continuous bars, with continuation markers at the visible range boundaries. The month grid exposes a keyboard-accessible overflow control and sizes its visible event list to the cell height and density.\n- Kanban animates card moves and respects reduced-motion preferences. Set `animateMoves` to false to disable the animation.\n\n### Changed\n\n- The documentation portal updates component discovery and preview layouts. Storybook loads a smaller Compodoc file in the preview.\n- Tree and Tree Table put keyboard focus on the semantic row. DOM tests can target the Tree `treeitem` and the Tree Table desktop row or mobile `treeitem`.\n\n### Fixed\n\n- The calendar day layout retains the continuation of timed events that cross midnight.\n- Kanban resolves card moves from the visible board, preserving the position of filtered cards.\n- Order List reports only items that moved. Pick List avoids duplicate transfers and preserves the other column's selection. Both widgets announce actions and preserve keyboard focus.\n- Tree and Tree Table expose hierarchy, expansion and selection to assistive technology and support keyboard traversal.\n- Form controls follow later `value` and `checked` changes after user input.\n- Listbox is one Tab stop and exposes search and naming inputs.\n- Data Table paginates server-sliced rows, leaves keys to controls inside rows and exposes selection as checkboxes.\n- Stacked overlays release page scroll. Dialog and Drawer ignore drags that end on the backdrop, keep Escape and take focus.\n- MCP `get_component` returns type definitions and template directives, and its examples use the real selectors.\n\n### Release\n\n- All seven packages use `2.7.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
+      "markdown": "Improves crowded calendars and keyboard navigation across Kanban, lists and hierarchies.\n\n### Added\n\n- Calendar displays multi-day all-day events as continuous bars, with continuation markers at the visible range boundaries. The month grid exposes a keyboard-accessible overflow control and sizes its visible event list to the cell height and density.\n- Kanban animates card moves and respects reduced-motion preferences. Set `animateMoves` to false to disable the animation.\n\n### Changed\n\n- The documentation portal updates component discovery and preview layouts. Storybook loads a smaller Compodoc file in the preview.\n- Tree and Tree Table put keyboard focus on the semantic row. DOM tests can target the Tree `treeitem` and the Tree Table desktop row or mobile `treeitem`.\n\n### Fixed\n\n- The calendar day layout retains the continuation of timed events that cross midnight.\n- Kanban resolves card moves from the visible board, preserving the position of filtered cards.\n- Order List reports only items that moved. Pick List avoids duplicate transfers and preserves the other column's selection. Both widgets announce actions and preserve keyboard focus.\n- Tree and Tree Table expose hierarchy, expansion and selection to assistive technology and support keyboard traversal.\n- Form controls follow later `value` and `checked` changes after user input.\n- Listbox is one Tab stop and exposes search and naming inputs.\n- Data Table paginates server-sliced rows, leaves keys to controls inside rows and exposes selection as checkboxes.\n- The documentation app takes components, API and examples from the MCP catalog.\n- Stacked overlays release page scroll. Dialog and Drawer ignore drags that end on the backdrop, keep Escape and take focus.\n- MCP `get_component` returns type definitions and template directives, and its examples use the real selectors.\n\n### Release\n\n- All seven packages use `2.7.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
     },
     {
       "version": "2.6.0",

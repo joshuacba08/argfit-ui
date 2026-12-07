@@ -686,7 +686,7 @@ export class DocsComponentDocComponent implements AfterViewInit, OnDestroy {
 
   protected readonly selectorLine = computed(() => {
     const comp = this.component();
-    return `<${comp.selector} />`;
+    return comp.api.example;
   });
 
   protected readonly heroSnippet = computed(() => {

@@ -307,7 +307,7 @@ function createComponentRecord(component, story) {
           story: canonicalStory ?? null,
           typescript: `import { ${exportName} } from '${componentPackage}';`,
           template: story.template
-            ? unwrapStoryHost(story.template, component.selector, inputs, outputs)
+            ? dedent(unwrapStoryHost(story.template, component.selector, inputs, outputs))
             : buildTemplate(component.selector, story.defaultArgs, inputs),
         }
       : null,
@@ -354,6 +354,14 @@ function unwrapStoryHost(template, selector, inputs, outputs) {
     return inputNames.has(expression) ? [`[${expression}]="${expression}"`] : [];
   });
   return `<${selector}\n  ${attributes.join('\n  ')}\n/>`;
+}
+
+// Story templates keep the indentation of the file they live in.
+function dedent(template) {
+  const [first, ...rest] = normalizeText(template).split('\n');
+  const indents = rest.filter((line) => line.trim()).map((line) => line.match(/^ */)[0].length);
+  const indent = indents.length > 0 ? Math.min(...indents) : 0;
+  return [first, ...rest.map((line) => line.slice(indent))].join('\n');
 }
 
 function readTypeDeclarations(roots) {
