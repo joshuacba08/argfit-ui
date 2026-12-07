@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.6.0",
-    "gitSha": "b0b69c000c3b",
-    "generatedAt": "2026-12-07T05:24:34-03:00",
-    "sourceDigest": "4a13676dcfdafcccf96f5da2affbe4ea02a389a11fde843805e3bebbf9a681a6",
+    "gitSha": "e9769c833854",
+    "generatedAt": "2026-12-07T05:41:24-03:00",
+    "sourceDigest": "5e2a90286a8c5e58210f0a19ee04078645647d556b82e7bdb370cd454fd8c036",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -11864,7 +11864,7 @@
       "title": "Data/Tree",
       "category": "Data",
       "status": "documented",
-      "description": "Árbol jerárquico expandible y seleccionable con estados adaptativos.",
+      "description": "Árbol jerárquico expandible y seleccionable con estados adaptativos. El árbol entero es una sola parada de Tab y se recorre con flechas: cada nodo es un `treeitem` que declara su nivel y su posición, y el subárbol que abre cuelga de él. `expandedIds` recuerda los subárboles colapsados, pero no arrastra ids que ya no están en `nodes`.",
       "platforms": [
         "desktop",
         "mobile"
@@ -12008,6 +12008,21 @@
           "url": "/storybook/?path=/story/data-tree--default"
         },
         {
+          "id": "data-tree--one-tab-stop",
+          "name": "OneTabStop",
+          "url": "/storybook/?path=/story/data-tree--one-tab-stop"
+        },
+        {
+          "id": "data-tree--locked-node",
+          "name": "LockedNode",
+          "url": "/storybook/?path=/story/data-tree--locked-node"
+        },
+        {
+          "id": "data-tree--multiple-selection",
+          "name": "MultipleSelection",
+          "url": "/storybook/?path=/story/data-tree--multiple-selection"
+        },
+        {
           "id": "data-tree--empty",
           "name": "Empty",
           "url": "/storybook/?path=/story/data-tree--empty"
@@ -12017,7 +12032,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfTree } from '@argfit-ui/adaptive';",
-        "template": "<af-tree [nodes]=\"nodes\" [expandedIds]=\"expandedIds\" [selectedIds]=\"selectedIds\" [selectionMode]=\"selectionMode\" [density]=\"density\" [loading]=\"loading\" [error]=\"error\" (selectionChange)=\"selectionChange($event)\" />"
+        "template": "<af-tree-story-host\n      [nodes]=\"nodes\"\n      [expandedIds]=\"expandedIds\"\n      [selectedIds]=\"selectedIds\"\n      [selectionMode]=\"selectionMode\"\n      [density]=\"density\"\n      [disabled]=\"disabled\"\n      [loading]=\"loading\"\n      [error]=\"error\"\n      [expandedChange]=\"expandedChange\"\n      [selectionChange]=\"selectionChange\"\n    />"
       }
     },
     {
