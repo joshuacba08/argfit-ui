@@ -208,10 +208,7 @@ const style = (name, size, fontWeight, lineHeight, use, extra = {}) => ({
   ...extra,
 });
 
-write(
-  'tokens.json',
-  `${JSON.stringify(
-    {
+const system = {
       name: 'ArgFit UI',
       version: 1,
       color: { themes: [{ id: 'dark', name: 'Oscuro' }, { id: 'light', name: 'Claro' }], tokens: colors },
@@ -260,10 +257,41 @@ write(
       lineHeight: { tokens: family(/^--af-leading-/) },
       letterSpacing: { tokens: family(/^--af-tracking-/) },
       fontWeight: { tokens: family(/^--af-font-weight-/) },
-    },
-    null,
-    2,
-  )}\n`,
+};
+write('tokens.json', `${JSON.stringify(system, null, 2)}\n`);
+
+// tokens.css, as the page would compile it: whatever loads the system outside its own
+// page (a design canvas) gets every value and the fonts from this one file.
+const themed = [...system.color.tokens, ...system.shadow.tokens];
+const inTheme = (token, theme) => (typeof token.value === 'string' ? token.value : token.value[theme]);
+const themeBlock = (theme) => themed.map((token) => `  --${token.name}: ${inTheme(token, theme)};`).join('\n');
+const plain = ['spacing', 'radius', 'size', 'lineHeight', 'letterSpacing', 'fontWeight'].flatMap((key) => system[key].tokens);
+const textClasses = system.type.groups.flatMap((group) =>
+  group.styles.map((item) => {
+    const spacing = item.letterSpacing ? ` letter-spacing: ${item.letterSpacing};` : '';
+    return `.${item.name} { font-family: var(--font-${group.family}); font-size: ${item.fontSize}; font-weight: ${item.fontWeight}; line-height: ${item.lineHeight};${spacing} }`;
+  }),
+);
+const fontFaces = FONTS.map(
+  ({ family: name, file, weight }) =>
+    `@font-face { font-family: "${name}"; src: url("fonts/${file}") format("woff2"); font-weight: ${weight}; font-display: swap; }`,
+);
+write(
+  'tokens.css',
+  `/* ArgFit UI — generated from tokens.json */
+${fontFaces.join('\n')}
+:root, [data-theme="dark"] {
+${themeBlock('dark')}
+}
+[data-theme="light"] {
+${themeBlock('light')}
+}
+:root {
+${plain.map((token) => `  --${token.name}: ${token.value};`).join('\n')}
+${Object.entries(system.type.families).map(([key, stack]) => `  --font-${key}: ${stack};`).join('\n')}
+}
+${textClasses.join('\n')}
+`,
 );
 
 for (const { file } of FONTS) {
@@ -271,12 +299,15 @@ for (const { file } of FONTS) {
   copyFileSync(join(fontsRoot, file), join(project, 'fonts', file));
 }
 
-// tokens.css (written by the page) declares what tokens.json holds; bundle.css the rest.
+// bundle.css: Ionic's base sheet, as an ArgFit app loads it (not structure.css, which
+// pins the body and would stop a page from scrolling), and the tokens not in tokens.json.
+const ionicCore = readFileSync(resolve(workspaceRoot, 'node_modules/@ionic/angular/css/core.css'), 'utf8').trim();
 const rest = catalog.tokens.filter((token) => !placed.has(token.name));
 const declarations = (theme, tokens) => tokens.map((token) => `  ${token.name}: ${token.values[theme]};`).join('\n');
 write(
   'components/bundle.css',
-  `:root {
+  `${ionicCore}
+:root {
 ${declarations('dark', rest)}
 }
 [data-theme='light'] {
@@ -502,6 +533,7 @@ React.createElement(ArgFit.Button, { variant: 'secondary' }, 'Cancelar');
 
 - Los controles funcionan solos: una salida \`<nombre>Change\` actualiza su entrada (\`checked\`, \`value\`, \`open\`…). Con \`update(props)\` mandas tú.
 - El contenido de las ranuras va como hijo con su atributo: \`<div afCardHeader>…</div>\` dentro de Card.
+- En un lienzo de diseño, carga en este orden \`tokens.css\`, \`components/bundle.css\` y \`components/bundle.js\`, y copia también \`fonts/\`. Monta con \`x-import component-from-global-scope="ArgFit.Button"\`.
 - Límites: las plantillas de Angular (\`ng-template\`, como las celdas propias de DataTable o los paneles de Accordion) no se pueden dar desde fuera, y los gráficos 3D no están en el bundle.
 
 ${categories
