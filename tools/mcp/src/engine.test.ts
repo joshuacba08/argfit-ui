@@ -8,9 +8,9 @@ const catalog = loadCatalog();
 
 describe('ArgFit catalog engine', () => {
   it('indexes the complete documented adaptive API', () => {
-    expect(catalog.components).toHaveLength(72);
+    expect(catalog.components).toHaveLength(73);
     expect(catalog.components.filter((component) => component.status === 'legacy-undocumented')).toHaveLength(0);
-    expect(catalog.components.filter((component) => component.status === 'documented')).toHaveLength(70);
+    expect(catalog.components.filter((component) => component.status === 'documented')).toHaveLength(71);
     expect(catalog.components.filter((component) => component.status === 'experimental')).toHaveLength(2);
     expect(searchComponents(catalog, { query: 'accordion' })[0]?.component.name).toBe('AfAccordion');
   });
@@ -35,6 +35,29 @@ describe('ArgFit catalog engine', () => {
     });
     expect(results[0]?.component.name).toBe('AfSelect');
     expect(results[0]?.component.api.outputs.some((output) => output.name === 'loadMore')).toBe(true);
+  });
+
+  it('finds Autocomplete for combobox intent and validates a remote catalog snippet', () => {
+    for (const query of ['autocomplete remote search infinite scroll', 'combobox de ejercicios', 'autocompletado con creación']) {
+      expect(searchComponents(catalog, { query })[0]?.component.name).toBe('AfAutocomplete');
+    }
+
+    const autocomplete = findComponent(catalog, 'AfAutocomplete');
+    expect(autocomplete?.directives.map((directive) => directive.selector)).toEqual([
+      'ng-template[afAutocompleteOption]',
+      'ng-template[afAutocompleteEmpty]',
+      'ng-template[afAutocompleteFooter]',
+    ]);
+    expect(
+      validateUsage(
+        catalog,
+        `<af-autocomplete label="Ejercicio" searchMode="remote" [options]="options()" [hasMore]="hasMore()"
+          [allowCreate]="true" (searchChange)="onSearch($event)" (loadMore)="loadNextPage($event)"
+          (createRequest)="create($event)">
+          <ng-template afAutocompleteOption let-option>{{ option.label }}</ng-template>
+        </af-autocomplete>`,
+      ),
+    ).toEqual([]);
   });
 
   it('finds CommandPalette for global Ctrl+K navigation intent', () => {

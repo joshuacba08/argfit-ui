@@ -1,0 +1,234 @@
+import { ArgTypes, Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as AutocompleteStories from './af-autocomplete.stories';
+
+<Meta of={AutocompleteStories} />
+
+# Autocomplete
+
+Combobox adaptativo para elegir **un** ítem de un catálogo grande — ejercicios, rutinas,
+deportistas, preguntas, programas — con búsqueda en el servidor, paginación incremental por
+scroll y creación rápida cuando lo buscado no existe.
+
+<div className="af-doc-tabs">
+  <input className="af-doc-tabs__input" type="radio" name="autocomplete-doc-tabs" id="autocomplete-tab-features" value="features" aria-label="Características" defaultChecked />
+  <input className="af-doc-tabs__input" type="radio" name="autocomplete-doc-tabs" id="autocomplete-tab-remote" value="remote" aria-label="Datos remotos" />
+  <input className="af-doc-tabs__input" type="radio" name="autocomplete-doc-tabs" id="autocomplete-tab-a11y" value="a11y" aria-label="Accesibilidad" />
+  <input className="af-doc-tabs__input" type="radio" name="autocomplete-doc-tabs" id="autocomplete-tab-api" value="api" aria-label="API" />
+  <input className="af-doc-tabs__input" type="radio" name="autocomplete-doc-tabs" id="autocomplete-tab-theming" value="theming" aria-label="Tematización" />
+  <input className="af-doc-tabs__input" type="radio" name="autocomplete-doc-tabs" id="autocomplete-tab-playground" value="playground" aria-label="Playground" />
+
+  <div className="af-doc-tabs__list" aria-label="Secciones de Autocomplete">
+    <label className="af-doc-tabs__tab" data-tab="features" htmlFor="autocomplete-tab-features">Características</label>
+    <label className="af-doc-tabs__tab" data-tab="remote" htmlFor="autocomplete-tab-remote">Datos remotos</label>
+    <label className="af-doc-tabs__tab" data-tab="a11y" htmlFor="autocomplete-tab-a11y">Accesibilidad</label>
+    <label className="af-doc-tabs__tab" data-tab="api" htmlFor="autocomplete-tab-api">API</label>
+    <label className="af-doc-tabs__tab" data-tab="theming" htmlFor="autocomplete-tab-theming">Theming</label>
+    <label className="af-doc-tabs__tab" data-tab="playground" htmlFor="autocomplete-tab-playground">Playground</label>
+  </div>
+
+  <section className="af-doc-tabs__panel" data-tab="features">
+
+## Características
+
+```ts
+import { AfAutocomplete, AF_AUTOCOMPLETE_SLOT_DIRECTIVES } from '@argfit-ui/adaptive';
+import type { AfAutocompleteOption, AfAutocompleteLoadMoreEvent } from '@argfit-ui/core';
+```
+
+- **Desktop:** se escribe directamente sobre el campo. El listbox se abre anclado al control,
+  en la capa superior del documento, así que un modal con scroll no lo recorta.
+- **Mobile (≤ 760 px):** un disparador abre una hoja con la búsqueda ya enfocada, ítems de
+  44 px y scroll propio que no arrastra la página.
+- Búsqueda con *debounce* (`250 ms` por defecto) y longitud mínima configurable.
+- Scroll infinito: `loadMore` se emite **una sola vez por página** mientras `hasMore` sea `true`.
+- Plantillas proyectables para el ítem, el estado vacío y un pie fijo.
+- Creación rápida (`allowCreate`) con el texto escrito: `Crear «Sentadilla búlgara»`.
+- Compatible con `[(ngModel)]` y formularios reactivos sobre el ID elegido.
+
+<Canvas of={AutocompleteStories.Default} sourceState="shown" />
+
+### ¿Autocomplete o Select?
+
+<table className="af-doc-table">
+  <thead><tr><th>Necesidad</th><th>Componente</th></tr></thead>
+  <tbody>
+    <tr><td>Lista corta y fija que se recorre con la vista.</td><td><code>AfSelect</code></td></tr>
+    <tr><td>Catálogo grande donde lo natural es escribir lo que se busca.</td><td><code>AfAutocomplete</code></td></tr>
+    <tr><td>Varios valores a la vez.</td><td><code>AfMultiSelect</code></td></tr>
+  </tbody>
+</table>
+
+### Plantilla de ítem y creación rápida
+
+<Canvas of={AutocompleteStories.RemoteInfiniteScroll} sourceState="hidden" />
+
+```html
+<af-autocomplete
+  label="Ejercicio"
+  placeholder="Buscá por nombre…"
+  [options]="exerciseOptions()"
+  [value]="selectedExerciseId()"
+  [selectedOption]="selectedExerciseOption()"
+  [loading]="loading()"
+  [loadingMore]="loadingMore()"
+  [hasMore]="hasMore()"
+  [allowCreate]="true"
+  createLabel="Crear nuevo ejercicio"
+  (searchChange)="onSearch($event)"
+  (loadMore)="loadNextPage($event)"
+  (valueChange)="selectExercise($event)"
+  (createRequest)="openCreateExerciseModal($event)"
+>
+  <ng-template afAutocompleteOption let-option let-selected="selected">
+    <div class="option-row">
+      <span>{{ option.label }}</span>
+      <af-badge tone="accent" variant="soft" size="sm">{{ option.data?.typeLabel }}</af-badge>
+    </div>
+  </ng-template>
+</af-autocomplete>
+```
+
+### Estado vacío y pie
+
+<Canvas of={AutocompleteStories.CustomSlots} sourceState="hidden" />
+
+  </section>
+
+  <section className="af-doc-tabs__panel" data-tab="remote">
+
+## Datos remotos
+
+El componente no consulta nada: avisa qué buscar y qué página pedir, y la aplicación responde
+con `options`, `loading`, `loadingMore` y `hasMore`.
+
+1. `searchChange` emite el término recortado tras `debounceTime`. Con `minSearchLength` en `0`
+   también se emite `''` al abrir, para cargar la primera página.
+2. Reemplazá `options` con la primera página del nuevo término. Mientras llega, `loading` conserva
+   los resultados anteriores con una barra de progreso; sólo sin resultados previos muestra un
+   skeleton. Así no hay parpadeo entre búsquedas.
+3. `loadMore` trae `{ query, offset }`. Concatená la página siguiente a `options`; el componente no
+   vuelve a pedir el mismo `offset`.
+4. Descartá respuestas fuera de orden. Con RxJS, `switchMap` cancela la búsqueda anterior:
+
+```ts
+private readonly query$ = new Subject<string>();
+
+constructor() {
+  this.query$
+    .pipe(
+      tap(() => this.loading.set(true)),
+      switchMap((query) => this.api.searchExercises({ query, offset: 0, limit: 20 })),
+      takeUntilDestroyed(),
+    )
+    .subscribe((page) => {
+      this.options.set(page.items);
+      this.hasMore.set(page.hasMore);
+      this.loading.set(false);
+    });
+}
+
+onSearch(query: string): void {
+  this.query$.next(query);
+}
+
+loadNextPage({ query, offset }: AfAutocompleteLoadMoreEvent): void {
+  this.loadingMore.set(true);
+  this.api.searchExercises({ query, offset, limit: 20 }).subscribe((page) => {
+    this.options.update((current) => [...current, ...page.items]);
+    this.hasMore.set(page.hasMore);
+    this.loadingMore.set(false);
+  });
+}
+```
+
+Si el valor elegido no está en la página cargada — por ejemplo, al editar un registro —
+pasá la opción resuelta en `selectedOption` para que el campo muestre su nombre.
+
+<Canvas of={AutocompleteStories.Loading} sourceState="hidden" />
+
+  </section>
+
+  <section className="af-doc-tabs__panel" data-tab="a11y">
+
+## Accesibilidad
+
+Sigue el patrón ARIA *Combobox* con *Listbox*.
+
+<table className="af-doc-table">
+  <thead><tr><th>Tecla</th><th>Efecto</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Abre el desplegable y recorre las opciones, sin dar la vuelta.</td></tr>
+    <tr><td><kbd>Inicio</kbd> / <kbd>Fin</kbd></td><td>Primera y última opción mientras se recorre la lista; si no, mueven el cursor del texto.</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>Elige la opción activa o activa la creación rápida. Sin resultados, crea con lo escrito.</td></tr>
+    <tr><td><kbd>Escape</kbd></td><td>Cierra el desplegable sin cerrar el modal que lo contiene; una segunda vez descarta lo escrito.</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>Cierra el desplegable y sigue al próximo control sin cambiar la selección.</td></tr>
+  </tbody>
+</table>
+
+- El campo expone `role="combobox"`, `aria-expanded`, `aria-controls` y `aria-activedescendant`.
+- Las opciones deshabilitadas se anuncian y no se pueden elegir.
+- Una región viva anuncia la cantidad de resultados o el estado vacío.
+- En mobile el disparador anuncia `aria-haspopup="dialog"` y la hoja recibe el mismo patrón.
+
+Los ítems mobile miden al menos 44 px y la hoja bloquea el scroll del fondo mientras está abierta.
+
+  </section>
+
+  <section className="af-doc-tabs__panel" data-tab="api">
+
+## API
+
+<ArgTypes
+  of={AutocompleteStories}
+  include={[
+    'label', 'placeholder', 'searchPlaceholder', 'value', 'selectedOption', 'options', 'searchMode',
+    'debounceTime', 'minSearchLength', 'loading', 'loadingMore', 'hasMore', 'scrollThreshold',
+    'clearable', 'allowCreate', 'createLabel', 'emptyText', 'loadingText', 'loadingMoreText',
+    'clearLabel', 'error', 'hint', 'state', 'size', 'disabled', 'required', 'name', 'inputId',
+    'valueChange', 'optionSelect', 'searchChange', 'loadMore', 'createRequest', 'focusChange',
+  ]}
+  sort="requiredFirst"
+/>
+
+### Slots
+
+<table className="af-doc-table">
+  <thead><tr><th>Directiva</th><th>Contexto</th><th>Uso</th></tr></thead>
+  <tbody>
+    <tr><td><code>ng-template[afAutocompleteOption]</code></td><td><code>$implicit</code>/<code>option</code>, <code>selected</code>, <code>active</code>, <code>query</code></td><td>Contenido de cada ítem.</td></tr>
+    <tr><td><code>ng-template[afAutocompleteEmpty]</code></td><td><code>$implicit</code>/<code>query</code></td><td>Estado vacío propio.</td></tr>
+    <tr><td><code>ng-template[afAutocompleteFooter]</code></td><td><code>$implicit</code>/<code>query</code>, <code>close()</code></td><td>Pie fijo fuera del scroll.</td></tr>
+  </tbody>
+</table>
+
+Las opciones son `AfAutocompleteOption<TData>`: un `AfFormOption` con `data` para la plantilla
+y `searchText` para el filtrado local.
+
+  </section>
+
+  <section className="af-doc-tabs__panel" data-tab="theming">
+
+## Theming
+
+<table className="af-doc-table">
+  <thead><tr><th>Token</th><th>Uso</th></tr></thead>
+  <tbody>
+    <tr><td><code>--af-input-bg</code> / <code>--af-input-border</code></td><td>Campo y disparador.</td></tr>
+    <tr><td><code>--af-border-focus</code></td><td>Borde con foco.</td></tr>
+    <tr><td><code>--af-bg-elevated</code></td><td>Superficie del desplegable.</td></tr>
+    <tr><td><code>--af-primary</code></td><td>Opción activa y elegida, acción de creación y progreso.</td></tr>
+    <tr><td><code>--af-danger</code></td><td>Estado de error.</td></tr>
+  </tbody>
+</table>
+
+  </section>
+
+  <section className="af-doc-tabs__panel" data-tab="playground">
+
+## Playground
+
+<Canvas of={AutocompleteStories.Default} sourceState="shown" />
+<Controls of={AutocompleteStories.Default} />
+
+  </section>
+</div>

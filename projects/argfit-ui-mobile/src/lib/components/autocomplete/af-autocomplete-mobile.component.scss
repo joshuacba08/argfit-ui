@@ -1,0 +1,371 @@
+/* Todos los objetivos táctiles respetan los 44 px que exige §20. */
+
+.af-autocomplete-mobile {
+  display: block;
+  font-family: var(--af-font-body);
+  min-width: 0;
+  width: 100%;
+}
+
+.af-autocomplete-mobile__field {
+  display: grid;
+  gap: var(--af-space-1_5);
+  min-width: 0;
+}
+
+.af-autocomplete-mobile__label {
+  color: var(--af-text-soft, var(--af-text-muted));
+  display: inline-flex;
+  font-size: var(--af-text-xs);
+  font-weight: var(--af-font-weight-medium);
+  gap: var(--af-space-1);
+  letter-spacing: var(--af-tracking-wide);
+  line-height: var(--af-line-height-tight);
+}
+
+.af-autocomplete-mobile__required {
+  color: var(--af-danger);
+}
+
+.af-autocomplete-mobile__control {
+  align-items: stretch;
+  background: var(--af-input-bg, var(--af-bg-elevated));
+  border: 1.5px solid var(--af-input-border, var(--af-border));
+  border-radius: var(--af-radius-md);
+  display: flex;
+  min-width: 0;
+}
+
+.af-autocomplete-mobile__control:focus-within {
+  border-color: var(--af-border-focus, var(--af-primary));
+  box-shadow: var(--af-focus-ring);
+}
+
+.af-autocomplete-mobile[data-state='success'] .af-autocomplete-mobile__control {
+  border-color: color-mix(in srgb, var(--af-success) 45%, transparent);
+}
+
+.af-autocomplete-mobile[data-state='error'] .af-autocomplete-mobile__control {
+  border-color: var(--af-danger);
+}
+
+.af-autocomplete-mobile[data-disabled] .af-autocomplete-mobile__control {
+  background: var(--af-bg-surface);
+  opacity: 0.6;
+}
+
+.af-autocomplete-mobile__trigger {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--af-text-main);
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 auto;
+  font-family: inherit;
+  font-size: var(--af-text-base);
+  gap: var(--af-space-2);
+  min-height: 44px;
+  min-width: 0;
+  padding: var(--af-space-2) var(--af-space-3);
+  text-align: start;
+}
+
+.af-autocomplete-mobile[data-size='sm'] .af-autocomplete-mobile__trigger {
+  font-size: var(--af-text-sm);
+}
+
+.af-autocomplete-mobile[data-size='lg'] .af-autocomplete-mobile__trigger {
+  min-height: 52px;
+}
+
+.af-autocomplete-mobile__trigger:focus-visible {
+  outline: none;
+}
+
+.af-autocomplete-mobile__trigger:disabled {
+  cursor: not-allowed;
+}
+
+.af-autocomplete-mobile__trigger-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-autocomplete-mobile__trigger-copy[data-placeholder] {
+  color: var(--af-text-muted);
+}
+
+.af-autocomplete-mobile__clear {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--af-text-muted);
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+}
+
+.af-autocomplete-mobile__clear:focus-visible {
+  border-radius: var(--af-radius-sm);
+  box-shadow: var(--af-focus-ring);
+  outline: none;
+}
+
+.af-autocomplete-mobile__message {
+  color: var(--af-text-soft, var(--af-text-muted));
+  font-size: var(--af-text-xs);
+  line-height: var(--af-leading-snug);
+  margin: 0;
+  padding-inline: var(--af-space-1);
+}
+
+.af-autocomplete-mobile__message--error {
+  color: var(--af-danger);
+}
+
+/* ── Hoja de búsqueda ──────────────────────────────────────────────────── */
+
+.af-autocomplete-mobile__sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--af-space-2);
+  max-height: 70vh;
+  max-height: 70dvh;
+  min-height: 0;
+}
+
+.af-autocomplete-mobile__search {
+  align-items: center;
+  background: var(--af-bg-interactive);
+  border: 1px solid var(--af-border-soft, var(--af-border));
+  border-radius: var(--af-radius-md);
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--af-space-2);
+  padding: var(--af-space-1) var(--af-space-1) var(--af-space-1) var(--af-space-3);
+}
+
+.af-autocomplete-mobile__search:focus-within {
+  border-color: var(--af-border-focus, var(--af-primary));
+}
+
+.af-autocomplete-mobile__search-input {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--af-text-main);
+  flex: 1 1 auto;
+  font-family: inherit;
+  /* 16 px evita el zoom automático de iOS al enfocar. */
+  font-size: max(16px, var(--af-text-base));
+  min-height: 44px;
+  min-width: 0;
+  outline: none;
+}
+
+.af-autocomplete-mobile__search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.af-autocomplete-mobile__search-clear {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--af-text-muted);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+}
+
+.af-autocomplete-mobile__progress {
+  animation: af-autocomplete-mobile-progress 1s linear infinite;
+  background: linear-gradient(90deg, transparent, var(--af-primary), transparent);
+  background-repeat: no-repeat;
+  background-size: 50% 100%;
+  flex: 0 0 auto;
+  height: 2px;
+}
+
+.af-autocomplete-mobile__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.af-autocomplete-mobile__listbox {
+  display: grid;
+  gap: var(--af-space-1);
+}
+
+.af-autocomplete-mobile__option {
+  align-items: center;
+  border-radius: var(--af-radius-sm);
+  color: var(--af-text-main);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--af-text-base);
+  gap: var(--af-space-2);
+  min-height: 44px;
+  padding: var(--af-space-2) var(--af-space-3);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.af-autocomplete-mobile__option:active,
+.af-autocomplete-mobile__option[data-active] {
+  background: color-mix(in srgb, var(--af-primary) 10%, transparent);
+}
+
+.af-autocomplete-mobile__option[aria-selected='true'] {
+  background: var(--af-primary-soft, color-mix(in srgb, var(--af-primary) 16%, transparent));
+}
+
+.af-autocomplete-mobile__option[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.af-autocomplete-mobile__option-content,
+.af-autocomplete-mobile__option-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.af-autocomplete-mobile__option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.af-autocomplete-mobile__option-label {
+  font-weight: var(--af-font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-autocomplete-mobile__option-hint {
+  color: var(--af-text-soft, var(--af-text-muted));
+  font-size: var(--af-text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-autocomplete-mobile__create {
+  border-top: 1px solid var(--af-border-soft, var(--af-border));
+  color: var(--af-primary);
+}
+
+.af-autocomplete-mobile__notice,
+.af-autocomplete-mobile__empty {
+  color: var(--af-text-muted);
+  font-size: var(--af-text-sm);
+  margin: 0;
+  padding: var(--af-space-4) var(--af-space-2);
+  text-align: center;
+}
+
+.af-autocomplete-mobile__skeleton {
+  display: grid;
+  gap: var(--af-space-4);
+  padding: var(--af-space-3);
+}
+
+.af-autocomplete-mobile__skeleton-row {
+  animation: af-autocomplete-mobile-pulse var(--af-duration-slower, 900ms) var(--af-ease-in-out) infinite alternate;
+  background: linear-gradient(
+    90deg,
+    var(--af-bg-interactive),
+    color-mix(in srgb, var(--af-primary) 12%, var(--af-bg-interactive)),
+    var(--af-bg-interactive)
+  );
+  border-radius: var(--af-radius-sm);
+  display: block;
+  height: 1rem;
+  width: var(--af-skeleton-width, 80%);
+}
+
+.af-autocomplete-mobile__sr-only {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.af-autocomplete-mobile__loading-more {
+  align-items: center;
+  color: var(--af-text-muted);
+  display: flex;
+  font-size: var(--af-text-sm);
+  gap: var(--af-space-2);
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--af-space-2);
+}
+
+.af-autocomplete-mobile__footer {
+  border-top: 1px solid var(--af-border-soft, var(--af-border));
+  flex: 0 0 auto;
+  padding-top: var(--af-space-2);
+}
+
+.af-autocomplete-mobile__spinner {
+  animation: af-autocomplete-mobile-spin 0.8s linear infinite;
+  border: 2px solid color-mix(in srgb, var(--af-primary) 25%, transparent);
+  border-radius: 50%;
+  border-top-color: var(--af-primary);
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 16px;
+  width: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-autocomplete-mobile__spinner,
+  .af-autocomplete-mobile__skeleton-row,
+  .af-autocomplete-mobile__progress {
+    animation-duration: 0s;
+  }
+}
+
+@keyframes af-autocomplete-mobile-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes af-autocomplete-mobile-pulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes af-autocomplete-mobile-progress {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}

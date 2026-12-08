@@ -12,7 +12,7 @@ import { DocsCodeBlockComponent } from '../shared/code-block.component';
 
 type PackageManager = 'pnpm' | 'npm' | 'yarn';
 
-const VERSION = '2.7.0';
+const VERSION = '2.8.0';
 
 const REQUIREMENTS: ReadonlyArray<{ readonly label: string; readonly value: string }> = [
   { label: 'Angular', value: '21.x standalone' },
