@@ -95,6 +95,8 @@
 }
 
 .af-data-table-desktop th button {
+  letter-spacing: inherit;
+  text-transform: inherit;
   align-items: center;
   display: inline-flex;
   gap: var(--af-space-1);

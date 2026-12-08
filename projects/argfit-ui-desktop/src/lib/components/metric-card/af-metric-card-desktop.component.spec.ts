@@ -84,6 +84,16 @@ describe('AfMetricCardDesktopComponent', () => {
     expect(cards[2].querySelector('af-badge-desktop')?.getAttribute('data-tone')).toBe('danger');
   });
 
+  it('separa el valor de la tendencia de su etiqueta', () => {
+    const fixture = TestBed.createComponent(AfMetricCardDesktopHostComponent);
+    fixture.detectChanges();
+
+    const trend = fixture.nativeElement.querySelector('af-badge-desktop') as HTMLElement;
+
+    // También es lo que lee un lector de pantalla.
+    expect(trend.textContent?.trim()).toBe('+12% vs mes anterior');
+  });
+
   it('renders loading skeletons without showing the real value', () => {
     const fixture = TestBed.createComponent(AfMetricCardDesktopHostComponent);
     fixture.detectChanges();
