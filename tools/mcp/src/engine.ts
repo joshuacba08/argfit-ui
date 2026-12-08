@@ -18,6 +18,10 @@ const semanticAliases: ReadonlyArray<{ readonly triggers: readonly string[]; rea
     expansion: 'command palette actions navigation results keyboard shortcut overlay',
   },
   {
+    triggers: ['autocomplete', 'autocompletado', 'autocompletar', 'combobox', 'typeahead', 'type ahead', 'buscador'],
+    expansion: 'autocomplete combobox typing remote catalog search create',
+  },
+  {
     triggers: ['dropdown', 'selector', 'select', 'opciones', 'busqueda', 'buscar', 'infinite scroll', 'carga por scroll'],
     expansion: 'select searchable options scroll load more remote',
   },

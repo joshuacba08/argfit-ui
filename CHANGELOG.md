@@ -2,6 +2,24 @@
 
 All notable changes to ArgFit UI are documented here.
 
+## 2.8.0
+
+Adds an adaptive autocomplete for searching long or remote catalogs from desktop and mobile.
+
+### Added
+
+- `AfAutocomplete` is a searchable combobox for local or remote options. Remote searches wait for `debounceTime` and the `minSearchLength`, the list requests the next page through `loadMore` once per offset as it nears its end, and `allowCreate` offers to create the typed term. Desktop opens an ARIA listbox below the field; mobile opens the search in a bottom sheet. Use the `afAutocompleteOption`, `afAutocompleteEmpty` and `afAutocompleteFooter` templates to customize rows, the empty state and the footer.
+- The MCP server finds `AfAutocomplete` when asked for an autocomplete, combobox, typeahead or search field.
+
+### Fixed
+
+- Live regions stay visually hidden. Screen-reader announcements from Calendar and other components no longer appear on screen.
+- Storybook docs pages that mount several stories no longer log a theme error.
+
+### Release
+
+- All seven packages use `2.8.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`.
+
 ## 2.7.0
 
 Improves crowded calendars and keyboard navigation across Kanban, lists and hierarchies.

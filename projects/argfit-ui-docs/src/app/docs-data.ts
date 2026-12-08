@@ -284,10 +284,10 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
   {
     title: 'Release',
     route: '/release',
-    sourcePath: 'docs/productive/release-notes-2.7.0.md',
-    summary: 'Multi-day calendars and accessible navigation across boards, lists and hierarchies.',
+    sourcePath: 'docs/productive/release-notes-2.8.0.md',
+    summary: 'Adaptive autocomplete for local and remote catalogs on desktop and mobile.',
     badge: 'ship',
-    bullets: ['Multi-day calendar bars', 'Keyboard navigation', 'Kanban moves'],
+    bullets: ['Remote search with debounce', 'Infinite scroll', 'Quick create'],
   },
 ];
 
@@ -318,7 +318,7 @@ export const PRODUCTIVE_COMPONENT_FAMILIES: readonly ProductiveFamilyGuide[] = [
     summary: 'Productive data entry and choice surfaces for desktop-density and touch-first flows.',
     usage: 'Prefer clear labels, local validation and mobile presentations that use sheets, drawers or fullscreen disclosure for dense editing.',
     a11y: 'Keep label-hint-error relationships synchronized and preserve native-button affordances for reveal, clear and dismiss actions.',
-    components: ['AfChatComposer', 'AfCheckbox', 'AfDatePicker', 'AfField', 'AfFieldset', 'AfFileUpload', 'AfIconField', 'AfImageCropper', 'AfInputCount', 'AfInputGroup', 'AfListbox', 'AfMultiSelect', 'AfPassword', 'AfRadioGroup', 'AfSegmentedControl', 'AfSelect', 'AfSlider', 'AfTextarea', 'AfTimePicker', 'AfToggle'],
+    components: ['AfAutocomplete', 'AfChatComposer', 'AfCheckbox', 'AfDatePicker', 'AfField', 'AfFieldset', 'AfFileUpload', 'AfIconField', 'AfImageCropper', 'AfInputCount', 'AfInputGroup', 'AfListbox', 'AfMultiSelect', 'AfPassword', 'AfRadioGroup', 'AfSegmentedControl', 'AfSelect', 'AfSlider', 'AfTextarea', 'AfTimePicker', 'AfToggle'],
   },
   {
     family: 'Data, hierarchy and workflow',
@@ -520,6 +520,11 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
     title: 'Support policy',
     sourcePath: 'docs/productive/support-policy.md',
     summary: 'Support window, security maintenance, dependency update and deprecation process for 2.x.',
+  }),
+  releaseAsset({
+    title: 'Release notes for 2.8.0',
+    sourcePath: 'docs/productive/release-notes-2.8.0.md',
+    summary: 'Adaptive autocomplete with remote search, infinite scroll and quick create.',
   }),
   releaseAsset({
     title: 'Release notes for 2.7.0',
@@ -766,7 +771,7 @@ function inferComponentCategory(componentName: string, family: string): Producti
     return 'overlay';
   }
 
-  if (['AfCheckbox', 'AfDatePicker', 'AfListbox', 'AfMultiSelect', 'AfRadioGroup', 'AfSegmentedControl', 'AfSelect', 'AfTimePicker', 'AfToggle'].includes(componentName)) {
+  if (['AfAutocomplete', 'AfCheckbox', 'AfDatePicker', 'AfListbox', 'AfMultiSelect', 'AfRadioGroup', 'AfSegmentedControl', 'AfSelect', 'AfTimePicker', 'AfToggle'].includes(componentName)) {
     return 'selection';
   }
 
@@ -945,6 +950,7 @@ const COMPONENT_EDITORIAL: Readonly<Record<string, readonly [family: string, sum
   AfDrawer: ['Overlay and identity', 'Open supporting or secondary tasks from the edge without leaving the current screen.'],
   AfPopover: ['Overlay and identity', 'Reveal anchored contextual actions or extra detail next to a trigger.'],
   AfTooltip: ['Overlay and identity', 'Add concise hover and focus hints where the UI needs lightweight explanation.'],
+  AfAutocomplete: ['Forms and selection', 'Search a large remote catalog while typing, with infinite scroll, rich options and quick creation.'],
   AfChatComposer: ['Forms and selection', 'Capture conversational prompts with multiline editing, length limits and busy submission state.'],
   AfCheckbox: ['Forms and selection', 'Capture binary choices inside settings, checklists or bulk selection flows.'],
   AfDatePicker: ['Forms and selection', 'Collect structured date values with a consistent cross-platform calendar affordance.'],
