@@ -32,16 +32,27 @@ These budgets are enforced by `pnpm measure:production-performance:dist`.
 | Showcase initial asset total | `2.254 MB` raw |
 | Showcase main bundle | `2.185 MB` raw |
 | Showcase styles bundle | `41 kB` raw |
-| Production tarball total | `1,380 kB` |
-| `@argfit-ui/core` tarball | `190 kB` |
+| Production tarball total | `1,480 kB` |
+| `@argfit-ui/core` tarball | `205 kB` |
 | `@argfit-ui/chart-runtime` tarball | `75 kB` |
 | `@argfit-ui/primitives` tarball | `34.5 kB` |
-| `@argfit-ui/adaptive` tarball | `245 kB` |
-| `@argfit-ui/desktop` tarball | `397 kB` |
-| `@argfit-ui/mobile` tarball | `341 kB` |
+| `@argfit-ui/adaptive` tarball | `267 kB` |
+| `@argfit-ui/desktop` tarball | `429 kB` |
+| `@argfit-ui/mobile` tarball | `376 kB` |
 | `@argfit-ui/mcp` tarball | `90.5 kB` |
 
 ## Exceptions
+
+The 2.8.0 thresholds account for AfAutocomplete and its source maps. Core
+ships the shared search, pagination and keyboard logic, adaptive ships the
+public facade, and the desktop and mobile packages ship their respective
+listbox and bottom sheet renderers.
+
+The Linux CI archives measured 194,143 bytes for core, 251,298 for adaptive,
+404,209 for desktop, 353,270 for mobile and 1,397,099 in total. The Windows
+pack dry run measured 194,424, 253,830, 407,932 and 357,396 bytes for those four
+packages, respectively. The updated ceilings allow roughly 5% above the larger
+measurements. The aggregate ceiling also accounts for the other three packages.
 
 The 2.7.0 thresholds for core, primitives, desktop, mobile and the aggregate
 were recalibrated at roughly 5% above the candidate measured in CI. Core added
