@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import type { AfIconName } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
+import { version as VERSION } from '../../../../../package.json';
 import {
   PRODUCTIVE_COMPONENT_DOCS,
   PRODUCTIVE_VALIDATION_COMMANDS,
@@ -11,8 +12,6 @@ import {
 import { DocsCodeBlockComponent } from '../shared/code-block.component';
 
 type PackageManager = 'pnpm' | 'npm' | 'yarn';
-
-const VERSION = '2.8.0';
 
 const REQUIREMENTS: ReadonlyArray<{ readonly label: string; readonly value: string }> = [
   { label: 'Angular', value: '21.x standalone' },

@@ -5,7 +5,7 @@
     <a class="portal-brand" routerLink="/">
       <span class="portal-brand__mark" aria-hidden="true">AF</span>
       <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
-      <span class="portal-brand__version">v2.7</span>
+      <span class="portal-brand__version">v{{ shortVersion }}</span>
     </a>
 
     <nav class="portal-navigation" aria-label="Main navigation">
@@ -166,7 +166,7 @@
             <af-badge tone="primary">Adaptive</af-badge>
             <af-badge tone="success" dot>Stable</af-badge>
             <af-badge tone="warning">Beta</af-badge>
-            <af-badge tone="accent">v2.7</af-badge>
+            <af-badge tone="accent">v{{ shortVersion }}</af-badge>
           </div>
           <div class="bento-row">
             @for (chip of activeChips(); track chip) {
@@ -310,7 +310,7 @@
         <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
       </a>
       <p>Adaptive Angular 21 UI library for desktop dashboards and touch-first mobile applications.</p>
-      <span class="portal-footer__meta">v2.7.0 &middot; MIT License</span>
+      <span class="portal-footer__meta">v{{ version }} &middot; MIT License</span>
     </div>
 
     <div class="portal-footer__col">
