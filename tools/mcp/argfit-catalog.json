@@ -2,10 +2,10 @@
   "schemaVersion": "1.0.0",
   "library": {
     "name": "ArgFit UI",
-    "version": "2.7.0",
-    "gitSha": "d720b550130a",
-    "generatedAt": "2026-12-07T13:40:51-03:00",
-    "sourceDigest": "bba3ff67d12b817cc9d4c078a9a29bc9cfc3c757a2ae48e0a82b618de078cc1b",
+    "version": "2.8.0",
+    "gitSha": "908d2bd5811c",
+    "generatedAt": "2026-12-07T15:34:44-03:00",
+    "sourceDigest": "712991fec593cd440c104d75c7db677c0ef5b8145493f974f3bad245fe29cf58",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -445,6 +445,396 @@
         "story": "Access",
         "typescript": "import { AfAuthShell } from '@argfit-ui/adaptive';",
         "template": "<af-auth-shell [variant]=\"variant\" ariaLabel=\"Acceso unificado a ArgFit\">\n  <div afAuthShellBackground class=\"af-auth-story__background\"></div>\n\n  <div afAuthShellBrand class=\"af-auth-story__brand\" aria-label=\"ArgFit\">\n    <span class=\"af-auth-story__mark\">AF</span>\n    <span>ARGFIT</span>\n  </div>\n\n  <div afAuthShellAside class=\"af-auth-story__aside\">\n    <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n    <h2>La ciencia del deporte merece tecnología real.</h2>\n    <p>Plantel, entrenamientos y rendimiento en un único espacio operativo.</p>\n  </div>\n\n  <div class=\"af-auth-story__content\">\n    @if (state === 'preparing') {\n      <header>\n        <p class=\"af-auth-story__eyebrow\">PREPARANDO TU ESPACIO</p>\n        <h1>ArgFit Football</h1>\n        <p>Estamos restaurando permisos, equipo y datos locales.</p>\n      </header>\n      <ol class=\"af-auth-story__steps\">\n        <li data-state=\"done\">Identidad validada</li>\n        <li data-state=\"active\">Cargando permisos</li>\n        <li>Restaurando equipo y temporada</li>\n        <li>Preparando datos locales</li>\n      </ol>\n      <af-progress [value]=\"42\" ariaLabel=\"Preparación completada al 42 por ciento\" />\n    } @else {\n      <header>\n        <p class=\"af-auth-story__eyebrow\">ARGFIT FOOTBALL</p>\n        <h1>Acceso unificado</h1>\n        <p>Autentícate una sola vez y accede a todo el ecosistema ArgFit.</p>\n      </header>\n\n      @if (state === 'expired') {\n        <af-inline-message severity=\"warning\" title=\"Tu sesión expiró\" description=\"Vuelve a ingresar para continuar. Conservamos la pantalla en la que estabas.\" />\n      }\n\n      @if (state === 'error') {\n        <af-inline-message severity=\"danger\" title=\"No pudimos preparar tu espacio\" description=\"Conservamos tus datos locales. Puedes reintentar sin perder cambios.\" />\n        <div><af-button>Reintentar</af-button><af-button variant=\"secondary\">Volver</af-button></div>\n      } @else {\n        <af-button size=\"lg\" fullWidth icon=\"log-in\" ariaLabel=\"Ingresar con ArgFit Identity\">Ingresar</af-button>\n        <p class=\"af-auth-story__hint\">Single sign-on · OAuth 2.0 / OIDC</p>\n      }\n    }\n  </div>\n\n  <p afAuthShellFooter>Sports technology · Buenos Aires</p>\n</af-auth-shell>"
+      }
+    },
+    {
+      "id": "autocomplete",
+      "name": "AfAutocomplete",
+      "className": "AfAutocompleteComponent",
+      "selector": "af-autocomplete",
+      "package": "@argfit-ui/adaptive",
+      "importStatement": "import { AfAutocomplete } from '@argfit-ui/adaptive';",
+      "title": "Components/Forms/Autocomplete",
+      "category": "Forms",
+      "status": "documented",
+      "description": "Combobox adaptativo para catálogos remotos grandes: búsqueda al escribir con debounce, paginación por scroll, plantillas de ítem y creación rápida. Desktop escribe sobre el campo; mobile abre una hoja con la búsqueda enfocada.",
+      "platforms": [
+        "desktop",
+        "mobile"
+      ],
+      "useWhen": [
+        "autocomplete combobox that searches a large remote catalog while typing on the field",
+        "autocomplete with server-side search and infinite scroll pagination",
+        "picking one item with rich option content or quick creation of a missing item"
+      ],
+      "avoidWhen": [
+        "short fixed lists that fit on screen (use AfSelect)",
+        "selecting several values (use AfMultiSelect)",
+        "free-form text without a selected ID (use AfInput)"
+      ],
+      "related": [
+        "AfSelect",
+        "AfMultiSelect",
+        "AfInput",
+        "AfBadge"
+      ],
+      "tokens": [
+        "--af-input-bg",
+        "--af-input-border",
+        "--af-bg-elevated",
+        "--af-primary",
+        "--af-border-focus"
+      ],
+      "api": {
+        "inputs": [
+          {
+            "name": "allowCreate",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "<p>Ofrece una acción de creación rápida al final de la lista cuando lo escrito no existe.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "clearable",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "true",
+            "description": "<p>Muestra una acción para borrar la selección.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "clearLabel",
+            "type": "string",
+            "required": false,
+            "defaultValue": "'Limpiar selección'",
+            "description": "<p>Nombre accesible de la acción de limpiar.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "createLabel",
+            "type": "string",
+            "required": false,
+            "defaultValue": "'Crear'",
+            "description": "<p>Etiqueta base de la creación rápida; se completa con el término: <code>Crear «…»</code>.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "debounceTime",
+            "type": "number",
+            "required": false,
+            "defaultValue": "250",
+            "description": "<p>Milisegundos de espera antes de emitir <code>searchChange</code>.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "defaultValue": "'Sin resultados'",
+            "description": "<p>Texto cuando la búsqueda no devuelve ítems.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "error",
+            "type": "string | undefined",
+            "required": false,
+            "defaultValue": "undefined",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "hasMore",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "<p>El servidor tiene más páginas para el término actual.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "hint",
+            "type": "string | undefined",
+            "required": false,
+            "defaultValue": "undefined",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "inputId",
+            "type": "string | undefined",
+            "required": false,
+            "defaultValue": "undefined",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "required": false,
+            "defaultValue": "undefined",
+            "description": "<p>Etiqueta visible accesible.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "<p>Carga inicial o nueva búsqueda. Sin resultados previos muestra un skeleton; con resultados los conserva.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "loadingMore",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "<p>Carga de la página siguiente, al pie de la lista.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "loadingMoreText",
+            "type": "string",
+            "required": false,
+            "defaultValue": "'Cargando más resultados…'",
+            "description": "<p>Texto del pie mientras llega la página siguiente.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "loadingText",
+            "type": "string",
+            "required": false,
+            "defaultValue": "'Buscando…'",
+            "description": "<p>Anuncio accesible mientras se busca sin resultados previos.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "minSearchLength",
+            "type": "number",
+            "required": false,
+            "defaultValue": "0",
+            "description": "<p>Caracteres mínimos para buscar. Con <code>0</code>, abrir el control ya pide la primera página.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "name",
+            "type": "string | undefined",
+            "required": false,
+            "defaultValue": "undefined",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "options",
+            "type": "readonly AfAutocompleteOption[]",
+            "required": false,
+            "defaultValue": "[]",
+            "description": "<p>Opciones de la búsqueda actual, acumuladas página a página.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "placeholder",
+            "type": "string | undefined",
+            "required": false,
+            "defaultValue": "undefined",
+            "description": "<p>Texto del campo vacío. En mobile también es el texto del disparador sin selección.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "scrollThreshold",
+            "type": "number",
+            "required": false,
+            "defaultValue": "40",
+            "description": "<p>Distancia en px al final de la lista que dispara <code>loadMore</code>.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "searchMode",
+            "type": "AfAutocompleteSearchMode",
+            "required": false,
+            "defaultValue": "'remote'",
+            "description": "<p><code>remote</code> delega el filtrado en la aplicación; <code>local</code> filtra <code>options</code> sin tildes ni mayúsculas.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string | undefined",
+            "required": false,
+            "defaultValue": "undefined",
+            "description": "<p>Placeholder del campo de búsqueda de la hoja mobile. Por defecto usa <code>placeholder</code>.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "selectedOption",
+            "type": "AfAutocompleteOption | null",
+            "required": false,
+            "defaultValue": "null",
+            "description": "<p>Opción resuelta cuando <code>value</code> no está en la página cargada (edición, otra búsqueda).</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "size",
+            "type": "AfControlSize",
+            "required": false,
+            "defaultValue": "'md'",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "state",
+            "type": "AfValidationState",
+            "required": false,
+            "defaultValue": "'default'",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": false,
+            "defaultValue": "''",
+            "description": "<p>ID de la opción seleccionada; <code>&#39;&#39;</code> sin selección.</p>\n",
+            "deprecated": false
+          }
+        ],
+        "outputs": [
+          {
+            "name": "createRequest",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>Se activó la creación rápida; lleva el texto escrito.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "focusChange",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "loadMore",
+            "type": "AfAutocompleteLoadMoreEvent",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>Pedido de la página siguiente, una vez por página mientras <code>hasMore</code> sea <code>true</code>.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "optionSelect",
+            "type": "AfAutocompleteOption | null",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>Opción completa elegida, o <code>null</code> al limpiar.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "searchChange",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>Término recortado y con <em>debounce</em> para consultar el servidor.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "valueChange",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>ID elegido, o <code>&#39;&#39;</code> al limpiar.</p>\n",
+            "deprecated": false
+          }
+        ]
+      },
+      "typeNames": [
+        "AfAutocompleteLoadMoreEvent",
+        "AfAutocompleteOption",
+        "AfAutocompleteSearchMode",
+        "AfControlSize",
+        "AfFormOption",
+        "AfValidationState"
+      ],
+      "directives": [
+        {
+          "name": "AfAutocompleteOptionDirective",
+          "selector": "ng-template[afAutocompleteOption]",
+          "inputs": []
+        },
+        {
+          "name": "AfAutocompleteEmptyDirective",
+          "selector": "ng-template[afAutocompleteEmpty]",
+          "inputs": []
+        },
+        {
+          "name": "AfAutocompleteFooterDirective",
+          "selector": "ng-template[afAutocompleteFooter]",
+          "inputs": []
+        }
+      ],
+      "stories": [
+        {
+          "id": "components-forms-autocomplete--default",
+          "name": "Default",
+          "url": "/storybook/?path=/story/components-forms-autocomplete--default"
+        },
+        {
+          "id": "components-forms-autocomplete--remote-infinite-scroll",
+          "name": "RemoteInfiniteScroll",
+          "url": "/storybook/?path=/story/components-forms-autocomplete--remote-infinite-scroll"
+        },
+        {
+          "id": "components-forms-autocomplete--custom-slots",
+          "name": "CustomSlots",
+          "url": "/storybook/?path=/story/components-forms-autocomplete--custom-slots"
+        },
+        {
+          "id": "components-forms-autocomplete--loading",
+          "name": "Loading",
+          "url": "/storybook/?path=/story/components-forms-autocomplete--loading"
+        },
+        {
+          "id": "components-forms-autocomplete--min-search-length",
+          "name": "MinSearchLength",
+          "url": "/storybook/?path=/story/components-forms-autocomplete--min-search-length"
+        },
+        {
+          "id": "components-forms-autocomplete--quick-create",
+          "name": "QuickCreate",
+          "url": "/storybook/?path=/story/components-forms-autocomplete--quick-create"
+        },
+        {
+          "id": "components-forms-autocomplete--with-error",
+          "name": "WithError",
+          "url": "/storybook/?path=/story/components-forms-autocomplete--with-error"
+        },
+        {
+          "id": "components-forms-autocomplete--disabled",
+          "name": "Disabled",
+          "url": "/storybook/?path=/story/components-forms-autocomplete--disabled"
+        }
+      ],
+      "docsUrl": "/storybook/?path=/docs/components-forms-autocomplete--docs",
+      "example": {
+        "story": "Default",
+        "typescript": "import { AfAutocomplete } from '@argfit-ui/adaptive';",
+        "template": "<af-autocomplete\n  [label]=\"label\"\n  [placeholder]=\"placeholder\"\n  [hint]=\"hint\"\n  [error]=\"error\"\n  [value]=\"value\"\n  [options]=\"options\"\n  [searchMode]=\"searchMode\"\n  [debounceTime]=\"debounceTime\"\n  [minSearchLength]=\"minSearchLength\"\n  [loading]=\"loading\"\n  [loadingMore]=\"loadingMore\"\n  [hasMore]=\"hasMore\"\n  [clearable]=\"clearable\"\n  [allowCreate]=\"allowCreate\"\n  [createLabel]=\"createLabel\"\n  [emptyText]=\"emptyText\"\n  [size]=\"size\"\n  [disabled]=\"disabled\"\n  [required]=\"required\"\n  (valueChange)=\"valueChange($event)\"\n  (optionSelect)=\"optionSelect($event)\"\n  (searchChange)=\"searchChange($event)\"\n  (loadMore)=\"loadMore($event)\"\n  (createRequest)=\"createRequest($event)\"\n/>"
       }
     },
     {
@@ -13690,6 +14080,18 @@
       "declaration": "type AfAuthShellVariant = 'split' | 'centered';"
     },
     {
+      "name": "AfAutocompleteLoadMoreEvent",
+      "declaration": "interface AfAutocompleteLoadMoreEvent {\n  readonly query: string;\n  readonly offset: number;\n}"
+    },
+    {
+      "name": "AfAutocompleteOption",
+      "declaration": "interface AfAutocompleteOption<TData = unknown> extends AfFormOption<string> {\n  /** Datos de la aplicación disponibles en la plantilla del ítem (etiquetas, tipo, estado). */\n  readonly data?: TData;\n  /** Texto adicional que el modo `local` también compara (sinónimos, código, categoría). */\n  readonly searchText?: string;\n}"
+    },
+    {
+      "name": "AfAutocompleteSearchMode",
+      "declaration": "type AfAutocompleteSearchMode = 'local' | 'remote';"
+    },
+    {
       "name": "AfAvatarShape",
       "declaration": "type AfAvatarShape = 'circle' | 'rounded' | 'square';"
     },
@@ -16401,6 +16803,10 @@
     }
   ],
   "releaseNotes": [
+    {
+      "version": "2.8.0",
+      "markdown": "Adds an adaptive autocomplete for searching long or remote catalogs from desktop and mobile.\n\n### Added\n\n- `AfAutocomplete` is a searchable combobox for local or remote options. Remote searches wait for `debounceTime` and the `minSearchLength`, the list requests the next page through `loadMore` once per offset as it nears its end, and `allowCreate` offers to create the typed term. Desktop opens an ARIA listbox below the field; mobile opens the search in a bottom sheet. Use the `afAutocompleteOption`, `afAutocompleteEmpty` and `afAutocompleteFooter` templates to customize rows, the empty state and the footer.\n- The MCP server finds `AfAutocomplete` when asked for an autocomplete, combobox, typeahead or search field.\n\n### Fixed\n\n- Live regions stay visually hidden. Screen-reader announcements from Calendar and other components no longer appear on screen.\n- Storybook docs pages that mount several stories no longer log a theme error.\n\n### Release\n\n- All seven packages use `2.8.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
+    },
     {
       "version": "2.7.0",
       "markdown": "Improves crowded calendars and keyboard navigation across Kanban, lists and hierarchies.\n\n### Added\n\n- Calendar displays multi-day all-day events as continuous bars, with continuation markers at the visible range boundaries. The month grid exposes a keyboard-accessible overflow control and sizes its visible event list to the cell height and density.\n- Kanban animates card moves and respects reduced-motion preferences. Set `animateMoves` to false to disable the animation.\n\n### Changed\n\n- The documentation portal updates component discovery and preview layouts. Storybook loads a smaller Compodoc file in the preview.\n- Tree and Tree Table put keyboard focus on the semantic row. DOM tests can target the Tree `treeitem` and the Tree Table desktop row or mobile `treeitem`.\n\n### Fixed\n\n- The calendar day layout retains the continuation of timed events that cross midnight.\n- Kanban resolves card moves from the visible board, preserving the position of filtered cards.\n- Order List reports only items that moved. Pick List avoids duplicate transfers and preserves the other column's selection. Both widgets announce actions and preserve keyboard focus.\n- Tree and Tree Table expose hierarchy, expansion and selection to assistive technology and support keyboard traversal.\n- Form controls follow later `value` and `checked` changes after user input.\n- Listbox is one Tab stop and exposes search and naming inputs.\n- Data Table paginates server-sliced rows, leaves keys to controls inside rows and exposes selection as checkboxes.\n- The documentation app takes components, API and examples from the MCP catalog.\n- Stacked overlays release page scroll. Dialog and Drawer ignore drags that end on the backdrop, keep Escape and take focus.\n- MCP `get_component` returns type definitions and template directives, and its examples use the real selectors.\n\n### Release\n\n- All seven packages use `2.7.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."

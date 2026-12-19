@@ -1,0 +1,185 @@
+<div class="af-autocomplete-desktop__field">
+  @if (label(); as labelText) {
+    <label class="af-autocomplete-desktop__label" [attr.for]="resolvedId()" [id]="labelId()">
+      {{ labelText }}
+      @if (required()) {
+        <span class="af-autocomplete-desktop__required" aria-hidden="true">*</span>
+      }
+    </label>
+  }
+
+  <div class="af-autocomplete-desktop__control" #control>
+    <af-icon class="af-autocomplete-desktop__search-icon" name="search" size="sm" tone="muted" decorative />
+    <input
+      #field
+      class="af-autocomplete-desktop__input"
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      spellcheck="false"
+      aria-autocomplete="list"
+      aria-haspopup="listbox"
+      [id]="resolvedId()"
+      [attr.name]="name() ?? null"
+      [attr.placeholder]="placeholder() ?? null"
+      [value]="inputText()"
+      [disabled]="disabled()"
+      [attr.aria-expanded]="open() ? 'true' : 'false'"
+      [attr.aria-controls]="hasListbox() ? listboxId() : null"
+      [attr.aria-activedescendant]="activeDescendant()"
+      [attr.aria-label]="label() ? null : (placeholder() ?? null)"
+      [attr.aria-required]="required() ? 'true' : null"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-busy]="loading() ? 'true' : null"
+      (focus)="onFocus()"
+      (click)="onClick()"
+      (blur)="onBlur()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+    />
+
+    @if (loading()) {
+      <span class="af-autocomplete-desktop__spinner" aria-hidden="true"></span>
+    }
+
+    @if (showClear()) {
+      <button
+        type="button"
+        class="af-autocomplete-desktop__clear"
+        tabindex="-1"
+        [attr.aria-label]="clearLabel()"
+        (mousedown)="$event.preventDefault()"
+        (click)="clear()"
+      >
+        <af-icon name="x" size="xs" tone="muted" decorative />
+      </button>
+    }
+
+    @if (open()) {
+      <div
+        #panel
+        class="af-autocomplete-desktop__panel"
+        popover="manual"
+        (mousedown)="keepFocus($event)"
+      >
+        @if (loading() && visibleOptions().length > 0) {
+          <div class="af-autocomplete-desktop__progress" aria-hidden="true"></div>
+        }
+
+        <div #list class="af-autocomplete-desktop__list" (scroll)="onListScroll()">
+          @if (belowMinLength()) {
+            <p class="af-autocomplete-desktop__notice">{{ minLengthText() }}</p>
+          } @else if (showSkeleton()) {
+            <div class="af-autocomplete-desktop__skeleton" aria-hidden="true">
+              @for (row of [0, 1, 2]; track row) {
+                <span class="af-autocomplete-desktop__skeleton-row" [style.--af-skeleton-width.%]="88 - row * 18"></span>
+              }
+            </div>
+            <p class="af-autocomplete-desktop__sr-only">{{ loadingText() }}</p>
+          } @else if (showEmpty()) {
+            <div class="af-autocomplete-desktop__empty">
+              @if (emptyTemplate(); as template) {
+                <ng-container
+                  [ngTemplateOutlet]="template"
+                  [ngTemplateOutletContext]="{ $implicit: query().trim(), query: query().trim() }"
+                />
+              } @else {
+                {{ emptyText() }}
+              }
+            </div>
+          }
+
+          @if (itemCount() > 0 && !showSkeleton()) {
+            <div
+              class="af-autocomplete-desktop__listbox"
+              role="listbox"
+              [id]="listboxId()"
+              [attr.aria-labelledby]="label() ? labelId() : null"
+              [attr.aria-label]="label() ? null : (placeholder() ?? 'Resultados')"
+              [attr.aria-busy]="loading() || loadingMore() ? 'true' : null"
+            >
+              @for (option of visibleOptions(); track option.value; let index = $index) {
+                <div
+                  class="af-autocomplete-desktop__option"
+                  role="option"
+                  [id]="optionId(index)"
+                  [attr.aria-selected]="isSelected(option) ? 'true' : 'false'"
+                  [attr.aria-disabled]="option.disabled ? 'true' : null"
+                  [attr.data-active]="activeIndex() === index ? '' : null"
+                  (mouseenter)="setActive(index)"
+                  (click)="chooseOption(option)"
+                >
+                  @if (optionTemplate(); as template) {
+                    <div class="af-autocomplete-desktop__option-content">
+                      <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="{
+                          $implicit: option,
+                          option: option,
+                          selected: isSelected(option),
+                          active: activeIndex() === index,
+                          query: query(),
+                        }"
+                      />
+                    </div>
+                  } @else {
+                    <span class="af-autocomplete-desktop__option-copy">
+                      <span class="af-autocomplete-desktop__option-label">{{ option.label }}</span>{{ ' ' }}
+                      @if (option.hint) {
+                        <span class="af-autocomplete-desktop__option-hint">{{ option.hint }}</span>
+                      }
+                    </span>
+                  }
+                  @if (isSelected(option)) {
+                    <af-icon class="af-autocomplete-desktop__check" name="check" size="sm" tone="primary" decorative />
+                  }
+                </div>
+              }
+
+              @if (showCreate()) {
+                <div
+                  class="af-autocomplete-desktop__option af-autocomplete-desktop__create"
+                  role="option"
+                  aria-selected="false"
+                  [id]="createId()"
+                  [attr.data-active]="activeIndex() === visibleOptions().length ? '' : null"
+                  (mouseenter)="setActive(visibleOptions().length)"
+                  (click)="requestCreate()"
+                >
+                  <af-icon name="plus" size="sm" tone="primary" decorative />
+                  <span class="af-autocomplete-desktop__option-label">{{ createText() }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          @if (loadingMore()) {
+            <div class="af-autocomplete-desktop__loading-more">
+              <span class="af-autocomplete-desktop__spinner" aria-hidden="true"></span>
+              <span>{{ loadingMoreText() }}</span>
+            </div>
+          }
+        </div>
+
+        @if (footerTemplate(); as template) {
+          <div class="af-autocomplete-desktop__footer">
+            <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="footerContext()" />
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <af-live-region [message]="announcement()" />
+
+  @if (error(); as errorText) {
+    <p class="af-autocomplete-desktop__message af-autocomplete-desktop__message--error" [id]="errorId()">
+      {{ errorText }}
+    </p>
+  } @else if (hint(); as hintText) {
+    <p class="af-autocomplete-desktop__message af-autocomplete-desktop__message--hint" [id]="hintId()">
+      {{ hintText }}
+    </p>
+  }
+</div>

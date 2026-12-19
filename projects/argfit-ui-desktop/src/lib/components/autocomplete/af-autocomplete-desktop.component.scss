@@ -1,0 +1,349 @@
+.af-autocomplete-desktop {
+  display: block;
+  font-family: var(--af-font-body);
+  min-width: 0;
+  width: 100%;
+}
+
+.af-autocomplete-desktop__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--af-space-1_5);
+  min-width: 0;
+}
+
+.af-autocomplete-desktop__label {
+  color: var(--af-text-soft, var(--af-text-muted));
+  display: inline-flex;
+  font-size: var(--af-text-xs);
+  font-weight: var(--af-font-weight-medium);
+  gap: var(--af-space-1);
+  letter-spacing: var(--af-tracking-wide);
+  line-height: var(--af-line-height-tight);
+}
+
+.af-autocomplete-desktop__required {
+  color: var(--af-danger);
+}
+
+.af-autocomplete-desktop__control {
+  align-items: center;
+  background: var(--af-input-bg, var(--af-bg-elevated));
+  border: 1.5px solid var(--af-input-border, var(--af-border));
+  border-radius: var(--af-radius-md);
+  color: var(--af-text-main);
+  display: flex;
+  gap: var(--af-space-2);
+  min-height: 38px;
+  min-width: 0;
+  padding-inline: var(--af-space-3) var(--af-space-2);
+  position: relative;
+  transition:
+    border-color var(--af-duration-fast) var(--af-ease-out),
+    box-shadow var(--af-duration-fast) var(--af-ease-out);
+}
+
+.af-autocomplete-desktop__control:focus-within {
+  border-color: var(--af-border-focus, var(--af-primary));
+  box-shadow: var(--af-focus-ring, 0 0 0 3px color-mix(in srgb, var(--af-primary) 18%, transparent));
+}
+
+.af-autocomplete-desktop[data-size='sm'] .af-autocomplete-desktop__control {
+  min-height: 32px;
+}
+
+.af-autocomplete-desktop[data-size='lg'] .af-autocomplete-desktop__control {
+  min-height: 44px;
+}
+
+.af-autocomplete-desktop[data-state='success'] .af-autocomplete-desktop__control {
+  border-color: color-mix(in srgb, var(--af-success) 45%, transparent);
+}
+
+.af-autocomplete-desktop[data-state='error'] .af-autocomplete-desktop__control {
+  border-color: var(--af-danger);
+}
+
+.af-autocomplete-desktop[data-state='error'] .af-autocomplete-desktop__control:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-danger) 18%, transparent);
+}
+
+.af-autocomplete-desktop[data-disabled] .af-autocomplete-desktop__control {
+  background: var(--af-bg-surface);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.af-autocomplete-desktop__search-icon {
+  flex: 0 0 auto;
+}
+
+.af-autocomplete-desktop__input {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--af-text-main);
+  flex: 1 1 auto;
+  font: inherit;
+  font-size: var(--af-text-sm);
+  min-height: inherit;
+  min-width: 0;
+  outline: none;
+  padding: 0;
+  text-overflow: ellipsis;
+}
+
+.af-autocomplete-desktop[data-size='lg'] .af-autocomplete-desktop__input {
+  font-size: var(--af-text-base);
+}
+
+.af-autocomplete-desktop__input::placeholder {
+  color: var(--af-text-soft, var(--af-text-muted));
+  opacity: 1;
+}
+
+.af-autocomplete-desktop__input:disabled {
+  cursor: not-allowed;
+}
+
+.af-autocomplete-desktop__clear {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--af-radius-sm);
+  color: var(--af-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  width: 24px;
+}
+
+.af-autocomplete-desktop__clear:hover {
+  background: var(--af-bg-interactive);
+}
+
+/* ── Desplegable ───────────────────────────────────────────────────────────
+   Con soporte de `popover` se muestra en la capa superior con posición fija que
+   calcula el componente; sin soporte, queda absoluto debajo del campo. */
+
+.af-autocomplete-desktop__panel {
+  background: color-mix(in srgb, var(--af-bg-elevated) 94%, var(--af-bg-main));
+  border: 1px solid var(--af-border-strong, var(--af-border));
+  border-radius: var(--af-radius-lg);
+  box-shadow: var(--af-shadow-lg, 0 24px 48px rgba(6, 15, 28, 0.32));
+  box-sizing: border-box;
+  color: var(--af-text-main);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--af-font-body);
+  inset: calc(100% + 4px) 0 auto 0;
+  margin: 0;
+  max-height: 20rem;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  z-index: var(--af-z-dropdown, 1000);
+}
+
+.af-autocomplete-desktop__panel:popover-open {
+  inset: auto;
+  position: fixed;
+}
+
+.af-autocomplete-desktop__progress {
+  background: linear-gradient(90deg, transparent, var(--af-primary), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: af-autocomplete-desktop-progress 1s linear infinite;
+  flex: 0 0 auto;
+  height: 2px;
+}
+
+.af-autocomplete-desktop__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--af-space-1) 0;
+  scrollbar-color: var(--af-border-strong, var(--af-border)) transparent;
+  scrollbar-width: thin;
+}
+
+.af-autocomplete-desktop__option {
+  align-items: center;
+  color: var(--af-text-main);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--af-text-sm);
+  gap: var(--af-space-2);
+  min-height: 40px;
+  padding: var(--af-space-1_5) var(--af-space-3);
+  transition: background-color var(--af-duration-fast) var(--af-ease-out);
+}
+
+.af-autocomplete-desktop__option[data-active] {
+  background: color-mix(in srgb, var(--af-primary) 12%, var(--af-bg-elevated));
+}
+
+.af-autocomplete-desktop__option[aria-selected='true'] {
+  background: color-mix(in srgb, var(--af-primary) 18%, var(--af-bg-elevated));
+}
+
+.af-autocomplete-desktop__option[aria-disabled='true'] {
+  color: var(--af-text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.af-autocomplete-desktop__option-content,
+.af-autocomplete-desktop__option-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.af-autocomplete-desktop__option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.af-autocomplete-desktop__option-label {
+  font-weight: var(--af-font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-autocomplete-desktop__option-hint {
+  color: var(--af-text-soft, var(--af-text-muted));
+  font-size: var(--af-text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-autocomplete-desktop__check {
+  flex: 0 0 auto;
+}
+
+.af-autocomplete-desktop__create {
+  border-top: 1px solid var(--af-border-soft, var(--af-border));
+  color: var(--af-primary);
+}
+
+.af-autocomplete-desktop__notice,
+.af-autocomplete-desktop__empty {
+  color: var(--af-text-soft, var(--af-text-muted));
+  font-size: var(--af-text-sm);
+  margin: 0;
+  padding: var(--af-space-3);
+}
+
+.af-autocomplete-desktop__skeleton {
+  display: grid;
+  gap: var(--af-space-3);
+  padding: var(--af-space-3);
+}
+
+.af-autocomplete-desktop__skeleton-row {
+  animation: af-autocomplete-desktop-pulse var(--af-duration-slower, 900ms) var(--af-ease-in-out) infinite alternate;
+  background: linear-gradient(
+    90deg,
+    var(--af-bg-interactive),
+    color-mix(in srgb, var(--af-primary) 12%, var(--af-bg-interactive)),
+    var(--af-bg-interactive)
+  );
+  border-radius: var(--af-radius-sm);
+  display: block;
+  height: 0.85rem;
+  width: var(--af-skeleton-width, 80%);
+}
+
+.af-autocomplete-desktop__sr-only {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.af-autocomplete-desktop__loading-more {
+  align-items: center;
+  color: var(--af-text-soft, var(--af-text-muted));
+  display: flex;
+  font-size: var(--af-text-xs);
+  gap: var(--af-space-2);
+  justify-content: center;
+  padding: var(--af-space-2) var(--af-space-3);
+}
+
+.af-autocomplete-desktop__footer {
+  background: color-mix(in srgb, var(--af-bg-elevated) 96%, var(--af-bg-main));
+  border-top: 1px solid var(--af-border);
+  flex: 0 0 auto;
+  padding: var(--af-space-2) var(--af-space-3);
+}
+
+.af-autocomplete-desktop__spinner {
+  animation: af-autocomplete-desktop-spin 0.8s linear infinite;
+  border: 2px solid color-mix(in srgb, var(--af-primary) 25%, transparent);
+  border-radius: 50%;
+  border-top-color: var(--af-primary);
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 14px;
+  width: 14px;
+}
+
+.af-autocomplete-desktop__message {
+  font-size: var(--af-text-xs);
+  line-height: var(--af-leading-snug);
+  margin: 0;
+}
+
+.af-autocomplete-desktop__message--hint {
+  color: var(--af-text-soft, var(--af-text-muted));
+}
+
+.af-autocomplete-desktop__message--error {
+  color: var(--af-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-autocomplete-desktop__spinner,
+  .af-autocomplete-desktop__skeleton-row,
+  .af-autocomplete-desktop__progress {
+    animation-duration: 0s;
+  }
+}
+
+@keyframes af-autocomplete-desktop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes af-autocomplete-desktop-pulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes af-autocomplete-desktop-progress {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}

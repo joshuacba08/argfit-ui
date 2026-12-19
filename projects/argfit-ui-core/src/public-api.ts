@@ -3,6 +3,7 @@
  */
 
 export * from './lib/config/argfit-ui.config';
+export * from './lib/autocomplete/af-autocomplete-state';
 export * from './lib/calendar/af-calendar-date';
 export * from './lib/calendar/af-calendar-geometry';
 export * from './lib/calendar/af-calendar-interaction';
@@ -39,6 +40,7 @@ export * from './lib/tokens/theme-token-names';
 export * from './lib/tokens/chart-host';
 export * from './lib/types/accordion.types';
 export * from './lib/types/analytics-card.types';
+export * from './lib/types/autocomplete.types';
 export * from './lib/types/avatar.types';
 export * from './lib/types/auth-shell.types';
 export * from './lib/types/badge.types';

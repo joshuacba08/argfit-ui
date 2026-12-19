@@ -4,6 +4,7 @@
 
 export * from './lib/components/accordion/af-accordion-mobile.component';
 export * from './lib/components/analytics-card/af-analytics-card-mobile.component';
+export * from './lib/components/autocomplete/af-autocomplete-mobile.component';
 export * from './lib/components/avatar/af-avatar-mobile.component';
 export * from './lib/components/auth-shell/af-auth-shell-mobile.component';
 export * from './lib/components/badge/af-badge-mobile.component';

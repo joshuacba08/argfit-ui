@@ -53,8 +53,12 @@ class AfStorybookEnvironmentComponent {
 
   constructor() {
     effect(() => {
-      this.themeService.applyTheme(this.theme());
-      this.platformService.setPreference(this.platform());
+      // Docs pages that mount several stories can render the wrapper once before
+      // Storybook resolves its props; skip that pass instead of applying `undefined`.
+      const theme = this.theme();
+      if (!theme) return;
+      this.themeService.applyTheme(theme);
+      this.platformService.setPreference(this.platform() ?? 'desktop');
     });
   }
 }

@@ -321,6 +321,348 @@
       "outputs": []
     },
     {
+      "name": "AfAutocomplete",
+      "id": "autocomplete",
+      "selector": "af-autocomplete",
+      "package": "@argfit-ui/adaptive",
+      "category": "Forms",
+      "description": "Combobox adaptativo para catálogos remotos grandes: búsqueda al escribir con debounce, paginación por scroll, plantillas de ítem y creación rápida. Desktop escribe sobre el campo; mobile abre una hoja con la búsqueda enfocada.",
+      "docsUrl": "/storybook/?path=/docs/components-forms-autocomplete--docs",
+      "template": "<af-autocomplete\n  [label]=\"label\"\n  [placeholder]=\"placeholder\"\n  [hint]=\"hint\"\n  [error]=\"error\"\n  [value]=\"value\"\n  [options]=\"options\"\n  [searchMode]=\"searchMode\"\n  [debounceTime]=\"debounceTime\"\n  [minSearchLength]=\"minSearchLength\"\n  [loading]=\"loading\"\n  [loadingMore]=\"loadingMore\"\n  [hasMore]=\"hasMore\"\n  [clearable]=\"clearable\"\n  [allowCreate]=\"allowCreate\"\n  [createLabel]=\"createLabel\"\n  [emptyText]=\"emptyText\"\n  [size]=\"size\"\n  [disabled]=\"disabled\"\n  [required]=\"required\"\n  (valueChange)=\"valueChange($event)\"\n  (optionSelect)=\"optionSelect($event)\"\n  (searchChange)=\"searchChange($event)\"\n  (loadMore)=\"loadMore($event)\"\n  (createRequest)=\"createRequest($event)\"\n/>",
+      "directives": [
+        {
+          "name": "AfAutocompleteOptionDirective",
+          "selector": "ng-template[afAutocompleteOption]",
+          "inputs": []
+        },
+        {
+          "name": "AfAutocompleteEmptyDirective",
+          "selector": "ng-template[afAutocompleteEmpty]",
+          "inputs": []
+        },
+        {
+          "name": "AfAutocompleteFooterDirective",
+          "selector": "ng-template[afAutocompleteFooter]",
+          "inputs": []
+        }
+      ],
+      "inputs": [
+        {
+          "name": "allowCreate",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "<p>Ofrece una acción de creación rápida al final de la lista cuando lo escrito no existe.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "<p>Muestra una acción para borrar la selección.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "'Limpiar selección'",
+          "description": "<p>Nombre accesible de la acción de limpiar.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "createLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "'Crear'",
+          "description": "<p>Etiqueta base de la creación rápida; se completa con el término: <code>Crear «…»</code>.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "debounceTime",
+          "type": "number",
+          "required": false,
+          "defaultValue": "250",
+          "description": "<p>Milisegundos de espera antes de emitir <code>searchChange</code>.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "defaultValue": "'Sin resultados'",
+          "description": "<p>Texto cuando la búsqueda no devuelve ítems.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "hasMore",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "<p>El servidor tiene más páginas para el término actual.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "inputId",
+          "type": "string | undefined",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "<p>Etiqueta visible accesible.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "<p>Carga inicial o nueva búsqueda. Sin resultados previos muestra un skeleton; con resultados los conserva.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "loadingMore",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "<p>Carga de la página siguiente, al pie de la lista.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "loadingMoreText",
+          "type": "string",
+          "required": false,
+          "defaultValue": "'Cargando más resultados…'",
+          "description": "<p>Texto del pie mientras llega la página siguiente.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "defaultValue": "'Buscando…'",
+          "description": "<p>Anuncio accesible mientras se busca sin resultados previos.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "minSearchLength",
+          "type": "number",
+          "required": false,
+          "defaultValue": "0",
+          "description": "<p>Caracteres mínimos para buscar. Con <code>0</code>, abrir el control ya pide la primera página.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "name",
+          "type": "string | undefined",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "options",
+          "type": "readonly AfAutocompleteOption[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "<p>Opciones de la búsqueda actual, acumuladas página a página.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "placeholder",
+          "type": "string | undefined",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "<p>Texto del campo vacío. En mobile también es el texto del disparador sin selección.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "scrollThreshold",
+          "type": "number",
+          "required": false,
+          "defaultValue": "40",
+          "description": "<p>Distancia en px al final de la lista que dispara <code>loadMore</code>.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "searchMode",
+          "type": "AfAutocompleteSearchMode",
+          "required": false,
+          "defaultValue": "'remote'",
+          "description": "<p><code>remote</code> delega el filtrado en la aplicación; <code>local</code> filtra <code>options</code> sin tildes ni mayúsculas.</p>\n",
+          "deprecated": false,
+          "values": [
+            "local",
+            "remote"
+          ]
+        },
+        {
+          "name": "searchPlaceholder",
+          "type": "string | undefined",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "<p>Placeholder del campo de búsqueda de la hoja mobile. Por defecto usa <code>placeholder</code>.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "selectedOption",
+          "type": "AfAutocompleteOption | null",
+          "required": false,
+          "defaultValue": "null",
+          "description": "<p>Opción resuelta cuando <code>value</code> no está en la página cargada (edición, otra búsqueda).</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "size",
+          "type": "AfControlSize",
+          "required": false,
+          "defaultValue": "'md'",
+          "description": "",
+          "deprecated": false,
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        {
+          "name": "state",
+          "type": "AfValidationState",
+          "required": false,
+          "defaultValue": "'default'",
+          "description": "",
+          "deprecated": false,
+          "values": [
+            "default",
+            "error",
+            "success"
+          ]
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "defaultValue": "''",
+          "description": "<p>ID de la opción seleccionada; <code>&#39;&#39;</code> sin selección.</p>\n",
+          "deprecated": false,
+          "values": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "createRequest",
+          "type": "string",
+          "required": false,
+          "defaultValue": null,
+          "description": "<p>Se activó la creación rápida; lleva el texto escrito.</p>\n",
+          "deprecated": false
+        },
+        {
+          "name": "focusChange",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "loadMore",
+          "type": "AfAutocompleteLoadMoreEvent",
+          "required": false,
+          "defaultValue": null,
+          "description": "<p>Pedido de la página siguiente, una vez por página mientras <code>hasMore</code> sea <code>true</code>.</p>\n",
+          "deprecated": false
+        },
+        {
+          "name": "optionSelect",
+          "type": "AfAutocompleteOption | null",
+          "required": false,
+          "defaultValue": null,
+          "description": "<p>Opción completa elegida, o <code>null</code> al limpiar.</p>\n",
+          "deprecated": false
+        },
+        {
+          "name": "searchChange",
+          "type": "string",
+          "required": false,
+          "defaultValue": null,
+          "description": "<p>Término recortado y con <em>debounce</em> para consultar el servidor.</p>\n",
+          "deprecated": false
+        },
+        {
+          "name": "valueChange",
+          "type": "string",
+          "required": false,
+          "defaultValue": null,
+          "description": "<p>ID elegido, o <code>&#39;&#39;</code> al limpiar.</p>\n",
+          "deprecated": false
+        }
+      ]
+    },
+    {
       "name": "AfAvatar",
       "id": "avatar",
       "selector": "af-avatar",

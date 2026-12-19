@@ -26,7 +26,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   },
   styles: [
     `
-      .af-live-region {
+      :host {
         border: 0;
         clip-path: inset(50%);
         height: 1px;

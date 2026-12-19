@@ -19,6 +19,15 @@ export {
     AfAnalyticsCardComponent as AfAnalyticsCard, AfAnalyticsCardComponent
 } from './lib/components/analytics-card/af-analytics-card.component';
 export {
+    AF_AUTOCOMPLETE_SLOT_DIRECTIVES,
+    AfAutocompleteEmptyDirective,
+    AfAutocompleteFooterDirective,
+    AfAutocompleteOptionDirective
+} from './lib/components/autocomplete/af-autocomplete-slots.directive';
+export {
+    AfAutocompleteComponent as AfAutocomplete, AfAutocompleteComponent
+} from './lib/components/autocomplete/af-autocomplete.component';
+export {
     AfAvatarComponent as AfAvatar, AfAvatarComponent
 } from './lib/components/avatar/af-avatar.component';
 export {

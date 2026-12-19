@@ -699,6 +699,7 @@ app-docs-component-preview {
 
 .docs-icon-field-demo af-icon-field,
 .docs-multi-select-demo af-multi-select,
+.docs-autocomplete-demo af-autocomplete,
 .docs-tabs-demo af-tabs,
 .docs-toolbar-demo af-toolbar,
 .docs-chart-demo af-chart,
@@ -1056,6 +1057,7 @@ app-docs-component-preview {
 .docs-live-lab[data-component='drawer'] .docs-live-lab__actual > .docs-drawer-demo,
 .docs-live-lab[data-component='icon-field'] .docs-live-lab__actual > .docs-icon-field-demo,
 .docs-live-lab[data-component='input-group'] .docs-live-lab__actual > .docs-input-group-demo,
+.docs-live-lab[data-component='autocomplete'] .docs-live-lab__actual > .docs-autocomplete-demo,
 .docs-live-lab[data-component='multi-select'] .docs-live-lab__actual > .docs-multi-select-demo,
 .docs-live-lab[data-component='panel'] .docs-live-lab__actual > .docs-panel-demo,
 .docs-live-lab[data-component='order-list'] .docs-live-lab__actual > .docs-order-list-demo,
@@ -1655,4 +1657,12 @@ app-docs-component-preview {
 .docs-command-palette-demo__box p {
   color: var(--af-text-soft);
   font-size: 0.85rem;
+}
+
+.docs-autocomplete-demo__option {
+  align-items: center;
+  display: flex;
+  gap: var(--af-space-3);
+  justify-content: space-between;
+  min-width: 0;
 }

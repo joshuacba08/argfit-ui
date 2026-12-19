@@ -37,6 +37,17 @@ describe('AfLiveRegionComponent', () => {
     expect(region.getAttribute('role')).toBe('status');
   });
 
+  it('stays visually hidden while remaining in the accessibility tree', async () => {
+    const { region } = await render();
+    const style = getComputedStyle(region);
+
+    // Los estilos van al host: con encapsulación emulada, una clase no lo alcanzaba
+    // y el anuncio quedaba escrito en pantalla.
+    expect(style.position).toBe('absolute');
+    expect(style.overflow).toBe('hidden');
+    expect(style.display).not.toBe('none');
+  });
+
   it('announces a message without replacing the container', async () => {
     const { fixture, region } = await render();
 

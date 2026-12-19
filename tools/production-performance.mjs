@@ -24,18 +24,16 @@ const budgets = {
   initialTotal: 2_254_000,
   mainBundle: 2_185_000,
   stylesBundle: 41_000,
-  // 2.7 adds multi-day calendars and shared keyboard, hierarchy and move logic.
-  // See docs/productive/quality-gates.md for the measured package sizes.
-  tarballTotal: 1_380_000,
+  // 2.8 ships AfAutocomplete's shared logic, facade and both renderers.
+  // See docs/productive/quality-gates.md for Linux and Windows measurements.
+  tarballTotal: 1_480_000,
   tarballs: {
-    'argfit-ui-core': 190_000,
+    'argfit-ui-core': 205_000,
     'argfit-ui-chart-runtime': 75_000,
     'argfit-ui-primitives': 34_500,
-    // 2.7 form controls keep following their inputs and the listbox adds search and
-    // naming inputs (242,434 B measured).
-    'argfit-ui-adaptive': 245_000,
-    'argfit-ui-desktop': 397_000,
-    'argfit-ui-mobile': 341_000,
+    'argfit-ui-adaptive': 267_000,
+    'argfit-ui-desktop': 429_000,
+    'argfit-ui-mobile': 376_000,
     // 2.5 ships the changelog and searchable release history (86,125 B measured).
     'argfit-ui-mcp': 90_500,
   },

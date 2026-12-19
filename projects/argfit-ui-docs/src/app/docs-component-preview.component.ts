@@ -40,6 +40,9 @@ import {
     AfInputGroupPrefixDirective,
     AfInputGroupSuffixDirective,
     AfKanban,
+    AfAutocomplete,
+    AF_AUTOCOMPLETE_SLOT_DIRECTIVES,
+    AfBadge,
     AfMultiSelect,
     AfOrderList,
     AfOrderListActionsDirective,
@@ -730,6 +733,9 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
     AfInputGroupControlDirective,
     AfInputGroupSuffixDirective,
     AfKanban,
+    AfAutocomplete,
+    ...AF_AUTOCOMPLETE_SLOT_DIRECTIVES,
+    AfBadge,
     AfMultiSelect,
     AfOrderList,
     AfOrderListActionsDirective,
@@ -1513,6 +1519,38 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
                   </div>
                 </div>
               </div>
+            } @else if (component.name === 'AfAutocomplete') {
+              <div class="docs-live-lab__actual docs-live-lab__actual--composition">
+                <div class="docs-multi-select-demo docs-autocomplete-demo" (click)="$event.stopPropagation()">
+                  <div class="docs-multi-select-demo__status" aria-live="polite">
+                    <strong>{{ autocompleteValue() || 'No selection' }}</strong>
+                    <span>{{ autocompleteAction() }}</span>
+                  </div>
+
+                  <af-autocomplete
+                    label="Preview surface"
+                    placeholder="Type to search surfaces…"
+                    searchMode="local"
+                    [options]="previewAutocompleteOptions"
+                    [value]="autocompleteValue()"
+                    [clearable]="booleanValue('clearable')"
+                    [allowCreate]="booleanValue('allowCreate')"
+                    [disabled]="booleanValue('disabled')"
+                    [required]="booleanValue('required')"
+                    hint="Filters locally; remote catalogs use searchChange and loadMore."
+                    (valueChange)="setAutocompleteValue($event)"
+                    (searchChange)="recordAutocompleteSearch($event)"
+                    (createRequest)="recordAutocompleteCreate($event)"
+                  >
+                    <ng-template afAutocompleteOption let-option>
+                      <span class="docs-autocomplete-demo__option">
+                        <span>{{ option.label }}</span>
+                        <af-badge tone="accent" variant="soft" size="sm">{{ option.hint }}</af-badge>
+                      </span>
+                    </ng-template>
+                  </af-autocomplete>
+                </div>
+              </div>
             } @else if (component.name === 'AfMultiSelect') {
               <div class="docs-live-lab__actual docs-live-lab__actual--composition">
                 <div class="docs-multi-select-demo" (click)="$event.stopPropagation()">
@@ -2287,6 +2325,9 @@ export class DocsComponentPreviewComponent {
   protected readonly iconFieldAction = signal('Search query ready for the current preview.');
   protected readonly inputGroupValue = signal('92');
   protected readonly inputGroupAction = signal('Ready to apply');
+  protected readonly previewAutocompleteOptions = SAMPLE_OPTIONS;
+  protected readonly autocompleteValue = signal('pipeline');
+  protected readonly autocompleteAction = signal('Type on the field to filter the catalog.');
   protected readonly previewMultiSelectOptions = SAMPLE_OPTIONS;
   protected readonly multiSelectValue = signal<readonly unknown[]>(['pipeline']);
   protected readonly multiSelectAction = signal('1 selection active in the preview.');
@@ -3279,6 +3320,22 @@ export class DocsComponentPreviewComponent {
 
   protected multiSelectDensity(): AfSelectionDensity {
     return this.selectedValue('density', ['compact', 'comfortable']) as AfSelectionDensity;
+  }
+
+  protected setAutocompleteValue(value: string): void {
+    this.autocompleteValue.set(value);
+    this.autocompleteAction.set(value ? `Selected "${value}".` : 'Selection cleared.');
+    this.pushEvent(value ? `autocomplete: ${value}` : 'autocomplete cleared');
+  }
+
+  protected recordAutocompleteSearch(query: string): void {
+    this.autocompleteAction.set(query ? `searchChange emitted "${query}".` : 'searchChange emitted the first page request.');
+    this.pushEvent(query ? `autocomplete search: ${query}` : 'autocomplete search: first page');
+  }
+
+  protected recordAutocompleteCreate(query: string): void {
+    this.autocompleteAction.set(`createRequest emitted "${query}".`);
+    this.pushEvent(`autocomplete create: ${query}`);
   }
 
   protected setMultiSelectValue(value: readonly unknown[]): void {

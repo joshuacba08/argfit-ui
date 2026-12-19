@@ -4,6 +4,7 @@
 
 export * from './lib/components/accordion/af-accordion-desktop.component';
 export * from './lib/components/analytics-card/af-analytics-card-desktop.component';
+export * from './lib/components/autocomplete/af-autocomplete-desktop.component';
 export * from './lib/components/avatar/af-avatar-desktop.component';
 export * from './lib/components/auth-shell/af-auth-shell-desktop.component';
 export * from './lib/components/badge/af-badge-desktop.component';
