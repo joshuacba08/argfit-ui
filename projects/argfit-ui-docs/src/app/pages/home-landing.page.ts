@@ -15,6 +15,7 @@ import {
 } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
+import { version } from '../../../../../package.json';
 import { PRODUCTIVE_COMPONENT_DOCS, PRODUCTIVE_COMPONENT_GROUPS } from '../docs-data';
 import { LandingAdaptivePwaShowcaseComponent } from './landing/landing-adaptive-pwa-showcase.component';
 import { LandingConsoleShowcaseComponent } from './landing/landing-console-showcase.component';
@@ -63,6 +64,8 @@ type PackageManager = 'pnpm' | 'npm' | 'yarn';
 export class HomeLandingPageComponent {
   protected readonly theme = inject(AfThemeService);
 
+  protected readonly version = version;
+  protected readonly shortVersion = version.split('.').slice(0, 2).join('.');
   protected readonly componentCount = PRODUCTIVE_COMPONENT_DOCS.length;
   protected readonly familyCount = PRODUCTIVE_COMPONENT_GROUPS.length;
   protected readonly featuredComponents = FEATURES.flatMap((feature) => {
