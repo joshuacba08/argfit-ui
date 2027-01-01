@@ -65,7 +65,7 @@
     transition: scale var(--af-duration-normal) var(--af-ease-spring);
   }
 
-  .af-button-mobile:active:not(.button-disabled) > :is(af-icon, .af-button-mobile__content) {
+  .af-button-mobile:is(:active, .af-touch-active):not(.button-disabled) > :is(af-icon, .af-button-mobile__content) {
     scale: 0.95;
     transition: scale var(--af-duration-fast) var(--af-ease-out);
   }
@@ -76,7 +76,7 @@
     --transition: none;
   }
 
-  .af-button-mobile:active:not(.button-disabled) {
+  .af-button-mobile:is(:active, .af-touch-active):not(.button-disabled) {
     opacity: 0.8;
   }
 }

@@ -131,7 +131,7 @@
     transition: scale var(--af-duration-normal) var(--af-ease-spring);
   }
 
-  .af-button-desktop:enabled:active > :is(af-icon, .af-button-desktop__content) {
+  .af-button-desktop:enabled:is(:active, .af-touch-active) > :is(af-icon, .af-button-desktop__content) {
     scale: 0.95;
     transition: scale var(--af-duration-fast) var(--af-ease-out);
   }
@@ -142,7 +142,7 @@
     transition: none;
   }
 
-  .af-button-desktop:enabled:active {
+  .af-button-desktop:enabled:is(:active, .af-touch-active) {
     opacity: 0.8;
   }
 }

@@ -8,9 +8,12 @@ import { readMs } from './motion-duration';
   selector: '[afButtonFeedback]',
   host: {
     '[class.af-keyboard-focused]': 'keyboardFocused',
+    '[class.af-touch-active]': 'touchActive',
     '(focusin)': 'onFocus()',
     '(focusout)': 'keyboardFocused = false',
     '(pointerdown)': 'onPointerDown($event)',
+    '(pointerup)': 'touchActive = false',
+    '(lostpointercapture)': 'touchActive = false',
     '(pointercancel)': 'cancel()',
     '(keydown)': 'onKeyDown($event)',
   },
@@ -19,6 +22,7 @@ export class AfButtonFeedbackDirective {
   private readonly modality = inject(InputModalityDetector);
   private readonly button = inject<ElementRef<HTMLElement & { disabled: boolean }>>(ElementRef).nativeElement;
   protected keyboardFocused = false;
+  protected touchActive = false;
   // A sibling keeps the wave outside the content layout and any native shadow root.
   readonly layer = input.required<HTMLElement>({ alias: 'afButtonFeedback' });
   private wave?: Animation;
@@ -36,6 +40,8 @@ export class AfButtonFeedbackDirective {
     if (this.button.disabled || event.button !== 0 || !event.isPrimary || event.defaultPrevented) return;
     this.keyboardFocused = false;
     this.play(event);
+    // Touch browsers can defer :active until release. Leave scrolling to the browser.
+    this.touchActive = event.pointerType === 'touch';
   }
 
   protected onKeyDown(event: KeyboardEvent): void {
@@ -46,6 +52,7 @@ export class AfButtonFeedbackDirective {
   }
 
   protected cancel(): void {
+    this.touchActive = false;
     this.wave?.cancel();
     this.wave = undefined;
   }

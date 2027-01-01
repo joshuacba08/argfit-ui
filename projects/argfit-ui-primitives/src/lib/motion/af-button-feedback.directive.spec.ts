@@ -95,6 +95,18 @@ describe('AfButtonFeedbackDirective', () => {
     expect(cancel).toHaveBeenCalledTimes(3);
   });
 
+  it('responds to touch before the native click and releases on scroll or pointer up', () => {
+    const { button, press, fixture } = render();
+    for (const event of ['pointercancel', 'pointerup', 'lostpointercapture']) {
+      expect(press({ pointerType: 'touch', cancelable: true })).toBe(true);
+      fixture.detectChanges();
+      expect(button.classList.contains('af-touch-active')).toBe(true);
+      button.dispatchEvent(new PointerEvent(event));
+      fixture.detectChanges();
+      expect(button.classList.contains('af-touch-active')).toBe(false);
+    }
+  });
+
   it('ignores secondary input, disabled controls, zero duration and reduced motion', () => {
     const { press, button, layer, animate } = render();
     press({ button: 2 });
