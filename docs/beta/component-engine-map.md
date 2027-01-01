@@ -36,10 +36,10 @@ That matches the current architecture guard. A future exception would require a 
 
 | ArgFit API | PrimeNG desktop engine | Ionic mobile engine | Beta category | Decision |
 | --- | --- | --- | --- | --- |
-| `AfButton` | `Button` | `ion-button` | `stable-for-beta` | Keep as a stable base action contract. |
+| `AfButton` | Native button, no PrimeNG | `ion-button` | `stable-for-beta` | Keep as a stable base action contract. |
 | `AfInput` | `InputText`, `IconField`, `InputGroup` | `ion-input`, `ion-searchbar` | `stable-for-beta` | Keep as a stable base input contract. |
 | `AfTextarea` | `Textarea` | `ion-textarea` | `experimental-in-beta` | Useful, but still part of the wider form-controls hardening surface. |
-| `AfPassword` | `Password` | `ion-input`, `ion-input-password-toggle` | `experimental-in-beta` | Reveal semantics and mobile keyboard behavior still need more validation. |
+| `AfPassword` | Native input plus ArgFit strength meter, no PrimeNG | `ion-input`, `ion-input-password-toggle` | `experimental-in-beta` | Reveal semantics and mobile keyboard behavior still need more validation. |
 | `AfSelect` | `Select` | `ion-select` | `experimental-in-beta` | Overlay and mobile selection UX remain higher risk. |
 | `AfCheckbox` | `Checkbox` | `ion-checkbox` | `experimental-in-beta` | Keep experimental until the full form-control contract is hardened. |
 | `AfRadioGroup` | `RadioButton` | `ion-radio-group`, `ion-radio` | `experimental-in-beta` | Keep experimental until the full form-control contract is hardened. |

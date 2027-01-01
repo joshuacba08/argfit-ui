@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "908d2bd5811c",
-    "generatedAt": "2026-12-07T15:34:44-03:00",
-    "sourceDigest": "712991fec593cd440c104d75c7db677c0ef5b8145493f974f3bad245fe29cf58",
+    "gitSha": "11a9727adb19",
+    "generatedAt": "2026-12-19T15:55:58-03:00",
+    "sourceDigest": "bbe98c4a825546358de91f7fd4fee0d5ee0ea996fe107e1fe93701d1f118d4d2",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -10182,6 +10182,11 @@
           "url": "/storybook/?path=/story/components-forms-password--default"
         },
         {
+          "id": "components-forms-password--strength-feedback",
+          "name": "StrengthFeedback",
+          "url": "/storybook/?path=/story/components-forms-password--strength-feedback"
+        },
+        {
           "id": "components-forms-password--with-error",
           "name": "WithError",
           "url": "/storybook/?path=/story/components-forms-password--with-error"
@@ -16803,6 +16808,10 @@
     }
   ],
   "releaseNotes": [
+    {
+      "version": "unreleased",
+      "markdown": "### Changed\n\n- Desktop `AfButton` and `AfPassword` no longer use PrimeNG. Their public API is unchanged. CSS or tests that target the `data-pc-*` attributes or `p-password*` classes PrimeNG added need to target the `af-*` classes instead. ArgFit UI now adds the page-wide `box-sizing: border-box` reset that PrimeNG used to add, so layouts keep their size.\n\n### Fixed\n\n- `AfPassword` with `feedback` shows a strength bar on desktop. It previously showed unstyled text, and the bar never filled when the labels were not in English. The level is also announced to screen readers."
+    },
     {
       "version": "2.8.0",
       "markdown": "Adds an adaptive autocomplete for searching long or remote catalogs from desktop and mobile.\n\n### Added\n\n- `AfAutocomplete` is a searchable combobox for local or remote options. Remote searches wait for `debounceTime` and the `minSearchLength`, the list requests the next page through `loadMore` once per offset as it nears its end, and `allowCreate` offers to create the typed term. Desktop opens an ARIA listbox below the field; mobile opens the search in a bottom sheet. Use the `afAutocompleteOption`, `afAutocompleteEmpty` and `afAutocompleteFooter` templates to customize rows, the empty state and the footer.\n- The MCP server finds `AfAutocomplete` when asked for an autocomplete, combobox, typeahead or search field.\n\n### Fixed\n\n- Live regions stay visually hidden. Screen-reader announcements from Calendar and other components no longer appear on screen.\n- Storybook docs pages that mount several stories no longer log a theme error.\n\n### Release\n\n- All seven packages use `2.8.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."

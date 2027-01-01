@@ -2,6 +2,16 @@
 
 All notable changes to ArgFit UI are documented here.
 
+## Unreleased
+
+### Changed
+
+- Desktop `AfButton` and `AfPassword` no longer use PrimeNG. Their public API is unchanged. CSS or tests that target the `data-pc-*` attributes or `p-password*` classes PrimeNG added need to target the `af-*` classes instead. ArgFit UI now adds the page-wide `box-sizing: border-box` reset that PrimeNG used to add, so layouts keep their size.
+
+### Fixed
+
+- `AfPassword` with `feedback` shows a strength bar on desktop. It previously showed unstyled text, and the bar never filled when the labels were not in English. The level is also announced to screen readers.
+
 ## 2.8.0
 
 Adds an adaptive autocomplete for searching long or remote catalogs from desktop and mobile.

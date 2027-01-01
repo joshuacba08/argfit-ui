@@ -463,7 +463,7 @@ The first implemented component slice is:
 AfButton
   core: shared button types, tokens, theme service, platform service
   primitives: shared vendor-agnostic helpers such as AfVisuallyHiddenComponent
-  desktop: PrimeNG directive used internally with ArgFit styling
+  desktop: native button with ArgFit styling
   mobile: Ionic standalone button used internally with ArgFit styling
   adaptive: public af-button API that delegates by platform
 ```

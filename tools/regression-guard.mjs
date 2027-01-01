@@ -125,11 +125,15 @@ expectIncludes('projects/argfit-ui-mobile/src/public-api.ts', [
 ]);
 
 expectIncludes('projects/argfit-ui-desktop/src/lib/components/password/af-password-desktop.component.ts', [
-  "import { PasswordDirective } from 'primeng/password';",
+  'afPasswordStrength',
   'readonly revealLabel = input',
   'readonly hideLabel = input',
   'protected readonly passwordVisible = signal(false)',
 ]);
+// Button y Password ya no dependen de PrimeNG: reintroducirlo devolveria su peso y su
+// licencia a toda app que solo usa un boton.
+expectNotIncludes('projects/argfit-ui-desktop/src/lib/components/button/af-button-desktop.component.ts', ['primeng']);
+expectNotIncludes('projects/argfit-ui-desktop/src/lib/components/password/af-password-desktop.component.ts', ['primeng']);
 expectIncludes('projects/argfit-ui-mobile/src/lib/components/password/af-password-mobile.component.ts', [
   "import { IonInput } from '@ionic/angular/standalone';",
   'AF_IONIC_PASSWORD_ELEMENTS',
