@@ -183,6 +183,10 @@
   background: var(--portal-bg);
 }
 
+:host-context([data-af-theme='argfit-graphite']) .portal-hero__backdrop {
+  opacity: 0.56;
+}
+
 .portal-hero__backdrop {
   position: absolute;
   inset: 0;
@@ -297,6 +301,10 @@
   background: var(--portal-accent);
   color: var(--portal-on-accent);
   box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--af-primary) 75%, transparent);
+}
+
+:host-context([data-af-theme='argfit-graphite']) .portal-action--primary {
+  box-shadow: var(--af-shadow-glow);
 }
 
 .portal-action--primary:hover {

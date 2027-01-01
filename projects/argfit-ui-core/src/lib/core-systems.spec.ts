@@ -127,6 +127,9 @@ describe('ArgFit core systems', () => {
     expect(root.dataset['theme']).toBe('dark');
     expect(root.style.colorScheme).toBe('dark');
     expect(root.style.getPropertyValue('--af-calendar-surface')).toBe('#191B20');
+    expect(root.style.getPropertyValue('--af-primary')).toBe('#B5F34A');
+    expect(root.style.getPropertyValue('--af-accent')).toBe('#55E6B1');
+    expect(root.style.getPropertyValue('--af-border-focus')).toBe(ARGFIT_GRAPHITE_THEME.tokens['--af-primary']);
     for (const palette of [ARGFIT_LIGHT_THEME, ARGFIT_GRAPHITE_THEME, ARGFIT_DARK_THEME]) {
       service.applyTheme(palette);
       for (const name of AF_THEME_TOKEN_NAMES) {

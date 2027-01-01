@@ -117,7 +117,7 @@ const ROLES = {
   'af-primary-hover': 'Relleno de la acción principal al pasar el puntero.',
   'af-primary-active': 'Relleno de la acción principal al presionarla.',
   'af-primary-soft': 'Fondo tenue de lo seleccionado o resaltado.',
-  'af-primary-contrast': `Texto e iconos sobre un relleno \`primary\` (${ratio(contrast('af-primary-contrast', 'af-primary', 'dark'))}).`,
+  'af-primary-contrast': `Texto e iconos sobre un relleno \`primary\` con contraste mínimo de ${ratio(lowest('af-primary-contrast', ['af-primary']))}.`,
   'af-accent': `Segundo color de la marca, para datos y eventos destacados; no para acciones. ${asTextNote('af-accent')}`,
   'af-accent-hover': 'Relleno de acento al pasar el puntero.',
   'af-accent-soft': 'Fondo tenue de acento.',

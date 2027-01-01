@@ -72,6 +72,30 @@ const meta: Meta<AfButtonComponent> = {
 export default meta;
 type Story = StoryObj<AfButtonComponent>;
 
+async function expectButtonInk(canvas: HTMLElement, token: '--af-primary-contrast' | '--af-color-neutral-50') {
+  const button = canvas.querySelector<HTMLElement>('button, ion-button');
+  await expect(button).not.toBeNull();
+  const native = button!.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button!;
+  const icon = button!.querySelector<HTMLElement>('af-icon');
+  await expect(icon).not.toBeNull();
+  const svg = icon!.querySelector<SVGElement>('svg');
+  await expect(svg).not.toBeNull();
+
+  // Resolve the active palette using the same CSS colour serialization as the renderer.
+  const sample = canvas.ownerDocument.createElement('span');
+  sample.style.color = `var(${token})`;
+  canvas.append(sample);
+  try {
+    const expected = getComputedStyle(sample).color;
+    for (const element of [native, icon!, svg!]) {
+      await expect(getComputedStyle(element).color).toBe(expected);
+    }
+  } finally {
+    sample.remove();
+  }
+  return button!;
+}
+
 export const Primary: Story = {
   args: {
     variant: 'primary',
@@ -84,18 +108,8 @@ export const Primary: Story = {
     pressed: fn(),
   },
   play: async ({ args, canvasElement }) => {
-    const button = canvasElement.querySelector<HTMLElement>('button, ion-button');
-    await expect(button).not.toBeNull();
-    const nativeButton =
-      button!.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button!;
-    await expect(getComputedStyle(nativeButton).color).toBe('rgb(10, 22, 40)');
-    const icon = button!.querySelector<HTMLElement>('af-icon');
-    await expect(icon).not.toBeNull();
-    await expect(getComputedStyle(icon!).color).toBe('rgb(10, 22, 40)');
-    const iconSvg = icon!.querySelector<SVGElement>('svg');
-    await expect(iconSvg).not.toBeNull();
-    await expect(getComputedStyle(iconSvg!).color).toBe('rgb(10, 22, 40)');
-    await userEvent.click(button!);
+    const button = await expectButtonInk(canvasElement, '--af-primary-contrast');
+    await userEvent.click(button);
     await expect(args.pressed).toHaveBeenCalledOnce();
   },
 };
@@ -106,17 +120,7 @@ export const Secondary: Story = {
     variant: 'secondary',
   },
   play: async ({ canvasElement }) => {
-    const button = canvasElement.querySelector<HTMLElement>('button, ion-button');
-    await expect(button).not.toBeNull();
-    const nativeButton =
-      button!.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button!;
-    await expect(getComputedStyle(nativeButton).color).toBe('rgb(240, 244, 248)');
-    const icon = button!.querySelector<HTMLElement>('af-icon');
-    await expect(icon).not.toBeNull();
-    await expect(getComputedStyle(icon!).color).toBe('rgb(240, 244, 248)');
-    const iconSvg = icon!.querySelector<SVGElement>('svg');
-    await expect(iconSvg).not.toBeNull();
-    await expect(getComputedStyle(iconSvg!).color).toBe('rgb(240, 244, 248)');
+    await expectButtonInk(canvasElement, '--af-color-neutral-50');
   },
 };
 

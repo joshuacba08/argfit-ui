@@ -11,7 +11,8 @@ describe('ArgFit catalog engine', () => {
     const tokens = getTokens(catalog, { theme: 'graphite' });
     expect(tokens.every(token => !!token.value)).toBe(true);
     expect(tokens.find(token => token.name === '--af-bg-surface')?.value).toBe('#191B20');
-    expect(tokens.find(token => token.name === '--af-primary')?.value).toBe('#2599D5');
+    expect(tokens.find(token => token.name === '--af-primary')?.value).toBe('#B5F34A');
+    expect(tokens.find(token => token.name === '--af-danger')?.value).toBe('#FF3D71');
   });
 
   it('validates optional Calendar exchange and controlled imports', () => {

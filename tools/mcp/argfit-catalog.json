@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "70acdbfa01ff",
-    "generatedAt": "2027-01-02T04:58:47+09:00",
-    "sourceDigest": "b3a340840f9b1b1025fd7b5a23108ebb1f1e2d35692f52f49097f19fc06540bd",
+    "gitSha": "8c137674a66d",
+    "generatedAt": "2027-01-02T05:13:45+09:00",
+    "sourceDigest": "836ab3285dfa7fc367e3f61a538bab086eb970b0b5620fdad0c2027b3e66bc8e",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -15682,7 +15682,7 @@
       "values": {
         "dark": "#E8F4FC",
         "light": "#E8F4FC",
-        "graphite": "#E8F4FC"
+        "graphite": "#F6FFE6"
       }
     },
     {
@@ -15691,7 +15691,7 @@
       "values": {
         "dark": "#C3E4F7",
         "light": "#C3E4F7",
-        "graphite": "#C3E4F7"
+        "graphite": "#E9FFC2"
       }
     },
     {
@@ -15700,7 +15700,7 @@
       "values": {
         "dark": "#8DCAEF",
         "light": "#8DCAEF",
-        "graphite": "#8DCAEF"
+        "graphite": "#D5FF91"
       }
     },
     {
@@ -15709,7 +15709,7 @@
       "values": {
         "dark": "#57B0E7",
         "light": "#57B0E7",
-        "graphite": "#57B0E7"
+        "graphite": "#C7FA70"
       }
     },
     {
@@ -15718,7 +15718,7 @@
       "values": {
         "dark": "#2599D5",
         "light": "#2599D5",
-        "graphite": "#2599D5"
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -15727,7 +15727,7 @@
       "values": {
         "dark": "#1E7DB1",
         "light": "#1E7DB1",
-        "graphite": "#1E7DB1"
+        "graphite": "#94D52C"
       }
     },
     {
@@ -15736,7 +15736,7 @@
       "values": {
         "dark": "#17618D",
         "light": "#17618D",
-        "graphite": "#17618D"
+        "graphite": "#70A51C"
       }
     },
     {
@@ -15745,7 +15745,7 @@
       "values": {
         "dark": "#114569",
         "light": "#114569",
-        "graphite": "#114569"
+        "graphite": "#4C731B"
       }
     },
     {
@@ -15754,7 +15754,7 @@
       "values": {
         "dark": "#0C2F49",
         "light": "#0C2F49",
-        "graphite": "#0C2F49"
+        "graphite": "#324B19"
       }
     },
     {
@@ -15763,7 +15763,7 @@
       "values": {
         "dark": "#071C2E",
         "light": "#071C2E",
-        "graphite": "#071C2E"
+        "graphite": "#1E2D15"
       }
     },
     {
@@ -15772,7 +15772,7 @@
       "values": {
         "dark": "#E0F7FF",
         "light": "#E0F7FF",
-        "graphite": "#E0F7FF"
+        "graphite": "#E4FFF4"
       }
     },
     {
@@ -15781,7 +15781,7 @@
       "values": {
         "dark": "#B3ECFF",
         "light": "#B3ECFF",
-        "graphite": "#B3ECFF"
+        "graphite": "#BDFBE1"
       }
     },
     {
@@ -15790,7 +15790,7 @@
       "values": {
         "dark": "#80E0FF",
         "light": "#80E0FF",
-        "graphite": "#80E0FF"
+        "graphite": "#92F5CE"
       }
     },
     {
@@ -15799,7 +15799,7 @@
       "values": {
         "dark": "#4DD4FF",
         "light": "#4DD4FF",
-        "graphite": "#4DD4FF"
+        "graphite": "#73EFC0"
       }
     },
     {
@@ -15808,7 +15808,7 @@
       "values": {
         "dark": "#00D4FF",
         "light": "#00D4FF",
-        "graphite": "#00D4FF"
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -15817,7 +15817,7 @@
       "values": {
         "dark": "#00AACE",
         "light": "#00AACE",
-        "graphite": "#00AACE"
+        "graphite": "#28C291"
       }
     },
     {
@@ -15826,7 +15826,7 @@
       "values": {
         "dark": "#00809B",
         "light": "#00809B",
-        "graphite": "#00809B"
+        "graphite": "#199573"
       }
     },
     {
@@ -15835,7 +15835,7 @@
       "values": {
         "dark": "#005768",
         "light": "#005768",
-        "graphite": "#005768"
+        "graphite": "#136D56"
       }
     },
     {
@@ -15844,7 +15844,7 @@
       "values": {
         "dark": "#003340",
         "light": "#003340",
-        "graphite": "#003340"
+        "graphite": "#104939"
       }
     },
     {
@@ -15853,7 +15853,7 @@
       "values": {
         "dark": "#001A22",
         "light": "#001A22",
-        "graphite": "#001A22"
+        "graphite": "#0B2F27"
       }
     },
     {
@@ -16060,7 +16060,7 @@
       "values": {
         "dark": "#2599D5",
         "light": "#2599D5",
-        "graphite": "#2599D5"
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -16069,7 +16069,7 @@
       "values": {
         "dark": "#57B0E7",
         "light": "#57B0E7",
-        "graphite": "#57B0E7"
+        "graphite": "#C7FA70"
       }
     },
     {
@@ -16078,7 +16078,7 @@
       "values": {
         "dark": "#1E7DB1",
         "light": "#1E7DB1",
-        "graphite": "#1E7DB1"
+        "graphite": "#94D52C"
       }
     },
     {
@@ -16087,7 +16087,7 @@
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
         "light": "rgba(37, 153, 213, 0.16)",
-        "graphite": "rgba(37, 153, 213, 0.16)"
+        "graphite": "rgba(181, 243, 74, 0.13)"
       }
     },
     {
@@ -16105,7 +16105,7 @@
       "values": {
         "dark": "#00D4FF",
         "light": "#00D4FF",
-        "graphite": "#00D4FF"
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -16114,7 +16114,7 @@
       "values": {
         "dark": "#4DD4FF",
         "light": "#4DD4FF",
-        "graphite": "#4DD4FF"
+        "graphite": "#73EFC0"
       }
     },
     {
@@ -16123,7 +16123,7 @@
       "values": {
         "dark": "rgba(0, 212, 255, 0.16)",
         "light": "rgba(0, 212, 255, 0.16)",
-        "graphite": "rgba(0, 212, 255, 0.16)"
+        "graphite": "rgba(85, 230, 177, 0.14)"
       }
     },
     {
@@ -16132,7 +16132,7 @@
       "values": {
         "dark": "#00D4FF",
         "light": "#00D4FF",
-        "graphite": "#00D4FF"
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -16141,7 +16141,7 @@
       "values": {
         "dark": "#4DD4FF",
         "light": "#4DD4FF",
-        "graphite": "#4DD4FF"
+        "graphite": "#73EFC0"
       }
     },
     {
@@ -16321,7 +16321,7 @@
       "values": {
         "dark": "#2599D5",
         "light": "#2599D5",
-        "graphite": "#57B0E7"
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -16330,7 +16330,7 @@
       "values": {
         "dark": "0 0 0 3px rgba(37, 153, 213, 0.32)",
         "light": "0 0 0 3px rgba(37, 153, 213, 0.28)",
-        "graphite": "0 0 0 3px rgba(87, 176, 231, 0.32)"
+        "graphite": "0 0 0 3px rgba(181, 243, 74, 0.30)"
       }
     },
     {
@@ -16411,7 +16411,7 @@
       "values": {
         "dark": "#2599D5",
         "light": "#2599D5",
-        "graphite": "#2599D5"
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -16420,7 +16420,7 @@
       "values": {
         "dark": "#00D4FF",
         "light": "#0E7FA8",
-        "graphite": "#00D4FF"
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -16492,7 +16492,7 @@
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
         "light": "rgba(37, 153, 213, 0.14)",
-        "graphite": "rgba(37, 153, 213, 0.16)"
+        "graphite": "rgba(181, 243, 74, 0.13)"
       }
     },
     {
@@ -16510,7 +16510,7 @@
       "values": {
         "dark": "#114569",
         "light": "#C7E2F2",
-        "graphite": "#253E51"
+        "graphite": "#30452D"
       }
     },
     {
@@ -16519,7 +16519,7 @@
       "values": {
         "dark": "#17618D",
         "light": "#8DC7E8",
-        "graphite": "#17618D"
+        "graphite": "#4C7036"
       }
     },
     {
@@ -16528,7 +16528,7 @@
       "values": {
         "dark": "#2599D5",
         "light": "#2599D5",
-        "graphite": "#2599D5"
+        "graphite": "#709F37"
       }
     },
     {
@@ -16537,7 +16537,7 @@
       "values": {
         "dark": "#4DD4FF",
         "light": "#17618D",
-        "graphite": "#4DD4FF"
+        "graphite": "#94D52C"
       }
     },
     {
@@ -16546,7 +16546,7 @@
       "values": {
         "dark": "#00D4FF",
         "light": "#0B3E5E",
-        "graphite": "#00D4FF"
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -16582,7 +16582,7 @@
       "values": {
         "dark": "rgba(37, 153, 213, 0.08)",
         "light": "rgba(37, 153, 213, 0.10)",
-        "graphite": "rgba(37, 153, 213, 0.08)"
+        "graphite": "rgba(181, 243, 74, 0.07)"
       }
     },
     {
@@ -16591,7 +16591,7 @@
       "values": {
         "dark": "rgba(37, 153, 213, 0.18)",
         "light": "rgba(37, 153, 213, 0.16)",
-        "graphite": "rgba(37, 153, 213, 0.18)"
+        "graphite": "rgba(181, 243, 74, 0.16)"
       }
     },
     {
@@ -16645,7 +16645,7 @@
       "values": {
         "dark": "#2599D5",
         "light": "#1E7DB1",
-        "graphite": "#2599D5"
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -16654,7 +16654,7 @@
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
         "light": "rgba(37, 153, 213, 0.16)",
-        "graphite": "rgba(37, 153, 213, 0.16)"
+        "graphite": "rgba(181, 243, 74, 0.12)"
       }
     },
     {
@@ -16663,7 +16663,7 @@
       "values": {
         "dark": "rgba(37, 153, 213, 0.42)",
         "light": "rgba(37, 153, 213, 0.42)",
-        "graphite": "rgba(37, 153, 213, 0.42)"
+        "graphite": "rgba(181, 243, 74, 0.38)"
       }
     },
     {
@@ -16672,7 +16672,7 @@
       "values": {
         "dark": "#00D4FF",
         "light": "#00809B",
-        "graphite": "#00D4FF"
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -16681,7 +16681,7 @@
       "values": {
         "dark": "rgba(0, 212, 255, 0.16)",
         "light": "rgba(0, 212, 255, 0.16)",
-        "graphite": "rgba(0, 212, 255, 0.16)"
+        "graphite": "rgba(85, 230, 177, 0.13)"
       }
     },
     {
@@ -16690,7 +16690,7 @@
       "values": {
         "dark": "rgba(0, 212, 255, 0.42)",
         "light": "rgba(0, 212, 255, 0.42)",
-        "graphite": "rgba(0, 212, 255, 0.42)"
+        "graphite": "rgba(85, 230, 177, 0.38)"
       }
     },
     {
@@ -16933,7 +16933,7 @@
       "values": {
         "dark": "0 0 24px rgba(37, 153, 213, 0.25)",
         "light": "0 0 24px rgba(37, 153, 213, 0.25)",
-        "graphite": "0 0 24px rgba(37, 153, 213, 0.25)"
+        "graphite": "0 0 24px rgba(181, 243, 74, 0.18)"
       }
     },
     {
@@ -16942,7 +16942,7 @@
       "values": {
         "dark": "0 0 24px rgba(0, 212, 255, 0.2)",
         "light": "0 0 24px rgba(0, 212, 255, 0.2)",
-        "graphite": "0 0 24px rgba(0, 212, 255, 0.2)"
+        "graphite": "0 0 24px rgba(85, 230, 177, 0.16)"
       }
     },
     {
