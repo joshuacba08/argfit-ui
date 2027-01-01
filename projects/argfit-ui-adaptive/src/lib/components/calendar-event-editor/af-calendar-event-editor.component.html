@@ -42,17 +42,17 @@
     }
 
     <label class="af-calendar-event-editor__field af-calendar-event-editor__field--wide">
-      <span class="af-calendar-event-editor__label">Título</span>
       <input
+        aria-label="Título"
         class="af-calendar-event-editor__title-input"
         type="text"
         [value]="title()"
-        [attr.placeholder]="'Título · ' + (activeType()?.label ?? 'Actividad')"
+        placeholder="Añade un título"
         (input)="title.set($any($event.target).value); emitDraft()"
       />
     </label>
 
-    <div class="af-calendar-event-editor__grid">
+    <div class="af-calendar-event-editor__grid af-calendar-event-editor__grid--schedule">
       <label class="af-calendar-event-editor__field">
         <span class="af-calendar-event-editor__label">Fecha</span>
         <input
@@ -106,7 +106,7 @@
 
       @if (canBook() && resources().length > 0) {
         <fieldset class="af-calendar-event-editor__resources">
-          <legend>Recursos para esta actividad</legend>
+          <legend>Recursos</legend>
           @for (resource of resources(); track resource.id) {
             @let count = quantity(resource.id);
             <div class="af-calendar-event-editor__assignment">
@@ -157,7 +157,7 @@
       }" />
     } @else if (fields().length > 0) {
       <p class="af-calendar-event-editor__separator">
-        <span>Campos de {{ activeType()?.label?.toLowerCase() }}</span>
+        <span>Detalles de {{ activeType()?.label?.toLowerCase() }}</span>
       </p>
 
       <div class="af-calendar-event-editor__grid">
@@ -254,6 +254,7 @@
 
   @if (availabilityResult(); as result) {
     <div class="af-calendar-event-editor__availability" [attr.data-status]="result.status">
+      <af-icon [name]="busy() ? 'refresh-cw' : result.status === 'available' ? 'check' : result.status === 'unknown' ? 'clock' : 'alert-triangle'" size="sm" />
       <span role="status">{{ busy() ? 'Esperando confirmación…' : result.message }}</span>
       @if (holdSeconds() !== null) {
         <strong role="timer" aria-label="Tiempo restante">{{ countdown() }}</strong>

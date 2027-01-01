@@ -3,7 +3,9 @@
 
 .af-calendar-desktop {
   background: var(--af-calendar-surface);
-  border: 1px solid var(--af-border);
+  font-family: var(--af-font-body);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--af-calendar-grid-line);
   border-radius: var(--af-radius-lg);
   color: var(--af-text-main);
   display: flex;
@@ -51,31 +53,30 @@
 .af-calendar-desktop__toolbar {
   align-items: center;
   background: var(--af-calendar-surface);
-  border-bottom: 1px solid var(--af-border);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
   display: flex;
   flex-wrap: wrap;
   gap: var(--af-space-3);
-  padding: var(--af-space-3) var(--af-space-4);
+  padding: var(--af-space-4);
 }
 
 .af-calendar-desktop__title {
-  font-family: var(--af-font-display);
-  font-size: var(--af-text-lg);
+  font-family: var(--af-font-body);
+  font-size: var(--af-text-xl);
   font-weight: var(--af-font-weight-bold);
   letter-spacing: var(--af-tracking-tight);
   margin: 0 auto 0 0;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .af-calendar-desktop__title small {
   color: var(--af-text-soft);
   display: block;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-regular);
   margin-top: var(--af-space-0_5);
-  text-transform: none;
+  letter-spacing: normal;
 }
 
 .af-calendar-desktop__nav {
@@ -86,8 +87,8 @@
 .af-calendar-desktop__button {
   align-items: center;
   background: transparent;
-  border: 1px solid var(--af-border-strong);
-  border-radius: var(--af-radius-pill);
+  border: 1px solid var(--af-calendar-grid-line);
+  border-radius: var(--af-radius-md);
   color: var(--af-text-muted);
   cursor: pointer;
   display: inline-flex;
@@ -103,12 +104,13 @@
 }
 
 .af-calendar-desktop__button:hover {
-  background: var(--af-primary-soft);
-  border-color: var(--af-primary);
+  background: var(--af-calendar-surface-elevated);
+  border-color: transparent;
   color: var(--af-text-main);
 }
 
 .af-calendar-desktop__button--icon {
+  border-color: transparent;
   padding: 0;
 }
 
@@ -125,24 +127,29 @@
 }
 
 .af-calendar-desktop__views {
-  background: var(--af-surface-2);
-  border: 1px solid var(--af-border);
-  border-radius: var(--af-radius-pill);
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  background: var(--af-calendar-surface-elevated);
+  border: 1px solid var(--af-calendar-grid-line);
+  border-radius: var(--af-radius-md);
   display: flex;
-  gap: 2px;
-  padding: 2px;
+  gap: var(--af-space-0_5);
+  padding: var(--af-space-0_5);
 }
 
 .af-calendar-desktop__views button {
+  font-family: inherit;
+  font-size: var(--af-text-sm);
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-sm);
   color: var(--af-text-muted);
   cursor: pointer;
   display: inline-flex;
   gap: var(--af-space-1_5);
-  height: 26px;
+  height: var(--af-button-height-sm);
   padding: 0 var(--af-space-3);
   white-space: nowrap;
 }
@@ -152,8 +159,10 @@
 }
 
 .af-calendar-desktop__views button[aria-pressed='true'] {
-  background: var(--af-primary);
-  color: var(--af-primary-contrast);
+  background: var(--af-calendar-surface);
+  box-shadow: var(--af-shadow-sm);
+  color: var(--af-text-main);
+  font-weight: var(--af-font-weight-semibold);
 }
 
 .af-calendar-desktop__link {
@@ -167,7 +176,7 @@
 // ── Banners de estado ─────────────────────────────────────────────────
 .af-calendar-desktop__banner {
   align-items: center;
-  border-bottom: 1px solid var(--af-border);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
   display: flex;
   font-size: var(--af-text-xs);
   gap: var(--af-space-2);
@@ -216,7 +225,7 @@
 }
 
 .af-calendar-desktop__skeleton {
-  background: linear-gradient(90deg, var(--af-surface-2), var(--af-surface-3), var(--af-surface-2));
+  background: linear-gradient(90deg, var(--af-calendar-surface-elevated), var(--af-calendar-surface-elevated), var(--af-calendar-surface-elevated));
   background-size: 200% 100%;
   border-radius: var(--af-radius-sm);
   flex: 1;
@@ -234,37 +243,33 @@
 
 .af-calendar-desktop__head {
   background: var(--af-calendar-surface);
-  border-bottom: 1px solid var(--af-border);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
 }
 
 .af-calendar-desktop__dayhead {
-  border-left: 1px solid var(--af-calendar-grid-line);
+  align-items: center;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-height: 48px;
-  padding: var(--af-space-2);
-  text-align: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--af-space-1_5);
+  min-height: var(--af-button-height-md);
+  padding: var(--af-space-1);
 }
 
 .af-calendar-desktop__dayhead--weekend {
-  background: var(--af-surface-2);
+  background: color-mix(in srgb, var(--af-text-main) 3%, transparent);
 }
 
 .af-calendar-desktop__dow {
-  color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
-  font-size: var(--af-text-xs);
-  letter-spacing: var(--af-tracking-wider);
-  text-transform: uppercase;
+  color: var(--af-text-muted);
+  font-size: var(--af-text-sm);
 }
 
 .af-calendar-desktop__dnum {
-  color: var(--af-text-muted);
-  font-family: var(--af-font-display);
-  font-size: var(--af-text-xl);
-  font-weight: var(--af-font-weight-bold);
-  line-height: var(--af-leading-tight);
+  color: var(--af-text-main);
+  font-size: var(--af-text-base);
+  font-weight: var(--af-font-weight-semibold);
+  line-height: var(--af-leading-normal);
 }
 
 // «Hoy» se marca con forma, no con color: el acento primario sobre superficie
@@ -276,22 +281,23 @@
 .af-calendar-desktop__dayhead--today .af-calendar-desktop__dnum {
   align-self: center;
   background: var(--af-primary);
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-md);
   color: var(--af-primary-contrast);
   padding: 0 var(--af-space-2);
 }
 
 // ── Cabecera de recurso ───────────────────────────────────────────────
 .af-calendar-desktop__dayhead--resource {
-  align-items: center;
-  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  padding-inline: var(--af-space-2);
   gap: var(--af-space-2);
   text-align: left;
 }
 
 .af-calendar-desktop__resource-icon {
   align-items: center;
-  background: var(--af-event-bg, var(--af-surface-2));
+  background: var(--af-event-bg, var(--af-calendar-surface-elevated));
   border-radius: 50%;
   color: var(--af-event-accent, var(--af-text-muted));
   display: inline-flex;
@@ -318,7 +324,7 @@
 
 .af-calendar-desktop__resource-subtitle {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -329,7 +335,7 @@
   align-items: center;
   color: var(--af-text-soft);
   display: flex;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   justify-content: flex-end;
   // El eje mide 64 px: el texto envuelve en dos líneas en vez de desbordar
@@ -341,8 +347,8 @@
 }
 
 .af-calendar-desktop__allday {
-  background: var(--af-surface-2);
-  border-bottom: 1px solid var(--af-border);
+  background: var(--af-calendar-surface);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
 }
 
 .af-calendar-desktop__allday-lane {
@@ -368,7 +374,7 @@
 }
 
 .af-calendar-desktop__axis {
-  border-right: 1px solid var(--af-calendar-grid-line);
+  min-width: 0;
 }
 
 .af-calendar-desktop__axis-cell {
@@ -378,7 +384,7 @@
 
 .af-calendar-desktop__axis-cell span {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   position: absolute;
   right: var(--af-space-2);
@@ -397,7 +403,7 @@
 }
 
 .af-calendar-desktop__col--weekend {
-  background: var(--af-surface-2);
+  background: color-mix(in srgb, var(--af-text-main) 3%, transparent);
 }
 
 .af-calendar-desktop__col--today {
@@ -405,6 +411,7 @@
 }
 
 .af-calendar-desktop__hour {
+  box-sizing: border-box;
   border-bottom: 1px solid var(--af-calendar-grid-line);
   height: calc(var(--af-calendar-slot, 32px) * 2);
 }
@@ -431,7 +438,7 @@
 
 .af-calendar-desktop__now-label {
   color: var(--af-calendar-now);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   position: absolute;
   right: var(--af-space-1_5);
@@ -441,9 +448,10 @@
 // ── Bloque de evento ──────────────────────────────────────────────────
 .af-calendar-desktop__event {
   background: var(--af-event-bg);
-  border: 1px solid var(--af-event-border);
-  border-left: 3px solid var(--af-event-accent);
-  border-radius: var(--af-radius-sm);
+  border: 1px solid transparent;
+  border-inline-start: 3px solid var(--af-event-accent);
+  border-radius: var(--af-radius-md);
+  container-type: inline-size;
   color: var(--af-text-main);
   cursor: pointer;
   display: flex;
@@ -458,6 +466,7 @@
 }
 
 .af-calendar-desktop__event:hover {
+  border-color: var(--af-event-accent);
   box-shadow: var(--af-shadow-md);
   z-index: 3;
 }
@@ -560,7 +569,7 @@
   border: 1px solid var(--af-primary);
   border-radius: var(--af-radius-sm);
   color: var(--af-text-main);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   inset-inline: 2px;
   padding: 3px var(--af-space-2);
@@ -571,13 +580,13 @@
 
 .af-calendar-desktop__bubble {
   align-items: center;
-  background: var(--af-surface-3);
+  background: var(--af-calendar-surface-elevated);
   border: 1px solid var(--af-border-strong);
   border-radius: var(--af-radius-sm);
   box-shadow: var(--af-shadow-lg);
   color: var(--af-text-main);
   display: flex;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   gap: var(--af-space-1_5);
   left: 50%;
@@ -601,12 +610,22 @@
 // cae por debajo de 4.5:1 sobre esos tintes, así que el texto secundario del
 // bloque usa `--af-text-muted`.
 .af-calendar-desktop__event-meta {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
   align-items: center;
   color: var(--af-text-muted);
   display: flex;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   gap: var(--af-space-1_5);
+}
+
+@container (width < 7rem) {
+  .af-calendar-desktop__event-meta > af-icon:first-child:not(.af-calendar-desktop__state-icon) {
+    display: none;
+  }
 }
 
 .af-calendar-desktop__event-meta af-icon {
@@ -614,6 +633,8 @@
 }
 
 .af-calendar-desktop__event-title {
+  order: -1;
+  min-width: 0;
   color: var(--af-text-main);
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-semibold);
@@ -637,6 +658,17 @@
   flex: none;
 }
 
+.af-calendar-desktop__event--tiny > .af-calendar-desktop__event-title {
+  order: 0;
+}
+
+@container (width < 8rem) {
+  .af-calendar-desktop__event--tiny > af-icon:not(.af-calendar-desktop__state-icon),
+  .af-calendar-desktop__event--tiny > .af-calendar-desktop__event-time {
+    display: none;
+  }
+}
+
 .af-calendar-desktop__state-icon {
   color: var(--af-text-main);
   margin-left: auto;
@@ -647,13 +679,11 @@
 // alcanza para comunicar el estado.
 .af-calendar-desktop__flag {
   border: 1px solid currentcolor;
-  border-radius: var(--af-radius-pill);
-  font-family: var(--af-font-mono);
+  border-radius: var(--af-radius-md);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
-  letter-spacing: var(--af-tracking-wide);
   margin-left: auto;
   padding: 0 var(--af-space-1_5);
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -707,14 +737,12 @@
 }
 
 .af-calendar-desktop__month-weekday {
-  border-bottom: 1px solid var(--af-border);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
-  letter-spacing: var(--af-tracking-wider);
   padding: var(--af-space-2) var(--af-space-2);
   text-align: right;
-  text-transform: uppercase;
 }
 
 .af-calendar-desktop__month-cell {
@@ -730,11 +758,11 @@
 }
 
 .af-calendar-desktop__month-cell--outside {
-  background: var(--af-surface-2);
+  background: color-mix(in srgb, var(--af-text-main) 3%, transparent);
 }
 
 .af-calendar-desktop__month-cell--outside .af-calendar-desktop__month-number {
-  color: var(--af-text-disabled);
+  color: var(--af-text-muted);
 }
 
 .af-calendar-desktop__month-cell--today {
@@ -743,9 +771,9 @@
 
 .af-calendar-desktop__month-number {
   align-self: flex-end;
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-md);
   color: var(--af-text-muted);
-  font-family: var(--af-font-display);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-bold);
   padding: 1px var(--af-space-1_5);
@@ -768,7 +796,7 @@
   background: var(--af-event-bg);
   border: 0;
   border-left: 3px solid var(--af-event-accent);
-  border-radius: var(--af-radius-xs);
+  border-radius: var(--af-radius-sm);
   color: var(--af-text-main);
   cursor: pointer;
   display: flex;
@@ -786,7 +814,7 @@
 .af-calendar-desktop__chip-time {
   color: var(--af-text-soft);
   flex: none;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
 }
 
@@ -818,7 +846,7 @@
 }
 
 .af-calendar-desktop__agenda-number {
-  font-family: var(--af-font-display);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-2xl);
   font-weight: var(--af-font-weight-bold);
   line-height: var(--af-leading-tight);
@@ -830,11 +858,9 @@
 
 .af-calendar-desktop__agenda-month {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-regular);
-  letter-spacing: var(--af-tracking-wide);
-  text-transform: uppercase;
 }
 
 .af-calendar-desktop__agenda-list {
@@ -849,7 +875,7 @@
 
 .af-calendar-desktop__row {
   align-items: center;
-  background: var(--af-surface-2);
+  background: var(--af-event-bg);
   border: 0;
   border-left: 3px solid var(--af-event-accent);
   border-radius: var(--af-radius-md);
@@ -864,7 +890,7 @@
 }
 
 .af-calendar-desktop__row:hover {
-  background: var(--af-surface-3);
+  background: var(--af-calendar-surface-elevated);
 }
 
 .af-calendar-desktop__row-time,
@@ -872,7 +898,7 @@
   align-items: center;
   color: var(--af-text-soft);
   display: flex;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   gap: var(--af-space-1_5);
 }
@@ -901,12 +927,12 @@
 }
 
 .af-calendar-desktop__row-subtitle {
-  color: var(--af-text-soft);
+  color: var(--af-text-muted);
   font-size: var(--af-text-xs);
 }
 
 .af-calendar-desktop__footer {
-  border-top: 1px solid var(--af-border);
+  border-top: 1px solid var(--af-calendar-grid-line);
   padding: var(--af-space-3) var(--af-space-4);
 }
 
@@ -972,7 +998,7 @@
 
 .af-calendar-desktop__event-continuation {
   color: var(--af-text-main);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   line-height: var(--af-leading-tight);
 }
 

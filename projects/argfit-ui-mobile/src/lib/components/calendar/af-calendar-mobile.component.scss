@@ -3,6 +3,8 @@
 
 .af-calendar-mobile {
   background: var(--af-calendar-surface);
+  font-family: var(--af-font-body);
+  font-variant-numeric: tabular-nums;
   color: var(--af-text-main);
   display: flex;
   flex-direction: column;
@@ -50,19 +52,18 @@
 }
 
 .af-calendar-mobile__month {
-  font-family: var(--af-font-display);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xl);
   font-weight: var(--af-font-weight-bold);
   letter-spacing: var(--af-tracking-tight);
   margin: 0 auto 0 0;
-  text-transform: uppercase;
 }
 
 .af-calendar-mobile__button {
   align-items: center;
   background: transparent;
-  border: 1px solid var(--af-border-strong);
-  border-radius: var(--af-radius-pill);
+  border: 1px solid var(--af-calendar-grid-line);
+  border-radius: var(--af-radius-md);
   color: var(--af-text-muted);
   cursor: pointer;
   display: inline-flex;
@@ -82,7 +83,7 @@
 
 // ── Strip de días ─────────────────────────────────────────────────────
 .af-calendar-mobile__strip {
-  border-bottom: 1px solid var(--af-border);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
   display: grid;
   gap: var(--af-space-1);
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -106,15 +107,13 @@
 }
 
 .af-calendar-mobile__dow {
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
-  letter-spacing: var(--af-tracking-wide);
-  text-transform: uppercase;
 }
 
 .af-calendar-mobile__dnum {
   color: var(--af-text-muted);
-  font-family: var(--af-font-display);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-base);
   font-weight: var(--af-font-weight-bold);
 }
@@ -123,19 +122,19 @@
 // clara queda en 3.18:1 y no pasa AA.
 .af-calendar-mobile__day--today .af-calendar-mobile__dnum {
   background: var(--af-primary);
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-md);
   color: var(--af-primary-contrast);
   padding: 0 var(--af-space-2);
 }
 
 .af-calendar-mobile__day[aria-pressed='true'] {
-  background: var(--af-primary);
+  background: var(--af-calendar-selection-bg);
   border-color: var(--af-primary);
 }
 
 .af-calendar-mobile__day[aria-pressed='true'] .af-calendar-mobile__dnum,
 .af-calendar-mobile__day[aria-pressed='true'] .af-calendar-mobile__dow {
-  color: var(--af-primary-contrast);
+  color: var(--af-text-main);
 }
 
 // El día seleccionado ya es una píldora primaria: la de «hoy» adentro sobra.
@@ -155,37 +154,44 @@
 }
 
 .af-calendar-mobile__day[aria-pressed='true'] .af-calendar-mobile__mark--on {
-  background: var(--af-primary-contrast);
+  background: var(--af-primary);
 }
 
 // ── Selector de vista ─────────────────────────────────────────────────
 .af-calendar-mobile__views {
-  background: var(--af-surface-2);
-  border: 1px solid var(--af-border);
-  border-radius: var(--af-radius-pill);
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  background: var(--af-calendar-surface-elevated);
+  border: 1px solid var(--af-calendar-grid-line);
+  border-radius: var(--af-radius-md);
   display: flex;
-  gap: 2px;
+  gap: var(--af-space-0_5);
   margin: var(--af-space-3) var(--af-space-3) 0;
-  padding: 2px;
+  padding: var(--af-space-0_5);
 }
 
 .af-calendar-mobile__views button {
+  font-family: inherit;
+  font-size: var(--af-text-sm);
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-sm);
   color: var(--af-text-muted);
   cursor: pointer;
   display: inline-flex;
   flex: 1;
   gap: var(--af-space-1_5);
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .af-calendar-mobile__views button[aria-pressed='true'] {
-  background: var(--af-primary);
-  color: var(--af-primary-contrast);
+  background: var(--af-calendar-surface);
+  box-shadow: var(--af-shadow-sm);
+  color: var(--af-text-main);
+  font-weight: var(--af-font-weight-semibold);
 }
 
 // ── Banners y estados ─────────────────────────────────────────────────
@@ -230,7 +236,7 @@
 }
 
 .af-calendar-mobile__skeleton {
-  background: var(--af-surface-2);
+  background: var(--af-calendar-surface-elevated);
   border-radius: var(--af-radius-md);
   display: block;
   height: 64px;
@@ -249,12 +255,10 @@
 
 .af-calendar-mobile__agenda-title {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-regular);
-  letter-spacing: var(--af-tracking-wide);
   margin: 0 0 var(--af-space-2);
-  text-transform: uppercase;
 }
 
 .af-calendar-mobile__agenda {
@@ -268,7 +272,7 @@
 
 .af-calendar-mobile__row {
   align-items: center;
-  background: var(--af-surface-2);
+  background: var(--af-event-bg);
   border: 0;
   border-left: 3px solid var(--af-event-accent);
   border-radius: var(--af-radius-md);
@@ -284,15 +288,15 @@
 }
 
 .af-calendar-mobile__row-time {
-  color: var(--af-text-soft);
+  color: var(--af-text-muted);
   display: flex;
   flex-direction: column;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
 }
 
 .af-calendar-mobile__row-end {
-  color: var(--af-text-disabled);
+  color: var(--af-text-muted);
 }
 
 .af-calendar-mobile__row-icon {
@@ -324,7 +328,7 @@
 
 .af-calendar-mobile__row-subtitle,
 .af-calendar-mobile__row-meta {
-  color: var(--af-text-soft);
+  color: var(--af-text-muted);
   font-size: var(--af-text-xs);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -333,12 +337,10 @@
 
 .af-calendar-mobile__flag {
   border: 1px solid currentcolor;
-  border-radius: var(--af-radius-pill);
-  font-family: var(--af-font-mono);
-  letter-spacing: var(--af-tracking-wide);
+  border-radius: var(--af-radius-md);
+  font-family: var(--af-font-body);
   margin-left: var(--af-space-1_5);
   padding: 0 var(--af-space-1_5);
-  text-transform: uppercase;
 }
 
 // ── Grilla táctil ─────────────────────────────────────────────────────
@@ -349,12 +351,12 @@
 }
 
 .af-calendar-mobile__grid-head {
-  border-bottom: 1px solid var(--af-border);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
 }
 
 .af-calendar-mobile__allday {
-  background: var(--af-surface-2);
-  border-bottom: 1px solid var(--af-border);
+  background: var(--af-calendar-surface-elevated);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
   display: grid;
   grid-template-columns: 52px repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
 }
@@ -370,10 +372,11 @@
 
 .af-calendar-mobile__allday-event {
   align-items: center;
-  background: var(--af-calendar-event-bg);
-  border: 1px solid var(--af-calendar-event-border);
+  background: var(--af-event-bg);
+  border: 0;
+  border-inline-start: 3px solid var(--af-event-accent);
   border-radius: var(--af-radius-sm);
-  color: var(--af-text);
+  color: var(--af-text-main);
   display: flex;
   font: inherit;
   gap: var(--af-space-1);
@@ -399,7 +402,7 @@
 
 .af-calendar-mobile__dayhead--today .af-calendar-mobile__dnum {
   background: var(--af-primary);
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-md);
   color: var(--af-primary-contrast);
   padding: 0 var(--af-space-2);
 }
@@ -414,7 +417,7 @@
 }
 
 .af-calendar-mobile__axis {
-  border-right: 1px solid var(--af-calendar-grid-line);
+  min-width: 0;
 }
 
 .af-calendar-mobile__axis-cell {
@@ -424,7 +427,7 @@
 
 .af-calendar-mobile__axis-cell span {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   position: absolute;
   right: var(--af-space-1_5);
@@ -437,7 +440,11 @@
 }
 
 .af-calendar-mobile__axis-label {
-  display: block;
+  align-self: center;
+  color: var(--af-text-muted);
+  font-size: var(--af-text-xs);
+  padding-inline: var(--af-space-1);
+  text-align: end;
 }
 
 .af-calendar-mobile__col {
@@ -450,15 +457,17 @@
 }
 
 .af-calendar-mobile__hour {
+  box-sizing: border-box;
   border-bottom: 1px solid var(--af-calendar-grid-line);
   height: calc(var(--af-calendar-slot, 44px) * 2);
 }
 
 .af-calendar-mobile__event {
   background: var(--af-event-bg);
-  border: 1px solid var(--af-event-border);
-  border-left: 3px solid var(--af-event-accent);
-  border-radius: var(--af-radius-sm);
+  border: 1px solid transparent;
+  border-inline-start: 3px solid var(--af-event-accent);
+  border-radius: var(--af-radius-md);
+  container-type: inline-size;
   color: var(--af-text-main);
   cursor: pointer;
   display: flex;
@@ -566,12 +575,28 @@
 // El fondo del bloque está teñido por el token de evento: `--af-text-soft` no
 // llega a 4.5:1 sobre esos tintes.
 .af-calendar-mobile__event-meta {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
   align-items: center;
   color: var(--af-text-muted);
   display: flex;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   gap: var(--af-space-1);
+}
+
+@container (width < 7rem) {
+  .af-calendar-mobile__event-meta > af-icon:first-child {
+    display: none;
+  }
+}
+
+@container (width < 2rem) {
+  .af-calendar-mobile__event-meta {
+    display: none;
+  }
 }
 
 .af-calendar-mobile__event-meta af-icon {
@@ -579,6 +604,8 @@
 }
 
 .af-calendar-mobile__event-title {
+  order: -1;
+  min-width: 0;
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-semibold);
   overflow: hidden;
@@ -644,7 +671,7 @@
 }
 
 .af-calendar-mobile__footer {
-  border-top: 1px solid var(--af-border);
+  border-top: 1px solid var(--af-calendar-grid-line);
   padding: var(--af-space-3) var(--af-space-4);
   padding-bottom: max(var(--af-space-3), env(safe-area-inset-bottom));
 }
@@ -704,7 +731,7 @@
 
 .af-calendar-mobile__event-continuation {
   color: var(--af-text-main);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   line-height: var(--af-leading-tight);
   white-space: normal;
 }

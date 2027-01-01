@@ -273,6 +273,17 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       }
     }
 
+    if (storyId === 'data-calendar--default') {
+      const aligned = await page.locator('af-calendar').evaluate((calendar) => {
+        const ticks = calendar.querySelectorAll('[class$="__axis-cell"]');
+        const rows = calendar.querySelectorAll('[class$="__hour"]');
+        return ticks.length > 1 && Array.from(ticks).every((tick, i) =>
+          rows[i] && Math.abs(tick.getBoundingClientRect().top - rows[i].getBoundingClientRect().top) < 1,
+        );
+      });
+      if (!aligned) failures.push(label + ': hourly lines do not match the time axis.');
+    }
+
     if (storyId === calendarBookingStory || storyId === calendarHoldStory) {
       page.setDefaultTimeout(8_000);
       await page.getByRole('button', { name: 'Crear', exact: true }).click();
@@ -283,6 +294,14 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       const units = dialog.getByRole('spinbutton');
       await units.fill('6');
       await dialog.getByText(/Faltan 2 de 6/).waitFor();
+      await units.focus();
+      const singleRing = await units.evaluate((input) => {
+        const inner = getComputedStyle(input);
+        const frame = getComputedStyle(input.parentElement);
+        return input.matches(':focus') && inner.outlineStyle === 'none' &&
+          inner.boxShadow === 'none' && frame.boxShadow !== 'none';
+      });
+      if (!singleRing) failures.push(label + ': quantity focus must appear only on the AfInput frame.');
       const submit = dialog.getByRole('button', { name: 'Crear', exact: true });
       if (await submit.isEnabled()) failures.push(label + ': insufficient capacity did not block submit.');
       if (mode === '--smoke' || storyId === calendarHoldStory) {
@@ -297,6 +316,17 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
           await submit.click();
           await dialog.waitFor({ state: 'hidden' });
         }
+      }
+      if (mode === '--visual') {
+        if (storyId === calendarHoldStory) {
+          await dialog.getByRole('button', { name: 'Retener' }).waitFor();
+        }
+        const visible = await units.evaluate((input) => {
+          const field = input.parentElement.getBoundingClientRect();
+          const body = input.closest('.af-calendar-event-editor__body').getBoundingClientRect();
+          return field.top >= body.top && field.bottom <= body.bottom;
+        });
+        if (!visible) failures.push(label + ': the availability panel clips the quantity field.');
       }
     }
 
