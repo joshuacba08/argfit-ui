@@ -1,36 +1,46 @@
 import {
-    booleanAttribute,
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    inject,
-    input,
-    linkedSignal,
-    output,
-    signal,
-    ViewEncapsulation,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  ViewEncapsulation,
 } from '@angular/core';
 
 import {
-    AF_CALENDAR_DEFAULT_LABELS,
-    AF_CALENDAR_EVENT_TYPES,
-    afCalendarDurationLabel,
-    afCalendarLongDate,
-    afCalendarToday,
-    afCalendarToHhMm,
-    afCalendarToMinutes,
-    AfPlatformService,
-    type AfCalendarEventDeleteIntent,
-    type AfCalendarEventDraft,
-    type AfCalendarEventSaveIntent,
-    type AfCalendarEventTypeDefinition,
-    type AfCalendarFieldDef,
-    type AfCalendarFieldValue,
-    type AfCalendarLabels,
-    type AfCalendarRecurrenceScope,
-    type AfCalendarResource,
+  AF_CALENDAR_DEFAULT_LABELS,
+  AF_CALENDAR_EVENT_TYPES,
+  afCalendarDurationLabel,
+  afCalendarLongDate,
+  afCalendarToday,
+  afCalendarToHhMm,
+  afCalendarToMinutes,
+  AfPlatformService,
+  afCalendarAssignments,
+  afCalendarDiffDays,
+  afCalendarAddDays,
+  type AfCalendarBookingOptions,
+  type AfCalendarAvailabilityResult,
+  type AfCalendarEventDeleteIntent,
+  type AfCalendarEventDraft,
+  type AfCalendarEventSaveIntent,
+  type AfCalendarEventTypeDefinition,
+  type AfCalendarFieldDef,
+  type AfCalendarFieldValue,
+  type AfCalendarLabels,
+  type AfCalendarRecurrenceScope,
+  type AfCalendarResource,
 } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
+import { NgTemplateOutlet } from '@angular/common';
+import type { AfCalendarEditorFieldsDirective } from '../calendar/af-calendar-event.directive';
+import { AfCheckboxComponent } from '../checkbox/af-checkbox.component';
+import { AfInputComponent } from '../input/af-input.component';
+import { AfButtonComponent } from '../button/af-button.component';
 
 /** Duraciones ofrecidas en el selector, en minutos. */
 const DURATIONS = [15, 30, 45, 60, 90, 120, 150, 180, 240, 480];
@@ -60,7 +70,13 @@ const SCOPE_LABELS: Readonly<Record<AfCalendarRecurrenceScope, string>> = {
  */
 @Component({
   selector: 'af-calendar-event-editor',
-  imports: [AfIconComponent],
+  imports: [
+    AfIconComponent,
+    AfCheckboxComponent,
+    AfInputComponent,
+    AfButtonComponent,
+    NgTemplateOutlet,
+  ],
   templateUrl: './af-calendar-event-editor.component.html',
   styleUrl: './af-calendar-event-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,6 +108,20 @@ export class AfCalendarEventEditorComponent {
   readonly busy = input(false, { transform: booleanAttribute });
   readonly allowDelete = input(false, { transform: booleanAttribute });
   readonly error = input<string | undefined>(undefined);
+  readonly editorFields = input<readonly AfCalendarEditorFieldsDirective[]>([]);
+  protected readonly customFields = computed(
+    () =>
+      this.editorFields().find((item) => item.afCalendarEditorFields() === this.typeId())
+        ?.templateRef,
+  );
+  protected readonly setField = (key: string, value: AfCalendarFieldValue) =>
+    this.onFieldChange(key, value);
+  protected readonly currentDraft = computed(() => this.buildDraft());
+  readonly booking = input<AfCalendarBookingOptions>();
+  readonly availabilityResult = input<AfCalendarAvailabilityResult | null>(null);
+  readonly holdSeconds = input<number | null>(null);
+  readonly holdRequest = output<AfCalendarEventSaveIntent>();
+  readonly retryAvailability = output<void>();
 
   readonly draftChange = output<AfCalendarEventDraft>();
   readonly save = output<AfCalendarEventSaveIntent>();
@@ -99,8 +129,19 @@ export class AfCalendarEventEditorComponent {
   readonly cancelled = output<void>();
 
   protected readonly isMobile = this.platform.isMobile;
-  protected readonly durations = DURATIONS;
-  protected readonly startTimes = START_TIMES;
+  protected readonly durations = computed(() =>
+    DURATIONS.includes(this.duration())
+      ? DURATIONS
+      : [...DURATIONS, this.duration()].sort((a, b) => a - b),
+  );
+  protected readonly startTimes = computed(() => {
+    const n = this.booking()?.stepMinutes ?? 15;
+    const step = Number.isInteger(n) && n > 0 && n <= 1440 ? n : 15;
+    const times = this.booking()
+      ? Array.from({ length: Math.ceil(1440 / step) }, (_, i) => afCalendarToHhMm(i * step))
+      : START_TIMES;
+    return times.includes(this.startTime()) ? times : [...times, this.startTime()].sort();
+  });
   protected readonly scopeLabels = SCOPE_LABELS;
 
   protected readonly registry = computed<readonly AfCalendarEventTypeDefinition[]>(
@@ -118,6 +159,32 @@ export class AfCalendarEventEditorComponent {
   protected readonly startTime = linkedSignal(() => this.draft()?.start ?? '09:00');
   protected readonly allDay = linkedSignal(() => this.draft()?.kind === 'all-day');
   protected readonly resourceId = linkedSignal(() => this.draft()?.resourceId ?? '');
+  protected readonly canBook = computed(() => {
+    const options = this.booking();
+    return !!options && (!options.types || options.types.includes(this.typeId()));
+  });
+  protected readonly assignments = linkedSignal(() => afCalendarAssignments(this.draft() ?? {}));
+  protected readonly blocked = computed(
+    () =>
+      this.busy() ||
+      (!!this.availabilityResult() && this.availabilityResult()?.status !== 'available'),
+  );
+  protected readonly countdown = computed(() => {
+    const seconds = this.holdSeconds() ?? 0;
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  });
+
+  protected quantity(id: string) {
+    return this.assignments().find((item) => item.resourceId === id)?.quantity;
+  }
+
+  protected assign(resourceId: string, quantity?: number) {
+    this.assignments.update((items) => {
+      const next = items.filter((item) => item.resourceId !== resourceId);
+      return quantity === undefined ? next : [...next, { resourceId, quantity }];
+    });
+    this.emitDraft();
+  }
   protected readonly scope = linkedSignal<AfCalendarRecurrenceScope>(
     () => this.recurrenceScopes()[0] ?? 'this',
   );
@@ -144,7 +211,8 @@ export class AfCalendarEventEditorComponent {
 
     const draft = this.draft();
     if (draft && draft.kind !== 'all-day') {
-      return afCalendarToMinutes(draft.end) - afCalendarToMinutes(draft.start);
+      const span = afCalendarToMinutes(draft.end) - afCalendarToMinutes(draft.start);
+      return span < 0 ? span + 1440 : span;
     }
     return this.activeType()?.defaultDurationMinutes ?? 60;
   });
@@ -177,7 +245,8 @@ export class AfCalendarEventEditorComponent {
     this.typeId.set(typeId);
     // En un evento nuevo el tipo manda su duración; en uno existente el usuario
     // ya tenía una y cambiársela sería una sorpresa.
-    if (this.mode() === 'create') this.explicitDuration.set(null);
+    if (this.mode() === 'create')
+      this.explicitDuration.set(this.activeType()?.defaultDurationMinutes ?? 60);
     this.emitDraft();
   }
 
@@ -214,9 +283,10 @@ export class AfCalendarEventEditorComponent {
     return this.values()[key] === true;
   }
 
-  protected onSubmit(): void {
-    if (this.busy()) return;
-    this.save.emit({
+  protected onSubmit(hold = false): void {
+    if (this.blocked() || !this.date()) return;
+    const target = hold ? this.holdRequest : this.save;
+    target.emit({
       draft: this.buildDraft(),
       eventId: this.eventId(),
       occurrenceId: this.occurrenceId(),
@@ -228,7 +298,7 @@ export class AfCalendarEventEditorComponent {
 
   protected onDelete(): void {
     const eventId = this.eventId();
-    if (!eventId) return;
+    if (!eventId || this.busy()) return;
     this.deleteRequest.emit({
       eventId,
       occurrenceId: this.occurrenceId(),
@@ -243,6 +313,11 @@ export class AfCalendarEventEditorComponent {
 
   private buildDraft(): AfCalendarEventDraft {
     const allDay = this.allDay();
+    const initial = this.draft();
+    const days =
+      initial?.endDate && initial.kind === 'all-day'
+        ? afCalendarDiffDays(initial.date, initial.endDate)
+        : 1;
     return {
       typeId: this.typeId(),
       title: this.title().trim() || (this.activeType()?.label ?? 'Actividad'),
@@ -250,7 +325,12 @@ export class AfCalendarEventEditorComponent {
       start: allDay ? '00:00' : this.startTime(),
       end: allDay ? '24:00' : this.endTime(),
       kind: allDay ? 'all-day' : 'timed',
-      resourceId: this.resourceId() || undefined,
+      ...(allDay && this.date()
+        ? { endDate: afCalendarAddDays(this.date(), Math.max(1, days)) }
+        : {}),
+      ...(this.canBook()
+        ? { assignments: this.assignments() }
+        : { resourceId: this.booking() ? undefined : this.resourceId() || undefined }),
       values: { ...this.values() },
     };
   }

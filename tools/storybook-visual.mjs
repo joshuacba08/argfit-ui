@@ -12,6 +12,8 @@ const buildRoot = resolve(workspaceRoot, 'dist', 'storybook', 'showcase');
 const screenshotRoot = resolve(workspaceRoot, '.tmp', 'storybook-visual');
 const mode = process.argv.find((argument) => argument.startsWith('--')) ?? '--smoke';
 const calendarOverflowStory = 'data-calendar--horarios-con-excedente';
+const calendarBookingStory = 'data-calendar--local-booking';
+const calendarHoldStory = 'data-calendar--remote-booking';
 const narrowChartStory = 'data-chart--segmentos-angostos';
 const canonicalStoryIds = [
   'components-actions-button--primary',
@@ -53,6 +55,10 @@ const canonicalStoryIds = [
   'data-datatable--default',
   'data-calendar--default',
   calendarOverflowStory,
+  calendarBookingStory,
+  calendarHoldStory,
+  'data-calendar--general-events',
+  'data-calendar--office-booking',
   'data-calendareventdetail--default',
   'data-calendareventeditor--default',
   'data-calendarupcoming--default',
@@ -61,7 +67,7 @@ const canonicalStoryIds = [
   'patterns-calendar-dashboard--dashboard',
   'patterns-authentication-unifiedaccess--access',
 ];
-const tabbedDocsIds = ['components-overlays-commandpalette--docs'];
+const tabbedDocsIds = ['components-overlays-commandpalette--docs', 'data-calendar--docs'];
 const requestedStory = process.env['STORYBOOK_STORY'];
 const storyIds = requestedStory
   ? tabbedDocsIds.includes(requestedStory) ? [] : [requestedStory]
@@ -86,6 +92,8 @@ const criticalA11yStories = new Set([
   'patterns-authentication-unifiedaccess--access',
   'data-calendar--default',
   calendarOverflowStory,
+  calendarBookingStory,
+  calendarHoldStory,
   'data-calendareventeditor--default',
 ]);
 const matrices = [
@@ -262,6 +270,33 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       const rendered = await page.evaluate(() => [...window.argfitChartLabels]);
       if (!rendered.includes('Alto') || rendered.includes('23') || rendered.includes('Zona reducida')) {
         failures.push(label + ': narrow segments or regions render labels outside their bounds.');
+      }
+    }
+
+    if (storyId === calendarBookingStory || storyId === calendarHoldStory) {
+      page.setDefaultTimeout(8_000);
+      await page.getByRole('button', { name: 'Crear', exact: true }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('combobox', { name: /Inicio/i }).selectOption('10:00');
+      await dialog.getByRole('combobox', { name: /Duración/i }).selectOption('60');
+      await dialog.getByText('Pulsómetros', { exact: true }).click();
+      const units = dialog.getByRole('spinbutton');
+      await units.fill('6');
+      await dialog.getByText(/Faltan 2 de 6/).waitFor();
+      const submit = dialog.getByRole('button', { name: 'Crear', exact: true });
+      if (await submit.isEnabled()) failures.push(label + ': insufficient capacity did not block submit.');
+      if (mode === '--smoke' || storyId === calendarHoldStory) {
+        await units.fill('4');
+        if (storyId === calendarHoldStory && mode === '--smoke') {
+          await submit.click();
+          await dialog.getByText(/Otro equipo acaba de reservar/).waitFor();
+          await dialog.getByRole('button', { name: 'Retener' }).click();
+          await dialog.getByRole('timer').waitFor();
+        }
+        if (mode === '--smoke') {
+          await submit.click();
+          await dialog.waitFor({ state: 'hidden' });
+        }
       }
     }
 

@@ -1,6 +1,7 @@
 import type {
   AfCalendarInteractionOrigin,
   AfCalendarInterval,
+  AfCalendarTimedInterval,
   AfCalendarMutationKind,
   AfCalendarMutationRequest,
   AfCalendarAllowMutation,
@@ -37,8 +38,15 @@ export function afCalendarInterval(
   start: string,
   end: string,
   timeZone: string,
-): AfCalendarInterval {
-  return { kind: 'timed-zoned', start: `${date}T${start}`, end: `${date}T${end}`, timeZone };
+): AfCalendarTimedInterval {
+  const nextDay = end === '24:00' || end < start;
+  const endDate = nextDay ? afCalendarAddDays(date, 1) : date;
+  return {
+    kind: 'timed-zoned',
+    start: `${date}T${start}`,
+    end: `${endDate}T${end === '24:00' ? '00:00' : end}`,
+    timeZone,
+  };
 }
 
 export function afCalendarAllDayInterval(startDate: string, endDate: string): AfCalendarInterval {
@@ -62,6 +70,7 @@ export interface AfCalendarMutationInput {
   /** Ausente en `create`: todavía no hay ocurrencia. */
   readonly event?: AfCalendarEvent;
   readonly proposed: AfCalendarProposedSlot;
+  readonly sourceResourceId?: string;
   readonly recurrenceScope?: AfCalendarRecurrenceScope;
 }
 
@@ -94,6 +103,17 @@ export function afCalendarMutationRequest(
     origin: input.origin,
   };
 
+  if (event?.assignments?.length) {
+    const previousResourceIds = event.assignments.map((item) => item.resourceId);
+    return {
+      ...request,
+      previousResourceIds,
+      proposedResourceIds: previousResourceIds.map((id) =>
+        id === input.sourceResourceId && proposed.resourceId ? proposed.resourceId : id,
+      ),
+      ...(input.recurrenceScope ? { recurrenceScope: input.recurrenceScope } : {}),
+    };
+  }
   const previousResource = event?.resourceId;
   const proposedResource = proposed.resourceId ?? previousResource;
   if (previousResource !== undefined || proposedResource !== undefined) {

@@ -54,6 +54,7 @@ export type AfCalendarColorToken = 'training' | 'match' | 'gym' | 'video' | 'med
 export type AfCalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface AfCalendarEvent {
+  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];
   readonly id: string;
   /** Fecha civil `YYYY-MM-DD`. */
   readonly date: string;
@@ -82,6 +83,10 @@ export interface AfCalendarEvent {
 }
 
 export interface AfCalendarResource {
+  /** Sin valor, el recurso es exclusivo. */
+  readonly capacity?: number;
+  /** Si se especifican, solo se puede reservar dentro de estas ventanas locales. Domingo = 0. */
+  readonly businessHours?: readonly { readonly days: readonly number[]; readonly start: string; readonly end: string }[];
   readonly id: string;
   readonly title: string;
   readonly subtitle?: string;

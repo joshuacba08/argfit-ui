@@ -7,6 +7,18 @@ import { loadCatalog } from './catalog.js';
 const catalog = loadCatalog();
 
 describe('ArgFit catalog engine', () => {
+  it('accepts optional Calendar reservations and typed activity fields', () => {
+    const snippet = `<af-calendar [events]="events()" [resources]="resources()" [timeZone]="zone()"
+      [booking]="options()" [availability]="supply()" [bookingState]="state()"
+      (availabilityRequest)="lookup($event)" (bookingRequest)="book($event)"
+      (editorRequest)="inspect($event)" (eventSave)="save($event)">
+      <ng-template afCalendarEditorFields="gym" let-draft let-setField="setField">
+        <af-input label="Rutina" (valueChange)="setField('routine',$event)" />
+      </ng-template>
+    </af-calendar>`;
+    expect(validateUsage(catalog, snippet)).toEqual([]);
+  });
+
   it('indexes the complete documented adaptive API', () => {
     expect(catalog.components).toHaveLength(73);
     expect(catalog.components.filter((component) => component.status === 'legacy-undocumented')).toHaveLength(0);

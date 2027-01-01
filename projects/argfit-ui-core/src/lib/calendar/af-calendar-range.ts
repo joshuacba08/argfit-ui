@@ -194,7 +194,9 @@ export function afCalendarEventsOn(
       event.kind === 'all-day'
         ? event.date <= date && date < (event.endDate ?? afCalendarAddDays(event.date, 1))
         : event.date === date;
-    return occurs && (resourceId === undefined || event.resourceId === resourceId);
+    return occurs && (resourceId === undefined || (event.assignments
+      ? event.assignments.some(item => item.resourceId === resourceId)
+      : event.resourceId === resourceId));
   });
 }
 

@@ -15,9 +15,13 @@
 </ng-template>
 
 @if (isMobile()) {
+  @if (mobileByResource()) {
+    <af-select label="Recurso" [options]="mobileResourceOptions()" [value]="mobileResource()"
+      (valueChange)="mobileResource.set($event)" />
+  }
   <af-calendar-mobile
     #mobileRenderer
-    [events]="events()"
+    [events]="mobileEvents()"
     [view]="activeView()"
     [views]="views()"
     [anchorDate]="activeAnchor()"
@@ -59,8 +63,8 @@
     [selectedEventId]="selectedEventId()"
     (eventActivate)="onEventActivate($event)"
     (createPressed)="onCreatePressed()"
-    (eventMoveRequest)="eventMoveRequest.emit($event)"
-    (eventResizeRequest)="eventResizeRequest.emit($event)"
+    (eventMoveRequest)="onMutation($event, 'move')"
+    (eventResizeRequest)="onMutation($event, 'resize')"
     (recurrenceScopeRequest)="recurrenceScopeRequest.emit($event)"
     (interactionCancel)="interactionCancel.emit($event)"
     (interactionEditRequest)="onInteractionEditRequest($event)"
@@ -118,10 +122,10 @@
     [resources]="resources()"
     (eventActivate)="onEventActivate($event)"
     (createPressed)="onCreatePressed()"
-    (eventMoveRequest)="eventMoveRequest.emit($event)"
-    (eventResizeRequest)="eventResizeRequest.emit($event)"
+    (eventMoveRequest)="onMutation($event, 'move')"
+    (eventResizeRequest)="onMutation($event, 'resize')"
     (rangeCreateRequest)="onRangeCreateRequest($event)"
-    (resourceAssignRequest)="resourceAssignRequest.emit($event)"
+    (resourceAssignRequest)="onMutation($event, 'reassign')"
     (recurrenceScopeRequest)="recurrenceScopeRequest.emit($event)"
     (interactionCancel)="interactionCancel.emit($event)"
     (interactionEditRequest)="onInteractionEditRequest($event)"
@@ -175,6 +179,18 @@
     >
       <af-calendar-event-editor
         [draft]="draft"
+        [booking]="booking()"
+        [editorFields]="editorFields()"
+        [busy]="session.busy()"
+        [error]="session.error()"
+        [availabilityResult]="session.result()"
+        [holdSeconds]="session.seconds()"
+        [sourceVersion]="editorEvent()?.sourceVersion"
+        [occurrenceId]="editorEvent()?.occurrenceId"
+        [seriesId]="editorEvent()?.seriesId"
+        (draftChange)="session.change($event)"
+        (holdRequest)="session.submit($event, 'hold')"
+        (retryAvailability)="session.refresh()"
         [mode]="editorMode()"
         [eventTypes]="eventTypes()"
         [resources]="resources()"

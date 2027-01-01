@@ -1034,6 +1034,13 @@
           "inputs": []
         },
         {
+          "name": "AfCalendarEditorFieldsDirective",
+          "selector": "ng-template[afCalendarEditorFields]",
+          "inputs": [
+            "afCalendarEditorFields"
+          ]
+        },
+        {
           "name": "AfCalendarToolbarDirective",
           "selector": "[afCalendarToolbar]",
           "inputs": []
@@ -1096,6 +1103,33 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "availability",
+          "type": "AfCalendarAvailability",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "booking",
+          "type": "AfCalendarBookingOptions",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "bookingState",
+          "type": "AfCalendarBookingState",
+          "required": false,
+          "defaultValue": null,
           "description": "",
           "deprecated": false,
           "values": []
@@ -1429,8 +1463,32 @@
           "deprecated": false
         },
         {
+          "name": "availabilityRequest",
+          "type": "AfCalendarAvailabilityRequest",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "bookingRequest",
+          "type": "AfCalendarBookingRequest",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
           "name": "createPressed",
           "type": "void",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "editorRequest",
+          "type": "{    mode: 'create' | 'edit' | 'interaction';    draft: AfCalendarEventDraft;    event?: AfCalendarEvent;  }",
           "required": false,
           "defaultValue": null,
           "description": "",
@@ -1768,6 +1826,24 @@
           "values": []
         },
         {
+          "name": "availabilityResult",
+          "type": "AfCalendarAvailabilityResult | null",
+          "required": false,
+          "defaultValue": "null",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "booking",
+          "type": "AfCalendarBookingOptions",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
           "name": "busy",
           "type": "boolean",
           "required": false,
@@ -1782,6 +1858,15 @@
           "required": false,
           "defaultValue": "null",
           "description": "<p>Borrador inicial. <code>null</code> arranca un evento nuevo con los valores por defecto.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "editorFields",
+          "type": "readonly AfCalendarEditorFieldsDirective[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "",
           "deprecated": false,
           "values": []
         },
@@ -1808,6 +1893,15 @@
           "type": "readonly AfCalendarEventTypeDefinition[] | undefined",
           "required": false,
           "defaultValue": "undefined",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "holdSeconds",
+          "type": "number | null",
+          "required": false,
+          "defaultValue": "null",
           "description": "",
           "deprecated": false,
           "values": []
@@ -1908,6 +2002,22 @@
         {
           "name": "draftChange",
           "type": "AfCalendarEventDraft",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "holdRequest",
+          "type": "AfCalendarEventSaveIntent",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "retryAvailability",
+          "type": "void",
           "required": false,
           "defaultValue": null,
           "description": "",

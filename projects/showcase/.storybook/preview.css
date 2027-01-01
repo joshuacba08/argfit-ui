@@ -294,6 +294,8 @@ body.sb-show-main,
 }
 
 .af-doc-tabs:has(.af-doc-tabs__input[value='features']:checked) .af-doc-tabs__panel[data-tab='features'],
+.af-doc-tabs:has(.af-doc-tabs__input[value='views']:checked) .af-doc-tabs__panel[data-tab='views'],
+.af-doc-tabs:has(.af-doc-tabs__input[value='interaction']:checked) .af-doc-tabs__panel[data-tab='interaction'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='use']:checked) .af-doc-tabs__panel[data-tab='use'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='api']:checked) .af-doc-tabs__panel[data-tab='api'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='composition']:checked) .af-doc-tabs__panel[data-tab='composition'],
@@ -314,6 +316,8 @@ body.sb-show-main,
 }
 
 .af-doc-tabs:has(.af-doc-tabs__input[value='features']:checked) .af-doc-tabs__tab[data-tab='features'],
+.af-doc-tabs:has(.af-doc-tabs__input[value='views']:checked) .af-doc-tabs__tab[data-tab='views'],
+.af-doc-tabs:has(.af-doc-tabs__input[value='interaction']:checked) .af-doc-tabs__tab[data-tab='interaction'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='use']:checked) .af-doc-tabs__tab[data-tab='use'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='api']:checked) .af-doc-tabs__tab[data-tab='api'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='composition']:checked) .af-doc-tabs__tab[data-tab='composition'],
@@ -336,6 +340,8 @@ body.sb-show-main,
 }
 
 .af-doc-tabs__input[value='features']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='features'],
+.af-doc-tabs__input[value='views']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='views'],
+.af-doc-tabs__input[value='interaction']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='interaction'],
 .af-doc-tabs__input[value='use']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='use'],
 .af-doc-tabs__input[value='api']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='api'],
 .af-doc-tabs__input[value='composition']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='composition'],

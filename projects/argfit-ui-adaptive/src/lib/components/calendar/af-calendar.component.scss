@@ -22,7 +22,7 @@
 .af-calendar__modal {
   display: flex;
   flex-direction: column;
-  max-height: 100%;
+  max-height: min(100%, 92dvh);
   overflow: hidden;
   width: min(460px, 100%);
 }
@@ -44,7 +44,7 @@
 }
 
 .af-calendar[data-platform='mobile'] .af-calendar__modal {
-  max-height: 92%;
+  max-height: min(92%, 92dvh);
   width: 100%;
 }
 

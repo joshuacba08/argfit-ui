@@ -5,6 +5,8 @@ export {
   AfCalendar,
   AfCalendarComponent,
   AfCalendarDayHeaderDirective,
+  AfCalendarEditorFieldsDirective,
+  type AfCalendarEditorFieldsContext,
   AfCalendarDayTimeline,
   AfCalendarDayTimelineComponent,
   AfCalendarEmptyDirective,

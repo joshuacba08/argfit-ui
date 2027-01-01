@@ -1,3 +1,4 @@
+import { signal, computed } from '@angular/core';
 import {
   applicationConfig,
   moduleMetadata,
@@ -8,13 +9,18 @@ import { expect, fn, userEvent } from 'storybook/test';
 
 import {
   provideAfCalendarEventTypes,
-  provideAfCalendarRequestId,
+  type AfCalendarAvailability,
+  type AfCalendarAvailabilityRequest,
+  type AfCalendarBookingRequest,
+  type AfCalendarBookingState,
+  type AfCalendarEventSaveIntent,
   type AfCalendarEvent,
   type AfCalendarEventTypeDefinition,
   type AfCalendarMutationRequest,
 } from '@argfit-ui/core';
 
 import { AfCalendarComponent } from './af-calendar.component';
+import { AfInputComponent } from '../input/af-input.component';
 import { AF_CALENDAR_TEMPLATE_DIRECTIVES } from './af-calendar-event.directive';
 import { AF_CALENDAR_SLOT_DIRECTIVES } from './af-calendar-slots.directive';
 
@@ -234,14 +240,14 @@ const meta: Meta<AfCalendarComponent> = {
   component: AfCalendarComponent,
   decorators: [
     moduleMetadata({
-      imports: [...AF_CALENDAR_SLOT_DIRECTIVES, ...AF_CALENDAR_TEMPLATE_DIRECTIVES],
+      imports: [
+        AfInputComponent,
+        ...AF_CALENDAR_SLOT_DIRECTIVES,
+        ...AF_CALENDAR_TEMPLATE_DIRECTIVES,
+      ],
     }),
     applicationConfig({
-      providers: [
-        provideAfCalendarEventTypes(EVENT_TYPES),
-        // Id estable: la historia no debe cambiar de payload entre corridas.
-        provideAfCalendarRequestId(() => 'req_story'),
-      ],
+      providers: [provideAfCalendarEventTypes(EVENT_TYPES)],
     }),
   ],
   parameters: {
@@ -250,6 +256,7 @@ const meta: Meta<AfCalendarComponent> = {
       importName: 'AfCalendar',
       useWhen: [
         'mostrar sesiones planificadas sobre una grilla temporal',
+        'crear rutinas y entrenamientos con o sin reserva de recursos, capacidad y retención temporal',
         'alternar entre día, semana, mes y agenda sobre el mismo conjunto de datos',
       ],
       avoidWhen: [
@@ -295,7 +302,10 @@ const meta: Meta<AfCalendarComponent> = {
       description: 'Primer día de la semana. 0 es domingo.',
     },
     minTime: { control: 'text', description: 'Primer minuto visible de la grilla.' },
-    allDayMaxRows: { control: { type: 'number', min: 0, step: 1 }, description: 'Eventos de día completo visibles antes de expandir el excedente.' },
+    allDayMaxRows: {
+      control: { type: 'number', min: 0, step: 1 },
+      description: 'Eventos de día completo visibles antes de expandir el excedente.',
+    },
     maxTime: { control: 'text', description: 'Último minuto visible, exclusivo.' },
     height: { control: 'text' },
     nowIndicator: { control: 'boolean' },
@@ -507,17 +517,45 @@ export const HorariosConExcedente: Story = {
     maxTime: '22:00',
     eventActivate: fn(),
     events: [
-      { id: 'overnight', date: ANCHOR, title: 'Sesión nocturna', kind: 'timed', start: '23:45', end: '01:45', colorToken: 'training' },
-      { id: 'extended', date: ANCHOR, title: 'Jornada extendida', kind: 'timed', start: '00:00', end: '23:59', colorToken: 'video' },
-      ...Array.from({ length: 15 }, (_, index): AfCalendarEvent => ({
-        id: `all-day-${index + 1}`, date: ANCHOR, title: `Actividad ${index + 1}`,
-        kind: 'all-day', start: '00:00', end: '24:00', colorToken: 'neutral',
-        ...(index === 0 ? { date: WEEK[1], endDate: WEEK[3] } : {}),
-      })),
+      {
+        id: 'overnight',
+        date: ANCHOR,
+        title: 'Sesión nocturna',
+        kind: 'timed',
+        start: '23:45',
+        end: '01:45',
+        colorToken: 'training',
+      },
+      {
+        id: 'extended',
+        date: ANCHOR,
+        title: 'Jornada extendida',
+        kind: 'timed',
+        start: '00:00',
+        end: '23:59',
+        colorToken: 'video',
+      },
+      ...Array.from(
+        { length: 15 },
+        (_, index): AfCalendarEvent => ({
+          id: `all-day-${index + 1}`,
+          date: ANCHOR,
+          title: `Actividad ${index + 1}`,
+          kind: 'all-day',
+          start: '00:00',
+          end: '24:00',
+          colorToken: 'neutral',
+          ...(index === 0 ? { date: WEEK[1], endDate: WEEK[3] } : {}),
+        }),
+      ),
     ],
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: /Jornada extendida.*00:00.*23:59.*Empieza antes.*Termina después/ })).toBeVisible();
+    await expect(
+      canvas.getByRole('button', {
+        name: /Jornada extendida.*00:00.*23:59.*Empieza antes.*Termina después/,
+      }),
+    ).toBeVisible();
     const excess = canvas.getByText('+12 más', { exact: true });
     await expect(excess).toBeVisible();
     await expect(canvas.getByRole('button', { name: /^Actividad 1\b/ })).toBeVisible();
@@ -913,6 +951,222 @@ export const Resources: Story = {
       />
     </div>`,
   }),
+};
+
+/** Aplicación de ejemplo. Cada historia controla sus datos y confirma una única operación. */
+function bookingExample(mode: 'ordinary' | 'local' | 'remote' | 'office'): Story {
+  const office = mode === 'office';
+  const ordinary = mode === 'ordinary';
+  const remote = mode === 'remote';
+  return {
+    args: { ...DEFAULT_ARGS, editable: true, selectable: true, createButton: true },
+    render: () => {
+      let next = 0;
+      const types: readonly AfCalendarEventTypeDefinition[] = office
+        ? [
+            {
+              id: 'meeting',
+              label: 'Reunión',
+              icon: 'calendar',
+              colorToken: 'neutral',
+              defaultDurationMinutes: 30,
+              fields: [{ key: 'topic', label: 'Orden del día', kind: 'textarea' }],
+            },
+          ]
+        : EVENT_TYPES;
+      const resources = ordinary
+        ? []
+        : office
+          ? [{ id: 'room', title: 'Sala de reuniones' }]
+          : [
+              RESOURCES[1],
+              { id: 'coach', title: 'Entrenadora', subtitle: 'Lucía Torres' },
+              { id: 'bands', title: 'Pulsómetros', subtitle: '10 unidades', capacity: 10 },
+            ];
+      const events = signal<readonly AfCalendarEvent[]>(
+        ordinary
+          ? [
+              event('routine', 2, '08:00', '09:00', 'Rutina de fuerza', 'Grupo A', 'gym', {
+                type: 'gym',
+                meta: { routine: 'Piernas y core' },
+              }),
+              event(
+                'field',
+                2,
+                '10:00',
+                '11:30',
+                'Entrenamiento táctico',
+                'Plantel completo',
+                'training',
+                { type: 'training' },
+              ),
+            ]
+          : office
+            ? [
+                event(
+                  'meeting',
+                  2,
+                  '11:00',
+                  '11:30',
+                  'Revisión de entregas',
+                  'Equipo de diseño',
+                  'neutral',
+                  { type: 'meeting', resourceId: 'room' },
+                ),
+              ]
+            : [
+                event('field', 2, '08:00', '09:00', 'Técnica individual', 'Cancha 2', 'training', {
+                  type: 'training',
+                  assignments: [
+                    { resourceId: 'r2', quantity: 1 },
+                    { resourceId: 'coach', quantity: 1 },
+                  ],
+                }),
+                event(
+                  'gym',
+                  2,
+                  '10:30',
+                  '11:00',
+                  'Entrenamiento de fuerza',
+                  '6 pulsómetros',
+                  'gym',
+                  { type: 'training', assignments: [{ resourceId: 'bands', quantity: 6 }] },
+                ),
+              ],
+      );
+      const state = signal<AfCalendarBookingState | undefined>(undefined);
+      const response = signal<AfCalendarAvailability | undefined>(undefined);
+      const options = ordinary
+        ? undefined
+        : {
+            mode: remote ? 'remote' : 'local',
+            holds: remote,
+            types: [office ? 'meeting' : 'training'],
+          };
+      const supply = computed(() =>
+        remote
+          ? response()
+          : {
+              mode: 'local',
+              timeZone: TIME_ZONE,
+              events: events(),
+              start: WEEK[0] + 'T00:00',
+              end: '2026-08-17T00:00',
+              blocks: office
+                ? []
+                : [{ resourceId: 'coach', start: ANCHOR + 'T12:00', end: ANCHOR + 'T13:00' }],
+            },
+      );
+      function save({ draft, eventId }: AfCalendarEventSaveIntent) {
+        const existing = events().find((item) => item.id === eventId);
+        const updated: AfCalendarEvent = {
+          ...existing,
+          id: eventId ?? 'new-' + ++next,
+          date: draft.date,
+          kind: draft.kind,
+          start: draft.start,
+          end: draft.end,
+          endDate: draft.endDate,
+          title: draft.title,
+          resourceId: draft.resourceId,
+          assignments: draft.assignments,
+          meta: draft.values,
+          type: draft.typeId,
+          colorToken: types.find((t) => t.id === draft.typeId)?.colorToken ?? 'neutral',
+        };
+        events.update((list) => [...list.filter((item) => item.id !== eventId), updated]);
+      }
+      function remove(id: string) {
+        events.update((list) => list.filter((item) => item.id !== id));
+      }
+      let rejectOnce = remote;
+      function book(request: AfCalendarBookingRequest) {
+        const { requestId, action } = request;
+        if (action === 'release') state.set({ requestId, status: 'released' });
+        else if (action === 'hold')
+          state.set({
+            requestId,
+            status: 'held',
+            holdId: 'demo-' + requestId,
+            expiresAt: Date.now() + 60000,
+          });
+        else if (rejectOnce && !request.holdId && action !== 'cancel') {
+          rejectOnce = false;
+          state.set({
+            requestId,
+            status: 'rejected',
+            message: 'Otro equipo acaba de reservar. Revisa la selección y vuelve a intentarlo.',
+          });
+        } else {
+          if (action === 'cancel') remove(request.eventId!);
+          else save(request);
+          state.set({ requestId, status: 'confirmed' });
+        }
+      }
+      function lookup(query: AfCalendarAvailabilityRequest) {
+        response.set({
+          mode: 'remote',
+          requestId: query.requestId,
+          slots: query.assignments.map(({ resourceId }) => ({
+            start: query.start,
+            end: query.end,
+            resourceId,
+            free: resourceId === 'bands' ? 4 : 1,
+          })),
+        });
+      }
+      return {
+        props: {
+          events,
+          resources,
+          types,
+          options,
+          state,
+          supply,
+          save,
+          book,
+          lookup,
+          remove,
+          anchor: ANCHOR,
+          zone: TIME_ZONE,
+          initial: ordinary || office ? 'day' : 'resources',
+          views: ordinary ? ['day', 'week', 'agenda'] : ['resources', 'day', 'week', 'agenda'],
+        },
+        template: `<div class="af-story-surface">
+          <af-calendar [timeZone]="zone" [anchorDate]="anchor" [view]="initial" [views]="views"
+            [events]="events()" [eventTypes]="types" [resources]="resources" [booking]="options"
+            [editable]="true" [createButton]="true" [selectable]="true" [nowIndicator]="false"
+            [availability]="supply()" [bookingState]="state()" (availabilityRequest)="lookup($event)"
+            (bookingRequest)="book($event)" (eventSave)="save($event)" (eventDelete)="remove($event.eventId)"
+            height="680px">
+            <ng-template afCalendarEditorFields="gym" let-draft let-setField="setField">
+              <af-input label="Rutina" [value]="'' + (draft.values['routine'] ?? '')"
+                (valueChange)="setField('routine',$event)" />
+              <af-input label="Atletas" type="number" [value]="'' + (draft.values['athletes'] ?? '')"
+                (valueChange)="setField('athletes',+$event)" />
+            </ng-template>
+          </af-calendar>
+        </div>`,
+      };
+    },
+  };
+}
+
+export const GeneralEvents: Story = {
+  ...bookingExample('ordinary'),
+  name: 'Actividades · Rutinas y entrenamientos',
+};
+export const LocalBooking: Story = {
+  ...bookingExample('local'),
+  name: 'Reservas · Capacidad local',
+};
+export const RemoteBooking: Story = {
+  ...bookingExample('remote'),
+  name: 'Reservas · Retención y conflicto remoto',
+};
+export const OfficeBooking: Story = {
+  ...bookingExample('office'),
+  name: 'Reservas · Sala de reuniones',
 };
 
 export const EventDetail: Story = {

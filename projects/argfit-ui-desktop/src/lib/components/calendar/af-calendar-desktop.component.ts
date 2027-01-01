@@ -163,6 +163,7 @@ function sameSlot(a: AfCalendarSlotLike, b: AfCalendarSlotLike): boolean {
 }
 
 export interface AfCalendarDesktopBlock {
+  readonly columnResourceId?: string;
   readonly startsBeforeGrid?: boolean;
   readonly endsAfterGrid?: boolean;
   readonly rangeHint?: string;
@@ -466,7 +467,9 @@ export class AfCalendarDesktopComponent {
       if (!optimistic || events === optimistic.sourceEvents) return;
       const current = events.find((event) => event.id === optimistic.event.id);
       const proposed = afCalendarProposedInterval(optimistic.state);
-      if (current && sameSlot(current, proposed)) {
+      const target = optimistic.state.resourceId;
+      const assigned = !target || current?.resourceId === target || current?.assignments?.some(a => a.resourceId === target);
+      if (current && assigned && sameSlot(current, proposed)) {
         this.clearOptimistic();
         return;
       }
@@ -682,6 +685,7 @@ export class AfCalendarDesktopComponent {
           const heightPx = afCalendarMinutesToPixels(laid.durationMinutes, slot);
           return {
             event: laid.event,
+            columnResourceId: resource?.id,
             topPx: afCalendarMinutesToPixels(laid.topMinutes - bounds.minMinutes, slot),
             heightPx: Math.max(heightPx, 18),
             leftPercent: (laid.column / laid.columns) * 100,
@@ -965,7 +969,7 @@ export class AfCalendarDesktopComponent {
       date: block.event.date,
       startMinutes: afCalendarToMinutes(block.event.start),
       endMinutes: afCalendarToMinutes(block.event.end),
-      resourceId: block.event.resourceId,
+      resourceId: block.columnResourceId ?? block.event.resourceId,
     };
   }
 
@@ -1205,7 +1209,7 @@ export class AfCalendarDesktopComponent {
             date: block.event.date,
             startMinutes: afCalendarToMinutes(block.event.start),
             endMinutes: afCalendarToMinutes(block.event.end),
-            resourceId: block.event.resourceId,
+            resourceId: block.columnResourceId ?? block.event.resourceId,
             kind: block.event.kind,
             endDate: block.event.endDate,
           }),
@@ -1284,7 +1288,7 @@ export class AfCalendarDesktopComponent {
           ? state.kind === 'all-day'
             ? 'timed-to-all-day'
             : 'all-day-to-timed'
-        : afCalendarIsResourceChange(event, proposed)
+        : afCalendarIsResourceChange(event, proposed) || (state.anchorResourceId && proposed.resourceId !== state.anchorResourceId)
           ? 'reassign'
           : state.mode === 'move'
             ? 'move'
@@ -1295,6 +1299,7 @@ export class AfCalendarDesktopComponent {
       requestId: this.nextRequestId(),
       timeZone: this.timeZone(),
       origin: state.origin,
+      sourceResourceId: state.anchorResourceId,
       event,
       proposed,
     });

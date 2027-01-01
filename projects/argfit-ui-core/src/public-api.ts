@@ -4,6 +4,8 @@
 
 export * from './lib/config/argfit-ui.config';
 export * from './lib/autocomplete/af-autocomplete-state';
+export * from './lib/types/calendar-booking.types';
+export * from './lib/calendar/af-calendar-booking';
 export * from './lib/calendar/af-calendar-date';
 export * from './lib/calendar/af-calendar-geometry';
 export * from './lib/calendar/af-calendar-interaction';

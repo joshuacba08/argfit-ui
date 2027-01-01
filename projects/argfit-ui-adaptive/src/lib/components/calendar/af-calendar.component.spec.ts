@@ -2,9 +2,11 @@ import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
-    AfPlatformService,
-    type AfCalendarEvent,
-    type AfCalendarVisibleRange,
+  AfPlatformService,
+  type AfCalendarAvailabilityRequest,
+  type AfCalendarBookingRequest,
+  type AfCalendarEvent,
+  type AfCalendarVisibleRange,
 } from '@argfit-ui/core';
 
 import { AfCalendarComponent } from './af-calendar.component';
@@ -24,10 +26,12 @@ const event = (over: Partial<AfCalendarEvent> = {}): AfCalendarEvent => ({
   ...over,
 });
 
-async function render(inputs: Record<string, unknown> = {}) {
-  await TestBed.configureTestingModule({
-    imports: [AfCalendarComponent],
-  }).compileComponents();
+async function render(inputs: Record<string, unknown> = {}, reuseModule = false) {
+  if (!reuseModule) {
+    await TestBed.configureTestingModule({
+      imports: [AfCalendarComponent],
+    }).compileComponents();
+  }
 
   const fixture = TestBed.createComponent(AfCalendarComponent);
   fixture.componentRef.setInput('timeZone', TIME_ZONE);
@@ -315,6 +319,282 @@ describe('AfCalendarComponent overlays', () => {
     expect(host.querySelector('af-calendar-event-editor')).not.toBeNull();
   });
 
+  async function bookingEditor(mode: 'local' | 'remote' = 'local', reuseModule = false) {
+    const { fixture, host } = await render(
+      {
+        events: [],
+        createButton: true,
+        eventTypes: TYPES,
+        booking: { mode, holds: true },
+        resources: [
+          { id: 'r1', title: 'Cancha 1' },
+          { id: 'r2', title: 'Pulsómetros', capacity: 10 },
+        ],
+        availability:
+          mode === 'local'
+            ? {
+                mode,
+                events: [],
+                timeZone: TIME_ZONE,
+                start: '2026-08-12T00:00',
+                end: '2026-08-13T00:00',
+              }
+            : undefined,
+      },
+      reuseModule,
+    );
+    const bookings: AfCalendarBookingRequest[] = [];
+    const queries: AfCalendarAvailabilityRequest[] = [];
+    const saves: unknown[] = [];
+    fixture.componentInstance.bookingRequest.subscribe((value) => bookings.push(value));
+    fixture.componentInstance.availabilityRequest.subscribe((value) => queries.push(value));
+    fixture.componentInstance.eventSave.subscribe((value) => saves.push(value));
+    const click = (text: string) => {
+      const root = host.querySelector('af-calendar-event-editor') ?? host;
+      const button = Array.from(root.querySelectorAll('button')).find(
+        (item) => item.textContent.trim() === text,
+      );
+      expect(button, text).toBeDefined();
+      button!.click();
+      fixture.detectChanges();
+    };
+    const select = (index: number) => {
+      host.querySelectorAll<HTMLInputElement>('af-checkbox input')[index].click();
+      fixture.detectChanges();
+    };
+    const reply = (state: object) => {
+      fixture.componentRef.setInput('bookingState', state);
+      fixture.detectChanges();
+    };
+    click('Crear');
+    return { fixture, host, bookings, queries, saves, click, select, reply };
+  }
+
+  it('saves ordinary activities without requesting availability', async () => {
+    const { click, queries, saves, bookings } = await bookingEditor('remote');
+    click('Crear');
+    expect(saves).toHaveLength(1);
+    expect(queries).toHaveLength(0);
+    expect(bookings).toHaveLength(0);
+  });
+
+  it('preserves the multi-resource draft after conflict and ignores a late response', async () => {
+    const { host, select, click, bookings, reply, saves } = await bookingEditor();
+    select(0);
+    select(1);
+    click('Crear');
+    expect(bookings[0].selection.assignments).toEqual([
+      { resourceId: 'r1', quantity: 1 },
+      { resourceId: 'r2', quantity: 1 },
+    ]);
+    click('Crear');
+    expect(bookings).toHaveLength(1);
+    reply({ status: 'rejected', requestId: bookings[0].requestId, message: 'Horario ocupado' });
+    expect(host.textContent).toContain('Horario ocupado');
+    expect(host.querySelectorAll('af-checkbox input:checked')).toHaveLength(2);
+    click('Crear');
+    reply({ status: 'confirmed', requestId: bookings[0].requestId });
+    expect(host.querySelector('af-calendar-event-editor')).not.toBeNull();
+    reply({ status: 'confirmed', requestId: bookings[1].requestId });
+    expect(host.querySelector('af-calendar-event-editor')).toBeNull();
+    expect(saves).toHaveLength(0);
+  });
+
+  it('keeps the losing draft when two sessions request the last place', async () => {
+    const requestPlace = async (reuseModule: boolean) => {
+      const client = await bookingEditor('remote', reuseModule);
+      client.select(0);
+      const q = client.queries[0];
+      client.fixture.componentRef.setInput('availability', {
+        mode: 'remote',
+        requestId: q.requestId,
+        slots: [{ resourceId: 'r1', start: q.start, end: q.end, free: 1 }],
+      });
+      client.fixture.detectChanges();
+      client.click('Crear');
+      return client;
+    };
+    const first = await requestPlace(false);
+    const second = await requestPlace(true);
+    const winner = first.bookings[0].requestId;
+    const other = second.bookings[0].requestId;
+    expect(winner).not.toBe(other);
+    first.reply({ status: 'confirmed', requestId: winner });
+    second.reply({ status: 'rejected', requestId: other, message: 'Última plaza ocupada' });
+    expect(first.host.querySelector('af-calendar-event-editor')).toBeNull();
+    expect(second.host.textContent).toContain('Última plaza ocupada');
+    expect(second.host.querySelector('af-checkbox input:checked')).not.toBeNull();
+    expect(second.queries).toHaveLength(2);
+  });
+
+  it('waits for the application if connectivity drops while saving', async () => {
+    const { fixture, host, click, select, bookings, reply } = await bookingEditor();
+    select(0);
+    click('Crear');
+    fixture.componentRef.setInput('offline', true);
+    fixture.detectChanges();
+    click('Crear');
+    expect(bookings).toHaveLength(1);
+    expect(host.querySelector('af-calendar-event-editor')).not.toBeNull();
+    reply({ status: 'confirmed', requestId: bookings[0].requestId });
+    expect(host.querySelector('af-calendar-event-editor')).toBeNull();
+  });
+
+  it('only accepts the current remote balance and releases a hold on selection change', async () => {
+    const { fixture, select, click, queries, bookings, reply } = await bookingEditor('remote');
+    select(0);
+    select(1);
+    const q = queries.at(-1)!;
+    const slots = q.assignments.map((a) => ({ ...a, start: q.start, end: q.end, free: 1 }));
+    fixture.componentRef.setInput('availability', {
+      mode: 'remote',
+      requestId: queries[0].requestId,
+      slots,
+    });
+    fixture.detectChanges();
+    click('Crear');
+    expect(bookings).toHaveLength(0);
+    fixture.componentRef.setInput('availability', {
+      mode: 'remote',
+      requestId: q.requestId,
+      slots,
+    });
+    fixture.detectChanges();
+    click('Retener');
+    reply({
+      status: 'held',
+      requestId: bookings[0].requestId,
+      holdId: 'h',
+      expiresAt: Date.now() + 60000,
+    });
+    select(1);
+    expect(bookings[1]).toMatchObject({ action: 'release', holdId: 'h' });
+    click('Cancelar');
+    expect(bookings).toHaveLength(2);
+  });
+
+  it('keeps the editor on expiration and consumes the next hold exactly once', async () => {
+    const { host, click, select, bookings, reply } = await bookingEditor();
+    select(0);
+    click('Retener');
+    reply({
+      status: 'held',
+      requestId: bookings[0].requestId,
+      holdId: 'old',
+      expiresAt: Date.now() - 1,
+    });
+    expect(host.textContent).toContain('venció');
+    click('Retener');
+    reply({
+      status: 'held',
+      requestId: bookings[1].requestId,
+      holdId: 'fresh',
+      expiresAt: Date.now() + 60000,
+    });
+    click('Crear');
+    expect(bookings[2]).toMatchObject({ action: 'confirm', holdId: 'fresh' });
+    reply({ status: 'confirmed', requestId: bookings[2].requestId });
+    expect(bookings).toHaveLength(3);
+  });
+
+  it('requests all visible mobile days and preselects the active resource', async () => {
+    const { fixture, host } = await render({
+      view: 'resources',
+      resources: [{ id: 'c1', title: 'Pista' }],
+      booking: { mode: 'remote' },
+      createButton: true,
+      eventTypes: TYPES,
+    });
+    TestBed.inject(AfPlatformService).setPreference('mobile');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.currentRange().days).toHaveLength(3);
+    host.querySelector<HTMLButtonElement>('.af-calendar-mobile__fab')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('af-checkbox input:checked')).not.toBeNull();
+  });
+
+  it('preserves category fields and assignments while rescheduling at the same time', async () => {
+    const source = event({
+      type: 'training',
+      sourceVersion: 'v1',
+      meta: { location: 'Norte' },
+      assignments: [
+        { resourceId: 'c1', quantity: 1 },
+        { resourceId: 'bands', quantity: 3 },
+      ],
+    });
+    const { fixture, host } = await render({
+      events: [source],
+      eventTypes: TYPES,
+      editable: true,
+      view: 'resources',
+      resources: [
+        { id: 'c1', title: 'A' },
+        { id: 'c2', title: 'B' },
+        { id: 'bands', title: 'Bandas', capacity: 3 },
+      ],
+      booking: { mode: 'local' },
+      availability: {
+        mode: 'local',
+        events: [source],
+        timeZone: TIME_ZONE,
+        start: '2026-08-12T00:00',
+        end: '2026-08-13T00:00',
+      },
+    });
+    const requests: AfCalendarBookingRequest[] = [];
+    fixture.componentInstance.bookingRequest.subscribe((value) => requests.push(value));
+    const blocks = host.querySelectorAll<HTMLButtonElement>('.af-calendar-desktop__event');
+    expect(blocks.length).toBe(2);
+    blocks[0].click();
+    fixture.detectChanges();
+    Array.from(host.querySelectorAll('button'))
+      .find((b) => b.textContent.includes('Editar'))!
+      .click();
+    fixture.detectChanges();
+    const inputs = host.querySelectorAll<HTMLInputElement>('af-checkbox input');
+    inputs[0].click();
+    fixture.detectChanges();
+    inputs[1].click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      action: 'reschedule',
+      previous: source,
+      sourceVersion: 'v1',
+      draft: { values: { location: 'Norte' } },
+      selection: {
+        assignments: [
+          { resourceId: 'bands', quantity: 3 },
+          { resourceId: 'c2', quantity: 1 },
+        ],
+      },
+    });
+  });
+
+  it('releases a retained draft on cancel without refreshing availability when the hold arrives', async () => {
+    const { fixture, queries, select, reply, bookings, click } = await bookingEditor('remote');
+    select(0);
+    const q = queries[0];
+    fixture.componentRef.setInput('availability', {
+      mode: 'remote',
+      requestId: q.requestId,
+      slots: [{ resourceId: 'r1', start: q.start, end: q.end, free: 1 }],
+    });
+    fixture.detectChanges();
+    click('Retener');
+    reply({
+      status: 'held',
+      requestId: bookings[0].requestId,
+      holdId: 'h',
+      expiresAt: Date.now() + 60000,
+    });
+    expect(queries).toHaveLength(1);
+    click('Cancelar');
+    expect(bookings[1]).toMatchObject({ action: 'release', holdId: 'h' });
+  });
+
   it('emits undo requests with the opaque application token', async () => {
     const { fixture } = await render();
     const undos: unknown[] = [];
@@ -327,7 +607,11 @@ describe('AfCalendarComponent overlays', () => {
 });
 
 @Component({
-  imports: [AfCalendarComponent, ...AF_CALENDAR_SLOT_DIRECTIVES, ...AF_CALENDAR_TEMPLATE_DIRECTIVES],
+  imports: [
+    AfCalendarComponent,
+    ...AF_CALENDAR_SLOT_DIRECTIVES,
+    ...AF_CALENDAR_TEMPLATE_DIRECTIVES,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-calendar
@@ -335,7 +619,14 @@ describe('AfCalendarComponent overlays', () => {
       [timeZone]="timeZone"
       anchorDate="2026-08-12"
       [empty]="empty()"
+      [editable]="true"
+      (eventSave)="saved.set($event.draft.values['routine'])"
     >
+      <ng-template afCalendarEditorFields="gym" let-draft let-setField="setField">
+        <button type="button" class="custom-field" (click)="setField('routine', 'Movilidad')">
+          {{ draft.title }}
+        </button>
+      </ng-template>
       <div afCalendarToolbar>Toolbar propia</div>
       <div afCalendarEmpty>Nada planificado</div>
       <ng-template afCalendarEvent let-event>
@@ -347,6 +638,7 @@ describe('AfCalendarComponent overlays', () => {
 class AfCalendarSlotHostComponent {
   readonly timeZone = TIME_ZONE;
   readonly events = signal<readonly AfCalendarEvent[]>([event()]);
+  readonly saved = signal<unknown>(null);
   readonly empty = signal(false);
 }
 
@@ -362,6 +654,23 @@ describe('AfCalendarComponent slots', () => {
 
     return { fixture, host: fixture.nativeElement as HTMLElement };
   };
+
+  it('projects routine fields without replacing time controls or duplicating the save', async () => {
+    const { fixture, host } = await renderHost();
+    fixture.componentInstance.events.set([event({ type: 'gym' })]);
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('.af-calendar-desktop__event')!.click();
+    fixture.detectChanges();
+    Array.from(host.querySelectorAll('button'))
+      .find((b) => b.textContent.includes('Editar'))!
+      .click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('.custom-field')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('input[type=date]')).not.toBeNull();
+    host.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    expect(fixture.componentInstance.saved()).toBe('Movilidad');
+  });
 
   it('replaces the toolbar with the projected one', async () => {
     const { host } = await renderHost();

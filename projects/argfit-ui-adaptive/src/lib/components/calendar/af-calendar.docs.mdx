@@ -131,6 +131,48 @@ Móvil no es una semana de escritorio comprimida. El renderer móvil resuelve `w
 
   <section className="af-doc-tabs__panel" data-tab="interaction">
 
+## Eventos y reservas opcionales
+
+Un mismo calendario permite crear una rutina sin reservar nada y organizar un entrenamiento con instalaciones y material. Selecciona una franja o usa el botón de creación. La aplicación configura los tipos mediante `eventTypes` o `provideAfCalendarEventTypes`.
+
+<Canvas of={CalendarStories.GeneralEvents} />
+
+El ejemplo proyecta campos solo para Rutina. Importa `AfCalendarEditorFieldsDirective` desde `@argfit-ui/adaptive` y usa `setField` para actualizar el borrador sin disparar el guardado. La aplicación también puede insertar su propio componente de edición en esta plantilla.
+
+```html
+<ng-template afCalendarEditorFields="gym" let-draft let-setField="setField">
+  <af-input label="Rutina" [value]="'' + (draft.values['routine'] ?? '')"
+    (valueChange)="setField('routine', $event)" />
+</ng-template>
+```
+
+### Disponibilidad local
+
+Prueba el miércoles 12 de agosto de 2026 de 10:00 a 11:00. Añade la cancha, la entrenadora y seis pulsómetros. De 10:30 a 11:00 quedan cuatro. Reduce la cantidad a cuatro y confirma. Verás la actividad en los tres recursos y una sola vez en la agenda. La entrenadora tiene un bloqueo de 12:00 a 13:00. La cobertura de esta demo se limita a la semana inicial.
+
+<Canvas of={CalendarStories.LocalBooking} />
+
+### Confirmación remota
+
+La historia simula una aplicación que responde con saldos de hasta cuatro pulsómetros. El primer guardado sin retención devuelve un conflicto. El borrador sigue abierto. Retener aparta los recursos durante un minuto simulado. Cancelar libera la retención. La aplicación debe garantizar la exclusión entre usuarios y el vencimiento aunque se cierre la página.
+
+<Canvas of={CalendarStories.RemoteBooking} />
+
+### En otro producto
+
+El registro de tipos puede describir una reunión con orden del día y sala opcional.
+
+<Canvas of={CalendarStories.OfficeBooking} />
+
+### Contrato de reservas
+
+- Activa `booking` con `mode` local o remoto, `holds` opcional, `types` para restringir tipos y `stepMinutes` para el selector de hora. Sin reservas se conserva el guardado habitual. El tipo deportivo de una rutina se define en la aplicación.
+- Cada recurso tiene capacidad uno por defecto. Usa `capacity` para cantidades compartidas y `businessHours` con `days` (domingo 0), `start` y `end` para horarios locales. Los eventos llevan `assignments`, una lista de pares `resourceId` y `quantity`. Para una unidad también se admite el campo anterior `resourceId`. Si envías ambas representaciones, deben identificar el mismo recurso y una sola unidad. Una discrepancia impide confirmar la reserva.
+- En modo local, entrega a `availability` el rango completo, zona, eventos, bloqueos y retenciones vigentes. Todos los intervalos usan fecha y hora civil `YYYY-MM-DDTHH:mm` y fin exclusivo. Si falta cobertura o la hora es ambigua, comprueba la selección con la aplicación.
+- En modo remoto, responde a `availabilityRequest` con el mismo `requestId` y tramos `slots` sin huecos ni solapamientos. El saldo `free` ya excluye el consumo propio al editar. Se descartan las respuestas anteriores. Cada solicitud necesita un identificador único.
+- `bookingRequest` identifica la acción, el borrador y su selección. Devuelve en `bookingState` el identificador y el estado. Para `held`, incluye `holdId` y `expiresAt` en milisegundos Unix. Actualiza los eventos y responde `confirmed` tras guardar o cancelar. Ante `rejected`, `expired` o `error`, incluye el mensaje para el usuario. Mantén `pending` hasta conocer el resultado de una operación incierta.
+- `editorRequest` proporciona modo, borrador y evento de origen. Con `overlays=false` la aplicación hospeda el editor y controla el guardado. No persistas al seleccionar una franja. En el editor integrado usa `eventSave` para eventos ordinarios y `bookingRequest` para reservas.
+
 ## Interacción
 
 Con `editable` los bloques se arrastran entre horas y días, y los handles de inicio y fin cambian la duración. `timedAllDayConversion` habilita el cruce entre la grilla horaria y la franja de día completo. Con `selectable` se dibuja un rango sobre una franja vacía para crear.
@@ -310,6 +352,12 @@ expansión usa `labels.moreTemplate`.
     'overlays',
     'eventTypes',
     'resources',
+    'booking',
+    'availability',
+    'bookingState',
+    'bookingRequest',
+    'availabilityRequest',
+    'editorRequest',
     'labels',
     'height',
     'loading',
@@ -343,7 +391,7 @@ Es de la aplicación, no del componente:
 
 - Cargar el rango que anuncia `visibleRangeChange`.
 - Expandir series recurrentes: el calendario recibe ocurrencias ya resueltas, con `seriesId` y `occurrenceId`.
-- Resolver zonas horarias, permisos y reglas de disponibilidad.
+- Resolver zonas horarias, permisos y reglas de negocio. Calendar comprueba la capacidad declarada en modo local.
 - Persistir cualquier cambio.
 
 ### Ranuras y templates

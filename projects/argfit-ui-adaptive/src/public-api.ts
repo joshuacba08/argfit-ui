@@ -49,6 +49,8 @@ export {
 export {
     AF_CALENDAR_TEMPLATE_DIRECTIVES,
     AfCalendarDayHeaderDirective,
+    AfCalendarEditorFieldsDirective,
+    type AfCalendarEditorFieldsContext,
     AfCalendarEventDirective
 } from './lib/components/calendar/af-calendar-event.directive';
 export {

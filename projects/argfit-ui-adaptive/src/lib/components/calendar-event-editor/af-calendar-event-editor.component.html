@@ -8,13 +8,14 @@
       type="button"
       class="af-calendar-event-editor__icon-button"
       aria-label="Cerrar"
+      [disabled]="busy()"
       (click)="cancelled.emit()"
     >
       <af-icon name="x" size="sm" />
     </button>
   </header>
 
-  <div class="af-calendar-event-editor__body">
+  <div class="af-calendar-event-editor__body" [attr.inert]="busy() ? '' : null">
     @if (error(); as message) {
       <p class="af-calendar-event-editor__error" role="alert">
         <af-icon name="alert-triangle" size="sm" />
@@ -68,7 +69,7 @@
             [value]="startTime()"
             (change)="startTime.set($any($event.target).value); emitDraft()"
           >
-            @for (time of startTimes; track time) {
+            @for (time of startTimes(); track time) {
               <option [value]="time" [selected]="time === startTime()">{{ time }}</option>
             }
           </select>
@@ -77,7 +78,7 @@
         <label class="af-calendar-event-editor__field">
           <span class="af-calendar-event-editor__label">Duración</span>
           <select [value]="duration()" (change)="onDurationChange($any($event.target).value)">
-            @for (minutes of durations; track minutes) {
+            @for (minutes of durations(); track minutes) {
               <option [value]="minutes" [selected]="minutes === duration()">
                 {{ durationLabel(minutes) }}
               </option>
@@ -103,7 +104,23 @@
         </button>
       </div>
 
-      @if (resources().length > 0) {
+      @if (canBook() && resources().length > 0) {
+        <fieldset class="af-calendar-event-editor__resources">
+          <legend>Recursos para esta actividad</legend>
+          @for (resource of resources(); track resource.id) {
+            @let count = quantity(resource.id);
+            <div class="af-calendar-event-editor__assignment">
+              <af-checkbox [label]="resource.title" [checked]="count !== undefined"
+                [hint]="(resource.capacity ?? 1) > 1 ? 'Capacidad · ' + resource.capacity : 'Uso exclusivo'"
+                (checkedChange)="assign(resource.id, $event ? 1 : undefined)" />
+              @if (count !== undefined && (resource.capacity ?? 1) > 1) {
+                <af-input type="number" [label]="'Unidades de ' + resource.title" [value]="'' + count"
+                  (valueChange)="assign(resource.id, +$event)" />
+              }
+            </div>
+          }
+        </fieldset>
+      } @else if (!booking() && resources().length > 0) {
         <label class="af-calendar-event-editor__field">
           <span class="af-calendar-event-editor__label">Recurso</span>
           <select
@@ -134,7 +151,11 @@
       }
     </div>
 
-    @if (fields().length > 0) {
+    @if (customFields(); as template) {
+      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{
+        $implicit:currentDraft(), setField:setField
+      }" />
+    } @else if (fields().length > 0) {
       <p class="af-calendar-event-editor__separator">
         <span>Campos de {{ activeType()?.label?.toLowerCase() }}</span>
       </p>
@@ -231,6 +252,18 @@
     }
   </div>
 
+  @if (availabilityResult(); as result) {
+    <div class="af-calendar-event-editor__availability" [attr.data-status]="result.status">
+      <span role="status">{{ busy() ? 'Esperando confirmación…' : result.message }}</span>
+      @if (holdSeconds() !== null) {
+        <strong role="timer" aria-label="Tiempo restante">{{ countdown() }}</strong>
+      } @else if (result.status === 'unknown') {
+        <af-button variant="secondary" size="sm" [disabled]="busy()" (pressed)="retryAvailability.emit()">Reintentar</af-button>
+      } @else if (booking()?.holds && canBook() && assignments().length && result.status === 'available') {
+        <af-button variant="secondary" size="sm" [disabled]="busy()" (pressed)="onSubmit(true)">Retener</af-button>
+      }
+    </div>
+  }
   <footer class="af-calendar-event-editor__foot">
     <p class="af-calendar-event-editor__summary">
       <af-icon name="clock" size="xs" />
@@ -238,20 +271,20 @@
     </p>
 
     @if (allowDelete() && eventId()) {
-      <button type="button" class="af-calendar-event-editor__button" (click)="onDelete()">
+      <button type="button" class="af-calendar-event-editor__button" [disabled]="busy()" (click)="onDelete()">
         <af-icon name="trash" size="xs" />
         Eliminar
       </button>
     }
 
-    <button type="button" class="af-calendar-event-editor__button" (click)="cancelled.emit()">
+    <button type="button" class="af-calendar-event-editor__button" [disabled]="busy()" (click)="cancelled.emit()">
       Cancelar
     </button>
 
     <button
       type="submit"
       class="af-calendar-event-editor__button af-calendar-event-editor__button--primary"
-      [disabled]="busy()"
+      [disabled]="blocked()"
     >
       <af-icon [name]="busy() ? 'refresh-cw' : 'check'" size="xs" />
       {{ submitLabel() }}
