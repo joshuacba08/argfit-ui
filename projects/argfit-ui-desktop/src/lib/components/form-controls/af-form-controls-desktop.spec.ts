@@ -1,7 +1,5 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { providePrimeNG } from 'primeng/config';
 
 import type { AfFormOption } from '@argfit-ui/core';
 
@@ -88,7 +86,6 @@ describe('desktop form controls', () => {
   it('renders labels, states and emits value changes', async () => {
     await TestBed.configureTestingModule({
       imports: [DesktopFormControlsHostComponent],
-      providers: [providePrimeNG()],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(DesktopFormControlsHostComponent);
@@ -106,9 +103,9 @@ describe('desktop form controls', () => {
     expect(select.getAttribute('data-state')).toBe('error');
     expect(select.textContent).toContain('Selecciona un test');
 
-    const primeSelect = root.querySelector('af-select-desktop p-select.af-select-desktop__select');
-    expect(primeSelect).not.toBeNull();
-    fixture.debugElement.query(By.css('af-select-desktop p-select')).triggerEventHandler('onChange', { value: 'sj' });
+    (select.querySelector('[role="combobox"]') as HTMLElement).click();
+    fixture.detectChanges();
+    (select.querySelectorAll('[role="option"]')[1] as HTMLElement).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.testType).toBe('sj');
 

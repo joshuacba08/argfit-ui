@@ -33,7 +33,7 @@ const packageDefinitions = [
     name: '@argfit-ui/desktop',
     distDirectory: 'dist/argfit-ui-desktop',
     internalPeers: ['@argfit-ui/chart-runtime', '@argfit-ui/core', '@argfit-ui/primitives'],
-    requiredPeers: ['@angular/cdk', '@angular/common', '@angular/core', '@angular/forms', 'primeng'],
+    requiredPeers: ['@angular/cdk', '@angular/common', '@angular/core', '@angular/forms'],
   },
   {
     name: '@argfit-ui/mobile',

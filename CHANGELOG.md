@@ -6,10 +6,18 @@ All notable changes to ArgFit UI are documented here.
 
 ### Changed
 
-- Desktop `AfButton` and `AfPassword` no longer use PrimeNG. Their public API is unchanged. CSS or tests that target the `data-pc-*` attributes or `p-password*` classes PrimeNG added need to target the `af-*` classes instead. ArgFit UI now adds the page-wide `box-sizing: border-box` reset that PrimeNG used to add, so layouts keep their size.
+- ArgFit UI no longer depends on PrimeNG. Remove `primeng` and `providePrimeNG()` from your app unless you use them directly. `@argfit-ui/desktop` no longer lists it as a peer dependency.
+- Desktop `AfButton`, `AfPassword`, `AfSelect`, `AfDatePicker` and `AfTimePicker` are now ArgFit code. Their public API is unchanged. CSS or tests that target `data-pc-*` attributes, `p-*` elements or `p-*` classes need to target ARIA roles or the `af-*` classes instead. ArgFit UI now adds the page-wide `box-sizing: border-box` reset that PrimeNG used to add, so layouts keep their size.
+- Arrow keys in the desktop `AfSelect` stop on disabled options, as in `AfAutocomplete` and `AfListbox`. Those options still cannot be chosen.
 
 ### Fixed
 
+- Desktop `AfSelect` honors `searchMode="server"`. It shows results as they arrive instead of filtering them again by label.
+- Desktop `AfSelect` closes its list when focus leaves it, keeps the chosen label when the loaded options change, and takes focus when its label is clicked. Moving between the field and its search box no longer emits `focusChange`.
+- Desktop `AfDatePicker` can be used with the keyboard. Arrow keys move by day and week, Home and End go to the ends of the week, and Page Up and Page Down change the month, or the year with Shift. Before, the arrow keys never reached the days.
+- Desktop `AfDatePicker` shows which dates, months and years fall outside `min` and `max`, and marks today and the chosen month and year. The Today button is disabled when today is out of range; before, it selected it anyway.
+- Desktop `AfTimePicker` shows the limit when a step goes past `min` or `max`. Before, the field could show a time outside the range while the value stayed at the limit. An empty field starts from the current time rounded down to `minuteStep`.
+- Desktop `AfDatePicker` and `AfTimePicker` close when focus leaves them, connect their hint and error to the field for screen readers, and clear with Delete or Backspace when they are not required.
 - `AfPassword` with `feedback` shows a strength bar on desktop. It previously showed unstyled text, and the bar never filled when the labels were not in English. The level is also announced to screen readers.
 
 ## 2.8.0

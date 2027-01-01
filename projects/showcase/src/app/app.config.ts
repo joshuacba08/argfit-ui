@@ -2,7 +2,6 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { provideArgfitUi } from '@argfit-ui/core';
-import { providePrimeNG } from 'primeng/config';
 
 import { routes } from './app.routes';
 
@@ -12,6 +11,5 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideArgfitUi(),
     provideIonicAngular(),
-    providePrimeNG(),
   ],
 };

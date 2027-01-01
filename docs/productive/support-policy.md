@@ -25,7 +25,7 @@ Security fixes and dependency updates are handled as production maintenance work
 - Dependency updates that force consumer rewrites wait for a major release unless there is a security emergency.
 - Review production dependencies at least once per release cycle and immediately for high-confidence security advisories.
 
-Production releases must keep Angular, PrimeNG, Ionic, ECharts and shared runtime dependencies inside documented peer ranges. Renderer dependencies remain implementation details unless their peer range affects consumers.
+Production releases must keep Angular, Ionic, ECharts and shared runtime dependencies inside documented peer ranges. Renderer dependencies remain implementation details unless their peer range affects consumers.
 
 ## Deprecation Process
 

@@ -1,5 +1,5 @@
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { provideArgfitUi } from '@argfit-ui/core';
 
@@ -70,14 +70,9 @@ export const PanelDeHora: Story = {
       if (!element) throw new Error('El panel de hora no se abrió.');
       return element;
     });
-    const time = panel.querySelector<HTMLElement>('[data-pc-section="timepicker"]');
     await waitFor(async () => expect(panel).toHaveAccessibleName('Hora de inicio'));
-    const hour = panel.querySelector<HTMLButtonElement>('[data-pc-section="hourpicker"] button');
-    if (!time || !hour) throw new Error('Faltan los controles de hora.');
-    await expect(getComputedStyle(time).display).toBe('flex');
-    await expect(panel.querySelector('[data-pc-section="buttonbar"]')).toBeNull();
+    const hour = within(panel).getByRole('button', { name: 'Hora siguiente' });
     await waitFor(async () => {
-      await expect(hour).toHaveAccessibleName('Hora siguiente');
       await expect(hour.getBoundingClientRect().width).toBeGreaterThanOrEqual(32);
       await expect(hour.getBoundingClientRect().height).toBeGreaterThanOrEqual(40);
     });

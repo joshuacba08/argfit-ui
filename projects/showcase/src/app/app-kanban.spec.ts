@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';
-import { providePrimeNG } from 'primeng/config';
 
 import { App } from './app';
 
@@ -8,7 +7,7 @@ describe('App Kanban HU-034', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideArgfitUi({ platform: 'desktop', theme: ARGFIT_DARK_THEME }), providePrimeNG()],
+      providers: [provideArgfitUi({ platform: 'desktop', theme: ARGFIT_DARK_THEME })],
     }).compileComponents();
   });
 

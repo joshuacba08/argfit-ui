@@ -64,7 +64,7 @@ Example:
 
 Internally:
 
-- Desktop → PrimeNG implementation
+- Desktop → ArgFit implementation
 - Mobile → Ionic implementation
 
 Consumers should not care about rendering engines.
@@ -369,7 +369,7 @@ If a component becomes too large:
 
 # Internal Vendor Usage
 
-PrimeNG and Ionic are internal rendering engines.
+Ionic is an internal rendering engine; desktop renders with ArgFit code.
 
 They are implementation details.
 

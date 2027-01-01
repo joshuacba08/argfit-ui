@@ -6,7 +6,7 @@ Canonical documentation domain: https://argfit-ui.oroyajs.com
 Primary LLM index: https://argfit-ui.oroyajs.com/llms.txt
 Full LLM context: https://argfit-ui.oroyajs.com/llms-full.txt
 
-ArgFit UI is an Angular UI framework built around a semantic adaptive public API. Consumers write application code against ArgFit-owned components and services. The adaptive layer decides whether the desktop or mobile renderer is used at runtime. PrimeNG and Ionic are internal renderer dependencies, not the normal application-facing API.
+ArgFit UI is an Angular UI framework built around a semantic adaptive public API. Consumers write application code against ArgFit-owned components and services. The adaptive layer decides whether the desktop or mobile renderer is used at runtime. Desktop renders with ArgFit code on native elements and the Angular CDK; Ionic is an internal mobile renderer dependency, not the normal application-facing API.
 
 ## Documentation Map
 
@@ -142,7 +142,7 @@ Route: https://argfit-ui.oroyajs.com/api/desktop
 Purpose: Renderer-specific desktop surfaces for intentional integration paths, not the default application contract.
 
 Highlights:
-- PrimeNG remains internal.
+- Desktop has no UI vendor dependency.
 - Opt-in path only.
 - Useful for infrastructure-specific examples.
 - Secondary to adaptive imports.
@@ -163,7 +163,7 @@ Highlights:
 
 - Application: Product code imports adaptive components and stays free of vendor APIs.
 - Adaptive: Recommended public surface. Semantic components select the renderer at runtime.
-- Renderers: Opt-in desktop and mobile surfaces. PrimeNG and Ionic stay internal.
+- Renderers: Opt-in desktop and mobile surfaces. Ionic stays internal.
 - Foundation: Runtime, theme, platform, toast orchestration and accessibility primitives.
 
 ## Component Families

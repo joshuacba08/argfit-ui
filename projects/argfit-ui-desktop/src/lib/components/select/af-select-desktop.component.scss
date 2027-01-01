@@ -72,31 +72,20 @@
 
 .af-select-desktop__select {
   align-items: center;
-  background: transparent;
-  border: 0;
   border-radius: inherit;
-  color: inherit;
   cursor: pointer;
   display: flex;
   flex: 1 1 auto;
-  font: inherit;
+  min-height: 38px;
   min-width: 0;
   outline: none;
-  width: 100%;
+  user-select: none;
 }
 
-.af-select-desktop__select,
-.af-select-desktop__select.p-select {
-  min-height: 38px;
-}
-
-.af-select-desktop__select :is(.p-select-label, [data-pc-section='label']) {
-  align-items: center;
+.af-select-desktop__value {
   color: var(--af-text-main);
-  display: flex;
   flex: 1 1 auto;
   font-size: var(--af-text-sm);
-  min-height: inherit;
   min-width: 0;
   overflow: hidden;
   padding: 0 var(--af-space-2) 0 var(--af-space-3);
@@ -104,16 +93,11 @@
   white-space: nowrap;
 }
 
-.af-select-desktop__select
-  :is(
-    .p-select-label.p-placeholder,
-    .p-select-label.p-select-label-empty,
-    [data-pc-section='label']:empty
-  ) {
+.af-select-desktop__value[data-placeholder] {
   color: var(--af-text-soft, var(--af-text-muted));
 }
 
-.af-select-desktop__select :is(.p-select-dropdown, [data-pc-section='dropdown']) {
+.af-select-desktop__chevron {
   align-items: center;
   color: var(--af-text-soft, var(--af-text-muted));
   display: flex;
@@ -124,65 +108,81 @@
   width: calc(var(--af-space-8) + var(--af-space-2));
 }
 
-.af-select-desktop__select :is(.p-select-dropdown, [data-pc-section='dropdown'])::before {
+.af-select-desktop__chevron::before {
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
   content: '';
-  display: inline-block;
   height: 7px;
   transform: rotate(45deg);
   transition: transform var(--af-duration-fast) var(--af-ease-out);
   width: 7px;
 }
 
-.af-select-desktop__select :is(.p-select-dropdown-icon, [data-pc-section='dropdownicon']) {
-  display: none;
-}
-
-.af-select-desktop__select.p-select-open .p-select-dropdown::before {
+.af-select-desktop[data-open] .af-select-desktop__chevron::before {
   transform: rotate(225deg);
 }
 
-.af-select-desktop[data-size='sm'] .af-select-desktop__select,
-.af-select-desktop[data-size='sm'] .af-select-desktop__select.p-select {
+.af-select-desktop__select > .af-select-desktop__spinner {
+  flex: 0 0 auto;
+  margin-inline: var(--af-space-2) var(--af-space-3);
+}
+
+.af-select-desktop[data-size='sm'] .af-select-desktop__select {
   min-height: 32px;
 }
 
-.af-select-desktop[data-size='lg'] .af-select-desktop__select,
-.af-select-desktop[data-size='lg'] .af-select-desktop__select.p-select {
+.af-select-desktop[data-size='lg'] .af-select-desktop__select {
   min-height: 44px;
 }
 
-.af-select-desktop[data-size='lg']
-  .af-select-desktop__select
-  :is(.p-select-label, [data-pc-section='label']) {
+.af-select-desktop[data-size='lg'] .af-select-desktop__value {
   font-size: var(--af-text-base);
 }
 
-.af-select-desktop[data-disabled] .af-select-desktop__select,
-.af-select-desktop[data-disabled]
-  .af-select-desktop__select
-  :is(.p-select-label, [data-pc-section='label']) {
+.af-select-desktop[data-disabled] .af-select-desktop__select {
   cursor: not-allowed;
 }
+
+/* Con soporte de `popover` va en la capa superior con la posición que calcula el
+   componente; sin soporte, queda absoluto debajo del campo. */
 
 .af-select-desktop__overlay {
   background: color-mix(in srgb, var(--af-bg-elevated) 94%, var(--af-bg-main));
   border: 1px solid var(--af-border-strong, var(--af-border));
   border-radius: var(--af-radius-lg);
   box-shadow: 0 24px 48px rgba(6, 15, 28, 0.32);
+  box-sizing: border-box;
   color: var(--af-text-main);
+  display: flex;
+  flex-direction: column;
   font-family: var(--af-font-body);
-  margin-top: var(--af-space-2);
+  inset: calc(100% + var(--af-space-2)) 0 auto 0;
+  margin: 0;
   overflow: hidden;
+  padding: 0;
+  position: absolute;
+  z-index: var(--af-z-dropdown, 1000);
+}
+
+.af-select-desktop__overlay:popover-open {
+  inset: auto;
+  position: fixed;
+}
+
+@supports selector(:popover-open) {
+  .af-select-desktop__overlay:not(:popover-open) {
+    display: none;
+  }
 }
 
 html[data-theme='light'] .af-select-desktop__overlay {
   box-shadow: 0 20px 40px rgba(16, 42, 67, 0.14);
 }
 
-.af-select-desktop__overlay :is(.p-select-list-container, [data-pc-section='listcontainer']) {
-  max-height: min(20rem, 45vh);
+.af-select-desktop__list {
+  flex: 0 1 auto;
+  max-height: 200px;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--af-space-1) 0;
@@ -191,26 +191,7 @@ html[data-theme='light'] .af-select-desktop__overlay {
   scrollbar-width: thin;
 }
 
-.af-select-desktop__overlay
-  :is(.p-select-list-container, [data-pc-section='listcontainer'])::-webkit-scrollbar {
-  width: 8px;
-}
-
-.af-select-desktop__overlay
-  :is(.p-select-list-container, [data-pc-section='listcontainer'])::-webkit-scrollbar-thumb {
-  background: var(--af-border-strong, var(--af-border));
-  border: 2px solid transparent;
-  border-radius: var(--af-radius-pill);
-  background-clip: padding-box;
-}
-
-.af-select-desktop__overlay :is(.p-select-list, [data-pc-section='list']) {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.af-select-desktop__overlay :is(.p-select-option, [data-pc-section='option']) {
+.af-select-desktop__option {
   align-items: center;
   color: var(--af-text-main);
   cursor: pointer;
@@ -224,26 +205,29 @@ html[data-theme='light'] .af-select-desktop__overlay {
     color var(--af-duration-fast) var(--af-ease-out);
 }
 
-.af-select-desktop__overlay
-  :is(.p-select-option.p-focus, [data-p-focused='true'], [data-pc-section='option']:hover) {
+.af-select-desktop__option[data-active] {
   background: color-mix(in srgb, var(--af-primary) 12%, var(--af-bg-elevated));
 }
 
-.af-select-desktop__overlay
-  :is(.p-select-option.p-select-option-selected, [data-p-selected='true']) {
+.af-select-desktop__option[aria-selected='true'] {
   background: color-mix(in srgb, var(--af-primary) 18%, var(--af-bg-elevated));
-  color: var(--af-text-main);
 }
 
-.af-select-desktop__overlay :is(.p-select-option.p-disabled, [data-p-disabled='true']) {
+/* La elegida ya tiene fondo: el borde es lo que muestra que el teclado está sobre ella. */
+.af-select-desktop__option[aria-selected='true'][data-active] {
+  box-shadow: inset 2px 0 0 var(--af-primary);
+}
+
+.af-select-desktop__option[aria-disabled='true'] {
   color: var(--af-text-soft, var(--af-text-muted));
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.af-select-desktop__overlay :is(.p-select-empty-message, [data-pc-section='emptymessage']) {
+.af-select-desktop__empty {
   color: var(--af-text-soft, var(--af-text-muted));
   font-size: var(--af-text-sm);
+  margin: 0;
   padding: var(--af-space-3);
 }
 
@@ -261,22 +245,13 @@ html[data-theme='light'] .af-select-desktop__overlay {
   color: var(--af-danger);
 }
 
-.af-select-desktop__overlay :is(.p-select-filter-container, [data-pc-section='header']) {
-  background: color-mix(in srgb, var(--af-bg-elevated) 96%, var(--af-bg-main));
+.af-select-desktop__search {
   border-bottom: 1px solid var(--af-border);
-  padding: var(--af-space-2_5);
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-
-.af-select-desktop__overlay :is(.p-iconfield, [data-pc-name='pcfiltercontainer']) {
-  display: block;
+  flex: 0 0 auto;
   position: relative;
-  width: 100%;
 }
 
-.af-select-desktop__overlay :is(.p-select-filter, [data-pc-name='pcfilter'], [role='searchbox']) {
+.af-select-desktop__search-input {
   appearance: none;
   background: var(--af-bg-surface);
   border: 1px solid var(--af-border);
@@ -310,20 +285,12 @@ html[data-theme='light'] .af-select-desktop__overlay {
   }
 }
 
-.af-select-desktop__overlay :is(.p-inputicon, [data-pc-name='pcfiltericoncontainer']) {
-  align-items: center;
-  color: var(--af-text-soft, var(--af-text-muted));
-  display: flex;
-  inset-block: 0;
+.af-select-desktop__search-icon {
+  inset-block-start: 50%;
   inset-inline-end: var(--af-space-3);
   pointer-events: none;
   position: absolute;
-}
-
-.af-select-desktop__overlay :is(.p-select-filter-icon, [data-pc-section='filtericon']) {
-  color: inherit;
-  height: 16px;
-  width: 16px;
+  transform: translateY(-50%);
 }
 
 .af-select-desktop__loading-more {

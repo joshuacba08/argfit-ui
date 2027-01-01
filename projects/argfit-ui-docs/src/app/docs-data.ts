@@ -397,7 +397,7 @@ export const PRODUCTIVE_PACKAGE_GUIDES: readonly ProductivePackageGuide[] = [
     route: '/api/desktop',
     importPath: '@argfit-ui/desktop',
     purpose: 'Renderer-specific desktop surfaces for intentional integration paths, not the default application contract.',
-    highlights: ['PrimeNG remains internal', 'Opt-in path only', 'Useful for infrastructure-specific examples', 'Secondary to adaptive imports'],
+    highlights: ['No UI vendor dependency', 'Opt-in path only', 'Useful for infrastructure-specific examples', 'Secondary to adaptive imports'],
     sourcePath: 'docs/productive/api-reference.md',
     example: [
       "import '@argfit-ui/desktop';",

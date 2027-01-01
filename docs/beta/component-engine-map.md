@@ -6,7 +6,7 @@ ArgFit UI should not mirror PrimeNG or Ionic one-to-one. PrimeNG and Ionic are r
 
 Renderer contract for the beta target:
 
-- Desktop renderer: PrimeNG-first.
+- Desktop renderer: ArgFit code on native elements and the Angular CDK. PrimeNG was removed after `2.8.0`; the engine names below describe the original plan.
 - Mobile renderer: Ionic-first.
 - Adaptive package: ArgFit-owned API only.
 - Current beta scope approves zero PrimeNG exceptions inside `argfit-ui-mobile`.
@@ -40,7 +40,7 @@ That matches the current architecture guard. A future exception would require a 
 | `AfInput` | `InputText`, `IconField`, `InputGroup` | `ion-input`, `ion-searchbar` | `stable-for-beta` | Keep as a stable base input contract. |
 | `AfTextarea` | `Textarea` | `ion-textarea` | `experimental-in-beta` | Useful, but still part of the wider form-controls hardening surface. |
 | `AfPassword` | Native input plus ArgFit strength meter, no PrimeNG | `ion-input`, `ion-input-password-toggle` | `experimental-in-beta` | Reveal semantics and mobile keyboard behavior still need more validation. |
-| `AfSelect` | `Select` | `ion-select` | `experimental-in-beta` | Overlay and mobile selection UX remain higher risk. |
+| `AfSelect` | ArgFit combobox, no PrimeNG | `ion-select` | `experimental-in-beta` | Overlay and mobile selection UX remain higher risk. |
 | `AfCheckbox` | `Checkbox` | `ion-checkbox` | `experimental-in-beta` | Keep experimental until the full form-control contract is hardened. |
 | `AfRadioGroup` | `RadioButton` | `ion-radio-group`, `ion-radio` | `experimental-in-beta` | Keep experimental until the full form-control contract is hardened. |
 | `AfToggle` | `ToggleSwitch` | `ion-toggle` | `experimental-in-beta` | Keep experimental until the full form-control contract is hardened. |
@@ -75,7 +75,7 @@ The following renderer decisions define the intended Beta+ expansion. They are n
 | `AfAutoComplete` | `AutoComplete` / `ion-searchbar` plus modal-list pattern | Beta+ high priority |
 | `AfCascadeSelect` | `CascadeSelect` / custom drilldown sheet | Beta+ candidate |
 | `AfColorPicker` | `ColorPicker` / custom swatches plus native color input fallback | Beta+ candidate |
-| `AfDatePicker` | `DatePicker` / `ion-datetime`, `ion-datetime-button`, `ion-picker` | Beta+ wave 2 slice implemented |
+| `AfDatePicker` | ArgFit calendar dialog, no PrimeNG / `ion-datetime`, `ion-datetime-button`, `ion-picker` | Beta+ wave 2 slice implemented |
 | `AfEditor` | `Editor`/Quill / textarea-first rich editor fallback | Beta+ experimental |
 | `AfField`, `AfFloatLabel`, `AfIftaLabel`, `AfIconField`, `AfInputGroup` | `FloatLabel`, `IftaLabel`, `IconField`, `InputGroup` / ArgFit field composition | Beta+ wave 2 slice implemented |
 | `AfInputMask` | `InputMask` / custom mask directive or internal formatter | Beta+ candidate |

@@ -1,43 +1,34 @@
 import {
-    booleanAttribute,
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    DestroyRef,
-    inject,
-    input,
-    numberAttribute,
-    output,
-    Renderer2,
-    ViewEncapsulation,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  numberAttribute,
+  signal,
+  ViewEncapsulation,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { DatePicker } from 'primeng/datepicker';
 
-import {
-    afMinutesToTime,
-    AfThemeService,
-    afTimeToMinutes,
-    isAfTimeValue,
-    type AfTimePickerDensity,
-    type AfTimePickerMinuteStep,
-    type AfTimePickerSize,
-} from '@argfit-ui/core';
+import { afMinutesToTime, afTimeToMinutes, type AfTimePickerMinuteStep } from '@argfit-ui/core';
+import { AfIconComponent } from '@argfit-ui/primitives';
 
-import { AF_PRIME_NG_LOCALE } from '../../providers/af-prime-ng-locale';
-import { AfPickerOverlayEscapeDirective } from '../date-picker/af-picker-overlay-escape.directive';
+import { AfPickerFieldBase } from '../../overlay/af-picker-field';
 
 let nextAfDesktopTimePickerId = 0;
 
+const DAY_MINUTES = 24 * 60;
+const HOLD_DELAY_MS = 500;
+const HOLD_REPEAT_MS = 100;
+
+type AfTimeUnit = 'hour' | 'minute';
+
 /**
- * Desktop renderer for `AfTimePicker`, backed by PrimeNG's picker in `timeOnly` mode.
- *
- * The public contract is a civil `HH:mm` string; the `Date` handled internally never
- * leaves this component, so no consumer inherits PrimeNG's date semantics.
+ * Selector de hora de escritorio. El contrato es un `HH:mm` civil: adentro sólo hay
+ * minutos desde medianoche, así que ninguna zona horaria puede moverlo.
  */
 @Component({
   selector: 'af-time-picker-desktop',
-  imports: [FormsModule, DatePicker, AfPickerOverlayEscapeDirective],
+  imports: [AfIconComponent],
   templateUrl: './af-time-picker-desktop.component.html',
   styleUrl: './af-time-picker-desktop.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,172 +42,127 @@ let nextAfDesktopTimePickerId = 0;
     '[attr.data-invalid]': 'errorText() ? "" : null',
   },
 })
-export class AfTimePickerDesktopComponent {
-  private readonly defaultInputId = `af-time-picker-desktop-${++nextAfDesktopTimePickerId}`;
+export class AfTimePickerDesktopComponent extends AfPickerFieldBase {
+  protected readonly defaultInputId = `af-time-picker-desktop-${++nextAfDesktopTimePickerId}`;
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private readonly renderer = inject(Renderer2);
-  private removeOverlayKeydown?: () => void;
-
-  constructor() {
-    inject(AfThemeService);
-    inject(AF_PRIME_NG_LOCALE);
-    inject(DestroyRef).onDestroy(() => this.onOverlayClose());
-  }
-
-  readonly value = input('');
-  readonly label = input<string | undefined>(undefined);
-  readonly placeholder = input<string | undefined>(undefined);
-  readonly helperText = input<string | undefined>(undefined);
-  readonly errorText = input<string | undefined>(undefined);
-  readonly min = input<string | undefined>(undefined);
-  readonly max = input<string | undefined>(undefined);
   readonly minuteStep = input<AfTimePickerMinuteStep, unknown>(5, {
     transform: (raw) => numberAttribute(raw, 5) as AfTimePickerMinuteStep,
   });
-  readonly required = input(false, { transform: booleanAttribute });
-  readonly disabled = input(false, { transform: booleanAttribute });
-  readonly readonly = input(false, { transform: booleanAttribute });
-  readonly size = input<AfTimePickerSize>('md');
-  readonly density = input<AfTimePickerDensity>('comfortable');
-  readonly name = input<string | undefined>(undefined);
-  readonly inputId = input<string | undefined>(undefined);
 
-  readonly valueChange = output<string>();
-  readonly focusChange = output<boolean>();
+  protected readonly units = [
+    { unit: 'hour', next: this.texts.nextHour, previous: this.texts.prevHour },
+    { unit: 'minute', next: this.texts.nextMinute, previous: this.texts.prevMinute },
+  ] as const;
 
-  protected readonly resolvedInputId = computed(() => this.inputId() ?? this.defaultInputId);
-  protected readonly labelId = computed(() => `${this.resolvedInputId()}-label`);
-  protected readonly ariaLabelledBy = computed(() => (this.label() ? this.labelId() : undefined));
+  /** Lo que muestra el campo mientras se mantiene apretado un botón; se emite al soltar. */
+  private readonly draft = linkedSignal(() => afTimeToMinutes(this.current()));
+  /** Desde dónde se empieza a contar cuando todavía no hay hora. */
+  private readonly start = signal(0);
+  private readonly minutes = computed(() => this.draft() ?? this.start());
+
+  protected readonly displayValue = computed(() => {
+    const draft = this.draft();
+    return draft === null ? '' : afMinutesToTime(draft);
+  });
   protected readonly ariaLabel = computed(() =>
-    this.label() ? undefined : (this.placeholder() ?? 'Seleccioná una hora'),
+    this.label() ? null : (this.placeholder() ?? 'Seleccioná una hora'),
   );
-  protected readonly panelLabelId = computed(() =>
-    this.label() ? this.labelId() : `${this.resolvedInputId()}-dialog-label`,
-  );
-  protected readonly hintId = computed(() => `${this.resolvedInputId()}-hint`);
-  protected readonly errorId = computed(() => `${this.resolvedInputId()}-error`);
-  protected readonly describedBy = computed(() => {
-    if (this.errorText()) {
-      return this.errorId();
-    }
-    if (this.helperText()) {
-      return this.hintId();
-    }
-    return null;
-  });
 
-  protected readonly valueAsDate = computed(() => this.toDate(this.value()));
-  protected readonly pickerSize = computed<'small' | 'large' | undefined>(() => {
-    if (this.size() === 'sm') {
-      return 'small';
-    }
-    if (this.size() === 'lg') {
-      return 'large';
-    }
-    return undefined;
-  });
-
-  protected onOverlayShow(overlay: HTMLElement, picker: DatePicker): void {
-    this.onOverlayClose();
-    // PrimeNG puts the translated label on p-button, outside the focusable button.
-    for (const wrapper of overlay.querySelectorAll('[data-pc-group-section="timepickerbutton"]')) {
-      const label = wrapper.getAttribute('aria-label');
-      const button = wrapper.querySelector('button');
-      if (label && button) {
-        this.renderer.setAttribute(button, 'aria-label', label);
-      }
-    }
-
-    this.removeOverlayKeydown = this.renderer.listen(overlay, 'keydown', (event: KeyboardEvent) => {
-      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
-        return;
-      }
-
-      const group = (event.target as Element | null)?.closest('[data-pc-section="hourpicker"], [data-pc-section="minutepicker"]');
-      if (!group) {
-        return;
-      }
-
-      event.preventDefault();
-      const hour = group.getAttribute('data-pc-section') === 'hourpicker';
-      if (event.key === 'ArrowUp') {
-        hour ? picker.incrementHour(event) : picker.incrementMinute(event);
-      } else {
-        hour ? picker.decrementHour(event) : picker.decrementMinute(event);
-      }
-      picker.updateTime();
-    });
+  constructor() {
+    super('anchor');
   }
 
-  protected onOverlayClose(): void {
-    this.removeOverlayKeydown?.();
-    this.removeOverlayKeydown = undefined;
+  override ngOnDestroy(): void {
+    this.stopHold();
+    super.ngOnDestroy();
   }
 
-  protected onModelChange(next: Date | string | null | undefined): void {
-    if (this.readonly()) {
+  protected digits(unit: AfTimeUnit): string {
+    const time = afMinutesToTime(this.minutes());
+    return unit === 'hour' ? time.slice(0, 2) : time.slice(3);
+  }
+
+  protected onPressStart(event: PointerEvent, unit: AfTimeUnit, direction: 1 | -1): void {
+    if (event.button !== 0) {
       return;
     }
-    this.valueChange.emit(this.clampToRange(this.serialize(next)));
+    this.stopHold();
+    this.step(unit, direction);
+    const repeat = () => {
+      this.step(unit, direction);
+      this.holdTimer = setTimeout(repeat, HOLD_REPEAT_MS);
+    };
+    this.holdTimer = setTimeout(repeat, HOLD_DELAY_MS);
   }
 
-  protected onFocus(): void {
-    this.focusChange.emit(true);
+  protected onPressEnd(): void {
+    this.stopHold();
+    this.commitDraft();
   }
 
-  protected onBlur(): void {
-    this.focusChange.emit(false);
+  /** El puntero ya contó al apretar; un `click` sin puntero llega con `detail` en 0. */
+  protected onPress(event: MouseEvent, unit: AfTimeUnit, direction: 1 | -1): void {
+    if (event.detail === 0) {
+      this.step(unit, direction);
+      this.commitDraft();
+    }
   }
 
-  /**
-   * PrimeNG no admite límites en modo `timeOnly`, así que el rango se aplica al valor ya
-   * serializado. Se recorta en vez de rechazarse: descartar la selección en silencio
-   * dejaría al usuario sin saber por qué su clic no hizo nada.
-   */
-  private clampToRange(value: string): string {
-    const minutes = afTimeToMinutes(value);
-    if (minutes === null) {
-      return value;
+  protected onUnitKeydown(event: KeyboardEvent, unit: AfTimeUnit): void {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+      return;
     }
-
-    const min = afTimeToMinutes(this.min());
-    if (min !== null && minutes < min) {
-      return afMinutesToTime(min);
-    }
-
-    const max = afTimeToMinutes(this.max());
-    if (max !== null && minutes > max) {
-      return afMinutesToTime(max);
-    }
-
-    return value;
+    event.preventDefault();
+    event.stopPropagation();
+    this.step(unit, event.key === 'ArrowUp' ? 1 : -1);
+    this.commitDraft();
   }
 
-  /** El día es un portador arbitrario: solo viajan hora y minuto. */
-  private toDate(value: string | undefined): Date | null {
-    const minutes = afTimeToMinutes(value);
-    if (minutes === null) {
-      return null;
-    }
-    const carrier = new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60, 0, 0);
-    return carrier;
+  protected override onOpen(): void {
+    const now = new Date();
+    const step = this.minuteStep();
+    const minute = Math.floor(now.getMinutes() / step) * step;
+    this.start.set(this.clamp(now.getHours() * 60 + minute));
   }
 
-  private serialize(value: Date | string | null | undefined): string {
-    if (value instanceof Date && !Number.isNaN(value.getTime())) {
-      return afMinutesToTime(value.getHours() * 60 + value.getMinutes());
-    }
+  protected override onClose(): void {
+    this.onPressEnd();
+  }
 
-    if (typeof value === 'string') {
-      if (isAfTimeValue(value)) {
-        return value;
-      }
-      const prefix = /^([01]\d|2[0-3]):([0-5]\d)/.exec(value);
-      if (prefix) {
-        return `${prefix[1]}:${prefix[2]}`;
-      }
-    }
+  protected override focusPanel(): void {
+    this.panelRef()?.nativeElement.querySelector('button')?.focus();
+  }
 
-    return '';
+  /** La hora y los minutos dan la vuelta por separado: 23 → 00 y 55 → 00. */
+  private step(unit: AfTimeUnit, direction: 1 | -1): void {
+    const total = this.minutes();
+    const minute = total % 60;
+    const next =
+      unit === 'hour'
+        ? (total + direction * 60 + DAY_MINUTES) % DAY_MINUTES
+        : total - minute + ((minute + direction * this.minuteStep() + 60) % 60);
+    this.draft.set(this.clamp(next));
+  }
+
+  /** Se recorta en vez de rechazar: un clic que no hace nada no explica por qué. */
+  private clamp(minutes: number): number {
+    const min = afTimeToMinutes(this.min()) ?? 0;
+    const max = afTimeToMinutes(this.max()) ?? DAY_MINUTES - 1;
+    return Math.max(min, Math.min(max, minutes));
+  }
+
+  private commitDraft(): void {
+    const draft = this.draft();
+    if (draft !== null) {
+      this.commit(afMinutesToTime(draft));
+    }
+  }
+
+  private stopHold(): void {
+    if (this.holdTimer) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    }
   }
 }

@@ -4,7 +4,7 @@
 
 ArgFit UI is an adaptive Angular UI system designed to provide:
 
-- Desktop experiences using PrimeNG internally
+- Desktop experiences using ArgFit renderers on the Angular CDK
 - Mobile experiences using Ionic internally
 - A unified adaptive API for applications
 - A consistent design system and visual identity
@@ -51,7 +51,7 @@ Public APIs must represent product concepts, not implementation details.
 - Signals
 - inject()
 - TailwindCSS
-- PrimeNG
+- Angular CDK
 - Ionic Angular
 
 ## Architectural Layers
@@ -111,11 +111,11 @@ The primitives layer MUST NOT depend on:
 
 Contains:
 
-- PrimeNG-based implementations
+- Implementations on native elements and the Angular CDK
 - Desktop-specific layouts
 - Desktop data-dense components
 
-Desktop components may internally use PrimeNG, but MUST NOT expose PrimeNG APIs publicly.
+Desktop components MUST NOT depend on PrimeNG or another UI component library.
 
 ---
 
@@ -264,7 +264,7 @@ Example:
 
 Internally:
 
-- Desktop → PrimeNG implementation
+- Desktop → ArgFit implementation
 - Mobile → Ionic implementation
 
 The adaptive layer MUST remain lightweight.

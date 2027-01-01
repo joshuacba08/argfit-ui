@@ -31,7 +31,6 @@ const runtimeDependencies = [
   '@lucide/angular',
   'echarts',
   'postcss',
-  'primeng',
   'rxjs',
   'tailwindcss',
   'tslib',

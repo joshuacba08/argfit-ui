@@ -39,7 +39,13 @@ const boundaries = [
   },
   {
     project: 'argfit-ui-desktop',
-    forbidden: [/^@ionic\/angular(\/|$)/, /^@argfit-ui\/mobile$/, /^@argfit-ui\/adaptive$/],
+    // PrimeNG dejó de ser el motor de escritorio: ataba la versión de Angular a la suya.
+    forbidden: [
+      /^primeng(\/|$)/,
+      /^@ionic\/angular(\/|$)/,
+      /^@argfit-ui\/mobile$/,
+      /^@argfit-ui\/adaptive$/,
+    ],
   },
   {
     project: 'argfit-ui-mobile',

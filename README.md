@@ -7,7 +7,7 @@
 
 ArgFit UI is an adaptive Angular UI platform for enterprise applications, dashboards, SaaS products, and mobile-first workflows.
 
-It provides a semantic, vendor-independent public API while rendering through specialized engines internally: PrimeNG for desktop experiences, Ionic Angular for mobile experiences, and a lightweight adaptive layer that chooses the right implementation for the current platform.
+It provides a semantic, vendor-independent public API while rendering through specialized engines internally: its own renderers on native elements and the Angular CDK for desktop experiences, Ionic Angular for mobile experiences, and a lightweight adaptive layer that chooses the right implementation for the current platform.
 
 ## Why ArgFit UI
 
@@ -46,7 +46,7 @@ showcase
 | Core       | `@argfit-ui/core`       | Tokens, themes, shared types, platform services, configuration     |
 | Primitives | `@argfit-ui/primitives` | Vendor-agnostic accessibility and low-level composition utilities  |
 | Chart runtime | technical peer | Lazy ECharts option builder shared by both renderers |
-| Desktop    | `@argfit-ui/desktop`    | PrimeNG-backed desktop implementations kept behind ArgFit APIs     |
+| Desktop    | `@argfit-ui/desktop`    | Desktop implementations on native elements and the Angular CDK     |
 | Mobile     | `@argfit-ui/mobile`     | Ionic-backed mobile implementations kept behind ArgFit APIs        |
 | Adaptive   | `@argfit-ui/adaptive`   | Public adaptive components that select desktop or mobile rendering |
 
@@ -357,7 +357,7 @@ ArgFit UI includes a local architecture guard that protects layer boundaries:
 pnpm guard:architecture
 ```
 
-The guard prevents accidental coupling such as importing PrimeNG or Ionic from `core`, `primitives`, or `adaptive`, and helps keep the public API vendor-independent.
+The guard prevents accidental coupling such as importing Ionic from `core`, `primitives`, or `adaptive`, or PrimeNG from any package, and helps keep the public API vendor-independent.
 
 ## Documentation
 
@@ -378,7 +378,7 @@ documentation.
 projects/
   argfit-ui-core/        Shared tokens, themes, services, types, and config
   argfit-ui-primitives/  Accessibility and low-level vendor-agnostic utilities
-  argfit-ui-desktop/     Desktop implementations backed by PrimeNG internally
+  argfit-ui-desktop/     Desktop implementations on native elements and the Angular CDK
   argfit-ui-mobile/      Mobile implementations backed by Ionic internally
   argfit-ui-adaptive/    Public adaptive components and orchestration
   showcase/              Local showcase and integration playground

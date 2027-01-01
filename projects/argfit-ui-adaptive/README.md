@@ -13,7 +13,7 @@ Install the full production package set so adaptive renderers can resolve their 
 ```bash
 pnpm add @argfit-ui/core@2.8.0 @argfit-ui/primitives@2.8.0
 pnpm add @argfit-ui/desktop@2.8.0 @argfit-ui/mobile@2.8.0 @argfit-ui/adaptive@2.8.0 @argfit-ui/chart-runtime@2.8.0
-pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 @ionic/angular@^8.8.7 @lucide/angular@^1.16.0 echarts@^6.1.0 primeng@^21.1.8
+pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 @ionic/angular@^8.8.7 @lucide/angular@^1.16.0 echarts@^6.1.0
 ```
 
 ## Usage

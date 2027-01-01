@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { provideArgfitUi, type AfFormOption } from '@argfit-ui/core';
@@ -105,8 +104,9 @@ describe('adaptive form controls', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     const select = root.querySelector('af-select-desktop') as HTMLElement;
-    expect(select.querySelector('p-select.af-select-desktop__select')).not.toBeNull();
-    fixture.debugElement.query(By.css('af-select-desktop')).triggerEventHandler('valueChange', 'sj');
+    (select.querySelector('[role="combobox"]') as HTMLElement).click();
+    fixture.detectChanges();
+    (select.querySelectorAll('[role="option"]')[1] as HTMLElement).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.testType.value).toBe('sj');
 

@@ -2,7 +2,7 @@
 
 Desktop renderer package for ArgFit UI `2.8.0`.
 
-This package contains desktop-oriented implementations backed by PrimeNG internally while keeping ArgFit public APIs vendor-independent. Application consumers should normally import components from `@argfit-ui/adaptive` instead of this renderer package.
+This package contains desktop-oriented implementations built on native elements and the Angular CDK while keeping ArgFit public APIs vendor-independent. Application consumers should normally import components from `@argfit-ui/adaptive` instead of this renderer package.
 
 This package participates in the current `2.8.0` production contract.
 
@@ -10,7 +10,7 @@ This package participates in the current `2.8.0` production contract.
 
 ```bash
 pnpm add @argfit-ui/core@2.8.0 @argfit-ui/primitives@2.8.0 @argfit-ui/chart-runtime@2.8.0 @argfit-ui/desktop@2.8.0
-pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 primeng@^21.1.8 echarts@^6.1.0
+pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 echarts@^6.1.0
 ```
 
 ## Usage

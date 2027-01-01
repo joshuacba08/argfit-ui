@@ -25,7 +25,6 @@ const REQUIREMENTS: ReadonlyArray<{ readonly label: string; readonly value: stri
 const BOOTSTRAP_CODE = [
   "import { ApplicationConfig } from '@angular/core';",
   "import { provideIonicAngular } from '@ionic/angular/standalone';",
-  "import { providePrimeNG } from 'primeng/config';",
   "import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';",
   '',
   'export const appConfig: ApplicationConfig = {',
@@ -35,7 +34,6 @@ const BOOTSTRAP_CODE = [
   "      platform: 'auto',",
   '    }),',
   '    provideIonicAngular(),',
-  '    providePrimeNG(),',
   '  ],',
   '};',
 ].join('\n');

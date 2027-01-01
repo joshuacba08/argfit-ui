@@ -4,7 +4,7 @@
 
 Canonical documentation domain: https://argfit-ui.oroyajs.com
 
-ArgFit UI provides an application-facing adaptive component API for Angular. Application code should prefer `@argfit-ui/adaptive`; desktop and mobile renderer packages remain intentional opt-in paths. PrimeNG and Ionic are renderer internals, not the default consumer contract.
+ArgFit UI provides an application-facing adaptive component API for Angular. Application code should prefer `@argfit-ui/adaptive`; desktop and mobile renderer packages remain intentional opt-in paths. Ionic is a mobile renderer internal, not the default consumer contract.
 
 ## LLM Endpoints
 

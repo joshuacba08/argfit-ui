@@ -1,14 +1,13 @@
 import { applicationConfig, type Preview } from '@storybook/angular-vite';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideArgfitUi } from '@argfit-ui/core';
-import { providePrimeNG } from 'primeng/config';
 
 import '../../../projects/showcase/src/styles.css';
 
 const preview: Preview = {
   decorators: [
     applicationConfig({
-      providers: [provideAnimations(), provideArgfitUi(), providePrimeNG()],
+      providers: [provideAnimations(), provideArgfitUi()],
     }),
   ],
   parameters: {

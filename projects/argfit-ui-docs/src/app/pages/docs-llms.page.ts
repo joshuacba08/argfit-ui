@@ -98,7 +98,7 @@ const FULL_EXCERPT = [
   '',
   '## Package Architecture',
   '1. Application code imports @argfit-ui/adaptive (plus /chart and /calendar secondary entry points).',
-  '2. @argfit-ui/desktop (PrimeNG internal) and @argfit-ui/mobile (Ionic internal) resolve at runtime.',
+  '2. @argfit-ui/desktop (own renderers) and @argfit-ui/mobile (Ionic internal) resolve at runtime.',
   '3. @argfit-ui/core owns tokens, dark/light themes, AfPlatformService and AfToastService.',
   '',
   '## Component Families (72 public components)',

@@ -250,7 +250,7 @@ const SAMPLE_TREE_NODES = [
     description: 'Adaptive runtime',
     badge: { label: 'core', tone: 'primary' },
     children: [
-      { id: 'desktop', label: 'Desktop', title: 'Dense renderer', description: 'PrimeNG internal' },
+      { id: 'desktop', label: 'Desktop', title: 'Dense renderer', description: 'ArgFit renderer' },
       { id: 'mobile', label: 'Mobile', title: 'Touch renderer', description: 'Ionic internal' },
     ],
   },
@@ -520,7 +520,7 @@ const PREVIEW_ORGANIZATION_CHART_NODES = [
         id: 'desktop',
         label: 'Desktop',
         title: 'Dense renderer',
-        description: 'PrimeNG internal',
+        description: 'ArgFit renderer',
         meta: '2 maintainers',
         avatarLabel: 'DS',
       },
@@ -661,7 +661,7 @@ const PREVIEW_TREE_TABLE_NODES: readonly AfTreeTableNode[] = [
     id: 'platform',
     data: { surface: 'Platform Core', status: 'Stable', owner: 'Architecture' },
     children: [
-      { id: 'desktop', data: { surface: 'Desktop Renderer', status: 'Ready', owner: 'PrimeNG Bridge' } },
+      { id: 'desktop', data: { surface: 'Desktop Renderer', status: 'Ready', owner: 'ArgFit Desktop' } },
       { id: 'mobile', data: { surface: 'Mobile Renderer', status: 'Ready', owner: 'Ionic Bridge' } },
     ],
   },

@@ -57,7 +57,7 @@ const FRAMEWORK_LAYERS: readonly FrameworkLayer[] = [
     tone: 'renderer',
     title: 'Renderers',
     subtitle: 'Internal / opt-in bridges',
-    description: 'Platform-specific implementations. PrimeNG stays encapsulated in desktop; Ionic stays encapsulated in mobile.',
+    description: 'Platform-specific implementations. Desktop renders with ArgFit code; Ionic stays encapsulated in mobile.',
     packages: ['@argfit-ui/desktop', '@argfit-ui/mobile'],
   },
   {
@@ -72,7 +72,7 @@ const FRAMEWORK_LAYERS: readonly FrameworkLayer[] = [
 const FRAMEWORK_PRINCIPLES: readonly FrameworkPrinciple[] = [
   {
     title: 'Adaptive first',
-    description: 'One semantic API resolves to the right renderer at runtime. Consumers never import PrimeNG or Ionic directly.',
+    description: 'One semantic API resolves to the right renderer at runtime. Consumers never import Ionic directly.',
     icon: 'zap',
   },
   {
@@ -123,7 +123,7 @@ const OVERVIEW_TOC = [
           </div>
           <p class="docs-ov-header__lead">
             An adaptive Angular component framework with one vendor-neutral API across dense desktop dashboards
-            and touch-first mobile surfaces &mdash; keeping PrimeNG and Ionic encapsulated behind stable bridges.
+            and touch-first mobile surfaces &mdash; keeping Ionic encapsulated behind a stable bridge.
           </p>
 
           <div class="docs-ov-actions">
