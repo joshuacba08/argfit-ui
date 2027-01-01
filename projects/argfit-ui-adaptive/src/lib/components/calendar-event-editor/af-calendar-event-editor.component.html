@@ -70,7 +70,7 @@
             (change)="startTime.set($any($event.target).value); emitDraft()"
           >
             @for (time of startTimes(); track time) {
-              <option [value]="time" [selected]="time === startTime()">{{ time }}</option>
+              <option [value]="time" [selected]="time === startTime()">{{ clock(time) }}</option>
             }
           </select>
         </label>
@@ -137,13 +137,25 @@
         </label>
       }
 
+      @if (repeatEnabled() && mode() === 'create') {
+        <label class="af-calendar-event-editor__field af-calendar-event-editor__field--wide">
+          <span class="af-calendar-event-editor__label">Repetición</span>
+          <select [value]="repeat()" (change)="repeat.set($any($event.target).value); emitDraft()">
+            <option value="">No se repite</option>
+            <option value="FREQ=DAILY">Cada día</option>
+            <option value="FREQ=WEEKLY">Cada semana</option>
+            <option value="FREQ=MONTHLY">Cada mes</option>
+            <option value="FREQ=YEARLY">Cada año</option>
+          </select>
+        </label>
+      }
       @if (recurrenceScopes().length > 0) {
-        <label class="af-calendar-event-editor__field">
+        <label class="af-calendar-event-editor__field af-calendar-event-editor__field--wide">
           <span class="af-calendar-event-editor__label">Alcance del cambio</span>
-          <select [value]="scope()" (change)="scope.set($any($event.target).value)">
+          <select [value]="scope()" (change)="selectScope($any($event.target).value)">
             @for (option of recurrenceScopes(); track option) {
               <option [value]="option" [selected]="option === scope()">
-                {{ scopeLabels[option] }}
+                {{ scopeLabels()[option] }}
               </option>
             }
           </select>
@@ -151,6 +163,15 @@
       }
     </div>
 
+    @if ((repeatEnabled() && repeat()) || draft()?.sourceTimeZone) {
+      <div class="af-calendar-event-editor__zone">
+        <af-icon name="clock" size="xs" />
+        <bdi>{{ timeZone() }}</bdi>
+        @if (draft()?.sourceTimeZone && draft()?.sourceTimeZone !== timeZone()) {
+          <span>Origen · <bdi>{{ draft()?.sourceTimeZone }}</bdi></span>
+        }
+      </div>
+    }
     @if (customFields(); as template) {
       <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{
         $implicit:currentDraft(), setField:setField
@@ -260,7 +281,7 @@
         <strong role="timer" aria-label="Tiempo restante">{{ countdown() }}</strong>
       } @else if (result.status === 'unknown') {
         <af-button variant="secondary" size="sm" [disabled]="busy()" (pressed)="retryAvailability.emit()">Reintentar</af-button>
-      } @else if (booking()?.holds && canBook() && assignments().length && result.status === 'available') {
+      } @else if (!repeat() && scope() === 'this' && booking()?.holds && canBook() && assignments().length && result.status === 'available') {
         <af-button variant="secondary" size="sm" [disabled]="busy()" (pressed)="onSubmit(true)">Retener</af-button>
       }
     </div>

@@ -1,6 +1,6 @@
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
-  booleanAttribute,
+  booleanAttribute, afterNextRender, Injector,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -43,7 +43,9 @@ import {
   afCalendarMinutesToPixels,
   afCalendarMutationRequest,
   afCalendarNormalizeBounds,
-  afCalendarNowMinutes,
+  afCalendarClock,
+  afCalendarDateLabel,
+  afCalendarWallTime,
   afCalendarPixelsToMinutes,
   afCalendarProposedInterval,
   afCalendarResolveEndMinutes,
@@ -276,6 +278,8 @@ interface OptimisticInteraction {
 })
 export class AfCalendarMobileComponent {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly nextRequestId = inject(AF_CALENDAR_REQUEST_ID);
 
@@ -354,7 +358,15 @@ export class AfCalendarMobileComponent {
   private readonly grid = viewChild<ElementRef<HTMLElement>>('grid');
   private readonly allDayLane = viewChild<ElementRef<HTMLElement>>('allDayLane');
 
-  private readonly now = signal(afCalendarNowMinutes());
+  private readonly tick = signal(Date.now());
+  private readonly wall = computed(() => afCalendarWallTime(this.tick(), this.timeZone()));
+  private readonly now = computed(() => afCalendarToMinutes(this.wall().slice(11)));
+  protected readonly rtl = computed(() => this.labels().display?.direction === 'rtl');
+  protected number(value:number) {
+    const d = this.labels().display;
+    return d ? new Intl.NumberFormat(d.locale,{numberingSystem:d.numberingSystem}).format(value) : String(value);
+  }
+  protected clock(time: string) { return afCalendarClock(time, this.labels()); }
 
   /** Vista previa optimista mientras dura el gesto. */
   private readonly interaction = signal<AfCalendarInteractionState | null>(null);
@@ -380,14 +392,14 @@ export class AfCalendarMobileComponent {
 
   constructor() {
     if (this.isBrowser) {
-      const handle = setInterval(() => this.now.set(afCalendarNowMinutes()), 30_000);
+      const handle = setInterval(() => this.tick.set(Date.now()), 30_000);
       this.destroyRef.onDestroy(() => clearInterval(handle));
     }
     effect(() => {
       const optimistic = this.optimistic();
       const events = this.events();
       if (!optimistic || events === optimistic.sourceEvents) return;
-      const current = events.find((event) => event.id === optimistic.event.id);
+      const current = events.find((event) => this.eventKey(event) === this.eventKey(optimistic.event));
       const proposed = afCalendarProposedInterval(optimistic.state);
       if (current && sameSlot(current, proposed)) {
         this.clearOptimistic();
@@ -451,8 +463,8 @@ export class AfCalendarMobileComponent {
 
   protected readonly monthTitle = computed(() => {
     const date = this.anchorDate();
-    if (this.view() === 'year') return date.slice(0, 4);
-    return `${this.labels().months[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+    if (this.view() === 'year') return afCalendarDateLabel(date, this.labels(), 'year', date.slice(0, 4));
+    return afCalendarDateLabel(date, this.labels(), 'month', `${this.labels().months[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`);
   });
 
   protected readonly viewOptions = computed(() => {
@@ -467,7 +479,7 @@ export class AfCalendarMobileComponent {
   protected readonly stripDays = computed<readonly AfCalendarMobileStripDay[]>(() => {
     const labels = this.labels();
     const selected = this.anchorDate();
-    const today = afCalendarToday();
+    const today = this.wall().slice(0, 10);
     const start = afCalendarStartOfWeek(selected, this.firstDay());
 
     return Array.from({ length: 7 }, (_, index) => {
@@ -475,7 +487,7 @@ export class AfCalendarMobileComponent {
       return {
         date,
         weekdayLabel: labels.weekdaysShort[afCalendarDayOfWeek(date)],
-        dayNumber: String(Number(date.slice(8, 10))),
+        dayNumber: afCalendarDateLabel(date, labels, 'day', String(Number(date.slice(8, 10)))),
         ariaLabel: afCalendarLongDate(date, labels),
         isSelected: date === selected,
         isToday: date === today,
@@ -493,7 +505,7 @@ export class AfCalendarMobileComponent {
     const count = Math.max(1, Math.ceil((maxMinutes - minMinutes) / 60));
     return Array.from({ length: count }, (_, index) => {
       const minutes = minMinutes + index * 60;
-      return { minutes, label: afCalendarToHhMm(minutes) };
+      return { minutes, label: this.clock(afCalendarToHhMm(minutes)) };
     });
   });
 
@@ -510,7 +522,7 @@ export class AfCalendarMobileComponent {
     const optimistic = this.optimistic();
     if (!state?.eventId) return this.events();
     return this.events().map((event) =>
-      event.id === state.eventId
+      this.eventKey(event) === state.eventKey
         ? {
             ...event,
             kind: state.kind,
@@ -533,7 +545,7 @@ export class AfCalendarMobileComponent {
     const labels = this.labels();
     const bounds = this.bounds();
     const slot = this.slotHeightPx;
-    const today = afCalendarToday();
+    const today = this.wall().slice(0, 10);
     const nowMinutes = this.now();
     const state = this.interaction();
     const keyboardId = this.keyboardEventId();
@@ -569,8 +581,8 @@ export class AfCalendarMobileComponent {
             ariaLabel: [this.eventAriaLabel(laid.event), rangeHint].filter(Boolean).join(', '),
             icon: this.eventIcon(laid.event),
             movable: this.editable() && !LOCKED_STATES.has(laid.event.state ?? 'normal'),
-            dragging: state?.eventId === laid.event.id && state.active,
-            keyboardActive: keyboardId === laid.event.id,
+            dragging: state?.eventKey === this.eventKey(laid.event) && state.active,
+            keyboardActive: keyboardId === this.eventKey(laid.event),
           };
         });
       const layout = this.groupOverlaps() && !state?.active && !keyboardId
@@ -579,7 +591,7 @@ export class AfCalendarMobileComponent {
       return {
         date,
         weekdayLabel: labels.weekdaysShort[afCalendarDayOfWeek(date)],
-        dayNumber: String(Number(date.slice(8, 10))),
+        dayNumber: afCalendarDateLabel(date, labels, 'day', String(Number(date.slice(8, 10)))),
         ariaLabel: afCalendarLongDate(date, labels),
         isToday,
         allDay: dayEvents.filter((event) => event.kind === 'all-day'),
@@ -616,7 +628,7 @@ export class AfCalendarMobileComponent {
       continuesAfter: segment.continuesAfter,
       ariaLabel: this.allDayAriaLabel(segment),
       icon: this.eventIcon(segment.event),
-      dragging: state?.eventId === segment.event.id && state.active,
+      dragging: state?.eventKey === this.eventKey(segment.event) && state.active,
     }));
   });
 
@@ -639,7 +651,7 @@ export class AfCalendarMobileComponent {
     Math.max(1, Math.min(this.allDayLanes().laneCount, this.visibleAllDayRows())),
   );
 
-  protected readonly nowLabel = computed(() => afCalendarToHhMm(this.now()));
+  protected readonly nowLabel = computed(() => this.clock(afCalendarToHhMm(this.now())));
 
   protected readonly agendaItems = computed<readonly AfCalendarMobileAgendaItem[]>(() =>
     // Todo el dia primero: su `start` es ignorado por contrato y ordenarlo como
@@ -655,8 +667,8 @@ export class AfCalendarMobileComponent {
       })
       .map((event) => ({
         event,
-        timeLabel: event.kind === 'all-day' ? this.labels().allDay : event.start,
-        endLabel: event.kind === 'all-day' ? null : event.end,
+        timeLabel: event.kind === 'all-day' ? this.labels().allDay : this.clock(event.start),
+        endLabel: event.kind === 'all-day' ? null : this.clock(event.end),
         durationLabel: this.eventDurationLabel(event),
         stateLabel: this.stateLabel(event),
         ariaLabel: this.eventAriaLabel(event),
@@ -688,7 +700,7 @@ export class AfCalendarMobileComponent {
 
   protected eventAriaLabel(event: AfCalendarEvent): string {
     const labels = this.labels();
-    const time = event.kind === 'all-day' ? labels.allDay : `${event.start} – ${event.end}`;
+    const time = event.kind === 'all-day' ? labels.allDay : `${this.clock(event.start)} – ${this.clock(event.end)}`;
     const parts = [event.title, time, afCalendarLongDate(event.date, labels)];
     if (event.subtitle) parts.push(event.subtitle);
     const state = this.stateLabel(event);
@@ -812,9 +824,9 @@ export class AfCalendarMobileComponent {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const edge = 18;
     const mode: AfCalendarInteractionMode =
-      event.clientX - rect.left <= edge && this.resizeStartEnabled()
+      (this.rtl() ? rect.right - event.clientX : event.clientX - rect.left) <= edge && this.resizeStartEnabled()
         ? 'resize-start'
-        : rect.right - event.clientX <= edge && this.resizeEndEnabled()
+        : (this.rtl() ? event.clientX - rect.left : rect.right - event.clientX) <= edge && this.resizeEndEnabled()
           ? 'resize-end'
           : 'move';
     if (mode === 'move' && !this.moveEnabled()) return;
@@ -839,6 +851,7 @@ export class AfCalendarMobileComponent {
           mode: source.mode,
           origin: this.pointerOrigin(drag.pointerType),
           eventId: source.event.id,
+          eventKey: source.event ? this.eventKey(source.event) : undefined,
           date: source.event.date,
           startMinutes: afCalendarToMinutes(source.event.start),
           endMinutes: afCalendarToMinutes(source.event.end),
@@ -866,7 +879,7 @@ export class AfCalendarMobileComponent {
     const scrollDelta = (this.scrollSurface()?.scrollTop ?? 0) - this.dragScrollStart;
     const minutes = afCalendarPixelsToMinutes(drag.deltaY + scrollDelta, this.slotHeightPx);
     const date =
-      state.mode === 'move' ? this.columnAfter(state.anchorDate, drag.deltaX) : undefined;
+      state.mode === 'move' ? this.columnAfter(state.anchorDate, this.rtl() ? -drag.deltaX : drag.deltaX) : undefined;
     this.interaction.set(
       afCalendarApplyDelta(state, { minutes, date }, this.bounds(), {
         minDurationMinutes: this.minDurationMinutes(),
@@ -912,7 +925,7 @@ export class AfCalendarMobileComponent {
     }
     const active = this.keyboardEventId();
 
-    if (active !== block.event.id) {
+    if (active !== this.eventKey(block.event)) {
       if (!['Enter', ' ', 'm', 'M', 'r', 'R'].includes(event.key)) return;
       event.preventDefault();
       const mode: AfCalendarInteractionMode =
@@ -927,13 +940,14 @@ export class AfCalendarMobileComponent {
         (mode === 'resize-end' && !this.resizeEndEnabled())
       )
         return;
-      this.keyboardEventId.set(block.event.id);
+      this.keyboardEventId.set(this.eventKey(block.event));
       this.interaction.set(
         afCalendarActivateInteraction(
           afCalendarBeginInteraction({
             mode,
             origin: 'keyboard',
             eventId: block.event.id,
+            eventKey: this.eventKey(block.event),
             date: block.event.date,
             startMinutes: afCalendarToMinutes(block.event.start),
             endMinutes: afCalendarToMinutes(block.event.end),
@@ -960,11 +974,12 @@ export class AfCalendarMobileComponent {
     if (event.key === 'Enter') {
       event.preventDefault();
       this.endKeyboardMode();
-      this.commit(state, block.event);
+      const source = this.events().find(item => this.eventKey(item) === state.eventKey);
+      if (source) this.commit(state, source);
       return;
     }
 
-    const delta = afCalendarKeyboardDelta(event.key, event.shiftKey);
+    const delta = afCalendarKeyboardDelta(event.key, event.shiftKey, this.rtl());
     if (!delta) return;
     event.preventDefault();
 
@@ -981,6 +996,9 @@ export class AfCalendarMobileComponent {
       },
     );
     this.interaction.set(next);
+    if (delta.columns) afterNextRender(() => {
+      this.root.nativeElement.querySelector<HTMLElement>('[aria-grabbed="true"]')?.focus();
+    },{injector:this.injector});
     this.announcement.set(
       afCalendarInteractionAnnouncement(block.event.title, next, this.labels()),
     );
@@ -1090,7 +1108,7 @@ export class AfCalendarMobileComponent {
     const axisWidth = Math.max(0, rect.width - this.columnWidthPx * columns.length);
     const index = Math.min(
       columns.length - 1,
-      Math.max(0, Math.floor((clientX - rect.left - axisWidth) / Math.max(1, this.columnWidthPx))),
+      Math.max(0, Math.floor(((this.rtl() ? rect.right - clientX : clientX - rect.left) - axisWidth) / Math.max(1, this.columnWidthPx))),
     );
     return columns[index].date;
   }

@@ -5,13 +5,16 @@
     </div>
   } @else {
     <div class="af-calendar-mobile__top">
-      <h2 class="af-calendar-mobile__month">{{ monthTitle() }}</h2>
+      <h2 class="af-calendar-mobile__month">
+        {{ monthTitle() }}
+        @if (labels().display?.timeZone) { <bdi>{{ timeZone() }}</bdi> }
+      </h2>
       @if (resolvedView() === 'year') {
         <button type="button" class="af-calendar-mobile__button" [attr.aria-label]="labels().previous" (click)="navigate.emit(-1)">
-          <af-icon name="chevron-left" size="sm" />
+          <af-icon [name]="rtl() ? 'chevron-right' : 'chevron-left'" size="sm" />
         </button>
         <button type="button" class="af-calendar-mobile__button" [attr.aria-label]="labels().next" (click)="navigate.emit(1)">
-          <af-icon name="chevron-right" size="sm" />
+          <af-icon [name]="rtl() ? 'chevron-left' : 'chevron-right'" size="sm" />
         </button>
       }
       <button type="button" class="af-calendar-mobile__button" (click)="todayPressed.emit()">
@@ -19,6 +22,12 @@
         {{ labels().today }}
       </button>
       <ng-container *ngTemplateOutlet="toolsTemplate() ?? null" />
+      @if (createButton()) {
+        <button type="button" class="af-calendar-mobile__fab af-calendar-mobile__fab--inline"
+          [attr.aria-label]="labels().create" (click)="createPressed.emit()">
+          <af-icon name="plus" size="md" />
+        </button>
+      }
     </div>
   }
 }
@@ -229,7 +238,7 @@
             (click)="onEventActivate(bar.event, $event)"
           >
             @if (bar.continuesBefore) {
-              <af-icon name="chevron-left" size="xs" aria-hidden="true" />
+              <af-icon [name]="rtl() ? 'chevron-right' : 'chevron-left'" size="xs" aria-hidden="true" />
             } @else {
               <af-icon [name]="bar.icon" size="xs" aria-hidden="true" />
             }
@@ -237,7 +246,7 @@
                   <ng-container *ngTemplateOutlet="template; context: eventContext(bar.event, true)" />
                 } @else { <span>{{ bar.event.title }}</span> }
             @if (bar.continuesAfter) {
-              <af-icon name="chevron-right" size="xs" aria-hidden="true" />
+              <af-icon [name]="rtl() ? 'chevron-left' : 'chevron-right'" size="xs" aria-hidden="true" />
             }
           </button>
         </ng-template>
@@ -291,7 +300,7 @@
                         (click)="onEventActivate(event, $event)"
                       >
                         <span>{{ event.title }}</span>
-                        <time>{{ event.start }} – {{ event.end }}</time>
+                        <time>{{ clock(event.start) }} – {{ clock(event.end) }}</time>
                       </button>
                     }
                   </div>
@@ -344,11 +353,11 @@
                   [style.top.px]="group.top" [style.height.px]="group.bottom - group.top"
                   [attr.data-color]="group.events[0].colorToken"
                   [attr.data-count]="group.events.length"
-                  [attr.aria-label]="group.events.length + ' ' + (labels().simultaneous ?? 'actividades simultáneas') + ' · ' + group.events[0].start"
+                  [attr.aria-label]="group.events.length + ' ' + (labels().simultaneous ?? 'actividades simultáneas') + ' · ' + clock(group.events[0].start)"
                   (click)="groupActivate.emit({date: column.date, events: group.events, trigger: cluster})">
-                  <strong><af-icon name="list" size="xs" /> {{ group.events.length }}</strong>
+                  <strong><af-icon name="list" size="xs" /> {{ number(group.events.length) }}</strong>
                   @if (group.bottom - group.top > 60) {
-                    <span>{{ group.events[0].start }}</span>
+                    <span>{{ clock(group.events[0].start) }}</span>
                   }
                   @for (item of group.events.slice(0, 3); track eventKey(item)) {
                     @if (group.bottom - group.top >= 80 + $index * 20) {
@@ -377,7 +386,7 @@
                   aria-keyshortcuts="F2 Space M R Shift+R Enter Escape ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End"
                   [style.top.px]="block.topPx"
                   [style.height.px]="block.heightPx"
-                  [style.left]="'calc(' + block.leftPercent + '% + 2px)'"
+                  [style.inset-inline-start]="'calc(' + block.leftPercent + '% + 2px)'"
                   [style.width]="'calc(' + block.widthPercent + '% - 4px)'"
                   (pointerdown)="onBlockPointerDown($event, block, 'move')"
                   (keydown)="onBlockKeydown($event, block)"
@@ -409,7 +418,8 @@
                   } @else {
                     <span class="af-calendar-mobile__event-meta">
                       <af-icon [name]="block.icon" size="xs" />
-                      <span>{{ block.event.start }}</span>
+                      <span>{{ clock(block.event.start) }}</span>
+                      @if (block.event.seriesId) { <af-icon name="repeat" size="xs" /> }
                     </span>
                     <span class="af-calendar-mobile__event-title">{{ block.event.title }}</span>
                   }
@@ -432,7 +442,7 @@
   }
 }
 
-@if (createButton()) {
+@if (createButton() && (!showToolbar() || toolbarTemplate())) {
   <button
     type="button"
     class="af-calendar-mobile__fab"

@@ -1,10 +1,13 @@
+import { checkVisibleSeries, seriesSelection } from './af-calendar-series-review';
 import { computed, effect, inject, NgZone, signal, untracked, type Signal } from '@angular/core';
 import {
   AF_CALENDAR_REQUEST_ID,
   afCalendarAssignments,
   afCalendarBookingWindow,
   afCalendarHasAssignmentConflict,
-  afCalendarCheckAvailability,
+  type AfCalendarRecurrenceEngine,
+  type AfCalendarRecurrenceScope,
+  type AfCalendarVisibleRange,
   type AfCalendarAvailability,
   type AfCalendarAvailabilityRequest,
   type AfCalendarBookingOptions,
@@ -17,6 +20,9 @@ import {
 } from '@argfit-ui/core';
 
 interface BookingHost {
+  events: Signal<readonly AfCalendarEvent[]>;
+  range: Signal<AfCalendarVisibleRange>;
+  recurrence: Signal<AfCalendarRecurrenceEngine | undefined>;
   options: Signal<AfCalendarBookingOptions | undefined>;
   availability: Signal<AfCalendarAvailability | undefined>;
   resources: Signal<readonly AfCalendarResource[]>;
@@ -44,6 +50,7 @@ export class CalendarBookingSession {
   private readonly previous = signal<AfCalendarEvent | undefined>(undefined);
   private readonly revision = signal(0);
   private readonly now = signal(0);
+  readonly scope = signal<AfCalendarRecurrenceScope>('this');
   readonly error = signal<string | undefined>(undefined);
   readonly busy = computed(() => !!this.pending());
   readonly seconds = computed(() => {
@@ -99,7 +106,7 @@ export class CalendarBookingSession {
         )
       )
         return null;
-      return {
+      const base = {
         ...afCalendarBookingWindow(draft),
         timeZone: this.host.timeZone(),
         assignments,
@@ -109,6 +116,24 @@ export class CalendarBookingSession {
         seriesId: previous?.seriesId,
         sourceVersion: previous?.sourceVersion,
       };
+      if (
+        !draft.date ||
+        !((previous?.seriesId && this.scope() !== 'this') || (!previous && draft.recurrence))
+      )
+        return base;
+      try {
+        return seriesSelection(
+          base,
+          draft,
+          previous,
+          this.scope(),
+          this.host.events(),
+          this.host.range(),
+          this.host.recurrence(),
+        );
+      } catch {
+        return { ...base, visibleOccurrences: [] };
+      }
     },
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
   );
@@ -116,7 +141,18 @@ export class CalendarBookingSession {
   readonly query = computed<AfCalendarAvailabilityRequest | null>(() => {
     this.revision();
     const selection = this.selection();
-    return selection ? { ...selection, requestId: this.nextId() } : null;
+    if (!selection) return null;
+    const requestId = this.nextId();
+    if (!('visibleOccurrences' in selection) || !selection.visibleOccurrences)
+      return { ...selection, requestId };
+    return {
+      ...selection,
+      requestId,
+      visibleOccurrences: selection.visibleOccurrences.map((s, i) => ({
+        ...s,
+        requestId: requestId + '-' + i,
+      })),
+    };
   });
 
   readonly result = computed(() => {
@@ -135,7 +171,9 @@ export class CalendarBookingSession {
     if (hold && hold.request.selection === query && this.seconds()) {
       return { status: 'available' as const, message: 'Recursos retenidos' };
     }
-    return afCalendarCheckAvailability({
+    if (query.visibleOccurrences?.length === 0)
+      return { status: 'invalid' as const, message: 'Revisa las fechas y la zona de la serie' };
+    return checkVisibleSeries({
       query,
       resources: this.host.resources(),
       availability: data?.mode === this.host.options()?.mode ? data : undefined,
@@ -165,6 +203,7 @@ export class CalendarBookingSession {
   reset() {
     this.release();
     this.error.set(undefined);
+    this.scope.set('this');
     this.previous.set(undefined);
     this.draft.set(null);
     this.revision.update((n) => n + 1);
@@ -194,6 +233,7 @@ export class CalendarBookingSession {
     origin: AfCalendarBookingRequest['origin'] = 'editor',
   ) {
     if (this.busy()) return;
+    if (action === 'cancel' && intent.recurrenceScope) this.scope.set(intent.recurrenceScope);
     const selection = this.query();
     if (!selection) return;
     const hold = this.hold();
@@ -201,7 +241,13 @@ export class CalendarBookingSession {
       this.expire();
       return;
     }
-    if (action === 'hold' && (hold || !this.host.options()?.holds || !selection.assignments.length))
+    if (
+      action === 'hold' &&
+      (selection.visibleOccurrences ||
+        hold ||
+        !this.host.options()?.holds ||
+        !selection.assignments.length)
+    )
       return;
     if (action !== 'cancel' && (this.result()?.status !== 'available' || this.host.unavailable())) {
       this.error.set(this.result()?.message ?? 'Disponibilidad pendiente');
@@ -209,6 +255,10 @@ export class CalendarBookingSession {
     }
     const request: AfCalendarBookingRequest = {
       ...intent,
+      ...(selection.visibleOccurrences ||
+      (intent.recurrenceScope && intent.recurrenceScope !== 'this')
+        ? { requiresSeriesValidation: true as const }
+        : {}),
       requestId: this.nextId(),
       action,
       selection,

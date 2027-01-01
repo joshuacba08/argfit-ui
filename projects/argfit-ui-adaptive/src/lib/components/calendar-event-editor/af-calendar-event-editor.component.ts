@@ -14,6 +14,7 @@ import {
 import {
   AF_CALENDAR_DEFAULT_LABELS,
   AF_CALENDAR_EVENT_TYPES,
+  afCalendarClock,
   afCalendarDurationLabel,
   afCalendarLongDate,
   afCalendarToday,
@@ -99,6 +100,14 @@ export class AfCalendarEventEditorComponent {
   readonly resources = input<readonly AfCalendarResource[]>([]);
   readonly timeZone = input.required<string>();
   /** Alcances ofrecidos al guardar una ocurrencia de serie. Vacío: no es serie. */
+  readonly repeatEnabled = input(false, {transform:booleanAttribute});
+  readonly scopeChange = output<AfCalendarRecurrenceScope>();
+  protected readonly repeat = linkedSignal(() => this.draft()?.recurrence?.rrule ?? '');
+  protected clock(time: string) { return afCalendarClock(time,this.labels()); }
+  protected selectScope(value: AfCalendarRecurrenceScope) {
+    this.scope.set(value);
+    this.scopeChange.emit(value);
+  }
   readonly recurrenceScopes = input<readonly AfCalendarRecurrenceScope[]>([]);
   readonly eventId = input<string | undefined>(undefined);
   readonly occurrenceId = input<string | undefined>(undefined);
@@ -142,7 +151,7 @@ export class AfCalendarEventEditorComponent {
       : START_TIMES;
     return times.includes(this.startTime()) ? times : [...times, this.startTime()].sort();
   });
-  protected readonly scopeLabels = SCOPE_LABELS;
+  protected readonly scopeLabels = computed(() => this.labels().scopes ?? SCOPE_LABELS);
 
   protected readonly registry = computed<readonly AfCalendarEventTypeDefinition[]>(
     () => this.eventTypes() ?? this.providedTypes,
@@ -228,7 +237,7 @@ export class AfCalendarEventEditorComponent {
   protected readonly summary = computed(() => {
     const when = afCalendarLongDate(this.date(), this.labels());
     if (this.allDay()) return `${when} · ${this.labels().allDay.toLowerCase()}`;
-    return `${when} · ${this.startTime()} – ${this.endTime()}`;
+    return `${when} · ${this.clock(this.startTime())} – ${this.clock(this.endTime())}`;
   });
 
   protected readonly heading = computed(() =>
@@ -319,6 +328,10 @@ export class AfCalendarEventEditorComponent {
         ? afCalendarDiffDays(initial.date, initial.endDate)
         : 1;
     return {
+      ...(initial?.timeZone ? {timeZone:initial.timeZone,sourceTimeZone:initial.sourceTimeZone} : {}),
+      ...(this.mode() === 'create' && this.repeatEnabled() && this.repeat()
+        ? {recurrence:{rrule:this.repeat()},timeZone:this.timeZone()}
+        : this.mode() === 'edit' && initial?.recurrence ? {recurrence:initial.recurrence} : {}),
       typeId: this.typeId(),
       title: this.title().trim() || (this.activeType()?.label ?? 'Actividad'),
       date: this.date(),

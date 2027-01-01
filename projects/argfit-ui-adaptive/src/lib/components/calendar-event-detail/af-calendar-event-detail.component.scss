@@ -187,7 +187,7 @@
 }
 
 .af-calendar-event-detail__button--end {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .af-calendar-event-detail__icon-button {
@@ -223,3 +223,22 @@
   outline: 2px solid var(--af-border-focus);
   outline-offset: 1px;
 }
+
+.af-calendar-event-detail__scope {
+  display: grid;
+  gap: var(--af-space-1);
+  font-size: var(--af-text-xs);
+  color: var(--af-text-muted);
+  select {
+    background: var(--af-calendar-surface-elevated);
+    color: var(--af-text-main);
+    font: inherit;
+    font-size: var(--af-text-sm);
+    border: 1px solid var(--af-calendar-grid-line);
+    padding-inline: var(--af-space-2);
+    border-radius: var(--af-radius-md);
+    min-height: 44px;
+    min-width: 0;
+  }
+}
+.af-calendar-event-detail__line bdi { overflow-wrap: anywhere; }

@@ -518,3 +518,16 @@
   flex-basis: 100%;
   margin-bottom: var(--af-space-1);
 }
+
+.af-calendar-event-editor__zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--af-space-2);
+  font-size: var(--af-text-xs);
+  color: var(--af-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.af-calendar-event-editor__zone span { margin-inline-start: auto; }
+.af-calendar-event-editor__availability { overflow-wrap: anywhere; }

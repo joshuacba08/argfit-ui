@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "e3d7f08d4869",
-    "generatedAt": "2027-01-01T21:03:45+09:00",
-    "sourceDigest": "63bbfad79d7d30ed8a6c943f4756052a689e886b575dbad8130caf6b87d16005",
+    "gitSha": "260b7ef130e0",
+    "generatedAt": "2027-01-01T23:16:27+09:00",
+    "sourceDigest": "8babe336c4187c12e8a70d438592735e6e88881e195591cfbaebc30c71910b3e",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -1294,7 +1294,7 @@
       "title": "Data/Calendar",
       "category": "Data",
       "status": "documented",
-      "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Recibe las ocurrencias visibles y emite intenciones tipadas: no hace HTTP, no\npersiste, no expande series y no convierte zonas horarias. La aplicación es\nla fuente de verdad; el componente decide cómo se ve, no qué pasa.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
+      "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Proyecta eventos y series en la zona visible. La aplicación conserva las fuentes\ny persiste las intenciones de edición o reserva.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
       "platforms": [
         "desktop",
         "mobile"
@@ -1306,7 +1306,7 @@
       ],
       "avoidWhen": [
         "elegir una única fecha civil: usar AfDatePicker",
-        "expandir reglas de recurrencia o persistir cambios: eso es de la aplicación"
+        "persistir series o confirmar reservas fuera del rango cargado"
       ],
       "related": [
         "AfDatePicker",
@@ -1347,7 +1347,7 @@
             "type": "string | undefined",
             "required": false,
             "defaultValue": "undefined",
-            "description": "<p><code>YYYY-MM-DD</code>. Sin valor, hoy en la zona del dispositivo.</p>\n",
+            "description": "<p><code>YYYY-MM-DD</code>. Sin valor, hoy en la zona visible.</p>\n",
             "deprecated": false
           },
           {
@@ -1411,6 +1411,14 @@
             "type": "AfCalendarDensity",
             "required": false,
             "defaultValue": "'comfortable'",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "display",
+            "type": "AfCalendarDisplay",
+            "required": false,
+            "defaultValue": null,
             "description": "",
             "deprecated": false
           },
@@ -1596,6 +1604,14 @@
             "required": false,
             "defaultValue": "false",
             "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "recurrence",
+            "type": "AfCalendarRecurrenceEngine",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>Motor opcional. Las ocurrencias que proporciona la aplicación se respetan.</p>\n",
             "deprecated": false
           },
           {
@@ -1855,6 +1871,7 @@
         "AfCalendarCancelReason",
         "AfCalendarColorToken",
         "AfCalendarDensity",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventDeleteIntent",
         "AfCalendarEventDraft",
@@ -1876,6 +1893,8 @@
         "AfCalendarMutationUndoRequest",
         "AfCalendarMutationValidation",
         "AfCalendarOccupancy",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceEngine",
         "AfCalendarRecurrenceScope",
         "AfCalendarRecurrenceScopeRequest",
         "AfCalendarRemoteAvailability",
@@ -2059,6 +2078,16 @@
           "id": "data-calendar--offline",
           "name": "Offline",
           "url": "/storybook/?path=/story/data-calendar--offline"
+        },
+        {
+          "id": "data-calendar--series",
+          "name": "Series",
+          "url": "/storybook/?path=/story/data-calendar--series"
+        },
+        {
+          "id": "data-calendar--international",
+          "name": "International",
+          "url": "/storybook/?path=/story/data-calendar--international"
         },
         {
           "id": "data-calendar--year",
@@ -2269,6 +2298,7 @@
         "AfBuiltInIconName",
         "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -2277,6 +2307,8 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -2391,6 +2423,14 @@
             "deprecated": false
           },
           {
+            "name": "scopeDelete",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "showClose",
             "type": "boolean",
             "required": false,
@@ -2438,6 +2478,7 @@
         "AfBuiltInIconName",
         "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventDeleteIntent",
         "AfCalendarEventKind",
@@ -2447,6 +2488,7 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
         "AfCalendarView",
         "AfExternalIconName",
@@ -2632,6 +2674,14 @@
             "type": "readonly AfCalendarRecurrenceScope[]",
             "required": false,
             "defaultValue": "[]",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "repeatEnabled",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
             "description": "<p>Alcances ofrecidos al guardar una ocurrencia de serie. Vacío: no es serie.</p>\n",
             "deprecated": false
           },
@@ -2716,6 +2766,14 @@
             "defaultValue": null,
             "description": "",
             "deprecated": false
+          },
+          {
+            "name": "scopeChange",
+            "type": "AfCalendarRecurrenceScope",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
           }
         ]
       },
@@ -2725,6 +2783,8 @@
         "AfCalendarAvailabilityResult",
         "AfCalendarBookingOptions",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
+        "AfCalendarEvent",
         "AfCalendarEventDeleteIntent",
         "AfCalendarEventDraft",
         "AfCalendarEventKind",
@@ -2736,6 +2796,7 @@
         "AfCalendarFieldOption",
         "AfCalendarFieldValue",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
         "AfCalendarResource",
         "AfCalendarView",
@@ -2962,6 +3023,7 @@
         "AfCalendarCellContext",
         "AfCalendarColorToken",
         "AfCalendarDayHeaderContext",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -2970,6 +3032,8 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -3132,6 +3196,7 @@
         "AfBuiltInIconName",
         "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -3140,6 +3205,8 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -3314,6 +3381,7 @@
         "AfBuiltInIconName",
         "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -3322,6 +3390,8 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -3497,6 +3567,7 @@
         "AfBuiltInIconName",
         "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -3505,6 +3576,8 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -3647,6 +3720,7 @@
         "AfBuiltInIconName",
         "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -3655,6 +3729,8 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -14431,7 +14507,7 @@
     },
     {
       "name": "AfCalendarAvailabilityRequest",
-      "declaration": "interface AfCalendarAvailabilityRequest extends AfCalendarWindow {\n  readonly requestId: string;\n  readonly timeZone: string;\n  readonly assignments: readonly AfCalendarAssignment[];\n  readonly eventId?: string;\n  readonly occurrenceId?: string;\n  readonly seriesId?: string;\n  readonly sourceVersion?: string;\n  readonly typeId: string;\n}"
+      "declaration": "interface AfCalendarAvailabilityRequest extends AfCalendarWindow {\n  /** Consultas independientes para el alcance visible. Incluye la ocurrencia editada. */\n  readonly visibleOccurrences?: readonly AfCalendarAvailabilityRequest[];\n  readonly recurrenceScope?: import('./calendar-mutation.types').AfCalendarRecurrenceScope;\n  readonly requestId: string;\n  readonly timeZone: string;\n  readonly assignments: readonly AfCalendarAssignment[];\n  readonly eventId?: string;\n  readonly occurrenceId?: string;\n  readonly seriesId?: string;\n  readonly sourceVersion?: string;\n  readonly typeId: string;\n}"
     },
     {
       "name": "AfCalendarAvailabilityResult",
@@ -14443,7 +14519,7 @@
     },
     {
       "name": "AfCalendarBookingRequest",
-      "declaration": "interface AfCalendarBookingRequest extends AfCalendarEventSaveIntent {\n  readonly requestId: string;\n  readonly action: 'hold' | 'release' | 'confirm' | 'reschedule' | 'cancel';\n  readonly selection: AfCalendarAvailabilityRequest;\n  readonly previous?: AfCalendarEvent;\n  readonly holdId?: string;\n  readonly origin: AfCalendarInteractionOrigin | 'editor';\n}"
+      "declaration": "interface AfCalendarBookingRequest extends AfCalendarEventSaveIntent {\n  /** La aplicación comprueba el resto de la serie antes de confirmar. */\n  readonly requiresSeriesValidation?: true;\n  readonly requestId: string;\n  readonly action: 'hold' | 'release' | 'confirm' | 'reschedule' | 'cancel';\n  readonly selection: AfCalendarAvailabilityRequest;\n  readonly previous?: AfCalendarEvent;\n  readonly holdId?: string;\n  readonly origin: AfCalendarInteractionOrigin | 'editor';\n}"
     },
     {
       "name": "AfCalendarBookingState",
@@ -14470,8 +14546,12 @@
       "declaration": "type AfCalendarDensity = 'compact' | 'comfortable' | 'touch';"
     },
     {
+      "name": "AfCalendarDisplay",
+      "declaration": "interface AfCalendarDisplay {\n  readonly timeZone?: string;\n  readonly locale?: string;\n  readonly calendar?: string;\n  readonly numberingSystem?: string;\n  readonly hour12?: boolean;\n  readonly direction?: 'ltr' | 'rtl';\n}"
+    },
+    {
       "name": "AfCalendarEvent",
-      "declaration": "interface AfCalendarEvent {\n  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];\n  readonly id: string;\n  /** Fecha civil `YYYY-MM-DD`. */\n  readonly date: string;\n  /** Hora de pared `HH:mm`. Ignorada cuando `kind` es `all-day`. */\n  readonly start: string;\n  /** Hora de pared exclusiva. Si es anterior al inicio, termina al día siguiente. Ignorada en `all-day`. */\n  readonly end: string;\n  readonly kind: AfCalendarEventKind;\n  /** Fin civil exclusivo de un evento all-day. Por defecto, `date + 1 día`. */\n  readonly endDate?: string;\n  readonly title: string;\n  readonly colorToken: AfCalendarColorToken;\n  /** Identidad de la ocurrencia dentro de una serie. */\n  readonly occurrenceId?: string;\n  /** Identidad de la serie. La expansión la resuelve la aplicación. */\n  readonly seriesId?: string;\n  readonly subtitle?: string;\n  /** `AfCalendarEventTypeDefinition['id']` cuando hay registro de tipos. */\n  readonly type?: string;\n  readonly state?: AfCalendarEventState;\n  readonly resourceId?: string;\n  /** Versión opaca para detectar conflictos; viaja en la intención. */\n  readonly sourceVersion?: string;\n  /** Campos propios del tipo. El componente no los interpreta. */\n  readonly meta?: Readonly<Record<string, unknown>>;\n}"
+      "declaration": "interface AfCalendarEvent {\n  readonly timeZone?: string;\n  readonly sourceTimeZone?: string;\n  readonly recurrence?: AfCalendarRecurrence;\n  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];\n  readonly id: string;\n  /** Fecha civil `YYYY-MM-DD`. */\n  readonly date: string;\n  /** Hora de pared `HH:mm`. Ignorada cuando `kind` es `all-day`. */\n  readonly start: string;\n  /** Hora de pared exclusiva. Si es anterior al inicio, termina al día siguiente. Ignorada en `all-day`. */\n  readonly end: string;\n  readonly kind: AfCalendarEventKind;\n  /** Fin civil exclusivo de un evento all-day. Por defecto, `date + 1 día`. */\n  readonly endDate?: string;\n  readonly title: string;\n  readonly colorToken: AfCalendarColorToken;\n  /** Identidad de la ocurrencia dentro de una serie. */\n  readonly occurrenceId?: string;\n  /** Identidad de la serie. La expansión la resuelve la aplicación. */\n  readonly seriesId?: string;\n  readonly subtitle?: string;\n  /** `AfCalendarEventTypeDefinition['id']` cuando hay registro de tipos. */\n  readonly type?: string;\n  readonly state?: AfCalendarEventState;\n  readonly resourceId?: string;\n  /** Versión opaca para detectar conflictos; viaja en la intención. */\n  readonly sourceVersion?: string;\n  /** Campos propios del tipo. El componente no los interpreta. */\n  readonly meta?: Readonly<Record<string, unknown>>;\n}"
     },
     {
       "name": "AfCalendarEventDeleteIntent",
@@ -14479,7 +14559,7 @@
     },
     {
       "name": "AfCalendarEventDraft",
-      "declaration": "interface AfCalendarEventDraft {\n  readonly endDate?: string;\n  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];\n  readonly typeId: string;\n  readonly title: string;\n  readonly date: string;\n  readonly start: string;\n  /** Fin **exclusivo**. */\n  readonly end: string;\n  readonly kind: AfCalendarEventKind;\n  readonly resourceId?: string;\n  /** Valores de los campos del tipo, tipados por el consumidor. */\n  readonly values: Readonly<Record<string, AfCalendarFieldValue>>;\n}"
+      "declaration": "interface AfCalendarEventDraft {\n  readonly timeZone?: string;\n  readonly sourceTimeZone?: string;\n  readonly recurrence?: import('./calendar.types').AfCalendarRecurrence;\n  readonly endDate?: string;\n  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];\n  readonly typeId: string;\n  readonly title: string;\n  readonly date: string;\n  readonly start: string;\n  /** Fin **exclusivo**. */\n  readonly end: string;\n  readonly kind: AfCalendarEventKind;\n  readonly resourceId?: string;\n  /** Valores de los campos del tipo, tipados por el consumidor. */\n  readonly values: Readonly<Record<string, AfCalendarFieldValue>>;\n}"
     },
     {
       "name": "AfCalendarEventKind",
@@ -14527,7 +14607,7 @@
     },
     {
       "name": "AfCalendarLabels",
-      "declaration": "interface AfCalendarLabels {\n  readonly simultaneous?: string;\n  readonly selectEvents?: string;\n  readonly clearSelection?: string;\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysLong: readonly string[];\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysShort: readonly string[];\n  /** Longitud 12, índice 0 = enero. */\n  readonly months: readonly string[];\n  /** Longitud 12, índice 0 = enero. Abreviaturas para rangos entre meses. */\n  readonly monthsShort: readonly string[];\n  readonly today: string;\n  readonly previous: string;\n  readonly next: string;\n  readonly allDay: string;\n  readonly noEvents: string;\n  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */\n  readonly moreTemplate: string;\n  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */\n  readonly beforeTimeTemplate?: string;\n  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */\n  readonly afterTimeTemplate?: string;\n  /** Describe un bloque cuyo inicio queda fuera del rango visible. */\n  readonly startsBeforeGrid?: string;\n  /** Describe un bloque cuyo fin queda fuera del rango visible. */\n  readonly endsAfterGrid?: string;\n  /**\n   * Texto para volver a colapsar una celda de mes expandida.\n   *\n   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin\n   * valor, el renderer usa `'Ver menos'`.\n   */\n  readonly showLess?: string;\n  /**\n   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`\n   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.\n   */\n  readonly spanTemplate?: string;\n  readonly nowIndicator: string;\n  readonly moveMode: string;\n  /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */\n  readonly moveAnnouncement: string;\n  readonly loading: string;\n  readonly offline: string;\n  readonly partial: string;\n  readonly retry: string;\n  readonly create: string;\n  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year'>, string> & { year?: string }>;\n  readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;\n}"
+      "declaration": "interface AfCalendarLabels {\n  readonly display?: AfCalendarDisplay;\n  readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;\n  readonly simultaneous?: string;\n  readonly selectEvents?: string;\n  readonly clearSelection?: string;\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysLong: readonly string[];\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysShort: readonly string[];\n  /** Longitud 12, índice 0 = enero. */\n  readonly months: readonly string[];\n  /** Longitud 12, índice 0 = enero. Abreviaturas para rangos entre meses. */\n  readonly monthsShort: readonly string[];\n  readonly today: string;\n  readonly previous: string;\n  readonly next: string;\n  readonly allDay: string;\n  readonly noEvents: string;\n  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */\n  readonly moreTemplate: string;\n  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */\n  readonly beforeTimeTemplate?: string;\n  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */\n  readonly afterTimeTemplate?: string;\n  /** Describe un bloque cuyo inicio queda fuera del rango visible. */\n  readonly startsBeforeGrid?: string;\n  /** Describe un bloque cuyo fin queda fuera del rango visible. */\n  readonly endsAfterGrid?: string;\n  /**\n   * Texto para volver a colapsar una celda de mes expandida.\n   *\n   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin\n   * valor, el renderer usa `'Ver menos'`.\n   */\n  readonly showLess?: string;\n  /**\n   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`\n   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.\n   */\n  readonly spanTemplate?: string;\n  readonly nowIndicator: string;\n  readonly moveMode: string;\n  /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */\n  readonly moveAnnouncement: string;\n  readonly loading: string;\n  readonly offline: string;\n  readonly partial: string;\n  readonly retry: string;\n  readonly create: string;\n  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year'>, string> & { year?: string }>;\n  readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;\n}"
     },
     {
       "name": "AfCalendarLocalAvailability",
@@ -14554,6 +14634,14 @@
       "declaration": "interface AfCalendarOccupancy extends AfCalendarWindow, AfCalendarAssignment {\n  readonly holdId?: string;\n}"
     },
     {
+      "name": "AfCalendarRecurrence",
+      "declaration": "interface AfCalendarRecurrence {\n  readonly rrule: string;\n  readonly rDates?: readonly string[];\n  readonly exDates?: readonly string[];\n  /** Clave civil original. null cancela la ocurrencia. */\n  readonly exceptions?: Readonly<Record<string, Partial<Omit<AfCalendarEvent,\n    'id' | 'seriesId' | 'occurrenceId' | 'recurrence' | 'sourceTimeZone'>> | null>>;\n}"
+    },
+    {
+      "name": "AfCalendarRecurrenceEngine",
+      "declaration": "type AfCalendarRecurrenceEngine = (\n  event: AfCalendarEvent, range: Pick<AfCalendarVisibleRange, 'start' | 'end'>\n) => readonly AfCalendarEvent[];"
+    },
+    {
       "name": "AfCalendarRecurrenceScope",
       "declaration": "type AfCalendarRecurrenceScope = 'this' | 'this-and-following' | 'all';"
     },
@@ -14563,7 +14651,7 @@
     },
     {
       "name": "AfCalendarRemoteAvailability",
-      "declaration": "interface AfCalendarRemoteAvailability {\n  readonly mode: 'remote';\n  readonly requestId: string;\n  /** Saldo final, excluida la reserva en edición. No se descuenta otra vez la agenda. */\n  readonly slots: readonly (AfCalendarWindow & {\n    readonly resourceId: string;\n    readonly free: number;\n  })[];\n  readonly error?: string;\n}"
+      "declaration": "interface AfCalendarRemoteAvailability {\n  readonly occurrences?: readonly AfCalendarRemoteAvailability[];\n  readonly mode: 'remote';\n  readonly requestId: string;\n  /** Saldo final, excluida la reserva en edición. No se descuenta otra vez la agenda. */\n  readonly slots: readonly (AfCalendarWindow & {\n    readonly resourceId: string;\n    readonly free: number;\n  })[];\n  readonly error?: string;\n}"
     },
     {
       "name": "AfCalendarResource",

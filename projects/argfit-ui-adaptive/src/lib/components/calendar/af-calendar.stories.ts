@@ -8,7 +8,7 @@ import {
 import { expect, fn, userEvent } from 'storybook/test';
 
 import {
-  provideAfCalendarEventTypes,
+  provideAfCalendarEventTypes, AF_CALENDAR_DEFAULT_LABELS, afCalendarExpandRecurrence,
   type AfCalendarAvailability,
   type AfCalendarAvailabilityRequest,
   type AfCalendarBookingRequest,
@@ -261,7 +261,7 @@ const meta: Meta<AfCalendarComponent> = {
       ],
       avoidWhen: [
         'elegir una única fecha civil: usar AfDatePicker',
-        'expandir reglas de recurrencia o persistir cambios: eso es de la aplicación',
+        'persistir series o confirmar reservas fuera del rango cargado',
       ],
       platforms: ['desktop', 'mobile'],
       tokens: [
@@ -765,6 +765,75 @@ export const ErrorState: Story = {
 export const Offline: Story = {
   name: 'Offline y parcial',
   args: { ...DEFAULT_ARGS, offline: true, partial: true, height: '520px' },
+};
+
+const SERIES: readonly AfCalendarEvent[] = [
+  event('strength',0,'08:00','09:15','Fuerza','Sala norte','gym',{
+    type:'gym', assignments:[{resourceId:'room',quantity:1}],
+    recurrence:{rrule:'FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=18',
+      rDates:['2026-08-13'], exDates:['2026-08-14'],
+      exceptions:{'2026-08-12':{title:'Movilidad',start:'09:00',end:'10:15'}}},
+  }),
+  event('squad',0,'11:00','12:30','Técnica','Cancha 2','training',{
+    type:'training',recurrence:{rrule:'FREQ=DAILY;INTERVAL=2;COUNT=9'},
+  }),
+  event('match',4,'08:30','10:00','Amistoso','Visitante','match'),
+  event('video',3,'10:30','11:30','Análisis','Sala de video','video'),
+  event('medical',1,'09:00','10:00','Evaluación','Consultorio','medical'),
+];
+
+export const Series: Story = {
+  name:'Repetición y reservas por sesión',
+  args:{ ...DEFAULT_ARGS, events:SERIES, editable:true, createButton:true,
+    views:['day','week','month','agenda'],height:'720px' },
+  render:args=>{
+    const state = signal<AfCalendarBookingState|undefined>(undefined);
+    return {
+      props:{...args,expand:afCalendarExpandRecurrence, state,
+        rooms:[{id:'room',title:'Sala norte'}],
+        supply:{mode:'local',timeZone:TIME_ZONE,events:SERIES,start:'2026-08-01T00:00',end:'2026-10-01T00:00',
+          blocks:[{resourceId:'room',start:'2026-08-13T09:00',end:'2026-08-13T10:00'}]},
+        review:(request:AfCalendarBookingRequest) => state.set({
+          requestId:request.requestId,status:'rejected',
+          message:'Simulación · La sala aún no está confirmada. Elige otra hora.',
+        }),
+      },
+      template:`<div class="af-story-surface">
+        <af-calendar [events]="events" [anchorDate]="anchorDate" [timeZone]="timeZone"
+          [view]="view" [views]="views" [height]="height" [minTime]="minTime" [maxTime]="maxTime"
+          [recurrence]="expand" [editable]="editable" [createButton]="createButton"
+          [resources]="rooms" [availability]="supply" [booking]="{mode:'local'}"
+          [bookingState]="state()" (bookingRequest)="review($event)"
+          (eventSave)="eventSave($event)" (eventDelete)="eventDelete($event)" />
+      </div>`,
+    };
+  },
+};
+
+export const International: Story = {
+  name:'Calendario islámico · RTL y 12 horas',
+  args:{...DEFAULT_ARGS,view:'three-day', views:['day','three-day','agenda','year'],
+    editable:true, height:'700px', anchorDate:'2026-03-08', timeZone:'America/New_York',
+    events:[
+      event('weekly',0,'03:00','04:30','تدريب','الملعب','training',{
+        date:'2026-03-08', recurrence:{rrule:'FREQ=DAILY;COUNT=8'}}),
+      event('video',1,'03:00','04:00','تحليل','الفريق','video',{date:'2026-03-09',timeZone:'America/Chicago'}),
+      event('gym',0,'05:30','06:30','اللياقة','الصالة','gym',{date:'2026-03-08'}),
+      event('health',0,'05:00','06:00','متابعة','العيادة','medical',{date:'2026-03-10'}),
+    ]},
+  render:args=>({
+    props:{...args,expand:afCalendarExpandRecurrence,
+      displayOptions:{locale:'ar-EG',calendar:'islamic-civil',numberingSystem:'arab',direction:'rtl',hour12:true,timeZone:'Europe/Madrid'},
+      translations:{...AF_CALENDAR_DEFAULT_LABELS,today:'اليوم',previous:'السابق',next:'التالي',allDay:'طوال اليوم',
+        simultaneous:'أنشطة متزامنة',viewLabels:{...AF_CALENDAR_DEFAULT_LABELS.viewLabels,day:'يوم','three-day':'٣ أيام',agenda:'جدول',year:'سنة'}},
+    },
+    template:`<div class="af-story-surface">
+      <af-calendar [events]="events" [anchorDate]="anchorDate" [timeZone]="timeZone"
+        [view]="view" [views]="views" [height]="height" [minTime]="minTime" [maxTime]="maxTime"
+        [recurrence]="expand" [display]="displayOptions" [labels]="translations" [firstDay]="6"
+        [editable]="editable" (eventMoveRequest)="eventMoveRequest($event)" />
+    </div>`,
+  }),
 };
 
 export const Year: Story = {

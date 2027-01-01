@@ -19,7 +19,7 @@ import {
     type AfCalendarCellContext,
     afCalendarEventsOn,
     afCalendarIsSameMonth,
-    afCalendarLongDate,
+    afCalendarLongDate, afCalendarDateLabel, afCalendarClock,
     afCalendarMoment,
     afCalendarMonthCells,
     afCalendarStartOfMonth,
@@ -101,7 +101,7 @@ export class AfCalendarMiniMonthComponent {
 
   protected readonly monthTitle = computed(() => {
     const month = this.month();
-    return `${this.labels().months[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
+    return afCalendarDateLabel(month,this.labels(),'month',`${this.labels().months[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`);
   });
 
   protected readonly weekdays = computed(() => {
@@ -130,7 +130,7 @@ export class AfCalendarMiniMonthComponent {
         isToday: date === today, isWeekend: afCalendarIsWeekend(date) },
       hidden: this.hiddenDays().includes(afCalendarDayOfWeek(date)),
       date,
-      dayNumber: String(Number(date.slice(8, 10))),
+      dayNumber: afCalendarDateLabel(date,labels,'day',String(Number(date.slice(8, 10)))),
       ariaLabel: afCalendarLongDate(date, labels),
       isOutside: !afCalendarIsSameMonth(date, month),
       isToday: date === today,
@@ -150,7 +150,7 @@ export class AfCalendarMiniMonthComponent {
       .sort((a, b) => afCalendarToMinutes(a.start) - afCalendarToMinutes(b.start))
       .map((event) => ({
         event,
-        timeLabel: event.kind === 'all-day' ? this.labels().allDay : event.start,
+        timeLabel: event.kind === 'all-day' ? this.labels().allDay : afCalendarClock(event.start,this.labels()),
         icon: afCalendarWidgetIcon(event),
       })),
   );

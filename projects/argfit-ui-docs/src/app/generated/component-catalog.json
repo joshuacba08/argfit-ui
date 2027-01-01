@@ -1019,7 +1019,7 @@
       "selector": "af-calendar",
       "package": "@argfit-ui/adaptive",
       "category": "Data",
-      "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Recibe las ocurrencias visibles y emite intenciones tipadas: no hace HTTP, no\npersiste, no expande series y no convierte zonas horarias. La aplicación es\nla fuente de verdad; el componente decide cómo se ve, no qué pasa.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
+      "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Proyecta eventos y series en la zona visible. La aplicación conserva las fuentes\ny persiste las intenciones de edición o reserva.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendar--docs",
       "template": "<af-calendar\n  [events]=\"events\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>",
       "directives": [
@@ -1117,7 +1117,7 @@
           "type": "string | undefined",
           "required": false,
           "defaultValue": "undefined",
-          "description": "<p><code>YYYY-MM-DD</code>. Sin valor, hoy en la zona del dispositivo.</p>\n",
+          "description": "<p><code>YYYY-MM-DD</code>. Sin valor, hoy en la zona visible.</p>\n",
           "deprecated": false,
           "values": []
         },
@@ -1196,6 +1196,15 @@
             "comfortable",
             "touch"
           ]
+        },
+        {
+          "name": "display",
+          "type": "AfCalendarDisplay",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
         },
         {
           "name": "edgeNavigation",
@@ -1401,6 +1410,15 @@
           "required": false,
           "defaultValue": "false",
           "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "recurrence",
+          "type": "AfCalendarRecurrenceEngine",
+          "required": false,
+          "defaultValue": null,
+          "description": "<p>Motor opcional. Las ocurrencias que proporciona la aplicación se respetan.</p>\n",
           "deprecated": false,
           "values": []
         },
@@ -1828,6 +1846,15 @@
           "values": []
         },
         {
+          "name": "scopeDelete",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
           "name": "showClose",
           "type": "boolean",
           "required": false,
@@ -2008,6 +2035,15 @@
           "type": "readonly AfCalendarRecurrenceScope[]",
           "required": false,
           "defaultValue": "[]",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "repeatEnabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
           "description": "<p>Alcances ofrecidos al guardar una ocurrencia de serie. Vacío: no es serie.</p>\n",
           "deprecated": false,
           "values": []
@@ -2093,6 +2129,14 @@
         {
           "name": "save",
           "type": "AfCalendarEventSaveIntent",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "scopeChange",
+          "type": "AfCalendarRecurrenceScope",
           "required": false,
           "defaultValue": null,
           "description": "",

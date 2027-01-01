@@ -54,7 +54,32 @@ export type AfCalendarColorToken = 'training' | 'match' | 'gym' | 'video' | 'med
 /** Día de la semana, 0 = domingo (misma convención que `Date#getDay`). */
 export type AfCalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
+export interface AfCalendarDisplay {
+  readonly timeZone?: string;
+  readonly locale?: string;
+  readonly calendar?: string;
+  readonly numberingSystem?: string;
+  readonly hour12?: boolean;
+  readonly direction?: 'ltr' | 'rtl';
+}
+
+export interface AfCalendarRecurrence {
+  readonly rrule: string;
+  readonly rDates?: readonly string[];
+  readonly exDates?: readonly string[];
+  /** Clave civil original. null cancela la ocurrencia. */
+  readonly exceptions?: Readonly<Record<string, Partial<Omit<AfCalendarEvent,
+    'id' | 'seriesId' | 'occurrenceId' | 'recurrence' | 'sourceTimeZone'>> | null>>;
+}
+
+export type AfCalendarRecurrenceEngine = (
+  event: AfCalendarEvent, range: Pick<AfCalendarVisibleRange, 'start' | 'end'>
+) => readonly AfCalendarEvent[];
+
 export interface AfCalendarEvent {
+  readonly timeZone?: string;
+  readonly sourceTimeZone?: string;
+  readonly recurrence?: AfCalendarRecurrence;
   readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];
   readonly id: string;
   /** Fecha civil `YYYY-MM-DD`. */
@@ -118,6 +143,8 @@ export interface AfCalendarVisibleRange {
  * idioma y terminología sin que la librería tome una dependencia de i18n.
  */
 export interface AfCalendarLabels {
+  readonly display?: AfCalendarDisplay;
+  readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;
   readonly simultaneous?: string;
   readonly selectEvents?: string;
   readonly clearSelection?: string;

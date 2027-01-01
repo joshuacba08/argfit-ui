@@ -22,6 +22,9 @@ export interface AfCalendarBookingOptions {
 }
 
 export interface AfCalendarAvailabilityRequest extends AfCalendarWindow {
+  /** Consultas independientes para el alcance visible. Incluye la ocurrencia editada. */
+  readonly visibleOccurrences?: readonly AfCalendarAvailabilityRequest[];
+  readonly recurrenceScope?: import('./calendar-mutation.types').AfCalendarRecurrenceScope;
   readonly requestId: string;
   readonly timeZone: string;
   readonly assignments: readonly AfCalendarAssignment[];
@@ -46,6 +49,7 @@ export interface AfCalendarLocalAvailability extends AfCalendarWindow {
 }
 
 export interface AfCalendarRemoteAvailability {
+  readonly occurrences?: readonly AfCalendarRemoteAvailability[];
   readonly mode: 'remote';
   readonly requestId: string;
   /** Saldo final, excluida la reserva en edición. No se descuenta otra vez la agenda. */
@@ -67,6 +71,8 @@ export interface AfCalendarAvailabilityResult {
 }
 
 export interface AfCalendarBookingRequest extends AfCalendarEventSaveIntent {
+  /** La aplicación comprueba el resto de la serie antes de confirmar. */
+  readonly requiresSeriesValidation?: true;
   readonly requestId: string;
   readonly action: 'hold' | 'release' | 'confirm' | 'reschedule' | 'cancel';
   readonly selection: AfCalendarAvailabilityRequest;

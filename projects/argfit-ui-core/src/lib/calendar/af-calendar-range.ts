@@ -1,3 +1,4 @@
+import { afCalendarDateLabel } from './af-calendar-format';
 import type { AfCalendarDayLoad } from '../types/calendar-widget.types';
 import type {
   AfCalendarEvent,
@@ -118,6 +119,14 @@ function rangeTitle(
   const monthIndex = (date: string): number => Number(date.slice(5, 7)) - 1;
   const dayNumber = (date: string): number => Number(date.slice(8, 10));
   const year = (date: string): string => date.slice(0, 4);
+  const display = labels.display;
+  if (display && (display.locale || display.calendar || display.numberingSystem)) {
+    if (view === 'year' || view === 'month') return afCalendarDateLabel(anchorDate,labels,view,anchorDate);
+    const from = days[0] ?? anchorDate;
+    const to = days.at(-1) ?? from;
+    const label = afCalendarDateLabel(from,labels,'long',from);
+    return from === to ? label : label + ' – ' + afCalendarDateLabel(to,labels,'long',to);
+  }
 
   if (view === 'month') {
     return `${labels.months[monthIndex(anchorDate)]} ${year(anchorDate)}`;

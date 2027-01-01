@@ -5,7 +5,7 @@ import * as CalendarStories from './af-calendar.stories';
 
 # Calendar
 
-Grilla temporal adaptativa. Recibe las ocurrencias visibles del rango y emite intenciones tipadas: no hace HTTP, no persiste, no expande series y nunca infiere la zona horaria del navegador. La aplicación es la fuente de verdad; el calendario decide cómo se ve, no qué pasa.
+Calendario adaptativo con eventos individuales, series, recursos y reservas. La aplicación conserva los datos y confirma los cambios.
 
 <div className="af-doc-tabs">
   <input className="af-doc-tabs__input" type="radio" name="calendar-doc-tabs" id="calendar-tab-features" value="features" aria-label="Características" defaultChecked />
@@ -82,7 +82,17 @@ const events: AfCalendarEvent[] = [
 
 ### Zona horaria
 
-`timeZone` es obligatoria. El componente no convierte zonas: la usa para rotular y la propaga en el rango visible y en las intenciones, para que la resuelva el consumidor con sus propias reglas. Inferirla del navegador es la forma más rápida de mostrarle a un cuerpo técnico un entrenamiento a la hora equivocada.
+`timeZone` define la zona IANA de origen por defecto. Cada actividad con hora puede indicar su propia `timeZone`. `display.timeZone` define la zona de la cuadrícula, el editor, las consultas y los intervalos emitidos. Al convertir una actividad se conserva `sourceTimeZone`. Los días completos mantienen sus fechas civiles. Las repeticiones se calculan en la hora local de la fuente antes de proyectarlas.
+
+```html
+<af-calendar [events]="sessions" timeZone="America/New_York" [firstDay]="6"
+  [display]="{ timeZone: 'Europe/Madrid', locale: 'ar-EG', calendar: 'islamic-civil',
+               numberingSystem: 'arab', hour12: true, direction: 'rtl' }" />
+```
+
+`locale`, `calendar` y `numberingSystem` usan Intl para presentar etiquetas. La estructura de los meses y la persistencia siguen usando fechas gregorianas. Configura `hour12` para elegir entre 12 y 24 horas. `direction` orienta también las flechas y gestos. Las traducciones de las acciones se proporcionan mediante `labels`. El formato regional no traduce los textos de la aplicación. Una hora ambigua se proyecta con el primer instante y una hora de origen inexistente genera un error al convertirla. La disponibilidad local exige horas inequívocas.
+
+<Canvas of={CalendarStories.International} sourceState="hidden" />
 
 ### Composición
 
@@ -216,7 +226,50 @@ Reglas que el componente garantiza:
 
 ### Series recurrentes
 
-Si la ocurrencia tiene `seriesId`, el calendario **no** emite la mutación: emite `recurrenceScopeRequest` con los alcances posibles y espera que la aplicación resuelva cuál aplicar. El componente nunca expande ni divide series.
+Elige entre recibir ocurrencias externas con `seriesId` y `occurrenceId`, o importar el motor opcional de `@argfit-ui/core`. El componente acepta ambas fuentes. Una ocurrencia explícita prevalece sobre la generada con la misma identidad.
+
+```ts
+import { afCalendarExpandRecurrence, type AfCalendarEvent } from '@argfit-ui/core';
+
+readonly expand = afCalendarExpandRecurrence;
+readonly sessions: readonly AfCalendarEvent[] = [{
+  id: 'fuerza', title: 'Fuerza', kind: 'timed', colorToken: 'gym',
+  date: '2026-08-10', start: '08:00', end: '09:00',
+  timeZone: 'America/Argentina/Buenos_Aires',
+  recurrence: {
+    rrule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=18',
+    rDates: ['2026-08-13'],
+    exDates: ['2026-08-14'],
+    exceptions: { '2026-08-12': { title: 'Movilidad', start: '09:00', end: '10:15' } },
+  },
+}];
+```
+
+```html
+<af-calendar [events]="sessions" [recurrence]="expand" anchorDate="2026-08-12"
+  timeZone="America/Argentina/Buenos_Aires" [editable]="true" [createButton]="true"
+  (eventSave)="save($event)" (eventDelete)="remove($event)" />
+```
+
+<Canvas of={CalendarStories.Series} sourceState="hidden" />
+
+Abre Movilidad, pulsa Editar y elige Toda la serie. El jueves 13 hay un bloqueo. Vuelve a Solo esta ocurrencia para comprobar la respuesta simulada de la aplicación.
+
+#### Reglas compatibles
+
+- `FREQ` admite `DAILY`, `WEEKLY`, `MONTHLY` y `YEARLY`. El prefijo `RRULE:` es opcional. `INTERVAL` es un entero positivo.
+- `COUNT` cuenta las repeticiones desde el inicio, antes de las exclusiones. Como alternativa, `UNTIL` admite una fecha civil inclusiva `YYYYMMDD` o `YYYY-MM-DD`.
+- `BYDAY` se admite en reglas semanales con códigos de dos letras de `MO` a `SU`, incluyendo el día de inicio. Las semanas de la regla comienzan el lunes. El primer día de la interfaz se configura con `firstDay`. Los días inexistentes del mes se omiten.
+- `rDates` añade fechas sin duplicarlas. `exDates` excluye fechas. `exceptions` aplica cambios por fecha original o cancela con `null`. Una sustitución explícita prevalece sobre una exclusión. Para otras reglas entrega las ocurrencias ya calculadas. Una regla incompatible produce un error visible.
+- La identidad generada usa el `id` de la fuente, su `seriesId` o el mismo `id`, y la fecha original como `occurrenceId`. Una excepción reprogramada conserva esa clave. La aplicación carga las fuentes y excepciones que pueden entrar en la ventana, incluso desde otra zona o semana.
+
+#### Ediciones y reservas
+
+El editor y la eliminación admiten `this`, `this-and-following` y `all`. Persiste una excepción, divide la serie o modifica la fuente según el alcance. Al mover o redimensionar, el motor y los paneles integrados ofrecen la elección antes de emitir el cambio. Con paneles externos o sin motor, resuelve `recurrenceScopeRequest` en la aplicación.
+
+Con recursos, cada sesión propuesta en el rango se comprueba por separado. En modo local suministra la cobertura en la zona visible. En remoto, si llega `visibleOccurrences`, responde al `requestId` del lote con `slots: []` y una entrada en `occurrences` por cada identificador de consulta, cada una con su saldo. La aplicación debe considerar las sesiones del lote entre sí. Una respuesta incompleta deja la reserva pendiente. La retención temporal se ofrece para una sesión individual.
+
+**El rango consultado no garantiza la serie completa.** Si `bookingRequest.requiresSeriesValidation` es verdadero, comprueba toda la operación, las excepciones, los cambios estacionales y los recursos fuera de la ventana antes de confirmar. El servidor conserva la decisión final.
 
 <Canvas of={CalendarStories.RecurrenceScope} sourceState="hidden" />
 
@@ -343,6 +396,8 @@ expansión usa `labels.moreTemplate`.
     'views',
     'anchorDate',
     'timeZone',
+    'display',
+    'recurrence',
     'density',
     'firstDay',
     'hiddenDays',
@@ -405,11 +460,11 @@ expansión usa `labels.moreTemplate`.
 
 ### Límite de responsabilidad
 
-Es de la aplicación, no del componente:
+La aplicación se encarga de las siguientes operaciones.
 
 - Cargar el rango que anuncia `visibleRangeChange`.
-- Expandir series recurrentes: el calendario recibe ocurrencias ya resueltas, con `seriesId` y `occurrenceId`.
-- Resolver zonas horarias, permisos y reglas de negocio. Calendar comprueba la capacidad declarada en modo local.
+- Persistir las reglas, sus excepciones y las decisiones sobre el alcance.
+- Validar permisos, disponibilidad fuera del rango y reglas de negocio antes de confirmar.
 - Persistir cualquier cambio.
 
 ### Ranuras y templates

@@ -1,3 +1,4 @@
+import { afCalendarInstants } from './af-calendar-format';
 import type {
   AfCalendarAssignment,
   AfCalendarAvailabilityResult,
@@ -54,33 +55,6 @@ function validTime(time: string): boolean {
 
 function validWindow(span: AfCalendarWindow): boolean {
   return span.start < span.end && validTime(span.start) && validTime(span.end);
-}
-
-// Un instante civil puede tener cero o dos interpretaciones al cambiar el huso.
-// Se prueban los desplazamientos a ambos lados del día, sin usar la zona del navegador.
-function uniqueWallTime(time: string, formatter: Intl.DateTimeFormat): boolean {
-  const wall = Date.parse(time + ':00Z');
-  const format = (ms: number) => {
-    const parts = Object.fromEntries(formatter.formatToParts(ms).map((p) => [p.type, p.value]));
-    return (
-      parts['year'] +
-      '-' +
-      parts['month'] +
-      '-' +
-      parts['day'] +
-      'T' +
-      parts['hour'] +
-      ':' +
-      parts['minute']
-    );
-  };
-  const offsets = new Set(
-    [-1, 0, 1].map((delta) => {
-      const ms = wall + delta * 86400000;
-      return Date.parse(format(ms) + ':00Z') - ms;
-    }),
-  );
-  return [...offsets].filter((offset) => format(wall - offset) === time).length === 1;
 }
 
 function intersects(a: AfCalendarWindow, b: AfCalendarWindow): boolean {
@@ -197,16 +171,7 @@ export function afCalendarCheckAvailability(
       return { ...unknown, message: 'El recurso y las asignaciones del evento no coinciden' };
     }
     try {
-      const formatter = new Intl.DateTimeFormat('en-GB', {
-        timeZone: query.timeZone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      });
-      if (![query.start, query.end].every((time) => uniqueWallTime(time, formatter))) {
+      if (![query.start, query.end].every((time) => afCalendarInstants(time,query.timeZone).length === 1)) {
         return { ...unknown, message: 'Hora ambigua o inexistente. Verifica la zona horaria.' };
       }
     } catch {

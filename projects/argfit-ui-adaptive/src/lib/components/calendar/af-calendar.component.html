@@ -24,11 +24,11 @@
     <div class="af-calendar__selection" data-slot="selection">
       <button type="button" [attr.aria-pressed]="surface.choosing()"
         (click)="surface.choosing.set(!surface.choosing())">
-        {{ labels().selectEvents ?? 'Seleccionar' }}
+        {{ uiLabels().selectEvents ?? 'Seleccionar' }}
         @if (surface.keys().size) { <span aria-live="polite">{{ surface.keys().size }}</span> }
       </button>
       @if (surface.keys().size) {
-        <button type="button" (click)="surface.clear()" [attr.aria-label]="labels().clearSelection ?? 'Limpiar selección'">×</button>
+        <button type="button" (click)="surface.clear()" [attr.aria-label]="uiLabels().clearSelection ?? 'Limpiar selección'">×</button>
       }
     </div>
   }
@@ -38,7 +38,7 @@
   <div class="af-calendar__year" data-slot="year" (keydown)="surface.yearKey($event)">
     @for (month of yearMonths(); track month.date) {
       <af-calendar-mini-month [anchorDate]="month.date" [events]="month.events"
-        [selectedDate]="yearAnchor()" [embedded]="true" [labels]="labels()" [showAgenda]="false"
+        [selectedDate]="yearAnchor()" [embedded]="true" [labels]="uiLabels()" [showAgenda]="false"
         [cellTemplate]="cell()" [hiddenDays]="hiddenDays()" [firstDay]="firstDay()"
         (dateSelect)="onDateSelect($event)" />
     }
@@ -72,7 +72,7 @@
     (selectionToggle)="surface.toggle($event)"
     [views]="views()"
     [anchorDate]="activeAnchor()"
-    [timeZone]="timeZone()"
+    [timeZone]="zone()"
     [density]="density()"
     [firstDay]="firstDay()"
     [allDayMaxRows]="allDayMaxRows()"
@@ -91,13 +91,13 @@
     [allowMutation]="allowMutation()"
     [mutationTimeoutMs]="mutationTimeoutMs()"
     [createButton]="createButton()"
-    [labels]="labels()"
+    [labels]="uiLabels()"
     [height]="height()"
     [loading]="loading()"
     [partial]="partial()"
     [offline]="offline()"
     [empty]="empty()"
-    [error]="error()"
+    [error]="loadError()"
     [ariaLabel]="ariaLabel()"
     [eventTemplate]="projectedEventTemplate()"
     [toolbarTemplate]="projectedToolbarTemplate()"
@@ -112,7 +112,7 @@
     (createPressed)="onCreatePressed()"
     (eventMoveRequest)="onMutation($event, 'move')"
     (eventResizeRequest)="onMutation($event, 'resize')"
-    (recurrenceScopeRequest)="recurrenceScopeRequest.emit($event)"
+    (recurrenceScopeRequest)="onSeriesGesture($event)"
     (interactionCancel)="interactionCancel.emit($event)"
     (interactionEditRequest)="onInteractionEditRequest($event)"
     (retry)="retry.emit()"
@@ -123,7 +123,7 @@
     [cellTemplate]="cell()"
     [resourceTemplate]="resource()"
     (dateSelect)="onDateSelect($event)"
-    [events]="events()"
+    [events]="occurrences()"
     [view]="activeView()"
     [yearTemplate]="yearGrid"
     [toolsTemplate]="selectionTools"
@@ -132,7 +132,7 @@
     (selectionToggle)="surface.toggle($event)"
     [views]="views()"
     [anchorDate]="activeAnchor()"
-    [timeZone]="timeZone()"
+    [timeZone]="zone()"
     [density]="density()"
     [firstDay]="firstDay()"
     [hiddenDays]="hiddenDays()"
@@ -156,13 +156,13 @@
     [createDurationMinutes]="createDurationMinutes()"
     [monthCellHeightPx]="monthCellHeightPx()"
     [createButton]="createButton()"
-    [labels]="labels()"
+    [labels]="uiLabels()"
     [height]="height()"
     [loading]="loading()"
     [partial]="partial()"
     [offline]="offline()"
     [empty]="empty()"
-    [error]="error()"
+    [error]="loadError()"
     [ariaLabel]="ariaLabel()"
     [eventTemplate]="projectedEventTemplate()"
     [dayHeaderTemplate]="projectedDayHeaderTemplate()"
@@ -181,7 +181,7 @@
     (eventResizeRequest)="onMutation($event, 'resize')"
     (rangeCreateRequest)="onRangeCreateRequest($event)"
     (resourceAssignRequest)="onMutation($event, 'reassign')"
-    (recurrenceScopeRequest)="recurrenceScopeRequest.emit($event)"
+    (recurrenceScopeRequest)="onSeriesGesture($event)"
     (interactionCancel)="interactionCancel.emit($event)"
     (interactionEditRequest)="onInteractionEditRequest($event)"
     (retry)="retry.emit()"
@@ -211,9 +211,9 @@
       <af-calendar-event-detail
         [event]="event"
         [eventTypes]="eventTypes()"
-        [labels]="labels()"
+        [labels]="uiLabels()"
         [canEdit]="canEdit(event)"
-        [canDelete]="canEdit(event)"
+        [canDelete]="canEdit(event)" [scopeDelete]="!!event.seriesId"
         (editRequest)="onDetailEdit($event)"
         (deleteRequest)="onEventDelete($event)"
         (closed)="closeOverlays()"
@@ -255,9 +255,10 @@
         [mode]="editorMode()"
         [eventTypes]="eventTypes()"
         [resources]="resources()"
-        [timeZone]="timeZone()"
-        [labels]="labels()"
-        [recurrenceScopes]="editorScopes()"
+        [timeZone]="zone()"
+        [labels]="uiLabels()"
+        [recurrenceScopes]="editorScopes()" [repeatEnabled]="!!recurrence()"
+        (scopeChange)="session.scope.set($event)"
         [eventId]="editorMode() === 'edit' ? selectedEventId() : undefined"
         [allowDelete]="editable()"
         (save)="onEditorSave($event)"
@@ -272,7 +273,7 @@
   <div role="tooltip" data-slot="preview" class="af-calendar__float af-calendar__hint"
     [class.af-calendar__float--above]="hint.above" [style.--af-x.px]="hint.x" [style.top.px]="hint.y">
     <strong>{{ hint.event.title }}</strong>
-    <span>{{ longDate(hint.event.date, labels()) }} · {{ hint.event.kind === 'all-day' ? labels().allDay : hint.event.start + ' – ' + hint.event.end }}</span>
+    <span>{{ longDate(hint.event.date, uiLabels()) }} · {{ hint.event.kind === 'all-day' ? uiLabels().allDay : clock(hint.event.start) + ' – ' + clock(hint.event.end) }}</span>
     @if (hint.event.subtitle) { <span>{{ hint.event.subtitle }}</span> }
   </div>
 }
@@ -290,7 +291,7 @@
       }
       @if (multiSelect()) {
         <button type="button" (click)="surface.toggle(menu.event); surface.dismiss()">
-          {{ surface.keys().has(eventKey(menu.event)) ? 'Quitar de la selección' : (labels().selectEvents ?? 'Seleccionar') }}
+          {{ surface.keys().has(eventKey(menu.event)) ? 'Quitar de la selección' : (uiLabels().selectEvents ?? 'Seleccionar') }}
         </button>
       }
       <button type="button" (click)="surface.dismiss()">Cerrar</button>
@@ -301,10 +302,10 @@
 @if (surface.group(); as group) {
   <div class="af-calendar__scrim" (click)="surface.dismiss()">
     <div class="af-calendar__modal af-calendar__panel" role="dialog" aria-modal="true"
-      [attr.aria-label]="longDate(group.date, labels())" afFocusTrap data-slot="overlap-list"
+      [attr.aria-label]="longDate(group.date, uiLabels())" afFocusTrap data-slot="overlap-list"
       (click)="$event.stopPropagation()">
       <header>
-        <strong>{{ longDate(group.date, labels()) }}</strong>
+        <strong>{{ longDate(group.date, uiLabels()) }}</strong>
         <af-button size="sm" variant="secondary" (pressed)="surface.dismiss()">Cerrar</af-button>
       </header>
       <div class="af-calendar__list">
@@ -312,11 +313,11 @@
           <button type="button" [attr.data-color]="item.colorToken"
             [attr.aria-pressed]="multiSelect() && surface.choosing() ? surface.keys().has(eventKey(item)) : null"
             (click)="onEventActivate(item)">
-            <span>{{ item.kind === 'all-day' ? labels().allDay : item.start + ' – ' + item.end }}</span>
+            <span>{{ item.kind === 'all-day' ? uiLabels().allDay : clock(item.start) + ' – ' + clock(item.end) }}</span>
             <strong>{{ item.title }}</strong>
             @if (item.subtitle) { <span>{{ item.subtitle }}</span> }
           </button>
-        } @empty { <p>{{ labels().noEvents }}</p> }
+        } @empty { <p>{{ uiLabels().noEvents }}</p> }
       </div>
     </div>
   </div>

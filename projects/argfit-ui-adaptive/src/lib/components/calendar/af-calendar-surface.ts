@@ -167,7 +167,8 @@ export class CalendarSurface {
       ArrowDown: 7,
       ArrowUp: -7,
     };
-    const step = steps[key.key];
+    const delta = steps[key.key];
+    const step = this.host.dir === 'rtl' && Math.abs(delta) === 1 ? -delta : delta;
     if (!button || !step) return;
     key.preventDefault();
     let date = button.dataset['date']!;

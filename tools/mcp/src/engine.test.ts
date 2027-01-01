@@ -7,6 +7,12 @@ import { loadCatalog } from './catalog.js';
 const catalog = loadCatalog();
 
 describe('ArgFit catalog engine', () => {
+  it('validates the optional series engine and localized calendar display', () => {
+    expect(validateUsage(catalog, `<af-calendar [events]="sessions" [recurrence]="expand"
+      [display]="preferences()" [firstDay]="6" timeZone="Europe/Madrid"
+      (eventDelete)="remove($event)" (eventSave)="save($event)" />`)).toEqual([]);
+  });
+
   it('validates Calendar annual navigation, selection and scoped templates', () => {
     const snippet = `<af-calendar view="year" [events]="items()" [timeZone]="zone()"
       [multiSelect]="true" [selectedEvents]="selection()" (selectedEventsChange)="update($event)"

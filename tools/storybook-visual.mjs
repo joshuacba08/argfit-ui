@@ -54,6 +54,8 @@ const canonicalStoryIds = [
   'data-chart-card--menu-de-opciones',
   'data-datatable--default',
   'data-calendar--default',
+  'data-calendar--series',
+  'data-calendar--international',
   'data-calendar--year',
   'data-calendar--simultaneous',
   'data-calendar--scoped-templates',
@@ -94,6 +96,8 @@ const criticalA11yStories = new Set([
   'data-chart-card--menu-de-opciones',
   'patterns-authentication-unifiedaccess--access',
   'data-calendar--default',
+  'data-calendar--series',
+  'data-calendar--international',
   'data-calendar--year',
   'data-calendar--simultaneous',
   'data-calendar--scoped-templates',
@@ -288,6 +292,53 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         );
       });
       if (!aligned) failures.push(label + ': hourly lines do not match the time axis.');
+    }
+
+    if (storyId === 'data-calendar--series') {
+      page.setDefaultTimeout(8_000);
+      const card = page.locator('[data-slot="event"]').filter({ hasText: 'Movilidad' });
+      if (mode === '--visual') {
+        await page.screenshot({path:resolve(screenshotRoot,storyId + '-grid-' + matrix.platform + '-' + matrix.theme + '.png'),fullPage:true});
+      }
+      await card.click();
+      const detail = page.getByRole('dialog', {name:'Movilidad'});
+      await detail.getByLabel('Alcance de la eliminación').selectOption('this-and-following');
+      await detail.getByRole('button',{name:'Editar'}).click();
+      const editor = page.locator('af-calendar-event-editor');
+      await editor.getByLabel('Alcance del cambio').selectOption('all');
+      await editor.getByRole('status').filter({hasText:'2026-08-13'}).waitFor();
+      const save = editor.getByRole('button',{name:'Guardar'});
+      if (await save.isEnabled()) failures.push(label + ': hidden occurrence conflict not blocked.');
+      if (mode === '--smoke') {
+        await editor.getByLabel('Alcance del cambio').selectOption('this');
+        await save.click();
+        await editor.getByText(/La sala aún no está confirmada/).waitFor();
+        await editor.getByRole('button',{name:'Cancelar'}).click();
+        await page.getByRole('button',{name:'Crear',exact:true}).click();
+        await editor.getByLabel('Repetición').selectOption('FREQ=WEEKLY');
+        await editor.getByRole('button',{name:'Crear',exact:true}).click();
+        await editor.waitFor({state:'hidden'});
+      }
+    }
+
+    if (storyId === 'data-calendar--international' && mode === '--smoke') {
+      page.setDefaultTimeout(8_000);
+      const card = page.locator('[data-slot="event"]').filter({ hasText: 'اللياقة' });
+      const first = await card.boundingBox();
+      await card.press('Enter');
+      await card.press('ArrowLeft');
+      await page.waitForFunction(x => Array.from(document.querySelectorAll('[data-slot="event"]'))
+        .some(el => el.textContent.includes('اللياقة') && el.getBoundingClientRect().left < x),
+        first.x, { timeout: 3000 });
+      const after = await card.boundingBox();
+      if (!first || !after || first.x <= after.x) failures.push(label + ': RTL keyboard moved in the wrong direction.');
+      await card.press('Escape');
+      await card.click();
+      const detail = page.getByRole('dialog',{name:'اللياقة'});
+      await detail.getByText('America/New_York').waitFor();
+      await detail.getByText('Europe/Madrid').waitFor();
+      await page.keyboard.press('Escape');
+      await detail.waitFor({state:'hidden'});
     }
 
     if (storyId === 'data-calendar--year' && mode === '--smoke') {

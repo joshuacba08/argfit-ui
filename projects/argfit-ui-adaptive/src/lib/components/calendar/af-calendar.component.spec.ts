@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import {
   AfPlatformService,
+  afCalendarExpandRecurrence,
   type AfCalendarAvailabilityRequest,
   type AfCalendarBookingRequest,
   type AfCalendarEvent,
@@ -48,9 +49,13 @@ async function render(inputs: Record<string, unknown> = {}, reuseModule = false)
 
 describe('AfCalendarComponent', () => {
   it('opens a date in the annual grid and keeps a single roving tab stop', async () => {
-    const { host, fixture } = await render({ view: 'year', views: ['year', 'day'], hiddenDays: [0] });
+    const { host, fixture } = await render({
+      view: 'year',
+      views: ['year', 'day'],
+      hiddenDays: [0],
+    });
     const dates: string[] = [];
-    fixture.componentInstance.dateSelect.subscribe(date => dates.push(date));
+    fixture.componentInstance.dateSelect.subscribe((date) => dates.push(date));
     expect(host.querySelectorAll('af-calendar-mini-month')).toHaveLength(12);
     const day = host.querySelector<HTMLButtonElement>('[data-slot="year"] [tabindex="0"]')!;
     expect(day.dataset['date']).toBe('2026-08-12');
@@ -64,13 +69,18 @@ describe('AfCalendarComponent', () => {
   });
 
   it('selects by occurrence, keeps the selection across views and honors parent resets', async () => {
-    const items = [event({ occurrenceId: 'one' }), event({ occurrenceId: 'two', start: '11:00', end: '12:00' })];
+    const items = [
+      event({ occurrenceId: 'one' }),
+      event({ occurrenceId: 'two', start: '11:00', end: '12:00' }),
+    ];
     const { host, fixture } = await render({ multiSelect: true, events: items });
     const changes: string[][] = [];
-    fixture.componentInstance.selectedEventsChange.subscribe(value =>
-      changes.push(value.map(item => item.occurrenceId!)));
-    host.querySelector('[data-slot="event"]')!.dispatchEvent(
-      new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+    fixture.componentInstance.selectedEventsChange.subscribe((value) =>
+      changes.push(value.map((item) => item.occurrenceId!)),
+    );
+    host
+      .querySelector('[data-slot="event"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
     fixture.componentRef.setInput('view', 'agenda');
     fixture.detectChanges();
     expect(changes).toEqual([['one']]);
@@ -82,7 +92,10 @@ describe('AfCalendarComponent', () => {
   });
 
   it('offers no edit action on a readonly event even in an editable calendar', async () => {
-    const { host, fixture } = await render({ events: [event({ state: 'readonly' })], editable: true });
+    const { host, fixture } = await render({
+      events: [event({ state: 'readonly' })],
+      editable: true,
+    });
     const card = host.querySelector<HTMLButtonElement>('[data-slot="event"]')!;
     card.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
     fixture.detectChanges();
@@ -97,17 +110,23 @@ describe('AfCalendarComponent', () => {
   it('groups three simultaneous mobile events but leaves the adjacent session separate', async () => {
     await TestBed.configureTestingModule({ imports: [AfCalendarComponent] }).compileComponents();
     TestBed.inject(AfPlatformService).setPreference('mobile');
-    const events = [event(), event({ id: 'b', title: 'Rutina' }), event({ id: 'c' }),
-      event({ id: 'd', start: '10:30', end: '11:00' })];
+    const events = [
+      event(),
+      event({ id: 'b', title: 'Rutina' }),
+      event({ id: 'c' }),
+      event({ id: 'd', start: '10:30', end: '11:00' }),
+    ];
     const { host, fixture } = await render({ view: 'day', events }, true);
     const activated: AfCalendarEvent[] = [];
-    fixture.componentInstance.eventActivate.subscribe(item => activated.push(item));
+    fixture.componentInstance.eventActivate.subscribe((item) => activated.push(item));
     expect(host.querySelectorAll('[data-slot="event"]')).toHaveLength(1);
     host.querySelector<HTMLButtonElement>('[data-slot="overlap"]')!.click();
     fixture.detectChanges();
     const list = host.querySelectorAll<HTMLButtonElement>('.af-calendar__list button');
     expect(list).toHaveLength(3);
-    Array.from(list).find(item => item.textContent.includes('Rutina'))!.click();
+    Array.from(list)
+      .find((item) => item.textContent.includes('Rutina'))!
+      .click();
     expect(activated).toEqual([events[1]]);
   });
 
@@ -285,6 +304,140 @@ describe('AfCalendarComponent overlays', () => {
     expect(host.querySelector('af-calendar-event-detail')).not.toBeNull();
   });
 
+  const series = event({ type: 'training', recurrence: { rrule: 'FREQ=DAILY;COUNT=3' } });
+
+  it.each(['this', 'this-and-following', 'all'])(
+    'carries the %s scope into series deletion',
+    async (scope) => {
+      const { fixture, host, byText } = await open({
+        recurrence: afCalendarExpandRecurrence,
+        events: [series],
+      });
+      const deletes: unknown[] = [];
+      fixture.componentInstance.eventDelete.subscribe((value) => deletes.push(value));
+      const select = host.querySelector<HTMLSelectElement>(
+        '.af-calendar-event-detail__scope select',
+      )!;
+      select.value = scope;
+      select.dispatchEvent(new Event('change'));
+      byText('Eliminar').click();
+      expect(deletes).toEqual([
+        { eventId: 'e1', occurrenceId: '2026-08-12', seriesId: 'e1', recurrenceScope: scope },
+      ]);
+    },
+  );
+
+  it('edits an exception in display time without losing the original date or source zone', async () => {
+    const { fixture, host, byText, flush } = await open({
+      recurrence: afCalendarExpandRecurrence,
+      display: { timeZone: 'UTC', hour12: true, locale: 'en-US' },
+      events: [
+        {
+          ...series,
+          recurrence: {
+            rrule: 'FREQ=WEEKLY',
+            exceptions: { '2026-08-12': { date: '2026-08-13' } },
+          },
+        },
+      ],
+    });
+    expect(host.querySelector('[role=dialog]')!.textContent).toMatch(/12:00\sPM/);
+    const saves: unknown[] = [];
+    fixture.componentInstance.eventSave.subscribe((value) => saves.push(value));
+    byText('Editar').click();
+    await flush();
+    byText('Guardar').click();
+    expect(saves[0]).toMatchObject({
+      eventId: 'e1',
+      seriesId: 'e1',
+      occurrenceId: '2026-08-12',
+      recurrenceScope: 'this',
+      draft: { date: '2026-08-13', start: '12:00', timeZone: 'UTC', sourceTimeZone: TIME_ZONE },
+    });
+  });
+
+  it('previews only the active occurrence and requests scope before a keyboard move', async () => {
+    const { fixture, host } = await render({
+      events: [series],
+      recurrence: afCalendarExpandRecurrence,
+      editable: true,
+      eventTypes: TYPES,
+    });
+    const cards = () =>
+      Array.from(host.querySelectorAll<HTMLButtonElement>('.af-calendar-desktop__event'));
+    const press = (key: string) => {
+      cards()[0].dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      fixture.detectChanges();
+    };
+    const changes: unknown[] = [];
+    fixture.componentInstance.eventMoveRequest.subscribe((change) => changes.push(change));
+    const top = cards()[1].style.top;
+    press('Enter');
+    press('ArrowDown');
+    expect(cards()[0].style.top).not.toBe(top);
+    expect(cards()[1].style.top).toBe(top);
+    press('Enter');
+    expect(changes).toEqual([]);
+    const scope = host.querySelector<HTMLSelectElement>('select option[value=all]')!
+      .parentElement as HTMLSelectElement;
+    scope.value = 'this-and-following';
+    scope.dispatchEvent(new Event('change'));
+    host.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    expect(changes[0]).toMatchObject({
+      seriesId: 'e1',
+      occurrenceId: '2026-08-12',
+      recurrenceScope: 'this-and-following',
+      previousInterval: { start: '2026-08-12T09:00' },
+      proposedInterval: { start: '2026-08-12T09:15' },
+    });
+  });
+
+  it('requires a fresh remote result for every visible occurrence and leaves final confirmation to the host', async () => {
+    const { fixture, host, byText, flush } = await open({
+      events: [{ ...series, resourceId: 'room' }],
+      recurrence: afCalendarExpandRecurrence,
+      booking: { mode: 'remote' },
+      resources: [{ id: 'room', title: 'Sala' }],
+    });
+    const queries: AfCalendarAvailabilityRequest[] = [];
+    const bookings: AfCalendarBookingRequest[] = [];
+    fixture.componentInstance.availabilityRequest.subscribe((value) => queries.push(value));
+    fixture.componentInstance.bookingRequest.subscribe((value) => bookings.push(value));
+    byText('Editar').click();
+    await flush();
+    const scope = host.querySelector<HTMLOptionElement>('select option[value=all]')!
+      .parentElement as HTMLSelectElement;
+    scope.value = 'all';
+    scope.dispatchEvent(new Event('change'));
+    await flush();
+    const query = queries.at(-1)!;
+    const occurrences = query.visibleOccurrences!.map((s) => ({
+      mode: 'remote',
+      requestId: s.requestId,
+      slots: [{ resourceId: 'room', start: s.start, end: s.end, free: 1 }],
+    }));
+    expect(occurrences).toHaveLength(3);
+    const respond = async (n: number) => {
+      fixture.componentRef.setInput('availability', {
+        mode: 'remote',
+        requestId: query.requestId,
+        slots: [],
+        occurrences: occurrences.slice(0, n),
+      });
+      await flush();
+    };
+    await respond(2);
+    expect(byText('Guardar').disabled).toBe(true);
+    await respond(3);
+    byText('Guardar').click();
+    expect(bookings).toHaveLength(1);
+    expect(bookings[0]).toMatchObject({
+      requiresSeriesValidation: true,
+      recurrenceScope: 'all',
+      action: 'reschedule',
+    });
+  });
+
   it('closes the detail on Escape', async () => {
     const { host, flush } = await open();
 
@@ -330,7 +483,7 @@ describe('AfCalendarComponent overlays', () => {
     const { fixture, host, flush, byText } = await open();
     fixture.componentRef.setInput('moveEnabled', false);
     const saved: unknown[] = [];
-    fixture.componentInstance.eventSave.subscribe(value => saved.push(value));
+    fixture.componentInstance.eventSave.subscribe((value) => saved.push(value));
     byText('Editar').click();
     await flush();
     const date = host.querySelector<HTMLInputElement>('input[type=date]')!;

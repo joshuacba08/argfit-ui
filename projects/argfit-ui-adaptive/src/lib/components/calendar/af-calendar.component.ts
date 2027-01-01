@@ -41,7 +41,8 @@ import {
   afCalendarAddDays,
   afCalendarMutationRequest,
   afCalendarNavigate,
-  afCalendarToday,
+  afCalendarPrepareEvents, afCalendarClock, afCalendarDisplayLabels, afCalendarWallTime,
+  type AfCalendarDisplay, type AfCalendarRecurrenceEngine,
   afCalendarVisibleRange,
   AfPlatformService,
   afCalendarToHhMm,
@@ -95,9 +96,8 @@ import {
 /**
  * Calendario adaptativo de ArgFit UI.
  *
- * Recibe las ocurrencias visibles y emite intenciones tipadas: no hace HTTP, no
- * persiste, no expande series y no convierte zonas horarias. La aplicación es
- * la fuente de verdad; el componente decide cómo se ve, no qué pasa.
+ * Proyecta eventos y series en la zona visible. La aplicación conserva las fuentes
+ * y persiste las intenciones de edición o reserva.
  *
  * La vista y la fecha ancla son estado de trabajo: arrancan del input y se
  * mueven con la toolbar, pero cada movimiento se anuncia con `viewChange`,
@@ -123,6 +123,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'af-calendar',
+    '[attr.dir]': "display()?.direction ?? null",
+    '[style.--af-calendar-axis-width]': "display()?.hour12 ? '5rem' : null",
     '[attr.data-view]': 'activeView()',
     '(contextmenu)': 'openMenu($event)',
     '(keydown)': 'surfaceKey($event)',
@@ -141,7 +143,7 @@ export class AfCalendarComponent {
   readonly events = input<readonly AfCalendarEvent[]>([]);
   readonly view = input<AfCalendarView>('week');
   readonly views = input<readonly AfCalendarView[]>(['day', 'week', 'month', 'agenda']);
-  /** `YYYY-MM-DD`. Sin valor, hoy en la zona del dispositivo. */
+  /** `YYYY-MM-DD`. Sin valor, hoy en la zona visible. */
   readonly anchorDate = input<string | undefined>(undefined);
   /**
    * Zona IANA de la organización. Obligatoria: inferirla del navegador es la
@@ -149,6 +151,42 @@ export class AfCalendarComponent {
    * hora equivocada.
    */
   readonly timeZone = input.required<string>();
+  /** Motor opcional. Las ocurrencias que proporciona la aplicación se respetan. */
+  readonly recurrence = input<AfCalendarRecurrenceEngine>();
+  readonly display = input<AfCalendarDisplay>();
+  private readonly presentation = computed(() => {
+    const display = this.display();
+    const zone = display?.timeZone ?? this.timeZone();
+    try {
+      afCalendarWallTime(Date.now(),zone);
+      const labels = afCalendarDisplayLabels(this.labels(),display);
+      afCalendarClock('00:00',labels);
+      return {zone, labels};
+    } catch {
+      return {zone:'UTC', labels:this.labels(), error:'Revisa la zona horaria y el formato regional.'};
+    }
+  });
+  protected readonly zone = computed(() => this.presentation().zone);
+  protected readonly uiLabels = computed(() => this.presentation().labels);
+  protected clock(time: string) { return afCalendarClock(time,this.uiLabels()); }
+  private readonly prepared = computed(() => {
+    try {
+      if (this.presentation().error) return {items:[],error:this.presentation().error};
+      return {items: afCalendarPrepareEvents(this.events(),this.currentRange(),this.timeZone(),this.recurrence())};
+    } catch (error) {
+      return {items: [], error: error instanceof Error ? error.message : 'Revisa los eventos del calendario.'};
+    }
+  });
+  readonly occurrences = computed(() => this.prepared().items);
+  protected readonly loadError = computed(() => this.error() ?? this.presentation().error ?? this.prepared().error);
+  private readonly supply = computed(() => {
+    const data = this.availability();
+    if (data?.mode !== 'local') return data;
+    try {
+      const range = {start: data.start.slice(0,10), end: afCalendarAddDays(data.end.slice(0,10),1), timeZone: data.timeZone};
+      return {...data,events: afCalendarPrepareEvents(data.events,range,this.timeZone(),this.recurrence())};
+    } catch { return undefined; }
+  });
   readonly density = input<AfCalendarDensity>('comfortable');
   readonly firstDay = input<AfCalendarWeekday>(1);
   readonly hiddenDays = input<readonly AfCalendarWeekday[]>([]);
@@ -249,7 +287,7 @@ export class AfCalendarComponent {
   protected readonly isMobile = this.platform.isMobile;
 
   protected readonly activeView = linkedSignal(() => this.view());
-  protected readonly activeAnchor = linkedSignal(() => this.anchorDate() ?? afCalendarToday());
+  protected readonly activeAnchor = linkedSignal(() => this.anchorDate() ?? afCalendarWallTime(Date.now(),this.zone()).slice(0,10));
   protected readonly mobileResourceOptions = computed(() =>
     this.resources().map((resource) => ({ value: resource.id, label: resource.title })),
   );
@@ -267,19 +305,22 @@ export class AfCalendarComponent {
   );
   protected readonly mobileEvents = computed(() =>
     this.mobileByResource()
-      ? this.events().filter((event) =>
+      ? this.occurrences().filter((event) =>
           afCalendarAssignments(event).some((item) => item.resourceId === this.mobileResource()),
         )
-      : this.events(),
+      : this.occurrences(),
   );
   protected readonly session = new CalendarBookingSession({
     options: this.booking,
-    availability: this.availability,
+    availability: this.supply,
+    events: this.occurrences,
+    range: computed(() => this.currentRange()),
+    recurrence: this.recurrence,
     resources: this.resources,
-    timeZone: this.timeZone,
+    timeZone: this.zone,
     state: this.bookingState,
     unavailable: computed(
-      () => this.loading() || this.offline() || this.partial() || !!this.error(),
+      () => this.loading() || this.offline() || this.partial() || !!this.loadError(),
     ),
     query: (q) => this.availabilityRequest.emit(q),
     send: (r) => this.bookingRequest.emit(r),
@@ -287,7 +328,7 @@ export class AfCalendarComponent {
   });
 
   protected readonly editorFields = contentChildren(AfCalendarEditorFieldsDirective);
-  protected readonly surface = new CalendarSurface(this.events, this.selectedEvents,
+  protected readonly surface = new CalendarSurface(this.occurrences, this.selectedEvents,
     this.multiSelect, value => this.selectedEventsChange.emit(value));
   protected readonly eventKey = afCalendarEventKey;
   protected readonly longDate = afCalendarLongDate;
@@ -310,7 +351,7 @@ export class AfCalendarComponent {
   });
   protected readonly yearMonths = computed(() => {
     const year = this.activeAnchor().slice(0, 4);
-    const events = this.events();
+    const events = this.occurrences();
     return Array.from({length:12}, (_, index) => {
       const prefix = year + '-' + String(index + 1).padStart(2,'0');
       const date = prefix + '-01';
@@ -359,12 +400,12 @@ export class AfCalendarComponent {
   /** Ventana visible actual. Pública para que el consumidor la lea sin esperar el output. */
   readonly currentRange = computed<AfCalendarVisibleRange>(() => {
     const view = this.activeView();
-    const mobileColumns = this.isMobile() && view === 'resources';
+    const mobileColumns = this.isMobile() && ['resources','week','work-week'].includes(view);
     const range = afCalendarVisibleRange(mobileColumns ? 'three-day' : view, this.activeAnchor(), {
       firstDay: this.firstDay(),
       hiddenDays: mobileColumns ? [] : this.hiddenDays(),
-      labels: this.labels(),
-      timeZone: this.timeZone(),
+      labels: this.uiLabels(),
+      timeZone: this.zone(),
     });
     return { ...range, view };
   });
@@ -566,11 +607,30 @@ export class AfCalendarComponent {
     );
   }
 
+  protected onSeriesGesture(scope: AfCalendarRecurrenceScopeRequest) {
+    if (!this.overlays() || !this.recurrence()) {
+      this.recurrenceScopeRequest.emit(scope);
+      return;
+    }
+    const request = scope.request;
+    const event = this.occurrences().find(e => e.id === request.eventId && e.seriesId === request.seriesId &&
+      e.occurrenceId === request.occurrenceId);
+    if (!event || !this.canEdit(event)) return;
+    const interval = request.proposedInterval;
+    this.origin = request.origin;
+    this.editorPurpose.set('interaction');
+    const assignments = event.assignments?.map((a,i) => ({...a,resourceId:request.proposedResourceIds?.[i] ?? a.resourceId}));
+    const resourceId = request.proposedResourceIds?.[0] ?? event.resourceId;
+    this.openEditor(event,interval.kind === 'all-day'
+      ? {kind:'all-day',date:interval.startDate,endDate:interval.endDate,start:'00:00',end:'24:00',assignments,resourceId}
+      : {kind:'timed',date:interval.start.slice(0,10),start:interval.start.slice(11),end:interval.end.slice(11),assignments,resourceId});
+  }
+
   protected onMutation(
     request: AfCalendarMutationRequest,
     fallback: 'move' | 'resize' | 'reassign',
   ) {
-    const event = this.events().find(
+    const event = this.occurrences().find(
       (e) => e.id === request.eventId && e.occurrenceId === request.occurrenceId,
     );
     if (!event || !this.isReservation(event)) {
@@ -636,7 +696,8 @@ export class AfCalendarComponent {
       : this.moveEnabled();
     const validDuration = allDay ? duration >= 1 :
       duration >= this.minDurationMinutes() && duration <= (this.maxDurationMinutes() ?? Infinity);
-    const kind = converted
+    const reassign = draft.resourceId !== event.resourceId && !draft.assignments;
+    const kind = reassign ? 'reassign' : converted
       ? draft.kind === 'all-day'
         ? 'timed-to-all-day'
         : 'all-day-to-timed'
@@ -646,8 +707,8 @@ export class AfCalendarComponent {
     const request = afCalendarMutationRequest({
       kind,
       requestId: this.nextRequestId(),
-      timeZone: this.timeZone(),
-      origin: 'keyboard',
+      timeZone: this.zone(),
+      origin: this.origin === 'editor' ? 'keyboard' : this.origin,
       event,
       proposed: {
         kind: draft.kind,
@@ -675,7 +736,8 @@ export class AfCalendarComponent {
       return false;
     }
     if (validateOnly) return true;
-    if (kind === 'resize') this.eventResizeRequest.emit(request);
+    if (kind === 'reassign') this.resourceAssignRequest.emit(request);
+    else if (kind === 'resize') this.eventResizeRequest.emit(request);
     else this.eventMoveRequest.emit(request);
     return true;
   }
@@ -689,6 +751,8 @@ export class AfCalendarComponent {
   ): void {
     const types = this.eventTypes() ?? this.registeredTypes;
     const draft: AfCalendarEventDraft = {
+      ...(event?.timeZone || this.display()?.timeZone ? {timeZone:this.zone(),sourceTimeZone:event?.sourceTimeZone ?? this.timeZone()} : {}),
+      ...(event?.recurrence ? {recurrence:event.recurrence} : {}),
       typeId: event?.type ?? types?.[0]?.id ?? '',
       title: event?.title ?? '',
       date: slot.date,
@@ -739,14 +803,14 @@ export class AfCalendarComponent {
     const next = afCalendarNavigate(this.activeView(), this.activeAnchor(), direction, {
       firstDay: this.firstDay(),
       hiddenDays: this.hiddenDays(),
-      labels: this.labels(),
-      timeZone: this.timeZone(),
+      labels: this.uiLabels(),
+      timeZone: this.zone(),
     });
     this.setAnchor(next);
   }
 
   protected onToday(): void {
-    this.setAnchor(afCalendarToday());
+    this.setAnchor(afCalendarWallTime(Date.now(),this.zone()).slice(0,10));
   }
 
   protected onDateSelect(date: string): void {
@@ -756,7 +820,7 @@ export class AfCalendarComponent {
       if (this.views().includes('day')) this.onViewChange('day');
       else if (this.activeView() === 'year' && this.views().includes('month')) this.onViewChange('month');
       else if (this.views().includes('agenda')) this.onViewChange('agenda');
-      else this.surface.openGroup({date, events: afCalendarEventsOn(this.events(), date)});
+      else this.surface.openGroup({date, events: afCalendarEventsOn(this.occurrences(), date)});
     }
   }
 

@@ -56,7 +56,16 @@
   font-size: var(--af-text-xl);
   font-weight: var(--af-font-weight-bold);
   letter-spacing: var(--af-tracking-tight);
-  margin: 0 auto 0 0;
+  margin: 0;
+  margin-inline-end: auto;
+  bdi {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--af-text-muted);
+    font-size: var(--af-text-xs);
+    font-weight: var(--af-font-weight-semibold);
+    letter-spacing: normal;
+  }
 }
 
 .af-calendar-mobile__button {
@@ -274,16 +283,16 @@
   align-items: center;
   background: var(--af-event-bg);
   border: 0;
-  border-left: 3px solid var(--af-event-accent);
+  border-inline-start: 3px solid var(--af-event-accent);
   border-radius: var(--af-radius-md);
   color: var(--af-text-main);
   cursor: pointer;
   display: grid;
   gap: var(--af-space-3);
-  grid-template-columns: 52px auto minmax(0, 1fr);
+  grid-template-columns: var(--af-calendar-axis-width, 52px) auto minmax(0, 1fr);
   min-height: 64px;
   padding: var(--af-space-3);
-  text-align: left;
+  text-align: start;
   width: 100%;
 }
 
@@ -339,7 +348,7 @@
   border: 1px solid currentcolor;
   border-radius: var(--af-radius-md);
   font-family: var(--af-font-body);
-  margin-left: var(--af-space-1_5);
+  margin-inline-start: var(--af-space-1_5);
   padding: 0 var(--af-space-1_5);
 }
 
@@ -347,7 +356,7 @@
 .af-calendar-mobile__grid-head,
 .af-calendar-mobile__grid {
   display: grid;
-  grid-template-columns: 52px repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
+  grid-template-columns: var(--af-calendar-axis-width, 52px) repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
 }
 
 .af-calendar-mobile__grid-head {
@@ -358,11 +367,11 @@
   background: var(--af-calendar-surface-elevated);
   border-bottom: 1px solid var(--af-calendar-grid-line);
   display: grid;
-  grid-template-columns: 52px repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
+  grid-template-columns: var(--af-calendar-axis-width, 52px) repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
 }
 
 .af-calendar-mobile__allday-lane {
-  border-left: 1px solid var(--af-calendar-grid-line);
+  border-inline-start: 1px solid var(--af-calendar-grid-line);
   display: flex;
   flex-direction: column;
   gap: var(--af-space-1);
@@ -393,7 +402,7 @@
 
 .af-calendar-mobile__dayhead {
   align-items: center;
-  border-left: 1px solid var(--af-calendar-grid-line);
+  border-inline-start: 1px solid var(--af-calendar-grid-line);
   display: flex;
   gap: var(--af-space-1_5);
   justify-content: center;
@@ -430,7 +439,7 @@
   font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   position: absolute;
-  right: var(--af-space-1_5);
+  inset-inline-end: var(--af-space-1_5);
   top: -7px;
 }
 
@@ -448,7 +457,7 @@
 }
 
 .af-calendar-mobile__col {
-  border-left: 1px solid var(--af-calendar-grid-line);
+  border-inline-start: 1px solid var(--af-calendar-grid-line);
   position: relative;
 }
 
@@ -475,7 +484,7 @@
   overflow: hidden;
   padding: var(--af-space-1) var(--af-space-1_5);
   position: absolute;
-  text-align: left;
+  text-align: start;
   z-index: 2;
 }
 
@@ -571,7 +580,7 @@
   justify-content: center;
   position: absolute;
   // Zona del pulgar: abajo a la derecha, alcanzable con una mano.
-  right: var(--af-space-4);
+  inset-inline-end: var(--af-space-4);
   width: 56px;
   z-index: 12;
 }
@@ -631,7 +640,7 @@
   border-radius: 50%;
   content: '';
   height: 8px;
-  left: -4px;
+  inset-inline-start: -4px;
   position: absolute;
   top: -5px;
   width: 8px;
@@ -765,21 +774,29 @@
 // Un borde redondeado contra el límite del rango leería como el final de la
 // ocurrencia, que es lo contrario de lo que pasa.
 .af-calendar-mobile__allday-bar--before {
-  border-bottom-left-radius: 0;
-  border-left-width: 0;
-  border-top-left-radius: 0;
-  margin-left: 0;
+  border-end-start-radius: 0;
+  border-inline-start-width: 0;
+  border-start-start-radius: 0;
+  margin-inline-start: 0;
 }
 
 .af-calendar-mobile__allday-bar--after {
-  border-bottom-right-radius: 0;
-  border-right-width: 0;
-  border-top-right-radius: 0;
-  margin-right: 0;
+  border-end-end-radius: 0;
+  border-inline-end-width: 0;
+  border-start-end-radius: 0;
+  margin-inline-end: 0;
 }
 
 .af-calendar-mobile__allday-bar--dragging {
   opacity: 0.65;
+}
+// El resaltado nativo puede quedar por encima del panel que abre el toque.
+.af-calendar-mobile button:is([data-slot='event'], [data-slot='overlap']) {
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    opacity: 0.8;
+  }
 }
 .af-calendar-mobile [data-slot='event'][data-selected='true'] {
   background-color: var(--af-calendar-selection-bg);
@@ -834,4 +851,17 @@
     background: var(--af-event-accent);
     border-radius: var(--af-radius-pill);
   }
+}
+
+.af-calendar-mobile__fab--inline {
+  position: static;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--af-radius-lg);
+  box-shadow: none;
+}
+
+.af-calendar-mobile__event-meta > af-icon { flex: 0 0 auto; }
+@container (width < 5rem) {
+  .af-calendar-mobile__event-meta > af-icon { display: none; }
 }

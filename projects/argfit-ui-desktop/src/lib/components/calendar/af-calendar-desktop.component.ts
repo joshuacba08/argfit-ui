@@ -1,6 +1,6 @@
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
-  booleanAttribute,
+  booleanAttribute, afterNextRender, Injector,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -49,7 +49,9 @@ import {
   afCalendarMonthOverflow,
   afCalendarMutationRequest,
   afCalendarNormalizeBounds,
-  afCalendarNowMinutes,
+  afCalendarClock,
+  afCalendarDateLabel,
+  afCalendarWallTime,
   afCalendarPixelsToMinutes,
   afCalendarProposedInterval,
   afCalendarResolveEndMinutes,
@@ -310,6 +312,8 @@ interface OptimisticInteraction {
 })
 export class AfCalendarDesktopComponent {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly nextRequestId = inject(AF_CALENDAR_REQUEST_ID);
 
@@ -417,7 +421,11 @@ export class AfCalendarDesktopComponent {
    * El intervalo no arranca en servidor ni en tests de render: un temporizador
    * colgado deja la suite abierta y ensucia la puerta visual.
    */
-  private readonly now = signal(afCalendarNowMinutes());
+  private readonly tick = signal(Date.now());
+  private readonly wall = computed(() => afCalendarWallTime(this.tick(), this.timeZone()));
+  private readonly now = computed(() => afCalendarToMinutes(this.wall().slice(11)));
+  protected readonly rtl = computed(() => this.labels().display?.direction === 'rtl');
+  protected clock(time: string) { return afCalendarClock(time, this.labels()); }
 
   /** Vista previa optimista mientras dura el gesto. */
   private readonly interaction = signal<AfCalendarInteractionState | null>(null);
@@ -475,14 +483,14 @@ export class AfCalendarDesktopComponent {
 
   constructor() {
     if (this.isBrowser) {
-      const handle = setInterval(() => this.now.set(afCalendarNowMinutes()), 30_000);
+      const handle = setInterval(() => this.tick.set(Date.now()), 30_000);
       this.destroyRef.onDestroy(() => clearInterval(handle));
     }
     effect(() => {
       const optimistic = this.optimistic();
       const events = this.events();
       if (!optimistic || events === optimistic.sourceEvents) return;
-      const current = events.find((event) => event.id === optimistic.event.id);
+      const current = events.find((event) => this.eventKey(event) === this.eventKey(optimistic.event));
       const proposed = afCalendarProposedInterval(optimistic.state);
       const target = optimistic.state.resourceId;
       const assigned = !target || current?.resourceId === target || current?.assignments?.some(a => a.resourceId === target);
@@ -580,7 +588,7 @@ export class AfCalendarDesktopComponent {
     const count = Math.max(1, Math.ceil((maxMinutes - minMinutes) / 60));
     return Array.from({ length: count }, (_, index) => {
       const minutes = minMinutes + index * 60;
-      return { minutes, label: afCalendarToHhMm(minutes) };
+      return { minutes, label: this.clock(afCalendarToHhMm(minutes)) };
     });
   });
 
@@ -605,7 +613,7 @@ export class AfCalendarDesktopComponent {
     const optimistic = this.optimistic();
     if (!state?.eventId) return this.events();
     return this.events().map((event) =>
-      event.id === state.eventId
+      this.eventKey(event) === state.eventKey
         ? {
             ...event,
             kind: state.kind,
@@ -626,7 +634,7 @@ export class AfCalendarDesktopComponent {
       label:
         state.kind === 'all-day'
           ? `${afCalendarLongDate(state.date, this.labels())} – ${state.endDate}`
-          : `${afCalendarToHhMm(state.startMinutes)} – ${afCalendarToHhMm(state.endMinutes)} · ` +
+          : `${this.clock(afCalendarToHhMm(state.startMinutes))} – ${this.clock(afCalendarToHhMm(state.endMinutes))} · ` +
             afCalendarLongDate(state.date, this.labels()),
       keyboard: state.origin === 'keyboard',
     };
@@ -651,7 +659,7 @@ export class AfCalendarDesktopComponent {
     const labels = this.labels();
     const bounds = this.bounds();
     const slot = this.slotHeightPx();
-    const today = afCalendarToday();
+    const today = this.wall().slice(0, 10);
     const nowMinutes = this.now();
     const state = this.interaction();
     const keyboardId = this.keyboardEventId();
@@ -687,7 +695,7 @@ export class AfCalendarDesktopComponent {
         date,
         key,
         weekdayLabel: labels.weekdaysShort[afCalendarDayOfWeek(date)],
-        dayNumber: String(Number(date.slice(8, 10))),
+        dayNumber: afCalendarDateLabel(date, labels, 'day', String(Number(date.slice(8, 10)))),
         ariaLabel: resource ? resource.title : afCalendarLongDate(date, labels),
         isToday,
         isWeekend: !byResource && afCalendarIsWeekend(date),
@@ -709,7 +717,7 @@ export class AfCalendarDesktopComponent {
             leftPercent: (laid.column / laid.columns) * 100,
             widthPercent: 100 / laid.columns,
             compact: heightPx < COMPACT_BLOCK_PX,
-            timeLabel: `${laid.event.start} – ${laid.event.end}`,
+            timeLabel: `${this.clock(laid.event.start)} – ${this.clock(laid.event.end)}`,
             stateLabel: this.stateLabel(laid.event),
             startsBeforeGrid: laid.startsBeforeGrid,
             endsAfterGrid: laid.endsAfterGrid,
@@ -719,8 +727,8 @@ export class AfCalendarDesktopComponent {
             stateIcon: STATE_ICON[laid.event.state ?? 'normal'] ?? null,
             durationMinutes: laid.durationMinutes,
             movable: this.editable() && !LOCKED_STATES.has(laid.event.state ?? 'normal'),
-            dragging: state?.eventId === laid.event.id && state.active,
-            keyboardActive: keyboardId === laid.event.id,
+            dragging: state?.eventKey === this.eventKey(laid.event) && state.active,
+            keyboardActive: keyboardId === this.eventKey(laid.event),
           };
         }),
         nowOffsetPx: showNow
@@ -734,7 +742,7 @@ export class AfCalendarDesktopComponent {
                 afCalendarMinutesToPixels(state.endMinutes - state.startMinutes, slot),
                 16,
               ),
-              label: `${afCalendarToHhMm(state.startMinutes)} – ${afCalendarToHhMm(state.endMinutes)}`,
+              label: `${this.clock(afCalendarToHhMm(state.startMinutes))} – ${this.clock(afCalendarToHhMm(state.endMinutes))}`,
             }
           : null,
       };
@@ -764,7 +772,7 @@ export class AfCalendarDesktopComponent {
       ariaLabel: this.allDayAriaLabel(segment),
       icon: this.eventIcon(segment.event),
       movable: this.editable() && !LOCKED_STATES.has(segment.event.state ?? 'normal'),
-      dragging: state?.eventId === segment.event.id && state.active,
+      dragging: state?.eventKey === this.eventKey(segment.event) && state.active,
     }));
   });
 
@@ -787,7 +795,7 @@ export class AfCalendarDesktopComponent {
     Math.max(1, Math.min(this.allDayLanes().laneCount, this.visibleAllDayRows())),
   );
 
-  protected readonly nowLabel = computed(() => afCalendarToHhMm(this.now()));
+  protected readonly nowLabel = computed(() => this.clock(afCalendarToHhMm(this.now())));
 
   protected readonly monthWeekdays = computed(() => {
     const labels = this.labels();
@@ -798,7 +806,7 @@ export class AfCalendarDesktopComponent {
   protected readonly monthCells = computed<readonly AfCalendarDesktopMonthCell[]>(() => {
     const labels = this.labels();
     const anchor = this.anchorDate();
-    const today = afCalendarToday();
+    const today = this.wall().slice(0, 10);
 
     const capacity = afCalendarMonthCapacity(this.density(), this.monthCellHeightPx());
     const expandedDate = this.expandedCell();
@@ -811,7 +819,7 @@ export class AfCalendarDesktopComponent {
         : afCalendarMonthOverflow(dayEvents, capacity);
       return {
         date,
-        dayNumber: String(Number(date.slice(8, 10))),
+        dayNumber: afCalendarDateLabel(date, labels, 'day', String(Number(date.slice(8, 10)))),
         ariaLabel: afCalendarLongDate(date, labels),
         isToday: date === today,
         isOutside: !afCalendarIsSameMonth(date, anchor),
@@ -832,13 +840,13 @@ export class AfCalendarDesktopComponent {
 
   protected readonly agendaRows = computed<readonly AfCalendarDesktopAgendaRow[]>(() => {
     const labels = this.labels();
-    const today = afCalendarToday();
+    const today = this.wall().slice(0, 10);
 
     return this.visibleRange()
       .days.map((date) => ({
         date,
-        dayNumber: String(Number(date.slice(8, 10))),
-        monthLabel: labels.monthsShort[Number(date.slice(5, 7)) - 1],
+        dayNumber: afCalendarDateLabel(date, labels, 'day', String(Number(date.slice(8, 10)))),
+        monthLabel: afCalendarDateLabel(date, labels, 'shortMonth', labels.monthsShort[Number(date.slice(5, 7)) - 1]),
         weekdayLabel: labels.weekdaysShort[afCalendarDayOfWeek(date)],
         isToday: date === today,
         // Todo el dia primero: su `start` es ignorado por contrato y ordenarlo
@@ -865,7 +873,7 @@ export class AfCalendarDesktopComponent {
 
   protected eventTimeLabel(event: AfCalendarEvent): string {
     if (event.kind === 'all-day') return this.labels().allDay;
-    return `${event.start} – ${event.end}`;
+    return `${this.clock(event.start)} – ${this.clock(event.end)}`;
   }
 
   protected eventDurationLabel(event: AfCalendarEvent): string {
@@ -1078,9 +1086,9 @@ export class AfCalendarDesktopComponent {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const edge = 14;
     const mode: AfCalendarInteractionMode =
-      event.clientX - rect.left <= edge && this.resizeStartEnabled()
+      (this.rtl() ? rect.right - event.clientX : event.clientX - rect.left) <= edge && this.resizeStartEnabled()
         ? 'resize-start'
-        : rect.right - event.clientX <= edge && this.resizeEndEnabled()
+        : (this.rtl() ? event.clientX - rect.left : rect.right - event.clientX) <= edge && this.resizeEndEnabled()
           ? 'resize-end'
           : 'move';
     if (mode === 'move' && !this.moveEnabled()) {
@@ -1121,6 +1129,7 @@ export class AfCalendarDesktopComponent {
           mode: source.mode,
           origin: this.pointerOrigin(drag.pointerType),
           eventId: source.event?.id,
+          eventKey: source.event ? this.eventKey(source.event) : undefined,
           date: source.date,
           startMinutes: source.startMinutes,
           endMinutes: source.endMinutes,
@@ -1155,7 +1164,7 @@ export class AfCalendarDesktopComponent {
     const minutes = afCalendarPixelsToMinutes(drag.deltaY + scrollDelta, this.slotHeightPx());
     const steps =
       this.columnWidthPx > 0
-        ? Math.round((drag.deltaX - this.dragColumnOffsetPx) / this.columnWidthPx)
+        ? Math.round((this.rtl() ? -1 : 1) * (drag.deltaX - this.dragColumnOffsetPx) / this.columnWidthPx)
         : 0;
     // La clave de columna la decide el eje, no el evento: en vista de dias un
     // evento con `resourceId` buscaria ese id entre fechas, no lo encontraria y
@@ -1223,7 +1232,7 @@ export class AfCalendarDesktopComponent {
 
     const active = this.keyboardEventId();
 
-    if (active !== block.event.id) {
+    if (active !== this.eventKey(block.event)) {
       if (!['Enter', ' ', 'm', 'M', 'r', 'R'].includes(event.key)) return;
       event.preventDefault();
       const mode: AfCalendarInteractionMode =
@@ -1238,13 +1247,14 @@ export class AfCalendarDesktopComponent {
         (mode === 'resize-end' && !this.resizeEndEnabled())
       )
         return;
-      this.keyboardEventId.set(block.event.id);
+      this.keyboardEventId.set(this.eventKey(block.event));
       this.interaction.set(
         afCalendarActivateInteraction(
           afCalendarBeginInteraction({
             mode,
             origin: 'keyboard',
             eventId: block.event.id,
+            eventKey: this.eventKey(block.event),
             date: block.event.date,
             startMinutes: afCalendarToMinutes(block.event.start),
             endMinutes: afCalendarToMinutes(block.event.end),
@@ -1271,11 +1281,12 @@ export class AfCalendarDesktopComponent {
     if (event.key === 'Enter') {
       event.preventDefault();
       this.endKeyboardMode();
-      this.commit(state, block.event);
+      const source = this.events().find(item => this.eventKey(item) === state.eventKey);
+      if (source) this.commit(state, source);
       return;
     }
 
-    const delta = afCalendarKeyboardDelta(event.key, event.shiftKey);
+    const delta = afCalendarKeyboardDelta(event.key, event.shiftKey, this.rtl());
     if (!delta) return;
     event.preventDefault();
 
@@ -1299,6 +1310,9 @@ export class AfCalendarDesktopComponent {
       },
     );
     this.interaction.set(next);
+    if (delta.columns) afterNextRender(() => {
+      this.root.nativeElement.querySelector<HTMLElement>('[aria-grabbed="true"]')?.focus();
+    },{injector:this.injector});
     this.announcement.set(
       afCalendarInteractionAnnouncement(block.event.title, next, this.labels()),
     );
@@ -1440,7 +1454,7 @@ export class AfCalendarDesktopComponent {
     const axisWidth = Math.max(0, rect.width - this.columnWidthPx * columns.length);
     const index = Math.min(
       columns.length - 1,
-      Math.max(0, Math.floor((clientX - rect.left - axisWidth) / Math.max(1, this.columnWidthPx))),
+      Math.max(0, Math.floor(((this.rtl() ? rect.right - clientX : clientX - rect.left) - axisWidth) / Math.max(1, this.columnWidthPx))),
     );
     return columns[index].date;
   }
@@ -1498,7 +1512,7 @@ export class AfCalendarDesktopComponent {
 
     this.edgeEnteredAt = now;
     this.selfNavigating = true;
-    this.navigate.emit(direction);
+    this.navigate.emit(this.rtl() ? (direction === 1 ? -1 : 1) : direction);
   }
 
   /**
