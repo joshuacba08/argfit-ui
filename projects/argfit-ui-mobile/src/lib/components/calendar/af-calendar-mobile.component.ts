@@ -94,7 +94,7 @@ const EVENT_ICON: Readonly<Record<string, AfIconName>> = {
  * ilegible: `week`, `work-week` y `resources` se resuelven como rango de tres
  * días, y `month` como agenda. Para un mes en móvil está `AfCalendarMiniMonth`.
  */
-const MOBILE_VIEWS: readonly AfCalendarView[] = ['agenda', 'day', 'three-day', 'year'];
+const MOBILE_VIEWS: readonly AfCalendarView[] = ['agenda', 'day', 'three-day', 'year', 'timeline', 'resource-timeline'];
 
 const VIEW_FALLBACK: Readonly<Record<AfCalendarView, AfCalendarView>> = {
   day: 'day',
@@ -102,6 +102,8 @@ const VIEW_FALLBACK: Readonly<Record<AfCalendarView, AfCalendarView>> = {
   week: 'three-day',
   'work-week': 'three-day',
   resources: 'three-day',
+  timeline: 'timeline',
+  'resource-timeline': 'resource-timeline',
   month: 'agenda',
   year: 'year',
   agenda: 'agenda',
@@ -116,6 +118,8 @@ const VIEW_ICON: Readonly<Record<AfCalendarView, AfIconName>> = {
   year: 'calendar-days',
   agenda: 'list',
   resources: 'layout-dashboard',
+  timeline: 'list',
+  'resource-timeline': 'columns-3',
 };
 
 const COMPACT_BLOCK_PX = 52;

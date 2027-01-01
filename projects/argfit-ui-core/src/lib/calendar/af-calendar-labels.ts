@@ -62,6 +62,8 @@ export const AF_CALENDAR_DEFAULT_LABELS: AfCalendarLabels = {
     year: 'Año',
     agenda: 'Agenda',
     resources: 'Recursos',
+    timeline: 'Cronología',
+    'resource-timeline': 'Por recurso',
   },
   stateLabels: {
     normal: 'Confirmada',

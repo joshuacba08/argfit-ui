@@ -54,6 +54,9 @@ const canonicalStoryIds = [
   'data-chart-card--menu-de-opciones',
   'data-datatable--default',
   'data-calendar--default',
+  'data-calendar--resource-timeline',
+  'data-calendar--resource-columns',
+  'data-calendar--timeline',
   'data-calendar--series',
   'data-calendar--international',
   'data-calendar--year',
@@ -96,6 +99,9 @@ const criticalA11yStories = new Set([
   'data-chart-card--menu-de-opciones',
   'patterns-authentication-unifiedaccess--access',
   'data-calendar--default',
+  'data-calendar--resource-timeline',
+  'data-calendar--resource-columns',
+  'data-calendar--timeline',
   'data-calendar--series',
   'data-calendar--international',
   'data-calendar--year',
@@ -130,6 +136,10 @@ const server = await startStaticServer();
 const browser = await chromium.launch({ headless: true });
 
 try {
+  if (process.env.STORYBOOK_CALENDAR_BENCHMARK === '1') {
+    const { measureCalendarTimeline } = await import('./calendar-timeline-benchmark.mjs');
+    await measureCalendarTimeline(browser,server.url,screenshotRoot);
+  }
   for (const storyId of storyIds) {
     for (const matrix of matrices) {
       if (mode === '--a11y' && !criticalA11yStories.has(storyId)) {
@@ -292,6 +302,33 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         );
       });
       if (!aligned) failures.push(label + ': hourly lines do not match the time axis.');
+    }
+
+    if (storyId === 'data-calendar--resource-timeline' && mode === '--smoke') {
+      page.setDefaultTimeout(6_000);
+      const timeline = page.locator('[data-slot=timeline]');
+      const fold = timeline.getByRole('button', { name: /Predio norte/ });
+      const card = timeline.locator('[data-slot=event]').filter({ hasText: 'Trabajo táctico' });
+      await fold.click();
+      await card.waitFor({ state: 'detached' });
+      await fold.click();
+      await card.press('Enter');
+      await card.press('ArrowDown');
+      await card.press('Enter');
+      await timeline
+        .locator('[data-slot=event][data-resource=sintetico]')
+        .filter({ hasText: 'Trabajo táctico' })
+        .waitFor();
+      await card.press('F2');
+      await page.getByRole('dialog').waitFor();
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      await timeline.locator('button[data-scale=week]').click();
+      await timeline.locator('button[data-layout=date-first]').click();
+      await timeline.locator('.tick[data-date="2026-08-12"]').first().waitFor();
+      await timeline.locator('button[data-layout=resource-first]').click();
+      if (await timeline.evaluate((el) => el.scrollWidth > el.clientWidth + 2))
+        failures.push(label + ': page overflow.');
     }
 
     if (storyId === 'data-calendar--series') {

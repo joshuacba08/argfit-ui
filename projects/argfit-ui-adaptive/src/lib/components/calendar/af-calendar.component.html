@@ -45,7 +45,35 @@
   </div>
 </ng-template>
 
-@if (isMobile()) {
+@if (activeView() === 'timeline' || activeView() === 'resource-timeline') {
+  <af-calendar-timeline
+    #timelineRenderer
+    [range]="currentRange()" [events]="occurrences()" [nodes]="hierarchy().nodes"
+    [scale]="activeScale()" [layout]="activeLayout()" [views]="views()"
+    [selected]="activeResourceId()" [collapsed]="foldedGroups()"
+    (scaleChange)="activeScale.set($event); timelineScaleChange.emit($event)"
+    (layoutChange)="activeLayout.set($event); resourceLayoutChange.emit($event)"
+    (selectedChange)="activeResourceId.set($event); selectedResourceIdChange.emit($event)"
+    (collapsedChange)="foldedGroups.set($event); collapsedResourceIdsChange.emit($event)"
+    [labels]="uiLabels()" [mobile]="isMobile()" [height]="height()" [minTime]="minTime()"
+    [ariaLabel]="ariaLabel()" [showToolbar]="showToolbar()" [createButton]="createButton()"
+    [selection]="surface.keys()" [multiSelect]="multiSelect()"
+    [eventTemplate]="projectedEventTemplate()" [resourceTemplate]="resource()"
+    [loading]="loading()" [partial]="partial()" [offline]="offline()" [empty]="empty()" [error]="loadError()"
+    [editable]="editable()" [moveEnabled]="moveEnabled()" [allowMutation]="allowMutation()"
+    [selectable]="selectable()" [createDurationMinutes]="createDurationMinutes()"
+    (navigate)="onNavigate($event)" (today)="onToday()" (viewChange)="onViewChange($event)"
+    (retry)="retry.emit()" (create)="onCreatePressed()" (dateSelect)="onDateSelect($event)"
+    (activate)="onEventActivate($event)" (toggle)="surface.toggle($event)"
+    (group)="surface.openGroup($event, $event.trigger)" (edit)="onInteractionEditRequest($event)"
+    (cancelled)="interactionCancel.emit($event)" (mutation)="onTimelineMutation($event)"
+    (scrolling)="surface.dismiss(false)">
+    <ng-container timelineTools *ngTemplateOutlet="calendarToolbar" />
+    <ng-container timelineError *ngTemplateOutlet="projectedErrorTemplate() ?? null" />
+    <ng-container timelineEmpty *ngTemplateOutlet="projectedEmptyTemplate() ?? null" />
+    <ng-container timelineFooter *ngTemplateOutlet="projectedFooterTemplate() ?? null" />
+  </af-calendar-timeline>
+} @else if (isMobile()) {
   @if (mobileByResource()) {
     @if (resource() && currentResource(); as item) {
       <ng-container *ngTemplateOutlet="resource()!; context: { $implicit: item, date: activeAnchor() }" />
@@ -174,7 +202,7 @@
     (navigate)="onNavigate($event)"
     (todayPressed)="onToday()"
     [selectedEventId]="selectedEventId()"
-    [resources]="resources()"
+    [resources]="leaves()"
     (eventActivate)="onEventActivate($event)"
     (createPressed)="onCreatePressed()"
     (eventMoveRequest)="onMutation($event, 'move')"
@@ -254,7 +282,7 @@
         (retryAvailability)="session.refresh()"
         [mode]="editorMode()"
         [eventTypes]="eventTypes()"
-        [resources]="resources()"
+        [resources]="leaves()"
         [timeZone]="zone()"
         [labels]="uiLabels()"
         [recurrenceScopes]="editorScopes()" [repeatEnabled]="!!recurrence()"

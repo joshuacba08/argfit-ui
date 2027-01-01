@@ -53,7 +53,7 @@ import {
 ```
 
 - Un solo componente adaptativo: la misma API alimenta escritorio y móvil.
-- Motor de layout determinista, sin medir el DOM y sin `ResizeObserver`.
+- Motor de layout determinista. Timeline observa el tamaño del área desplazable para montar únicamente los tramos necesarios.
 - Toolbar, franja de todo el día, eje temporal e indicador de hora actual.
 - Tres densidades con la misma información: 24, 32 y 44 px de slot.
 - Ocho estados de evento, siempre con icono o texto además del color.
@@ -116,6 +116,64 @@ La semana laboral no es otro motor: es la vista `week` con `hiddenDays`. Cambia 
 <Canvas of={CalendarStories.Day} sourceState="hidden" />
 <Canvas of={CalendarStories.ThreeDay} sourceState="hidden" />
 <Canvas of={CalendarStories.WorkWeek} sourceState="hidden" />
+
+### Timeline
+
+Usa `timeline` para ver las actividades en una línea de tiempo común. El modo `resource-timeline` reparte las mismas ocurrencias entre personas, espacios o equipamiento. En ambos casos `timelineScale` admite `day`, `week` (predeterminado), `month` y `year`. El mes abarca únicamente sus fechas civiles. El rango que emite `visibleRangeChange` mantiene el fin exclusivo.
+
+<Canvas of={CalendarStories.Timeline} sourceState="hidden" />
+
+```html
+<af-calendar view="resource-timeline" [views]="['resource-timeline', 'timeline', 'week']"
+  [(anchorDate)]="date" timeZone="America/Argentina/Buenos_Aires"
+  [events]="activities()" [resources]="resources"
+  [(timelineScale)]="scale" [(resourceLayout)]="layout"
+  [(selectedResourceId)]="selection" [(collapsedResourceIds)]="folded"
+  [editable]="true" [selectable]="true"
+  (resourceAssignRequest)="review($event)" (eventMoveRequest)="review($event)" />
+```
+
+```ts
+import { signal } from '@angular/core';
+import type { AfCalendarResource, AfCalendarTimelineScale, AfCalendarResourceLayout } from '@argfit-ui/core';
+
+readonly date = signal('2026-08-12');
+readonly scale = signal<AfCalendarTimelineScale>('day');
+readonly layout = signal<AfCalendarResourceLayout>('rows');
+readonly selection = signal('');
+readonly folded = signal<readonly string[]>([]);
+readonly resources: readonly AfCalendarResource[] = [
+  { id: 'north', title: 'Predio norte' },
+  { id: 'field', parentId: 'north', title: 'Cancha 1' },
+  { id: 'gym', parentId: 'north', title: 'Gimnasio', capacity: 24 },
+];
+```
+
+<Canvas of={CalendarStories.ResourceTimeline} sourceState="hidden" />
+
+- **Filas** (`rows`) mantiene el tiempo horizontal. En Día, el eje muestra las 24 horas y se desplaza inicialmente a `minTime`. En Semana, Mes y Año, cada columna es una fecha. Las actividades del mismo día ocupan carriles separados y conservan sus horas. Una barra de varios días respeta el fin exclusivo.
+- **Grupos**. Cada `parentId` apunta a otro recurso. Se admiten varios niveles y se conserva el orden de los hermanos. Solo se reservan hojas. Las cabeceras plegables cuentan ocurrencias distintas por grupo, aunque ocupen varias hojas. Las marcas horizontales indican actividad, no capacidad libre. El árbol necesita identificadores únicos, sin ciclos ni padres ausentes.
+- **Selector**. Un grupo muestra su subárbol, una hoja aísla ese recurso y la cadena vacía restablece el conjunto. La selección conserva la fecha. El control de búsqueda abre una hoja en móvil. Los eventos sin recurso conocido quedan en «Sin asignar» cuando se muestra el conjunto completo.
+- **Columnas**. `date-first` compara recursos dentro de cada fecha. `resource-first` recorre los días de un mismo recurso antes de pasar al siguiente. Estos modos usan las hojas de la selección independientemente de los grupos plegados en Filas. Desplázate hacia arriba para ver Todo el día. Al tocar un solape se abre la lista de actividades.
+
+<Canvas of={CalendarStories.ResourceColumns} sourceState="hidden" />
+
+**Interacción**. Pulsa una actividad para abrir el detalle y F2 para editarla. Para moverla, usa Enter o Espacio, las flechas y otra vez Enter o Espacio. Escape cancela. En móvil, arrastra desde la marca superior de la tarjeta y desplázate desde el resto. En Día se ajusta a 15 minutos. En las demás escalas por filas se mueve por fecha. En columnas, las flechas verticales cambian la hora y las horizontales recorren las columnas. La duración se cambia en el editor.
+
+Una reasignación reemplaza solo la hoja de origen y conserva el orden de `proposedResourceIds`. Se rechazan destinos duplicados y cabeceras de grupo. Revisa `allowMutation`, el alcance de serie y el flujo de reservas antes de actualizar los datos. Timeline usa una vista previa durante el gesto y vuelve a los datos del consumidor al soltar. La aplicación acepta el cambio proporcionando la colección actualizada. La historia de recursos aplica los movimientos en memoria y expone altas, edición y eliminación como acciones de Storybook.
+
+**Rendimiento**. Se indexan los datos del rango al cambiar entradas. El DOM mantiene el área visible, dos filas de margen por lado, un tramo horizontal adicional por lado y el elemento enfocado. La misma superficie en móvil y escritorio conserva los ejes fijos y respeta RTL. Los atributos `data-slot` incluyen `timeline`, `timeline-scroll`, `timeline-row`, `timeline-tick` y `resource-filter`.
+
+Para reproducir las mediciones, compila Storybook y ejecuta en PowerShell con estas variables de entorno.
+
+```powershell
+$env:STORYBOOK_CALENDAR_BENCHMARK = '1'
+$env:STORYBOOK_STORY = 'data-calendar--resource-timeline'
+try { node tools/storybook-visual.mjs --smoke }
+finally { Remove-Item Env:STORYBOOK_CALENDAR_BENCHMARK, Env:STORYBOOK_STORY }
+```
+
+Las historias Timeline Scale 200 y 400 usan 50 sesiones por recurso. El informe `.tmp/storybook-visual/calendar-timeline.json` registra Chromium, elementos montados y tiempos en ms a 1280 × 800. Las medianas incluyen dos cuadros de estabilización y, para el arrastre, la automatización del puntero. Sirven para comparar ejecuciones en la misma máquina. El escenario repite el desplazamiento en RTL y prueba gestos y rotación en anchos de 320, 390 y 430 px.
 
 ### Mes
 
@@ -425,6 +483,14 @@ expansión usa `labels.moreTemplate`.
     'overlays',
     'eventTypes',
     'resources',
+    'timelineScale',
+    'timelineScaleChange',
+    'resourceLayout',
+    'resourceLayoutChange',
+    'selectedResourceId',
+    'selectedResourceIdChange',
+    'collapsedResourceIds',
+    'collapsedResourceIdsChange',
     'booking',
     'availability',
     'bookingState',
@@ -536,8 +602,8 @@ Los colores de evento son tokens semánticos: el consumidor pasa `colorToken`, n
 
 ## Playground
 
-<Canvas of={CalendarStories.Default} sourceState="hidden" />
-<Controls of={CalendarStories.Default} />
+<Canvas of={CalendarStories.Playground} sourceState="hidden" />
+<Controls of={CalendarStories.Playground} />
 
   </section>
 </div>

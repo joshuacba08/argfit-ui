@@ -8,6 +8,7 @@ import {
   type AfCalendarBookingRequest,
   type AfCalendarEvent,
   type AfCalendarVisibleRange,
+  type AfCalendarMutationRequest, type AfCalendarEventDraft,
 } from '@argfit-ui/core';
 
 import { AfCalendarComponent } from './af-calendar.component';
@@ -965,5 +966,145 @@ describe('AfCalendarComponent slots', () => {
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Nada planificado');
+  });
+});
+
+describe('Calendar PRO · Timeline', () => {
+  const resources = [
+    { id: 'club', title: 'Club' },
+    { id: 'a', title: 'Sala A', parentId: 'club' },
+    { id: 'b', title: 'Sala B', parentId: 'club' },
+    { id: 'c', title: 'Material', capacity: 10 },
+  ];
+  const events = [
+    event({
+      assignments: [
+        { resourceId: 'a', quantity: 1 },
+        { resourceId: 'c', quantity: 6 },
+      ],
+    }),
+  ];
+  const args = {
+    view: 'resource-timeline',
+    views: ['resource-timeline'],
+    timelineScale: 'week',
+    resources,
+    events,
+    editable: true,
+  };
+  const press = (el: Element, key: string) =>
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  it('preserves the anchor and source when switching scale, filtering and collapsing', async () => {
+    const { fixture, host } = await render(args);
+    const instance = fixture.componentInstance;
+    const folds: string[][] = [];
+    instance.collapsedResourceIdsChange.subscribe((ids) => folds.push([...ids]));
+    expect(host.querySelectorAll('[data-slot=event]')).toHaveLength(2);
+    host.querySelector<HTMLButtonElement>('.branch')!.click();
+    fixture.detectChanges();
+    expect(folds).toEqual([['club']]);
+    expect(host.querySelectorAll('[data-slot=event]')).toHaveLength(1);
+    fixture.componentRef.setInput('selectedResourceId', 'b');
+    host.querySelector<HTMLButtonElement>('button[data-scale=month]')!.click();
+    fixture.detectChanges();
+    expect(instance.currentRange()).toMatchObject({
+      anchorDate: '2026-08-12',
+      start: '2026-08-01',
+      end: '2026-09-01',
+    });
+    expect(host.querySelectorAll('[data-slot=timeline-row]')).toHaveLength(1);
+    expect(host.querySelector('[data-resource=b]')).toBeTruthy();
+  });
+  it('emits a controlled reassignment for only the dragged leaf and supports cancellation', async () => {
+    const { fixture, host } = await render(args);
+    const changes: AfCalendarMutationRequest[] = [];
+    fixture.componentInstance.resourceAssignRequest.subscribe((r) => changes.push(r));
+    const card = host.querySelector<HTMLElement>('[data-slot=event][data-resource=a]')!;
+    press(card, 'Enter');
+    press(card, 'ArrowDown');
+    press(card, 'Escape');
+    expect(changes).toHaveLength(0);
+    press(card, 'Enter');
+    press(card, 'ArrowDown');
+    press(card, 'Enter');
+    expect(changes[0]).toMatchObject({
+      kind: 'reassign',
+      previousResourceIds: ['a', 'c'],
+      proposedResourceIds: ['b', 'c'],
+      origin: 'keyboard',
+    });
+    expect(events[0].assignments![1].quantity).toBe(6);
+    press(card, 'Enter');
+    press(card, 'ArrowDown');
+    press(card, 'ArrowDown');
+    press(card, 'Enter');
+    expect(changes).toHaveLength(1);
+  });
+  it('opens the booking draft with preserved quantities when reassigning', async () => {
+    const { fixture, host } = await render({ ...args, booking: {}, overlays: false });
+    const drafts: AfCalendarEventDraft[] = [];
+    fixture.componentInstance.editorRequest.subscribe((v) => drafts.push(v.draft));
+    const card = host.querySelector<HTMLElement>('[data-slot=event][data-resource=a]')!;
+    press(card, 'Enter');
+    press(card, 'ArrowDown');
+    press(card, 'Enter');
+    expect(drafts[0].assignments).toEqual([
+      { resourceId: 'b', quantity: 1 },
+      { resourceId: 'c', quantity: 6 },
+    ]);
+  });
+  it('honors read-only and vetoed moves and requests series scope before editing', async () => {
+    const { fixture, host } = await render({ ...args, allowMutation: () => false });
+    const changes: unknown[] = [];
+    fixture.componentInstance.eventMoveRequest.subscribe((request) => changes.push(request));
+    fixture.componentInstance.recurrenceScopeRequest.subscribe((request) => changes.push(request));
+    function move() {
+      const card = host.querySelector<HTMLElement>('[data-slot=event]')!;
+      press(card, 'Enter');
+      press(card, 'ArrowRight');
+      press(card, 'Enter');
+    }
+    move();
+    fixture.componentRef.setInput('allowMutation', undefined);
+    fixture.componentRef.setInput('events', [event({ resourceId: 'a', state: 'readonly' })]);
+    fixture.detectChanges();
+    move();
+    expect(changes).toHaveLength(0);
+    fixture.componentRef.setInput('events', [
+      event({ resourceId: 'a', seriesId: 's', occurrenceId: 'o' }),
+    ]);
+    fixture.detectChanges();
+    move();
+    expect(changes).toEqual([
+      expect.objectContaining({
+        request: expect.objectContaining({ seriesId: 's', occurrenceId: 'o' }),
+      }),
+    ]);
+  });
+  it('adapts horizontal columns without mounting the full date × resource product', async () => {
+    const { fixture, host } = await render({
+      ...args,
+      resourceLayout: 'date-first',
+      timelineScale: 'year',
+    });
+    expect(host.querySelectorAll('[data-slot=timeline-tick]').length).toBeLessThan(10);
+    const ticks = () =>
+      Array.from(host.querySelectorAll('[data-slot=timeline-tick]')).map((el) =>
+        el.getAttribute('data-date'),
+      );
+    expect(ticks()[0]).toBe(ticks()[1]);
+    fixture.componentRef.setInput('resourceLayout', 'resource-first');
+    fixture.detectChanges();
+    expect(ticks()[0]).not.toBe(ticks()[1]);
+  });
+  it('renders malformed resource data as a retryable error', async () => {
+    const { host, fixture } = await render({
+      ...args,
+      resources: [{ id: 'x', title: 'Grupo', parentId: 'x' }],
+    });
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('ciclos');
+    fixture.componentRef.setInput('resources', resources);
+    fixture.detectChanges();
+    expect(host.querySelector('[data-slot=timeline-scroll]')).toBeTruthy();
   });
 });

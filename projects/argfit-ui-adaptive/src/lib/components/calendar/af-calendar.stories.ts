@@ -9,6 +9,7 @@ import { expect, fn, userEvent } from 'storybook/test';
 
 import {
   provideAfCalendarEventTypes, AF_CALENDAR_DEFAULT_LABELS, afCalendarExpandRecurrence,
+  afCalendarAddDays, type AfCalendarResource,
   type AfCalendarAvailability,
   type AfCalendarAvailabilityRequest,
   type AfCalendarBookingRequest,
@@ -255,6 +256,7 @@ const meta: Meta<AfCalendarComponent> = {
       category: 'Data',
       importName: 'AfCalendar',
       useWhen: [
+        'organizar grupos de recursos y comparar disponibilidad en una línea temporal virtualizada',
         'mostrar sesiones planificadas sobre una grilla temporal',
         'crear rutinas y entrenamientos con o sin reserva de recursos, capacidad y retención temporal',
         'alternar entre día, semana, mes y agenda sobre el mismo conjunto de datos',
@@ -286,9 +288,11 @@ const meta: Meta<AfCalendarComponent> = {
     },
   },
   argTypes: {
+    timelineScale: {control:'select',options:['day','week','month','year']},
+    resourceLayout: {control:'select',options:['rows','date-first','resource-first']},
     view: {
       control: 'select',
-      options: ['day', 'three-day', 'week', 'work-week', 'month', 'year', 'agenda', 'resources'],
+      options: ['day', 'three-day', 'week', 'work-week', 'month', 'year', 'agenda', 'resources','timeline','resource-timeline'],
       description: 'Vista activa. El móvil resuelve semana como rango de tres días.',
     },
     density: {
@@ -382,6 +386,7 @@ const meta: Meta<AfCalendarComponent> = {
         [views]="views"
         [anchorDate]="anchorDate"
         [timeZone]="timeZone"
+        [timelineScale]="timelineScale" [resourceLayout]="resourceLayout" [resources]="resources" [display]="display"
         [density]="density"
         [firstDay]="firstDay"
         [hiddenDays]="hiddenDays"
@@ -430,6 +435,7 @@ export default meta;
 type Story = StoryObj<AfCalendarComponent>;
 
 const DEFAULT_ARGS = {
+  resources: [], display:undefined, timelineScale:'week' as const, resourceLayout:'rows' as const,
   events: EVENTS,
   view: 'week' as const,
   views: ['day', 'three-day', 'week', 'work-week', 'month', 'agenda'] as const,
@@ -510,6 +516,227 @@ const acceptCalendarMutation = (
 export const Default: Story = {
   args: DEFAULT_ARGS,
 };
+
+const facilities: readonly AfCalendarResource[] = [
+  { id: 'campus', title: 'Predio norte' },
+  {
+    id: 'campo',
+    title: 'Cancha 1',
+    subtitle: 'Césped natural',
+    parentId: 'campus',
+    colorToken: 'training',
+  },
+  {
+    id: 'sintetico',
+    title: 'Cancha 2',
+    subtitle: 'Sintético',
+    parentId: 'campus',
+    colorToken: 'match',
+  },
+  {
+    id: 'sala',
+    title: 'Gimnasio',
+    subtitle: '24 plazas',
+    capacity: 24,
+    parentId: 'campus',
+    colorToken: 'gym',
+  },
+  { id: 'staff', title: 'Equipo técnico' },
+  {
+    id: 'entrenadora',
+    title: 'Sofía Ruiz',
+    subtitle: 'Preparación física',
+    parentId: 'staff',
+    colorToken: 'video',
+  },
+  {
+    id: 'medico',
+    title: 'Diego Paz',
+    subtitle: 'Kinesiología',
+    parentId: 'staff',
+    colorToken: 'medical',
+  },
+  { id: 'video', title: 'Sala de video', subtitle: 'Planta alta', colorToken: 'video' },
+];
+
+const schedule = [
+  event('field', 2, '07:30', '09:00', 'Trabajo táctico', 'Plantel superior', 'training', {
+    resourceId: 'campo',
+    type: 'training',
+  }),
+  event('speed', 2, '10:00', '11:30', 'Velocidad', 'Sub 17', 'gym', { resourceId: 'campo' }),
+  event('game', 2, '08:30', '10:00', 'Amistoso', 'Juveniles', 'match', { resourceId: 'sintetico' }),
+  event('strength', 2, '09:00', '10:30', 'Fuerza', '12 atletas', 'gym', {
+    type: 'gym',
+    assignments: [
+      { resourceId: 'sala', quantity: 12 },
+      { resourceId: 'entrenadora', quantity: 1 },
+    ],
+  }),
+  event('return', 2, '07:15', '08:15', 'Movilidad', 'Grupo B', 'video', {
+    resourceId: 'entrenadora',
+  }),
+  event('health', 2, '08:00', '09:30', 'Recuperación', 'Grupo A', 'medical', {
+    resourceId: 'medico',
+  }),
+  event('lab', 2, '10:00', '11:15', 'Análisis del rival', 'Cuerpo técnico', 'video', {
+    resourceId: 'video',
+  }),
+  ...[0, 1, 3, 4, 5, 6].flatMap((day) => [
+    event('team-' + day, day, '08:00', '09:30', 'Entrenamiento', 'Grupo A', 'training', {
+      resourceId: 'campo',
+    }),
+    event('group-' + day, day, '10:00', '11:30', 'Técnica', 'Grupo B', 'video', {
+      resourceId: 'sintetico',
+    }),
+    event('gym-' + day, day, '09:00', '10:30', 'Circuito', 'Sub 17', 'gym', { resourceId: 'sala' }),
+  ]),
+  event('camp', 3, '00:00', '24:00', 'Concentración', 'Fin de semana', 'match', {
+    kind: 'all-day',
+    endDate: WEEK[6],
+    resourceId: 'entrenadora',
+  }),
+];
+
+export const Playground: Story = {
+  args: {
+    ...DEFAULT_ARGS,
+    views: ['day', 'week', 'agenda', 'timeline', 'resource-timeline'],
+    events: schedule,
+    resources: facilities,
+  },
+};
+
+export const ResourceTimeline: Story = {
+  name: 'Timeline · Recursos y grupos',
+  args: {
+    ...DEFAULT_ARGS,
+    view: 'resource-timeline',
+    views: ['resource-timeline', 'timeline', 'day'],
+    timelineScale: 'day',
+    resourceLayout: 'rows',
+    height: '760px',
+    editable: true,
+    selectable: true,
+    createButton: true,
+  },
+  render: (args) => {
+    const sessions = signal<readonly AfCalendarEvent[]>(schedule);
+    function apply(request: AfCalendarMutationRequest) {
+      sessions.update((items) =>
+        acceptCalendarMutation(items, request).map((e) =>
+          e.id !== request.eventId
+            ? e
+            : {
+                ...e,
+                resourceId: e.assignments
+                  ? undefined
+                  : (request.proposedResourceIds?.[0] ?? e.resourceId),
+                assignments: e.assignments?.map((a, i) => ({
+                  ...a,
+                  resourceId: request.proposedResourceIds?.[i] ?? a.resourceId,
+                })),
+              },
+        ),
+      );
+    }
+    return {
+      props: { ...args, facilities, sessions, apply },
+      template: `<div class="af-story-surface"><af-calendar [view]="view" [views]="views" [height]="height"
+        [timelineScale]="timelineScale" [resourceLayout]="resourceLayout" [anchorDate]="anchorDate" [timeZone]="timeZone"
+        [events]="sessions()" [resources]="facilities" [editable]="editable" [selectable]="selectable"
+        [createButton]="createButton" [multiSelect]="multiSelect" [loading]="loading" [empty]="empty"
+        [error]="error" [partial]="partial" [offline]="offline" (retry)="retry()"
+        (eventMoveRequest)="apply($event)" (resourceAssignRequest)="apply($event)"
+        (eventSave)="eventSave($event)" (eventDelete)="eventDelete($event)" /></div>`,
+    };
+  },
+};
+
+export const TimelineInteraction: Story = {
+  ...ResourceTimeline,
+  name: 'Timeline · Teclado y reasignación',
+  play: async ({ canvas }) => {
+    const group = await canvas.findByRole('button', { name: /Predio norte/ });
+    await userEvent.click(group);
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(group);
+    const card = await canvas.findByRole('button', { name: /Trabajo táctico/ });
+    card.focus();
+    await userEvent.keyboard('{Enter}{ArrowDown}{Enter}');
+    await expect(await canvas.findByRole('button', { name: /Trabajo táctico/ })).toHaveAttribute(
+      'data-resource',
+      'sintetico',
+    );
+  },
+};
+
+export const Timeline: Story = {
+  name: 'Timeline · Plan semanal',
+  args: {
+    ...DEFAULT_ARGS,
+    view: 'timeline',
+    views: ['timeline', 'agenda'],
+    timelineScale: 'week',
+    editable: true,
+    events: schedule,
+  },
+};
+
+export const ResourceColumns: Story = {
+  ...ResourceTimeline,
+  name: 'Columnas · Fecha y recurso',
+  args: { ...ResourceTimeline.args, timelineScale: 'week', resourceLayout: 'date-first' },
+};
+
+function largeSchedule(count: number, rtl = false): Story {
+  // 50 sesiones por recurso. Las primeras 200 filas no cambian al aumentar el volumen.
+  return {
+    args: {
+      ...DEFAULT_ARGS,
+      resourceAssignRequest: fn(),
+      view: 'resource-timeline',
+      views: ['resource-timeline'],
+      timelineScale: 'year',
+      editable: true,
+      height: '680px',
+      display: { direction: rtl ? 'rtl' : 'ltr' },
+    },
+    render: (args) => {
+      const resources = Array.from({ length: count }, (_, i) => ({
+        id: 'r' + i,
+        title: 'Cancha ' + (i + 1),
+      }));
+      const days = Array.from({ length: 365 }, (_, i) => afCalendarAddDays('2026-01-01', i));
+      const events = resources.flatMap((r, i) =>
+        Array.from({ length: 50 }, (_, j) =>
+          event(
+            r.id + '-' + j,
+            2,
+            '09:00',
+            '10:30',
+            'Sesión ' + (i + 1),
+            'Grupo ' + j,
+            j % 2 ? 'training' : 'video',
+            { resourceId: r.id, date: days[(223 + j * 7) % 365] },
+          ),
+        ),
+      );
+      return {
+        props: { ...args, testFields: resources, testEvents: events },
+        template: `<div class="af-story-surface">
+    <af-calendar [view]="view" [views]="views" [anchorDate]="anchorDate" [timeZone]="timeZone" [display]="display"
+      [timelineScale]="timelineScale" [resourceLayout]="resourceLayout" [height]="height" [editable]="editable"
+      [events]="testEvents" [resources]="testFields" (eventMoveRequest)="eventMoveRequest($event)"
+      (resourceAssignRequest)="resourceAssignRequest($event)" /></div>`,
+      };
+    },
+  };
+}
+
+export const TimelineScale200 = largeSchedule(200);
+export const TimelineScale400 = largeSchedule(400);
+export const TimelineRtl = largeSchedule(200, true);
 
 export const Day: Story = {
   name: 'Día',

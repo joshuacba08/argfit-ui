@@ -4,6 +4,7 @@ import type {
   AfCalendarEvent,
   AfCalendarLabels,
   AfCalendarView,
+  AfCalendarTimelineScale,
   AfCalendarVisibleRange,
   AfCalendarWeekday,
 } from '../types/calendar.types';
@@ -25,6 +26,7 @@ import { afCalendarResolveEndMinutes, afCalendarToMinutes } from './af-calendar-
  */
 
 export interface AfCalendarRangeOptions {
+  readonly timelineScale?: AfCalendarTimelineScale;
   readonly firstDay: AfCalendarWeekday;
   readonly hiddenDays: readonly AfCalendarWeekday[];
   readonly labels: AfCalendarLabels;
@@ -46,6 +48,8 @@ const VIEW_SPAN: Readonly<Record<AfCalendarView, number>> = {
   year: 365,
   agenda: 7,
   resources: 1,
+  timeline: 7,
+  'resource-timeline': 7,
 };
 
 /** Semanas que ocupa un mes en la grilla: 4, 5 o 6 según dónde caiga el día 1. */
@@ -160,8 +164,12 @@ export function afCalendarVisibleRange(
   anchorDate: string,
   options: AfCalendarRangeOptions,
 ): AfCalendarVisibleRange {
-  const start = rangeStart(view, anchorDate, options.firstDay);
-  const span = viewSpan(view, anchorDate, options.firstDay);
+  const timeline = view === 'timeline' || view === 'resource-timeline';
+  const scale = timeline ? options.timelineScale ?? 'week' : view;
+  const month = timeline && scale === 'month';
+  const start = month ? afCalendarStartOfMonth(anchorDate) : rangeStart(scale, anchorDate, options.firstDay);
+  const span = month ? new Date(Date.UTC(+start.slice(0,4), +start.slice(5,7), 0)).getUTCDate()
+    : viewSpan(scale, anchorDate, options.firstDay);
   const hidden = hiddenDaysFor(view, options.hiddenDays);
 
   const all = Array.from({ length: span }, (_, index) => afCalendarAddDays(start, index));
@@ -173,7 +181,7 @@ export function afCalendarVisibleRange(
     start,
     end: afCalendarAddDays(start, span),
     days,
-    title: rangeTitle(view, anchorDate, days, options.labels),
+    title: rangeTitle(scale, anchorDate, days, options.labels),
     timeZone: options.timeZone,
   };
 }
@@ -190,6 +198,8 @@ export function afCalendarNavigate(
   direction: -1 | 1,
   options: AfCalendarRangeOptions,
 ): string {
+  if (view === 'timeline' || view === 'resource-timeline')
+    return afCalendarNavigate(options.timelineScale ?? 'week', anchorDate, direction, options);
   // El ancla de mes se normaliza al dia 1 antes de sumar: desde el 31 de enero,
   // avanzar y volver daria el 28 de enero, y la navegacion dejaria de ser
   // reversible. Con el dia 1 como ancla, ida y vuelta siempre cierran.

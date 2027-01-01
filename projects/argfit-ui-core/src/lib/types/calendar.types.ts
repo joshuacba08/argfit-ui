@@ -6,8 +6,8 @@ import type { AfIconName } from './icon.types';
  * Contrato público de `AfCalendar`.
  *
  * El calendario es una superficie de presentación: recibe ocurrencias ya
- * resueltas por la aplicación y emite intenciones tipadas. No expande series,
- * no persiste, no convierte zonas horarias y no infiere la zona del navegador.
+ * resueltas por la aplicación o un motor de series opcional. Proyecta los horarios
+ * en la zona declarada y emite intenciones tipadas. La aplicación persiste los cambios.
  *
  * Todas las fechas son civiles (`YYYY-MM-DD`) y todas las horas son de pared
  * (`HH:mm`) dentro de la zona declarada por el consumidor. El fin de un
@@ -22,7 +22,12 @@ export type AfCalendarView =
   | 'month'
   | 'year'
   | 'agenda'
-  | 'resources';
+  | 'resources'
+  | 'timeline'
+  | 'resource-timeline';
+
+export type AfCalendarTimelineScale = 'day' | 'week' | 'month' | 'year';
+export type AfCalendarResourceLayout = 'rows' | 'date-first' | 'resource-first';
 
 /** Altura de slot: 24 px, 32 px y 44 px respectivamente. */
 export type AfCalendarDensity = 'compact' | 'comfortable' | 'touch';
@@ -109,6 +114,8 @@ export interface AfCalendarEvent {
 }
 
 export interface AfCalendarResource {
+  /** Los nodos con hijos agrupan recursos. Solo las hojas admiten reservas. */
+  readonly parentId?: string;
   /** Sin valor, el recurso es exclusivo. */
   readonly capacity?: number;
   /** Si se especifican, solo se puede reservar dentro de estas ventanas locales. Domingo = 0. */
@@ -192,7 +199,8 @@ export interface AfCalendarLabels {
   readonly partial: string;
   readonly retry: string;
   readonly create: string;
-  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year'>, string> & { year?: string }>;
+  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year' | 'timeline' | 'resource-timeline'>, string> & Partial<Record<AfCalendarView, string>>>;
+  readonly timeline?: Partial<Record<AfCalendarResourceLayout | 'all' | 'filter' | 'scale' | 'layout' | 'unassigned' | 'activities', string>>;
   readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;
 }
 

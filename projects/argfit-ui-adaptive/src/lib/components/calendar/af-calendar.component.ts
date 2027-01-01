@@ -1,3 +1,4 @@
+import { CalendarTimelineComponent } from './af-calendar-timeline.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { AfCalendarMiniMonthComponent } from '../calendar-mini-month/af-calendar-mini-month.component';
 import { CalendarSurface, calendarSlot } from './af-calendar-surface';
@@ -23,6 +24,9 @@ import {
 import {
   AF_CALENDAR_DEFAULT_LABELS,
   afCalendarEventKey,
+  afCalendarResourceTree,
+  type AfCalendarTimelineScale,
+  type AfCalendarResourceLayout,
   afCalendarDiffDays,
   afCalendarEventDuration,
   afCalendarEventsOn,
@@ -109,6 +113,7 @@ import {
   imports: [
     NgTemplateOutlet,
     AfCalendarMiniMonthComponent,
+    CalendarTimelineComponent,
     AfCalendarDesktopComponent,
     AfSelectComponent,
     AfButtonComponent,
@@ -178,7 +183,7 @@ export class AfCalendarComponent {
     }
   });
   readonly occurrences = computed(() => this.prepared().items);
-  protected readonly loadError = computed(() => this.error() ?? this.presentation().error ?? this.prepared().error);
+  protected readonly loadError = computed(() => this.error() ?? this.hierarchy().error ?? this.presentation().error ?? this.prepared().error);
   private readonly supply = computed(() => {
     const data = this.availability();
     if (data?.mode !== 'local') return data;
@@ -241,6 +246,23 @@ export class AfCalendarComponent {
   readonly overlays = input(true, { transform: booleanAttribute });
   readonly eventTypes = input<readonly AfCalendarEventTypeDefinition[] | undefined>(undefined);
   readonly resources = input<readonly AfCalendarResource[]>([]);
+  readonly timelineScale = input<AfCalendarTimelineScale>('week');
+  readonly timelineScaleChange = output<AfCalendarTimelineScale>();
+  readonly resourceLayout = input<AfCalendarResourceLayout>('rows');
+  readonly resourceLayoutChange = output<AfCalendarResourceLayout>();
+  readonly selectedResourceId = input('');
+  readonly selectedResourceIdChange = output<string>();
+  readonly collapsedResourceIds = input<readonly string[]>([]);
+  readonly collapsedResourceIdsChange = output<readonly string[]>();
+  protected readonly activeScale = linkedSignal(() => this.timelineScale());
+  protected readonly activeLayout = linkedSignal(() => this.resourceLayout());
+  protected readonly activeResourceId = linkedSignal(() => this.selectedResourceId());
+  protected readonly foldedGroups = linkedSignal(() => this.collapsedResourceIds());
+  protected readonly hierarchy = computed(() => {
+    try { return {nodes: afCalendarResourceTree(this.resources())}; }
+    catch (error) { return {nodes: [], error: (error as Error).message}; }
+  });
+  protected readonly leaves = computed(() => this.hierarchy().nodes.filter(n => !n.group).map(n => n.resource));
   readonly booking = input<AfCalendarBookingOptions>();
   readonly availability = input<AfCalendarAvailability>();
   readonly bookingState = input<AfCalendarBookingState>();
@@ -289,7 +311,7 @@ export class AfCalendarComponent {
   protected readonly activeView = linkedSignal(() => this.view());
   protected readonly activeAnchor = linkedSignal(() => this.anchorDate() ?? afCalendarWallTime(Date.now(),this.zone()).slice(0,10));
   protected readonly mobileResourceOptions = computed(() =>
-    this.resources().map((resource) => ({ value: resource.id, label: resource.title })),
+    this.leaves().map((resource) => ({ value: resource.id, label: resource.title })),
   );
   protected readonly mobileResource = linkedSignal({
     source: this.mobileResourceOptions,
@@ -316,7 +338,7 @@ export class AfCalendarComponent {
     events: this.occurrences,
     range: computed(() => this.currentRange()),
     recurrence: this.recurrence,
-    resources: this.resources,
+    resources: this.leaves,
     timeZone: this.zone,
     state: this.bookingState,
     unavailable: computed(
@@ -381,6 +403,7 @@ export class AfCalendarComponent {
   private readonly calendarEmpty = viewChild<TemplateRef<unknown>>('calendarEmpty');
   private readonly calendarError = viewChild<TemplateRef<unknown>>('calendarError');
   private readonly calendarFooter = viewChild<TemplateRef<unknown>>('calendarFooter');
+  private readonly timelineRenderer = viewChild<CalendarTimelineComponent>('timelineRenderer');
   private readonly desktopRenderer = viewChild<AfCalendarDesktopComponent>('desktopRenderer');
   private readonly mobileRenderer = viewChild<AfCalendarMobileComponent>('mobileRenderer');
 
@@ -402,6 +425,7 @@ export class AfCalendarComponent {
     const view = this.activeView();
     const mobileColumns = this.isMobile() && ['resources','week','work-week'].includes(view);
     const range = afCalendarVisibleRange(mobileColumns ? 'three-day' : view, this.activeAnchor(), {
+      timelineScale: this.activeScale(),
       firstDay: this.firstDay(),
       hiddenDays: mobileColumns ? [] : this.hiddenDays(),
       labels: this.uiLabels(),
@@ -485,7 +509,8 @@ export class AfCalendarComponent {
     this.createPressed.emit();
     const type = (this.eventTypes() ?? this.registeredTypes)[0];
     this.openEditor(null, {
-      resourceId: this.mobileByResource() ? this.mobileResource() : undefined,
+      resourceId: this.mobileByResource() ? this.mobileResource() :
+        this.activeView() === 'resource-timeline' ? this.leaves().find(r => r.id === this.activeResourceId())?.id : undefined,
       date: this.activeAnchor(),
       start: '09:00',
       end: afCalendarToHhMm(540 + (type?.defaultDurationMinutes ?? 60)),
@@ -589,6 +614,7 @@ export class AfCalendarComponent {
 
   /** Respuesta controlada de la aplicación a una intención pendiente. */
   resolveMutation(decision: AfCalendarMutationDecision): void {
+    this.timelineRenderer()?.resolveMutation(decision);
     this.desktopRenderer()?.resolveMutation(decision);
     this.mobileRenderer()?.resolveMutation(decision);
   }
@@ -605,6 +631,12 @@ export class AfCalendarComponent {
       (!options.types || options.types.includes(event.type ?? '')) &&
       (!!event.resourceId || !!afCalendarAssignments(event).length)
     );
+  }
+
+  protected onTimelineMutation(request: AfCalendarMutationRequest) {
+    if (request.kind === 'create') this.onRangeCreateRequest(request);
+    else if (request.seriesId) this.onSeriesGesture({request, scopes: ['this','this-and-following','all']});
+    else this.onMutation(request, request.kind === 'reassign' ? 'reassign' : 'move');
   }
 
   protected onSeriesGesture(scope: AfCalendarRecurrenceScopeRequest) {
@@ -631,7 +663,7 @@ export class AfCalendarComponent {
     fallback: 'move' | 'resize' | 'reassign',
   ) {
     const event = this.occurrences().find(
-      (e) => e.id === request.eventId && e.occurrenceId === request.occurrenceId,
+      (e) => e.id === request.eventId && e.seriesId === request.seriesId && e.occurrenceId === request.occurrenceId,
     );
     if (!event || !this.isReservation(event)) {
       const output =
@@ -696,7 +728,11 @@ export class AfCalendarComponent {
       : this.moveEnabled();
     const validDuration = allDay ? duration >= 1 :
       duration >= this.minDurationMinutes() && duration <= (this.maxDurationMinutes() ?? Infinity);
-    const reassign = draft.resourceId !== event.resourceId && !draft.assignments;
+    const proposedIds = draft.assignments?.map(item => item.resourceId);
+    const previousIds = afCalendarAssignments(event).map(item => item.resourceId);
+    const reassign = proposedIds
+      ? proposedIds.length !== previousIds.length || proposedIds.some((id,i) => previousIds[i] !== id)
+      : draft.resourceId !== event.resourceId;
     const kind = reassign ? 'reassign' : converted
       ? draft.kind === 'all-day'
         ? 'timed-to-all-day'
@@ -704,7 +740,7 @@ export class AfCalendarComponent {
       : resized
         ? 'resize'
         : 'move';
-    const request = afCalendarMutationRequest({
+    const proposal = afCalendarMutationRequest({
       kind,
       requestId: this.nextRequestId(),
       timeZone: this.zone(),
@@ -720,6 +756,7 @@ export class AfCalendarComponent {
       },
       recurrenceScope: intent.recurrenceScope,
     });
+    const request = proposedIds ? {...proposal, proposedResourceIds: proposedIds} : proposal;
     if (!permitted || !validDuration || !afCalendarValidateMutation(request, this.allowMutation()).allowed) {
       this.interactionCancel.emit({
         reason: 'invalid-target',
@@ -801,6 +838,7 @@ export class AfCalendarComponent {
 
   protected onNavigate(direction: -1 | 1): void {
     const next = afCalendarNavigate(this.activeView(), this.activeAnchor(), direction, {
+      timelineScale: this.activeScale(),
       firstDay: this.firstDay(),
       hiddenDays: this.hiddenDays(),
       labels: this.uiLabels(),

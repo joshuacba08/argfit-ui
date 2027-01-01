@@ -124,6 +124,8 @@ const VIEW_ICON: Readonly<Record<AfCalendarView, AfIconName>> = {
   year: 'calendar-days',
   agenda: 'list',
   resources: 'layout-dashboard',
+  timeline: 'list',
+  'resource-timeline': 'columns-3',
 };
 
 /** Estados en los que el evento no se puede mover ni redimensionar. */

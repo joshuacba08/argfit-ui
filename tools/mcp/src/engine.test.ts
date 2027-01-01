@@ -7,6 +7,13 @@ import { loadCatalog } from './catalog.js';
 const catalog = loadCatalog();
 
 describe('ArgFit catalog engine', () => {
+  it('validates Timeline with a controlled resource hierarchy', () => {
+    expect(validateUsage(catalog, `<af-calendar view="resource-timeline" timelineScale="week" resourceLayout="date-first"
+      timeZone="Europe/Madrid" [resources]="rooms" [events]="sessions" [selectedResourceId]="room"
+      [collapsedResourceIds]="folded" (resourceAssignRequest)="review($event)"
+      (timelineScaleChange)="changeScale($event)" (selectedResourceIdChange)="select($event)" />`)).toEqual([]);
+  });
+
   it('validates the optional series engine and localized calendar display', () => {
     expect(validateUsage(catalog, `<af-calendar [events]="sessions" [recurrence]="expand"
       [display]="preferences()" [firstDay]="6" timeZone="Europe/Madrid"

@@ -13,6 +13,7 @@ export * from './lib/calendar/af-calendar-labels';
 export * from './lib/calendar/af-calendar-layout';
 export * from './lib/calendar/af-calendar-mutation';
 export * from './lib/calendar/af-calendar-range';
+export * from './lib/calendar/af-calendar-timeline';
 export * from './lib/calendar/af-calendar-recurrence';
 export * from './lib/calendar/af-calendar-display';
 export * from './lib/calendar/af-calendar-format';

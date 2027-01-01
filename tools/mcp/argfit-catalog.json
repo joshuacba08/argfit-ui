@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "aa4c41ada9f8",
-    "generatedAt": "2027-01-02T00:21:55+09:00",
-    "sourceDigest": "1c5f2085b37405bf423e87e9aada94e1a18bf6fe30b6d6039b04b11059fcd2d0",
+    "gitSha": "196cb958f80e",
+    "generatedAt": "2027-01-02T00:29:52+09:00",
+    "sourceDigest": "faa11649e7c6fc4dfa6cc89a172254b09c7ebec805407b9fc59987a1cb93da0a",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -1300,6 +1300,7 @@
         "mobile"
       ],
       "useWhen": [
+        "organizar grupos de recursos y comparar disponibilidad en una línea temporal virtualizada",
         "mostrar sesiones planificadas sobre una grilla temporal",
         "crear rutinas y entrenamientos con o sin reserva de recursos, capacidad y retención temporal",
         "alternar entre día, semana, mes y agenda sobre el mismo conjunto de datos"
@@ -1387,6 +1388,14 @@
             "type": "AfCalendarBookingState",
             "required": false,
             "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "collapsedResourceIds",
+            "type": "readonly string[]",
+            "required": false,
+            "defaultValue": "[]",
             "description": "",
             "deprecated": false
           },
@@ -1631,6 +1640,14 @@
             "deprecated": false
           },
           {
+            "name": "resourceLayout",
+            "type": "AfCalendarResourceLayout",
+            "required": false,
+            "defaultValue": "'rows'",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "resources",
             "type": "readonly AfCalendarResource[]",
             "required": false,
@@ -1655,6 +1672,14 @@
             "deprecated": false
           },
           {
+            "name": "selectedResourceId",
+            "type": "string",
+            "required": false,
+            "defaultValue": "''",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "showToolbar",
             "type": "boolean",
             "required": false,
@@ -1667,6 +1692,14 @@
             "type": "boolean",
             "required": false,
             "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "timelineScale",
+            "type": "AfCalendarTimelineScale",
+            "required": false,
+            "defaultValue": "'week'",
             "description": "",
             "deprecated": false
           },
@@ -1715,6 +1748,14 @@
           {
             "name": "bookingRequest",
             "type": "AfCalendarBookingRequest",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "collapsedResourceIdsChange",
+            "type": "readonly string[]",
             "required": false,
             "defaultValue": null,
             "description": "",
@@ -1825,6 +1866,14 @@
             "deprecated": false
           },
           {
+            "name": "resourceLayoutChange",
+            "type": "AfCalendarResourceLayout",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "retry",
             "type": "void",
             "required": false,
@@ -1835,6 +1884,22 @@
           {
             "name": "selectedEventsChange",
             "type": "readonly AfCalendarEvent[]",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "selectedResourceIdChange",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "timelineScaleChange",
+            "type": "AfCalendarTimelineScale",
             "required": false,
             "defaultValue": null,
             "description": "",
@@ -1899,7 +1964,9 @@
         "AfCalendarRecurrenceScopeRequest",
         "AfCalendarRemoteAvailability",
         "AfCalendarResource",
+        "AfCalendarResourceLayout",
         "AfCalendarTimedInterval",
+        "AfCalendarTimelineScale",
         "AfCalendarView",
         "AfCalendarVisibleRange",
         "AfCalendarWeekday",
@@ -1983,6 +2050,46 @@
           "id": "data-calendar--default",
           "name": "Default",
           "url": "/storybook/?path=/story/data-calendar--default"
+        },
+        {
+          "id": "data-calendar--playground",
+          "name": "Playground",
+          "url": "/storybook/?path=/story/data-calendar--playground"
+        },
+        {
+          "id": "data-calendar--resource-timeline",
+          "name": "ResourceTimeline",
+          "url": "/storybook/?path=/story/data-calendar--resource-timeline"
+        },
+        {
+          "id": "data-calendar--timeline-interaction",
+          "name": "TimelineInteraction",
+          "url": "/storybook/?path=/story/data-calendar--timeline-interaction"
+        },
+        {
+          "id": "data-calendar--timeline",
+          "name": "Timeline",
+          "url": "/storybook/?path=/story/data-calendar--timeline"
+        },
+        {
+          "id": "data-calendar--resource-columns",
+          "name": "ResourceColumns",
+          "url": "/storybook/?path=/story/data-calendar--resource-columns"
+        },
+        {
+          "id": "data-calendar--timeline-scale-200",
+          "name": "TimelineScale200",
+          "url": "/storybook/?path=/story/data-calendar--timeline-scale-200"
+        },
+        {
+          "id": "data-calendar--timeline-scale-400",
+          "name": "TimelineScale400",
+          "url": "/storybook/?path=/story/data-calendar--timeline-scale-400"
+        },
+        {
+          "id": "data-calendar--timeline-rtl",
+          "name": "TimelineRtl",
+          "url": "/storybook/?path=/story/data-calendar--timeline-rtl"
         },
         {
           "id": "data-calendar--day",
@@ -2179,7 +2286,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendar } from '@argfit-ui/adaptive';",
-        "template": "<af-calendar\n  [events]=\"events\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>"
+        "template": "<af-calendar\n  [events]=\"events\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [timelineScale]=\"timelineScale\" [resourceLayout]=\"resourceLayout\" [resources]=\"resources\" [display]=\"display\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>"
       }
     },
     {
@@ -2309,6 +2416,7 @@
         "AfCalendarLabels",
         "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -2490,6 +2598,7 @@
         "AfCalendarLabels",
         "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -2799,6 +2908,7 @@
         "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
         "AfCalendarResource",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfCalendarWindow",
         "AfExternalIconName",
@@ -3034,6 +3144,7 @@
         "AfCalendarLabels",
         "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -3207,6 +3318,7 @@
         "AfCalendarLabels",
         "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -3392,6 +3504,7 @@
         "AfCalendarLabels",
         "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -3578,6 +3691,7 @@
         "AfCalendarLabels",
         "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -3731,6 +3845,7 @@
         "AfCalendarLabels",
         "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -14607,7 +14722,7 @@
     },
     {
       "name": "AfCalendarLabels",
-      "declaration": "interface AfCalendarLabels {\n  readonly display?: AfCalendarDisplay;\n  readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;\n  readonly simultaneous?: string;\n  readonly selectEvents?: string;\n  readonly clearSelection?: string;\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysLong: readonly string[];\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysShort: readonly string[];\n  /** Longitud 12, índice 0 = enero. */\n  readonly months: readonly string[];\n  /** Longitud 12, índice 0 = enero. Abreviaturas para rangos entre meses. */\n  readonly monthsShort: readonly string[];\n  readonly today: string;\n  readonly previous: string;\n  readonly next: string;\n  readonly allDay: string;\n  readonly noEvents: string;\n  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */\n  readonly moreTemplate: string;\n  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */\n  readonly beforeTimeTemplate?: string;\n  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */\n  readonly afterTimeTemplate?: string;\n  /** Describe un bloque cuyo inicio queda fuera del rango visible. */\n  readonly startsBeforeGrid?: string;\n  /** Describe un bloque cuyo fin queda fuera del rango visible. */\n  readonly endsAfterGrid?: string;\n  /**\n   * Texto para volver a colapsar una celda de mes expandida.\n   *\n   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin\n   * valor, el renderer usa `'Ver menos'`.\n   */\n  readonly showLess?: string;\n  /**\n   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`\n   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.\n   */\n  readonly spanTemplate?: string;\n  readonly nowIndicator: string;\n  readonly moveMode: string;\n  /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */\n  readonly moveAnnouncement: string;\n  readonly loading: string;\n  readonly offline: string;\n  readonly partial: string;\n  readonly retry: string;\n  readonly create: string;\n  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year'>, string> & { year?: string }>;\n  readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;\n}"
+      "declaration": "interface AfCalendarLabels {\n  readonly display?: AfCalendarDisplay;\n  readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;\n  readonly simultaneous?: string;\n  readonly selectEvents?: string;\n  readonly clearSelection?: string;\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysLong: readonly string[];\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysShort: readonly string[];\n  /** Longitud 12, índice 0 = enero. */\n  readonly months: readonly string[];\n  /** Longitud 12, índice 0 = enero. Abreviaturas para rangos entre meses. */\n  readonly monthsShort: readonly string[];\n  readonly today: string;\n  readonly previous: string;\n  readonly next: string;\n  readonly allDay: string;\n  readonly noEvents: string;\n  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */\n  readonly moreTemplate: string;\n  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */\n  readonly beforeTimeTemplate?: string;\n  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */\n  readonly afterTimeTemplate?: string;\n  /** Describe un bloque cuyo inicio queda fuera del rango visible. */\n  readonly startsBeforeGrid?: string;\n  /** Describe un bloque cuyo fin queda fuera del rango visible. */\n  readonly endsAfterGrid?: string;\n  /**\n   * Texto para volver a colapsar una celda de mes expandida.\n   *\n   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin\n   * valor, el renderer usa `'Ver menos'`.\n   */\n  readonly showLess?: string;\n  /**\n   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`\n   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.\n   */\n  readonly spanTemplate?: string;\n  readonly nowIndicator: string;\n  readonly moveMode: string;\n  /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */\n  readonly moveAnnouncement: string;\n  readonly loading: string;\n  readonly offline: string;\n  readonly partial: string;\n  readonly retry: string;\n  readonly create: string;\n  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year' | 'timeline' | 'resource-timeline'>, string> & Partial<Record<AfCalendarView, string>>>;\n  readonly timeline?: Partial<Record<AfCalendarResourceLayout | 'all' | 'filter' | 'scale' | 'layout' | 'unassigned' | 'activities', string>>;\n  readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;\n}"
     },
     {
       "name": "AfCalendarLocalAvailability",
@@ -14655,15 +14770,23 @@
     },
     {
       "name": "AfCalendarResource",
-      "declaration": "interface AfCalendarResource {\n  /** Sin valor, el recurso es exclusivo. */\n  readonly capacity?: number;\n  /** Si se especifican, solo se puede reservar dentro de estas ventanas locales. Domingo = 0. */\n  readonly businessHours?: readonly { readonly days: readonly number[]; readonly start: string; readonly end: string }[];\n  readonly id: string;\n  readonly title: string;\n  readonly subtitle?: string;\n  readonly colorToken?: AfCalendarColorToken;\n  readonly icon?: AfIconName;\n}"
+      "declaration": "interface AfCalendarResource {\n  /** Los nodos con hijos agrupan recursos. Solo las hojas admiten reservas. */\n  readonly parentId?: string;\n  /** Sin valor, el recurso es exclusivo. */\n  readonly capacity?: number;\n  /** Si se especifican, solo se puede reservar dentro de estas ventanas locales. Domingo = 0. */\n  readonly businessHours?: readonly { readonly days: readonly number[]; readonly start: string; readonly end: string }[];\n  readonly id: string;\n  readonly title: string;\n  readonly subtitle?: string;\n  readonly colorToken?: AfCalendarColorToken;\n  readonly icon?: AfIconName;\n}"
+    },
+    {
+      "name": "AfCalendarResourceLayout",
+      "declaration": "type AfCalendarResourceLayout = 'rows' | 'date-first' | 'resource-first';"
     },
     {
       "name": "AfCalendarTimedInterval",
       "declaration": "interface AfCalendarTimedInterval {\n  readonly kind: 'timed-zoned';\n  readonly start: string;\n  /** Fin **exclusivo**. */\n  readonly end: string;\n  readonly timeZone: string;\n}"
     },
     {
+      "name": "AfCalendarTimelineScale",
+      "declaration": "type AfCalendarTimelineScale = 'day' | 'week' | 'month' | 'year';"
+    },
+    {
       "name": "AfCalendarView",
-      "declaration": "type AfCalendarView =\n  | 'day'\n  | 'three-day'\n  | 'week'\n  | 'work-week'\n  | 'month'\n  | 'year'\n  | 'agenda'\n  | 'resources';"
+      "declaration": "type AfCalendarView =\n  | 'day'\n  | 'three-day'\n  | 'week'\n  | 'work-week'\n  | 'month'\n  | 'year'\n  | 'agenda'\n  | 'resources'\n  | 'timeline'\n  | 'resource-timeline';"
     },
     {
       "name": "AfCalendarVisibleRange",
