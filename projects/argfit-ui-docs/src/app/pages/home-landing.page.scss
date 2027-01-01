@@ -1451,6 +1451,17 @@
   }
 }
 
+@media (max-width: 400px) {
+  .portal-header__inner,
+  .portal-header__actions,
+  .portal-brand {
+    gap: 6px;
+  }
+
+  .portal-brand__mark { display: none; }
+  .portal-search { padding-inline: 8px; }
+}
+
 @media (max-width: 560px) {
   .portal-container {
     width: calc(100% - 28px);

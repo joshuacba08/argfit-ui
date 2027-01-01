@@ -25,7 +25,7 @@ const DEFAULT_CHIPS = ['Desktop', 'Mobile', 'WCAG AA', ANGULAR_LABEL];
 
 const FEATURES = [
   { slug: 'data-table', label: 'Data table', icon: 'table', detail: 'Sort, paginate and inspect dense operational datasets.' },
-  { slug: 'calendar', label: 'Calendar suite', icon: 'calendar-days', detail: 'Day, week, month, agenda and resource scheduling views.' },
+  { slug: 'calendar', label: 'Calendar PRO', icon: 'calendar-days', detail: 'Plan events, check availability and book resources across calendar and timeline views.' },
   { slug: 'page-shell', label: 'Page shell', icon: 'layout-dashboard', detail: 'Collapsible sidebar, breadcrumbs, search and mobile tabs.' },
   { slug: 'select', label: 'Select & Forms', icon: 'list', detail: 'Searchable selects, sliders, toggles and accessible fields.' },
   { slug: 'kanban', label: 'Kanban', icon: 'kanban', detail: 'Stateful workflow boards with filters and keyboard moves.' },
@@ -68,7 +68,7 @@ export class HomeLandingPageComponent {
 
   protected readonly angularLabel = ANGULAR_LABEL;
   protected readonly version = version;
-  protected readonly shortVersion = version.split('.').slice(0, 2).join('.');
+  protected readonly previewLabel = 'v3 Preview';
   protected readonly componentCount = PRODUCTIVE_COMPONENT_DOCS.length;
   protected readonly familyCount = PRODUCTIVE_COMPONENT_GROUPS.length;
   protected readonly featuredComponents = FEATURES.flatMap((feature) => {

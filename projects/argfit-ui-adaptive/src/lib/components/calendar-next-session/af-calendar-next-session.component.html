@@ -4,47 +4,38 @@
     <span class="af-calendar-next-session__skeleton" aria-hidden="true"></span>
   </div>
 } @else if (event(); as event) {
-  <p class="af-calendar-next-session__kicker">
-    <af-icon name="zap" size="xs" />
-    {{ heading() }}
+  <div class="af-calendar-next-session__kicker">
+    <span class="af-calendar-next-session__heading">
+      <span class="af-calendar-next-session__icon"><af-icon [name]="icon()" size="sm" decorative /></span>
+      {{ heading() }}
+    </span>
     @if (countdown(); as countdown) {
-      · {{ countdown }}
+      <span class="af-calendar-next-session__countdown">{{ countdown }}</span>
     }
-  </p>
+  </div>
 
   <h3 class="af-calendar-next-session__title">{{ event.title }}</h3>
 
-  <p class="af-calendar-next-session__when">
-    <af-icon name="clock" size="xs" />
-    {{ whenLabel() }}
-  </p>
-
-  <p class="af-calendar-next-session__meta">
+  <div class="af-calendar-next-session__meta">
+    <p>
+      <af-icon name="clock" size="sm" decorative />
+      <span>{{ whenLabel() }}</span>
+    </p>
     @if (event.subtitle) {
-      <span><af-icon name="map-pin" size="xs" />{{ event.subtitle }}</span>
+      <p>
+        <af-icon name="map-pin" size="sm" decorative />
+        <span>{{ event.subtitle }}</span>
+      </p>
     }
-    <span><af-icon [name]="icon()" size="xs" />{{ durationLabel() }}</span>
-  </p>
+  </div>
 
   <div class="af-calendar-next-session__actions">
-    <button
-      type="button"
-      class="af-calendar-next-session__button af-calendar-next-session__button--primary"
-      (click)="eventActivate.emit(event)"
-    >
-      <af-icon name="external-link" size="xs" />
-      {{ actionLabel() }}
-    </button>
-
+    @if (event.kind !== 'all-day') {
+      <span class="af-calendar-next-session__duration">{{ durationLabel() }}</span>
+    }
+    <af-button size="sm" (pressed)="eventActivate.emit(event)">{{ actionLabel() }}</af-button>
     @if (secondaryActionLabel(); as label) {
-      <button
-        type="button"
-        class="af-calendar-next-session__button"
-        (click)="secondaryActionPressed.emit(event)"
-      >
-        <af-icon name="bell" size="xs" />
-        {{ label }}
-      </button>
+      <af-button size="sm" variant="secondary" icon="bell" (pressed)="secondaryActionPressed.emit(event)">{{ label }}</af-button>
     }
   </div>
 } @else {

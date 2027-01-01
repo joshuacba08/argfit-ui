@@ -10,6 +10,8 @@ import {
     AfAuthShellBrandDirective,
     AfAuthShellFooterDirective,
     AfCalendar,
+    AfCalendarNextSession,
+    AfCalendarEventDetail,
     AfCard,
     AfCardContentDirective,
     AfCardEyebrowDirective,
@@ -702,6 +704,8 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
     AfAuthShellAsideDirective,
     AfAuthShellFooterDirective,
     AfCalendar,
+    AfCalendarNextSession,
+    AfCalendarEventDetail,
     AfChart,
     AfChartCard,
     AfChatMessage,
@@ -1931,6 +1935,28 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
                   }
                 </div>
               </div>
+            } @else if (component.name === 'AfCalendarNextSession') {
+              <div class="docs-live-lab__actual">
+                <div class="docs-next-session" (click)="$event.stopPropagation()">
+                  @if (sessionDetail(); as activity) {
+                    <af-calendar-event-detail [event]="activity" (closed)="sessionDetail.set(null)" />
+                  } @else {
+                    <af-calendar-next-session
+                      [events]="sessionEvents"
+                      [timeZone]="previewCalendarTimeZone"
+                      [now]="sessionNow"
+                      [loading]="booleanValue('loading')"
+                      actionLabel="Ver sesión"
+                      [secondaryActionLabel]="sessionReminder() ? 'Quitar aviso' : 'Recordarme'"
+                      (eventActivate)="sessionDetail.set($event)"
+                      (secondaryActionPressed)="sessionReminder.set(!sessionReminder())"
+                    />
+                    @if (sessionReminder() && !booleanValue('loading')) {
+                      <p class="docs-next-session__status" role="status">Recordatorio de prueba activado</p>
+                    }
+                  }
+                </div>
+              </div>
             } @else if (component.name === 'AfCalendar') {
               <div class="docs-live-lab__actual docs-live-lab__actual--composition">
                 <div class="docs-calendar-demo" (click)="$event.stopPropagation()">
@@ -2224,6 +2250,14 @@ export class DocsComponentPreviewComponent {
   protected readonly previewChartCardCategories = PREVIEW_CHART_CARTESIAN_CATEGORIES;
   protected readonly previewChartCardSeries = PREVIEW_CHART_CARTESIAN_SERIES;
   protected readonly previewCalendarEvents = PREVIEW_CALENDAR_EVENTS;
+  protected readonly sessionNow = PREVIEW_CALENDAR_NOW;
+  protected readonly sessionEvents: readonly AfCalendarEvent[] = [{
+    ...PREVIEW_CALENDAR_EVENTS[1],
+    title: 'Entrenamiento técnico',
+    subtitle: 'Cancha 1 · Primer equipo',
+  }];
+  protected readonly sessionDetail = signal<AfCalendarEvent | null>(null);
+  protected readonly sessionReminder = signal(false);
   protected readonly previewCalendarTimeZone = PREVIEW_CALENDAR_TIME_ZONE;
   protected readonly treeTableExpandedIds = signal<AfTreeTableExpandedIds>(['platform', 'modules']);
   protected readonly treeTableSelectedIds = signal<AfTreeTableSelectedIds>(['desktop']);
@@ -2242,6 +2276,8 @@ export class DocsComponentPreviewComponent {
     this.selectedValues.set({});
     this.selectedBooleans.set({});
     this.calendarViewOverride.set(null);
+    this.sessionDetail.set(null);
+    this.sessionReminder.set(false);
     this.chartCardTableVisible.set(false);
     this.eventLog.set(['Ready']);
     this.heroControlsOpen.set(this.initialControlsOpen());

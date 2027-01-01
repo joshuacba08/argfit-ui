@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "0d6874de0e7c",
-    "generatedAt": "2027-01-02T02:38:54+09:00",
-    "sourceDigest": "2740bd3fd63e24712916a1960462b4fc6e0317365cab87a089de8dafe74e8978",
+    "gitSha": "b929ecdaa01c",
+    "generatedAt": "2027-01-02T03:24:57+09:00",
+    "sourceDigest": "2caf52b64c6eaefce22b03a2d9f130e77096a08d028fb0eac46a246d7ee26b89",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -3240,7 +3240,8 @@
         "AfMetricCard"
       ],
       "tokens": [
-        "--af-border-strong",
+        "--af-calendar-surface",
+        "--af-calendar-grid-line",
         "--af-primary",
         "--af-event-match-accent",
         "--af-event-match-bg"
@@ -3370,6 +3371,11 @@
           "id": "data-calendarnextsession--countdown",
           "name": "Countdown",
           "url": "/storybook/?path=/story/data-calendarnextsession--countdown"
+        },
+        {
+          "id": "data-calendarnextsession--single-action",
+          "name": "SingleAction",
+          "url": "/storybook/?path=/story/data-calendarnextsession--single-action"
         },
         {
           "id": "data-calendarnextsession--loading",

@@ -20,6 +20,7 @@ import {
     type AfCalendarLabels,
 } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
+import { AfButtonComponent } from '../button/af-button.component';
 
 import { afCalendarWidgetIcon } from '../calendar-widget/af-calendar-widget.tokens';
 
@@ -32,7 +33,7 @@ import { afCalendarWidgetIcon } from '../calendar-widget/af-calendar-widget.toke
  */
 @Component({
   selector: 'af-calendar-next-session',
-  imports: [AfIconComponent],
+  imports: [AfIconComponent, AfButtonComponent],
   templateUrl: './af-calendar-next-session.component.html',
   styleUrl: './af-calendar-next-session.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

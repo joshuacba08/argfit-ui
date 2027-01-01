@@ -72,6 +72,7 @@ const canonicalStoryIds = [
   'data-calendareventdetail--default',
   'data-calendareventeditor--default',
   'data-calendarupcoming--default',
+  'data-calendarnextsession--countdown',
   'data-calendarminimonth--default',
   'data-calendarweekload--default',
   'patterns-calendar-dashboard--dashboard',
@@ -80,13 +81,16 @@ const canonicalStoryIds = [
 const tabbedDocsIds = ['components-overlays-commandpalette--docs', 'data-calendar--docs'];
 const requestedStory = process.env['STORYBOOK_STORY'];
 // --calendar recorre también las historias que no forman parte de la muestra global.
-const calendarAudit = mode === '--calendar';
+const calendarAudit = mode === '--calendar' || mode === '--calendar-widgets';
+const calendarStories = mode === '--calendar-widgets'
+  ? /^data-calendar(nextsession|upcoming|weekload|daytimeline|stripagenda|minimonth)--/
+  : /^data-calendar--/;
 if (!existsSync(resolve(buildRoot, 'index.html'))) {
   throw new Error('Storybook build not found. Run pnpm build-storybook first.');
 }
 const storyIds = calendarAudit
   ? Object.values(JSON.parse(await readFile(resolve(buildRoot, 'index.json'), 'utf8')).entries)
-      .filter(entry => entry.type === 'story' && entry.id.startsWith('data-calendar--'))
+      .filter(entry => entry.type === 'story' && calendarStories.test(entry.id))
       .map(entry => entry.id)
   : requestedStory
     ? tabbedDocsIds.includes(requestedStory) ? [] : [requestedStory]
@@ -124,6 +128,7 @@ const criticalA11yStories = new Set([
   calendarBookingStory,
   calendarHoldStory,
   'data-calendareventeditor--default',
+  'data-calendarnextsession--countdown',
 ]);
 const matrices = [
   { platform: 'desktop', theme: 'dark', width: 1280, height: 800 },
@@ -134,8 +139,8 @@ const matrices = [
 const failures = [];
 
 if (calendarAudit && !storyIds.length) throw new Error('Missing Calendar stories.');
-if (!['--smoke', '--a11y', '--visual', '--calendar'].includes(mode)) {
-  throw new Error('Unknown mode ' + mode + '. Use --smoke, --a11y, --visual or --calendar.');
+if (!calendarAudit && !['--smoke', '--a11y', '--visual'].includes(mode)) {
+  throw new Error('Unknown mode ' + mode + '. Use --smoke, --a11y, --visual, --calendar or --calendar-widgets.');
 }
 
 if (mode === '--visual' || calendarAudit) {

@@ -5,7 +5,7 @@
     <a class="portal-brand" routerLink="/">
       <span class="portal-brand__mark" aria-hidden="true">AF</span>
       <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
-      <span class="portal-brand__version">v{{ shortVersion }}</span>
+      <span class="portal-brand__version">{{ previewLabel }}</span>
     </a>
 
     <nav class="portal-navigation" aria-label="Main navigation">
@@ -166,7 +166,7 @@
             <af-badge tone="primary">Adaptive</af-badge>
             <af-badge tone="success" dot>Stable</af-badge>
             <af-badge tone="warning">Beta</af-badge>
-            <af-badge tone="accent">v{{ shortVersion }}</af-badge>
+            <af-badge tone="accent">{{ previewLabel }}</af-badge>
           </div>
           <div class="bento-row">
             @for (chip of activeChips(); track chip) {
@@ -263,7 +263,7 @@
         </div>
       </div>
       <h2>Install the npm release</h2>
-      <p>The published v2.8.0 packages target Angular 21. For {{ angularLabel }} and Ionic 9, follow the <a routerLink="/quickstart">source quickstart</a>.</p>
+      <p>The published v{{ version }} packages target Angular 21. For {{ angularLabel }} and Ionic 9, follow the <a routerLink="/quickstart">source quickstart</a>.</p>
       <div class="portal-terminal">
         <pre><code>{{ activeInstallCommand() }}</code></pre>
         <button class="portal-icon-button" type="button" (click)="copyInstallCommand()" aria-label="Copy install command" [title]="copyStatus()">
@@ -310,7 +310,7 @@
         <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
       </a>
       <p>Adaptive {{ angularLabel }} UI library for desktop dashboards and touch-first mobile applications.</p>
-      <span class="portal-footer__meta">v{{ version }} &middot; MIT License</span>
+      <span class="portal-footer__meta">{{ previewLabel }} &middot; Stable v{{ version }} &middot; MIT License</span>
     </div>
 
     <div class="portal-footer__col">
