@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -8,6 +7,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { IonProgressBar, IonSkeletonText, IonSpinner } from '@ionic/angular';
 
 import {
   AfThemeService,
@@ -19,12 +19,11 @@ import { AfVisuallyHiddenComponent } from '@argfit-ui/primitives';
 
 @Component({
   selector: 'af-progress-mobile',
-  imports: [AfVisuallyHiddenComponent],
+  imports: [AfVisuallyHiddenComponent, IonProgressBar, IonSkeletonText, IonSpinner],
   templateUrl: './af-progress-mobile.component.html',
   styleUrl: './af-progress-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: {
     class: 'af-progress-mobile',
     '[class]': 'hostClasses()',

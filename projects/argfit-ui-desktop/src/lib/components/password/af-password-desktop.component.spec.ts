@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfPasswordDesktopComponent } from './af-password-desktop.component';
 
 @Component({
   imports: [AfPasswordDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-password-desktop
       label="Contrasena"
@@ -45,12 +46,16 @@ describe('AfPasswordDesktopComponent', () => {
   });
 
   it('toggles password visibility and emits valueChange', async () => {
-    await TestBed.configureTestingModule({ imports: [AfPasswordDesktopHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [AfPasswordDesktopHostComponent],
+    }).compileComponents();
     const fixture = TestBed.createComponent(AfPasswordDesktopHostComponent);
     fixture.detectChanges();
 
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-    const toggle = fixture.nativeElement.querySelector('.af-password-desktop__toggle') as HTMLButtonElement;
+    const toggle = fixture.nativeElement.querySelector(
+      '.af-password-desktop__toggle',
+    ) as HTMLButtonElement;
 
     toggle.click();
     fixture.detectChanges();
@@ -67,11 +72,7 @@ describe('AfPasswordDesktopComponent', () => {
     @Component({
       imports: [AfPasswordDesktopComponent],
       template: `
-        <af-password-desktop
-          label="Clave"
-          error="La contrasena es obligatoria"
-          [disabled]="true"
-        />
+        <af-password-desktop label="Clave" error="La contrasena es obligatoria" [disabled]="true" />
       `,
     })
     class ErrorHost {}

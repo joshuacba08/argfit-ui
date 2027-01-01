@@ -1,22 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfButtonMobileComponent } from './af-button-mobile.component';
 
 @Component({
   imports: [AfButtonMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-button-mobile variant="secondary">Continue</af-button-mobile>`,
 })
 class AfButtonMobileHostComponent {}
 
 @Component({
   imports: [AfButtonMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-button-mobile fullWidth>Continue</af-button-mobile>`,
 })
 class AfButtonMobileFullWidthHostComponent {}
 
 @Component({
   imports: [AfButtonMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-button-mobile icon="log-in" iconPosition="end">Ingresar</af-button-mobile>`,
 })
 class AfButtonMobileIconHostComponent {}

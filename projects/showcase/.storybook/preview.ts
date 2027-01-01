@@ -6,7 +6,7 @@ import {
 } from '@storybook/angular-vite';
 import type { Decorator, Preview } from '@storybook/angular-vite';
 import { setCompodocJson } from '@storybook/addon-docs/angular';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import {
   ARGFIT_DARK_THEME,
   ARGFIT_LIGHT_THEME,

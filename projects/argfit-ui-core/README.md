@@ -4,18 +4,14 @@ Core runtime package for ArgFit UI `2.8.0`.
 
 It contains vendor-agnostic tokens, themes, shared types, platform services and `provideArgfitUi`. This package must not import PrimeNG, Ionic, desktop, mobile or adaptive implementations.
 
-This package participates in the current `2.8.0` production contract.
-
 ## Install
 
-```bash
-pnpm add @argfit-ui/core@2.8.0
-```
+For Angular 22, use [the local build instructions](https://github.com/joshuacba08/argfit-ui/blob/develop/docs/productive/quickstart.md). The published 2.8.0 packages target Angular 21.
 
 Peer dependencies:
 
 ```bash
-pnpm add @angular/common@^21.2.0 @angular/core@^21.2.0
+pnpm add @angular/common@^22.3.0 @angular/core@^22.3.0
 ```
 
 ## Usage

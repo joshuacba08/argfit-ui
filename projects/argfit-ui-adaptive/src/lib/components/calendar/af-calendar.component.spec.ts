@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
@@ -328,6 +328,7 @@ describe('AfCalendarComponent overlays', () => {
 
 @Component({
   imports: [AfCalendarComponent, ...AF_CALENDAR_SLOT_DIRECTIVES, ...AF_CALENDAR_TEMPLATE_DIRECTIVES],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-calendar
       [events]="events()"

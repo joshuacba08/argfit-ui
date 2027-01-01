@@ -6,6 +6,7 @@ All notable changes to ArgFit UI are documented here.
 
 ### Changed
 
+- **Breaking change** — Applications now need Angular and CDK 22.3, TypeScript 6.0 and Ionic Angular 9.1.2 or later within v9. Upgrade Angular with its CLI migrations before installing these packages. Use Node 22.22.3+, 24.15+ or 26.x.
 - ArgFit UI no longer depends on PrimeNG. Remove `primeng` and `providePrimeNG()` from your app unless you use them directly. `@argfit-ui/desktop` no longer lists it as a peer dependency.
 - Desktop `AfButton`, `AfPassword`, `AfSelect`, `AfDatePicker` and `AfTimePicker` are now ArgFit code. Their public API is unchanged. CSS or tests that target `data-pc-*` attributes, `p-*` elements or `p-*` classes need to target ARIA roles or the `af-*` classes instead. ArgFit UI now adds the page-wide `box-sizing: border-box` reset that PrimeNG used to add, so layouts keep their size.
 - Arrow keys in the desktop `AfSelect` stop on disabled options, as in `AfAutocomplete` and `AfListbox`. Those options still cannot be chosen.

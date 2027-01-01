@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AF_DESKTOP_BASE_STYLES_ATTRIBUTE } from '../../providers/af-desktop-base-styles';
@@ -6,12 +6,14 @@ import { AfButtonDesktopComponent } from './af-button-desktop.component';
 
 @Component({
   imports: [AfButtonDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-button-desktop variant="danger">Delete</af-button-desktop>`,
 })
 class AfButtonDesktopHostComponent {}
 
 @Component({
   imports: [AfButtonDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-button-desktop icon="save">Save</af-button-desktop>`,
 })
 class AfButtonDesktopIconHostComponent {}

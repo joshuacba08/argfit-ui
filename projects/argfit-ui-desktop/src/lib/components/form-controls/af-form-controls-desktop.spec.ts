@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { AfFormOption } from '@argfit-ui/core';
@@ -19,6 +19,7 @@ import { AfToggleDesktopComponent } from '../toggle/af-toggle-desktop.component'
     AfRadioGroupDesktopComponent,
     AfSegmentedControlDesktopComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-select-desktop
       label="Tipo de test"

@@ -1,7 +1,7 @@
 import { isDevMode, type ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';
 
 import { routes } from './app.routes';

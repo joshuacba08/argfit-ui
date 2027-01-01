@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfVisuallyHiddenComponent } from './af-visually-hidden.component';
 
 @Component({
   imports: [AfVisuallyHiddenComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-visually-hidden>Screen reader text</af-visually-hidden>`,
 })
 class AfVisuallyHiddenHostComponent {}

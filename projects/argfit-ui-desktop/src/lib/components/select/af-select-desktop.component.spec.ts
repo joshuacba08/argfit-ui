@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { AfFormOption, AfSelectLoadMoreEvent, AfSelectSearchMode } from '@argfit-ui/core';
@@ -14,6 +14,7 @@ const SPORTS: readonly AfFormOption[] = [
 
 @Component({
   imports: [AfSelectDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-select-desktop
       label="Deporte"

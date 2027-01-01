@@ -2,11 +2,11 @@ import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   inject,
   input,
   output,
 } from '@angular/core';
+import { IonButton, IonSpinner } from '@ionic/angular';
 
 import {
   AfThemeService,
@@ -22,11 +22,10 @@ let nextAfMobileButtonId = 0;
 
 @Component({
   selector: 'af-button-mobile',
-  imports: [AfIconComponent],
+  imports: [AfIconComponent, IonButton, IonSpinner],
   templateUrl: './af-button-mobile.component.html',
   styleUrl: './af-button-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: {
     '[class.af-button-host-full]': 'fullWidth()',
   },

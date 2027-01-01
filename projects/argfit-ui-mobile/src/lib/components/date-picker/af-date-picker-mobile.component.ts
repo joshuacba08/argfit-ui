@@ -8,7 +8,7 @@ import {
     signal,
     ViewEncapsulation,
 } from '@angular/core';
-import { IonDatetime } from '@ionic/angular/standalone';
+import { IonDatetime } from '@ionic/angular';
 
 import { AF_DATE_PICKER_PLACEHOLDER, type AfDatePickerDensity, type AfDatePickerSize } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';

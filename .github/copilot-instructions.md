@@ -16,7 +16,7 @@ The system supports:
 
 Use:
 
-- Angular 21+
+- Angular 22.3
 - Standalone components
 - Signals
 - inject()

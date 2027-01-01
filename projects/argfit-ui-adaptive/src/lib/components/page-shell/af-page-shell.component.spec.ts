@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi, type AfNavigationItem } from '@argfit-ui/core';
@@ -29,6 +29,7 @@ const MOBILE_TABS: readonly AfNavigationItem[] = [
     AfPageShellFooterDirective,
     AfPageShellUserDirective,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-page-shell
       title="Dashboard"

@@ -4,13 +4,12 @@ Desktop renderer package for ArgFit UI `2.8.0`.
 
 This package contains desktop-oriented implementations built on native elements and the Angular CDK while keeping ArgFit public APIs vendor-independent. Application consumers should normally import components from `@argfit-ui/adaptive` instead of this renderer package.
 
-This package participates in the current `2.8.0` production contract.
-
 ## Install
 
+For Angular 22, use [the local build instructions](https://github.com/joshuacba08/argfit-ui/blob/develop/docs/productive/quickstart.md). The published 2.8.0 packages target Angular 21.
+
 ```bash
-pnpm add @argfit-ui/core@2.8.0 @argfit-ui/primitives@2.8.0 @argfit-ui/chart-runtime@2.8.0 @argfit-ui/desktop@2.8.0
-pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 echarts@^6.1.0
+pnpm add @angular/cdk@^22.3.0 @angular/forms@^22.3.0 echarts@^6.1.0
 ```
 
 ## Usage

@@ -46,7 +46,7 @@ Public APIs must represent product concepts, not implementation details.
 
 ## Core Technologies
 
-- Angular 21+
+- Angular 22.3
 - Standalone Components
 - Signals
 - inject()

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { AfCommandPaletteResult } from '@argfit-ui/core';
@@ -23,6 +23,7 @@ const ENTITY: AfCommandPaletteResult = {
 
 @Component({
   imports: [AfCommandPaletteMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-command-palette-mobile
       [open]="open()"

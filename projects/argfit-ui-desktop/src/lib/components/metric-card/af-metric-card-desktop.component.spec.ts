@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfMetricCardDesktopComponent } from './af-metric-card-desktop.component';
 
 @Component({
   imports: [AfMetricCardDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-metric-card-desktop
       label="Atletas activos"
@@ -39,8 +40,15 @@ class AfMetricCardDesktopHostComponent {
  */
 @Component({
   imports: [AfMetricCardDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <af-metric-card-desktop label="Con contenido largo" value="88" unit="%" helper="Detalle extenso de la medición." [fill]="fill" />
+    <af-metric-card-desktop
+      label="Con contenido largo"
+      value="88"
+      unit="%"
+      helper="Detalle extenso de la medición."
+      [fill]="fill"
+    />
     <af-metric-card-desktop label="Escueta" value="3" />
   `,
 })
@@ -50,7 +58,9 @@ class AfMetricCardDesktopFillHostComponent {
 
 describe('AfMetricCardDesktopComponent', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AfMetricCardDesktopHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [AfMetricCardDesktopHostComponent],
+    }).compileComponents();
   });
 
   it('renders label, value, unit, icon, attributes and projected footer', () => {
@@ -75,7 +85,9 @@ describe('AfMetricCardDesktopComponent', () => {
     const fixture = TestBed.createComponent(AfMetricCardDesktopHostComponent);
     fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('af-metric-card-desktop') as NodeListOf<HTMLElement>;
+    const cards = fixture.nativeElement.querySelectorAll(
+      'af-metric-card-desktop',
+    ) as NodeListOf<HTMLElement>;
 
     expect(cards[0].querySelector('af-badge-desktop')?.textContent).toContain('+12%');
     expect(cards[1].querySelector('af-icon')).toBeNull();
@@ -98,7 +110,9 @@ describe('AfMetricCardDesktopComponent', () => {
     const fixture = TestBed.createComponent(AfMetricCardDesktopHostComponent);
     fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('af-metric-card-desktop') as NodeListOf<HTMLElement>;
+    const cards = fixture.nativeElement.querySelectorAll(
+      'af-metric-card-desktop',
+    ) as NodeListOf<HTMLElement>;
     const loading = cards[3];
 
     expect(loading.getAttribute('data-loading')).toBe('');
@@ -119,14 +133,18 @@ describe('AfMetricCardDesktopComponent', () => {
 
 describe('AfMetricCardDesktopComponent — contrato de altura', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AfMetricCardDesktopFillHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [AfMetricCardDesktopFillHostComponent],
+    }).compileComponents();
   });
 
   it('no marca `fill` cuando nadie lo pidió', () => {
     const fixture = TestBed.createComponent(AfMetricCardDesktopFillHostComponent);
     fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('af-metric-card-desktop') as NodeListOf<HTMLElement>;
+    const cards = fixture.nativeElement.querySelectorAll(
+      'af-metric-card-desktop',
+    ) as NodeListOf<HTMLElement>;
     for (const card of cards) {
       expect(card.getAttribute('data-fill')).toBeNull();
       expect(card.className).not.toContain('af-metric-card-desktop--fill');

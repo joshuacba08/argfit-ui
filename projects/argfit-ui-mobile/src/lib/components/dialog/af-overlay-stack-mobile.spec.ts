@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfDrawerMobileComponent } from '../drawer/af-drawer-mobile.component';
@@ -6,6 +6,7 @@ import { AfDialogMobileComponent } from './af-dialog-mobile.component';
 
 @Component({
   imports: [AfDrawerMobileComponent, AfDialogMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-drawer-mobile [open]="drawer()" title="Ficha" (openChange)="drawer.set($event)">
       <af-dialog-mobile

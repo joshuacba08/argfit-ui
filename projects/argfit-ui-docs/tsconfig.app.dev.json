@@ -10,18 +10,17 @@
 {
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
-    "baseUrl": "../../",
     "paths": {
-      "@argfit-ui/adaptive": ["projects/argfit-ui-adaptive/src/public-api.ts"],
-      "@argfit-ui/adaptive/calendar": ["projects/argfit-ui-adaptive/calendar/src/public-api.ts"],
-      "@argfit-ui/adaptive/chart": ["projects/argfit-ui-adaptive/chart/src/public-api.ts"],
-      "@argfit-ui/chart-runtime": ["projects/argfit-ui-chart-runtime/src/public-api.ts"],
-      "@argfit-ui/core": ["projects/argfit-ui-core/src/public-api.ts"],
-      "@argfit-ui/desktop": ["projects/argfit-ui-desktop/src/public-api.ts"],
-      "@argfit-ui/desktop/chart": ["projects/argfit-ui-desktop/chart/src/public-api.ts"],
-      "@argfit-ui/mobile": ["projects/argfit-ui-mobile/src/public-api.ts"],
-      "@argfit-ui/mobile/chart": ["projects/argfit-ui-mobile/chart/src/public-api.ts"],
-      "@argfit-ui/primitives": ["projects/argfit-ui-primitives/src/public-api.ts"]
+      "@argfit-ui/adaptive": ["../argfit-ui-adaptive/src/public-api.ts"],
+      "@argfit-ui/adaptive/calendar": ["../argfit-ui-adaptive/calendar/src/public-api.ts"],
+      "@argfit-ui/adaptive/chart": ["../argfit-ui-adaptive/chart/src/public-api.ts"],
+      "@argfit-ui/chart-runtime": ["../argfit-ui-chart-runtime/src/public-api.ts"],
+      "@argfit-ui/core": ["../argfit-ui-core/src/public-api.ts"],
+      "@argfit-ui/desktop": ["../argfit-ui-desktop/src/public-api.ts"],
+      "@argfit-ui/desktop/chart": ["../argfit-ui-desktop/chart/src/public-api.ts"],
+      "@argfit-ui/mobile": ["../argfit-ui-mobile/src/public-api.ts"],
+      "@argfit-ui/mobile/chart": ["../argfit-ui-mobile/chart/src/public-api.ts"],
+      "@argfit-ui/primitives": ["../argfit-ui-primitives/src/public-api.ts"]
     }
   }
 }

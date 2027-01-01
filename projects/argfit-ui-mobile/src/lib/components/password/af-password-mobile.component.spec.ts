@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfPasswordMobileComponent } from './af-password-mobile.component';
 
 @Component({
   imports: [AfPasswordMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-password-mobile
       label="Contrasena"
@@ -31,7 +32,9 @@ describe('AfPasswordMobileComponent', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const label = root.querySelector('label.af-password-mobile__label') as HTMLLabelElement;
-    const input = root.querySelector('ion-input.af-password-mobile__input') as unknown as HTMLElement;
+    const input = root.querySelector(
+      'ion-input.af-password-mobile__input',
+    ) as unknown as HTMLElement;
     const toggle = root.querySelector('ion-input-password-toggle') as unknown as HTMLElement;
     const hint = root.querySelector('.af-password-mobile__message--hint') as HTMLElement;
 
@@ -49,7 +52,9 @@ describe('AfPasswordMobileComponent', () => {
   });
 
   it('emits valueChange from ionInput', async () => {
-    await TestBed.configureTestingModule({ imports: [AfPasswordMobileHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [AfPasswordMobileHostComponent],
+    }).compileComponents();
     const fixture = TestBed.createComponent(AfPasswordMobileHostComponent);
     fixture.detectChanges();
 
@@ -66,11 +71,7 @@ describe('AfPasswordMobileComponent', () => {
     @Component({
       imports: [AfPasswordMobileComponent],
       template: `
-        <af-password-mobile
-          label="Clave"
-          error="La contrasena es obligatoria"
-          [disabled]="true"
-        />
+        <af-password-mobile label="Clave" error="La contrasena es obligatoria" [disabled]="true" />
       `,
     })
     class ErrorHost {}

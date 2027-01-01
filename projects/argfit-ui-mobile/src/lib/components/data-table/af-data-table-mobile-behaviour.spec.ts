@@ -1,4 +1,4 @@
-import { Component, viewChild, type TemplateRef } from '@angular/core';
+import { Component, viewChild, type TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
@@ -16,6 +16,7 @@ const rows = (count: number, from = 1) =>
 
 @Component({
   imports: [AfDataTableMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<ng-template #detail>Detalle propio</ng-template>`,
 })
 class TemplateHost {

@@ -9,7 +9,7 @@ import {
     signal,
     ViewEncapsulation,
 } from '@angular/core';
-import { IonDatetime } from '@ionic/angular/standalone';
+import { IonDatetime } from '@ionic/angular';
 
 import {
     afMinutesToTime,

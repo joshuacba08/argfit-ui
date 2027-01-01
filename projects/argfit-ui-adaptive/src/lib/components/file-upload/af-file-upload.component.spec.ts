@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
@@ -19,6 +19,7 @@ function fakeFile(name: string, sizeBytes: number, type = 'text/csv'): File {
 
 @Component({
   imports: [AfFileUploadComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-file-upload
       label="Archivo de importación"

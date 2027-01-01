@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +13,7 @@ const EXERCISES: readonly AfAutocompleteOption[] = [
 
 @Component({
   imports: [AfAutocompleteMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-autocomplete-mobile
       label="Ejercicio"

@@ -4,16 +4,14 @@ Primary consumer component package for ArgFit UI `2.8.0`.
 
 It contains lightweight orchestration components that select desktop or mobile renderers through `AfPlatformService`. Adaptive components should not import PrimeNG or Ionic directly, and application consumers should normally use this package for UI components.
 
-This package participates in the current `2.8.0` production contract.
-
 ## Install
 
-Install the full production package set so adaptive renderers can resolve their peers:
+For Angular 22, use [the local build instructions](https://github.com/joshuacba08/argfit-ui/blob/develop/docs/productive/quickstart.md). The published 2.8.0 packages target Angular 21.
+
+Install the renderer dependencies in your Angular app.
 
 ```bash
-pnpm add @argfit-ui/core@2.8.0 @argfit-ui/primitives@2.8.0
-pnpm add @argfit-ui/desktop@2.8.0 @argfit-ui/mobile@2.8.0 @argfit-ui/adaptive@2.8.0 @argfit-ui/chart-runtime@2.8.0
-pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 @ionic/angular@^8.8.7 @lucide/angular@^1.16.0 echarts@^6.1.0
+pnpm add @angular/cdk@^22.3.0 @angular/forms@^22.3.0 @ionic/angular@^9.1.2 @lucide/angular@^1.98.0 @ng-icons/core@^33.0.0 echarts@^6.1.0
 ```
 
 ## Usage

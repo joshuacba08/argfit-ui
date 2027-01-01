@@ -1,14 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfBadgeMobileComponent } from './af-badge-mobile.component';
 
 @Component({
   imports: [AfBadgeMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <af-badge-mobile icon="bluetooth" [dot]="true" ariaLabel="BLE connected">
-      BLE
-    </af-badge-mobile>
+    <af-badge-mobile icon="bluetooth" [dot]="true" ariaLabel="BLE connected"> BLE </af-badge-mobile>
   `,
 })
 class AfBadgeMobileHostComponent {}

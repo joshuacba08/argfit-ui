@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi, type AfSkeletonShape } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfSkeletonComponent } from './af-skeleton.component';
 
 @Component({
   imports: [AfSkeletonComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-skeleton [shape]="shape()" [lines]="lines()" ariaLabel="Cargando plantel" />`,
 })
 class HostComponent {

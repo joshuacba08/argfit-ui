@@ -196,10 +196,9 @@ function validateTypeScriptConsumerSmoke() {
   writeFileSync(smokeEntry, createSmokeSource(), 'utf8');
 
   const compilerOptions = {
-    baseUrl: repoRoot,
     paths: {
-      ...Object.fromEntries(packageDefinitions.map((packageDefinition) => [packageDefinition.name, [`./${packageDefinition.distDirectory}`]])),
-      '@argfit-ui/adaptive/chart': ['./dist/argfit-ui-adaptive/chart'],
+      ...Object.fromEntries(packageDefinitions.map((packageDefinition) => [packageDefinition.name, [resolve(repoRoot, packageDefinition.distDirectory)]])),
+      '@argfit-ui/adaptive/chart': [resolve(repoRoot, 'dist/argfit-ui-adaptive/chart')],
     },
     strict: true,
     noEmit: true,

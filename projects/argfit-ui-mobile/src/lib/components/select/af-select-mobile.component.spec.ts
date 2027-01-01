@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 
 import type { AfSelectLoadMoreEvent } from '@argfit-ui/core';
 

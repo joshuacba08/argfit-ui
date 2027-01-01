@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi, type AfChartSeries, type AfChartType } from '@argfit-ui/core';
@@ -17,6 +17,7 @@ const LOAD_SERIES: readonly AfChartSeries[] = [
 
 @Component({
   imports: [AfChartComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-chart
       [type]="type()"
@@ -37,6 +38,7 @@ class HostComponent {
 
 @Component({
   imports: [AfChartComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-chart [type]="type()" [series]="series" />`,
 })
 class ScatterHostComponent {

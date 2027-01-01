@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfLiveRegionComponent } from './af-live-region.component';
 
 @Component({
   imports: [AfLiveRegionComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-live-region [message]="message()" [politeness]="politeness()" />`,
 })
 class AfLiveRegionHostComponent {

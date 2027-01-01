@@ -131,17 +131,19 @@ expectIncludes('projects/argfit-ui-desktop/src/lib/components/password/af-passwo
   'protected readonly passwordVisible = signal(false)',
 ]);
 expectIncludes('projects/argfit-ui-mobile/src/lib/components/password/af-password-mobile.component.ts', [
-  "import { IonInput } from '@ionic/angular/standalone';",
-  'AF_IONIC_PASSWORD_ELEMENTS',
-  'CUSTOM_ELEMENTS_SCHEMA',
+  "import { IonInput, IonInputPasswordToggle } from '@ionic/angular';",
+  'imports: [IonInput, IonInputPasswordToggle]',
   'protected readonly passwordVisible = signal(false)',
   'toggleVisibility()',
 ]);
 expectIncludes('projects/argfit-ui-mobile/src/lib/components/password/af-password-mobile.component.html', [
   'ion-input-password-toggle',
+  '[type]="inputType()"',
+]);
+// Ionic supplies both SVGs by default. Icon names require a separate app-level registry.
+expectNotIncludes('projects/argfit-ui-mobile/src/lib/components/password/af-password-mobile.component.html', [
   'showIcon="eye"',
   'hideIcon="eye-off"',
-  '[type]="inputType()"',
 ]);
 expectIncludes('projects/argfit-ui-adaptive/src/lib/components/password/af-password.component.ts', [
   'ControlValueAccessor',

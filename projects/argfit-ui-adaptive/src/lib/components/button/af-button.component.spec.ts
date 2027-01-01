@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi } from '@argfit-ui/core';
@@ -6,12 +6,14 @@ import { AfButtonComponent } from './af-button.component';
 
 @Component({
   imports: [AfButtonComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-button variant="primary">Save</af-button>`,
 })
 class AfButtonHostComponent {}
 
 @Component({
   imports: [AfButtonComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-button icon="log-in" iconPosition="end" fullWidth>Ingresar</af-button>`,
 })
 class AfButtonIconHostComponent {}
@@ -50,7 +52,9 @@ describe('AfButtonComponent', () => {
 
     const button = fixture.nativeElement.querySelector('ion-button') as HTMLElement;
     expect(button.textContent?.trim()).toBe('Save');
-    expect(button.getAttribute('aria-label')).toBe('Save');
+    const nativeButton = button.shadowRoot?.querySelector('button');
+    expect(nativeButton).toBeTruthy();
+    expect(nativeButton?.getAttribute('aria-label')).toBe('Save');
   });
 
   it('forwards icon, icon position and full-width behavior to the active renderer', async () => {

@@ -58,7 +58,7 @@
           <span class="package-link__dot" aria-hidden="true"></span>
           <code>&#64;argfit-ui/adaptive</code>
           <span class="package-link__sep" aria-hidden="true">&middot;</span>
-          <span>Angular 21</span>
+          <span>{{ angularLabel }}</span>
           <af-icon name="chevron-right" size="xs" />
         </a>
 
@@ -82,7 +82,7 @@
         </div>
 
         <div class="portal-quick-install">
-          <code>$ pnpm add &#64;argfit-ui/core &#64;argfit-ui/primitives &#64;argfit-ui/adaptive</code>
+          <code>Build from source · $ {{ installCommand }}</code>
           <button
             type="button"
             class="portal-quick-install__copy"
@@ -262,8 +262,8 @@
           <button type="button" [class.is-active]="packageManager() === 'yarn'" (click)="packageManager.set('yarn')">yarn</button>
         </div>
       </div>
-      <h2>Start in 60 seconds</h2>
-      <p>Install the aligned ArgFit UI packages, register <code>provideArgfitUi()</code> and import standalone adaptive components.</p>
+      <h2>Install the npm release</h2>
+      <p>The published v2.8.0 packages target Angular 21. For {{ angularLabel }} and Ionic 9, follow the <a routerLink="/quickstart">source quickstart</a>.</p>
       <div class="portal-terminal">
         <pre><code>{{ activeInstallCommand() }}</code></pre>
         <button class="portal-icon-button" type="button" (click)="copyInstallCommand()" aria-label="Copy install command" [title]="copyStatus()">
@@ -309,7 +309,7 @@
         <span class="portal-brand__mark" aria-hidden="true">AF</span>
         <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
       </a>
-      <p>Adaptive Angular 21 UI library for desktop dashboards and touch-first mobile applications.</p>
+      <p>Adaptive {{ angularLabel }} UI library for desktop dashboards and touch-first mobile applications.</p>
       <span class="portal-footer__meta">v{{ version }} &middot; MIT License</span>
     </div>
 

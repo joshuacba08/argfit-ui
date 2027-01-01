@@ -1,5 +1,4 @@
 import {
-  CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -9,6 +8,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { IonAvatar } from '@ionic/angular';
 
 import {
   AfThemeService,
@@ -29,12 +29,11 @@ const AF_AVATAR_ICON_SIZE_MAP: Record<AfAvatarSize, AfIconSize> = {
 
 @Component({
   selector: 'af-avatar-mobile',
-  imports: [AfIconComponent],
+  imports: [AfIconComponent, IonAvatar],
   templateUrl: './af-avatar-mobile.component.html',
   styleUrl: './af-avatar-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: {
     class: 'af-avatar-mobile',
     '[class]': 'hostClasses()',

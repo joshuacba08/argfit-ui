@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import type { AfFormOption, AfSelectLoadMoreEvent } from '@argfit-ui/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -30,6 +30,7 @@ const INFINITE_OPTIONS: readonly AfFormOption[] = Array.from({ length: 120 }, (_
       </p>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .af-select-story-frame {
       max-width: 34rem;
@@ -70,7 +71,10 @@ const meta: Meta<AfSelectComponent> = {
     argfit: {
       category: 'Forms',
       importName: 'AfSelect',
-      useWhen: ['selecting from fixed or remote options', 'searchable selection with infinite scroll'],
+      useWhen: [
+        'selecting from fixed or remote options',
+        'searchable selection with infinite scroll',
+      ],
       avoidWhen: ['free-form text entry', 'two or three immediately visible choices'],
       platforms: ['desktop', 'mobile'],
       tokens: ['--af-input-bg', '--af-input-border', '--af-bg-elevated'],
@@ -142,7 +146,9 @@ const DEFAULT_OPTIONS = [
 
 export const Primary: Story = {
   play: async ({ canvasElement }) => {
-    const label = canvasElement.querySelector('.af-select-desktop__label, .af-select-mobile__label');
+    const label = canvasElement.querySelector(
+      '.af-select-desktop__label, .af-select-mobile__label',
+    );
     if (!label) throw new Error('Select is missing its visible field label.');
     await expect(label).toBeVisible();
     await expect(label).toHaveTextContent('Select an option');

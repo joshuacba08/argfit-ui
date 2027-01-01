@@ -16,10 +16,12 @@ import {
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { version } from '../../../../../package.json';
-import { PRODUCTIVE_COMPONENT_DOCS, PRODUCTIVE_COMPONENT_GROUPS } from '../docs-data';
+import { ANGULAR_LABEL, PRODUCTIVE_COMPONENT_DOCS, PRODUCTIVE_COMPONENT_GROUPS } from '../docs-data';
 import { LandingAdaptivePwaShowcaseComponent } from './landing/landing-adaptive-pwa-showcase.component';
 import { LandingConsoleShowcaseComponent } from './landing/landing-console-showcase.component';
 import { LandingThemingShowcaseComponent } from './landing/landing-theming-showcase.component';
+
+const DEFAULT_CHIPS = ['Desktop', 'Mobile', 'WCAG AA', ANGULAR_LABEL];
 
 const FEATURES = [
   { slug: 'data-table', label: 'Data table', icon: 'table', detail: 'Sort, paginate and inspect dense operational datasets.' },
@@ -64,6 +66,7 @@ type PackageManager = 'pnpm' | 'npm' | 'yarn';
 export class HomeLandingPageComponent {
   protected readonly theme = inject(AfThemeService);
 
+  protected readonly angularLabel = ANGULAR_LABEL;
   protected readonly version = version;
   protected readonly shortVersion = version.split('.').slice(0, 2).join('.');
   protected readonly componentCount = PRODUCTIVE_COMPONENT_DOCS.length;
@@ -85,14 +88,11 @@ export class HomeLandingPageComponent {
 
   // Interactive bento states
   protected readonly loadIntensity = signal(78);
-  protected readonly activeChips = signal<readonly string[]>(['Desktop', 'Mobile', 'WCAG AA', 'Angular 21']);
+  protected readonly activeChips = signal<readonly string[]>(DEFAULT_CHIPS);
 
   // Package manager install bar
   protected readonly packageManager = signal<PackageManager>('pnpm');
-  protected readonly installCommand = [
-    'pnpm add @argfit-ui/core @argfit-ui/primitives @argfit-ui/adaptive',
-    'pnpm add @argfit-ui/desktop @argfit-ui/mobile @argfit-ui/chart-runtime',
-  ].join('\n');
+  protected readonly installCommand = 'pnpm pack:production';
   protected readonly activeInstallCommand = computed(() => {
     const pm = this.packageManager();
     const verb = pm === 'npm' ? 'npm install' : `${pm} add`;
@@ -109,7 +109,7 @@ export class HomeLandingPageComponent {
   }
 
   protected resetChips(): void {
-    this.activeChips.set(['Desktop', 'Mobile', 'WCAG AA', 'Angular 21']);
+    this.activeChips.set(DEFAULT_CHIPS);
   }
 
   protected async copyInstallCommand(): Promise<void> {
@@ -126,7 +126,7 @@ export class HomeLandingPageComponent {
 
   protected async copyQuickInstall(): Promise<void> {
     try {
-      await navigator.clipboard.writeText('pnpm add @argfit-ui/core @argfit-ui/primitives @argfit-ui/adaptive');
+      await navigator.clipboard.writeText(this.installCommand);
       this.heroCopyStatus.set('copied');
       if (typeof window !== 'undefined') {
         window.setTimeout(() => this.heroCopyStatus.set('idle'), 1800);

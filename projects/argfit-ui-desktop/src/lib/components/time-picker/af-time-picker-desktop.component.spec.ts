@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { type AfTimePickerMinuteStep, provideArgfitUi } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfTimePickerDesktopComponent } from './af-time-picker-desktop.component
 
 @Component({
   imports: [AfTimePickerDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-time-picker-desktop
       label="Hora de inicio"

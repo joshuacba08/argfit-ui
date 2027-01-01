@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfCardMobileComponent } from './af-card-mobile.component';
 
 @Component({
   imports: [AfCardMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-card-mobile variant="device" density="compact" tone="success" [interactive]="true">
       <span>Projected device</span>

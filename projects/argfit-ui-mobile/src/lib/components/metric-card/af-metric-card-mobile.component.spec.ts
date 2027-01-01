@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfMetricCardMobileComponent } from './af-metric-card-mobile.component';
 
 @Component({
   imports: [AfMetricCardMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-metric-card-mobile
       label="Mejor salto"
@@ -31,8 +32,15 @@ class AfMetricCardMobileHostComponent {
  */
 @Component({
   imports: [AfMetricCardMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <af-metric-card-mobile label="Con contenido largo" value="88" unit="%" helper="Detalle extenso de la medición." [fill]="fill" />
+    <af-metric-card-mobile
+      label="Con contenido largo"
+      value="88"
+      unit="%"
+      helper="Detalle extenso de la medición."
+      [fill]="fill"
+    />
     <af-metric-card-mobile label="Escueta" value="3" />
   `,
 })
@@ -42,7 +50,9 @@ class AfMetricCardMobileFillHostComponent {
 
 describe('AfMetricCardMobileComponent', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AfMetricCardMobileHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [AfMetricCardMobileHostComponent],
+    }).compileComponents();
   });
 
   it('renders label, value, unit, trend and optional icon', () => {
@@ -63,7 +73,9 @@ describe('AfMetricCardMobileComponent', () => {
     const fixture = TestBed.createComponent(AfMetricCardMobileHostComponent);
     fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('af-metric-card-mobile') as NodeListOf<HTMLElement>;
+    const cards = fixture.nativeElement.querySelectorAll(
+      'af-metric-card-mobile',
+    ) as NodeListOf<HTMLElement>;
 
     expect(cards[0].getAttribute('data-density')).toBe('compact');
     expect(cards[0].getAttribute('role')).toBe('button');
@@ -85,14 +97,18 @@ describe('AfMetricCardMobileComponent', () => {
 
 describe('AfMetricCardMobileComponent — contrato de altura', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AfMetricCardMobileFillHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [AfMetricCardMobileFillHostComponent],
+    }).compileComponents();
   });
 
   it('no marca `fill` cuando nadie lo pidió', () => {
     const fixture = TestBed.createComponent(AfMetricCardMobileFillHostComponent);
     fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('af-metric-card-mobile') as NodeListOf<HTMLElement>;
+    const cards = fixture.nativeElement.querySelectorAll(
+      'af-metric-card-mobile',
+    ) as NodeListOf<HTMLElement>;
     for (const card of cards) {
       expect(card.getAttribute('data-fill')).toBeNull();
       expect(card.className).not.toContain('af-metric-card-mobile--fill');

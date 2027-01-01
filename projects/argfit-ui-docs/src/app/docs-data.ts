@@ -1,6 +1,8 @@
-import type { Type } from '@angular/core';
+import { VERSION, type Type } from '@angular/core';
 import * as ArgfitAdaptive from '@argfit-ui/adaptive';
 import COMPONENT_CATALOG from './generated/component-catalog.json';
+
+export const ANGULAR_LABEL = `Angular ${VERSION.major}`;
 
 export type DocsRoutePath = '/overview' | '/quickstart' | '/pwa' | '/llms' | '/components' | '/api' | '/guides' | '/release' | '/search';
 export type DocsSearchKind = 'component' | 'package' | 'guide' | 'release' | 'page';
@@ -239,7 +241,7 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
     sourcePath: 'docs/productive/quickstart.md',
     summary: 'Bootstrap, package posture and the local validation flow for the productive contract.',
     badge: 'start',
-    bullets: ['Angular 21 standalone app', 'Adaptive-first imports', 'release:production:check as the real gate'],
+    bullets: [`${ANGULAR_LABEL} standalone app`, 'Adaptive-first imports', 'release:production:check as the real gate'],
   },
   {
     title: 'PWA applications',
@@ -255,7 +257,7 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
     sourcePath: 'projects/argfit-ui-docs/public/llms.txt',
     summary: 'Machine-readable entry points for AI agents to understand ArgFit UI documentation and component contracts.',
     badge: 'ai',
-    bullets: ['Canonical domain argfit-ui.oroyajs.com', 'Concise and full text indexes', 'Root and PrimeNG-style endpoint aliases'],
+    bullets: ['Canonical domain argfit-ui.oroyajs.com', 'Concise and full text indexes', 'Root and /llms/ endpoint aliases'],
   },
   {
     title: 'Components',
@@ -554,7 +556,8 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
 ];
 
 export const PRODUCTIVE_QUICKSTART_STEPS: readonly string[] = [
-  'Bootstrap the runtime with provideArgfitUi from @argfit-ui/core.',
+  `Build the ${ANGULAR_LABEL} packages from develop with pnpm pack:production.`,
+  'Bootstrap the runtime with provideArgfitUi and provideIonicAngular.',
   'Keep application imports adaptive-first and use @argfit-ui/adaptive/chart for AfChart.',
   'Validate the contract locally with pnpm build:docs and pnpm release:production:check.',
 ];
@@ -568,10 +571,12 @@ export const PRODUCTIVE_VALIDATION_COMMANDS: readonly string[] = [
 
 export const PRODUCTIVE_BOOTSTRAP_EXAMPLE = [
   "import { ApplicationConfig } from '@angular/core';",
+  "import { provideIonicAngular } from '@ionic/angular';",
   "import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';",
   '',
   'export const appConfig: ApplicationConfig = {',
   '  providers: [',
+  '    provideIonicAngular(),',
   '    provideArgfitUi({ theme: ARGFIT_DARK_THEME, platform: \'auto\' }),',
   '  ],',
   '};',

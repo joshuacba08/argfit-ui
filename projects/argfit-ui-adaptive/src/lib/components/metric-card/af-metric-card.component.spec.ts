@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi, type AfMetricCardState, type AfMetricSample } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfMetricCardComponent } from './af-metric-card.component';
 
 @Component({
   imports: [AfMetricCardComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-metric-card
       label="% de paradas"
@@ -29,6 +30,7 @@ class AfMetricCardStateHostComponent {
 
 @Component({
   imports: [AfMetricCardComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-metric-card
       label="Sesiones"
@@ -55,6 +57,7 @@ class AfMetricCardHostComponent {
  */
 @Component({
   imports: [AfMetricCardComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr">
       <af-metric-card

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -8,6 +8,7 @@ import { AfListboxComponent } from './af-listbox.component';
 
 @Component({
   imports: [ReactiveFormsModule, AfListboxComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-listbox
       label="Tests visibles"

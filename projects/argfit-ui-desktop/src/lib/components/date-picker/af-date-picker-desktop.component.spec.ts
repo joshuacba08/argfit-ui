@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { type AfUiConfig, provideArgfitUi } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfDatePickerDesktopComponent } from './af-date-picker-desktop.component
 
 @Component({
   imports: [AfDatePickerDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-date-picker-desktop
       label="Fecha"

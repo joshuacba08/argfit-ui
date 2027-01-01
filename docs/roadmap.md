@@ -41,7 +41,7 @@ The system should support:
 
 ## Core Technologies
 
-- Angular 21+
+- Angular 22.3
 - Standalone APIs
 - Signals
 - TailwindCSS

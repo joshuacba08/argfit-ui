@@ -1,48 +1,44 @@
 # Productive Quickstart
 
-This guide describes the consumer posture for the stable `2.8.0` ArgFit UI contract.
-
-The repository validates stable `2.8.0` package metadata, production tarballs and chart chunk boundaries through the production release gate.
+The develop branch uses Angular 22.3 and Ionic Angular 9 with no PrimeNG dependency. The published 2.8.0 packages target Angular 21. Use local archives to test the new requirements before the next release.
 
 ## Requirements
 
 | Requirement | Productive target |
 | --- | --- |
-| Angular | `21.x` standalone app |
-| TypeScript | `5.9.x` |
-| Node | `22.x` recommended; local validation also runs on Node `24.x` |
+| Angular | `22.3.x` standalone app |
+| TypeScript | `6.0.x` |
+| Node | `^22.22.3`, `^24.15.0` or `^26.0.0` |
+| Ionic Angular | `^9.1.2` |
 | Package manager | pnpm `10.x` |
 | Rendering | Browser application; SSR remains outside the current productive scope |
 
-## Recommended Package Posture
+## Install from source
 
-The recommended application-facing path remains `@argfit-ui/adaptive`.
-
-Keep every ArgFit package aligned to the exact same release:
+In the ArgFit UI repository on the develop branch, build the packages with pnpm 10.28.2.
 
 ```bash
-pnpm add @argfit-ui/core@2.8.0
-pnpm add @argfit-ui/primitives@2.8.0
-pnpm add @argfit-ui/desktop@2.8.0 @argfit-ui/mobile@2.8.0
-pnpm add @argfit-ui/adaptive@2.8.0 @argfit-ui/chart-runtime@2.8.0
+pnpm install --frozen-lockfile
+pnpm pack:production
 ```
 
-For local validation, run the productive contract directly from this repository:
+Copy the six UI archives from `dist/production-tarballs/` into `vendor/` in your Angular 22.3 app. The MCP archive is separate. Install the archives together so every internal peer resolves to the same build.
 
 ```bash
-pnpm install
-pnpm build:all
-pnpm release:production:check
+pnpm add @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@6
+pnpm add ./vendor/argfit-ui-core-2.8.0.tgz ./vendor/argfit-ui-primitives-2.8.0.tgz ./vendor/argfit-ui-chart-runtime-2.8.0.tgz ./vendor/argfit-ui-desktop-2.8.0.tgz ./vendor/argfit-ui-mobile-2.8.0.tgz ./vendor/argfit-ui-adaptive-2.8.0.tgz
 ```
 
 ## Bootstrap The Runtime
 
 ```ts
 import { ApplicationConfig } from '@angular/core';
+import { provideIonicAngular } from '@ionic/angular';
 import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideIonicAngular(),
     provideArgfitUi({
       theme: ARGFIT_DARK_THEME,
       platform: 'auto',
@@ -95,7 +91,7 @@ import { AfChart } from '@argfit-ui/adaptive/chart';
       </header>
 
       <div afCardContent>
-        <af-inline-message severity="info" title="2.8.0 stable">
+        <af-inline-message severity="info" title="Ready">
           Adaptive components remain the preferred app-facing path.
         </af-inline-message>
 

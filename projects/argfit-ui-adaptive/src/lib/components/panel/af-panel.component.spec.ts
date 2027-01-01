@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfPlatformService, provideArgfitUi } from '@argfit-ui/core';
@@ -9,6 +9,7 @@ import { AfPanelComponent } from './af-panel.component';
 
 @Component({
   imports: [AfPanelComponent, AfFieldsetComponent, AfScrollPanelComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-panel heading="Convocatoria">
       <af-fieldset legend="Jugadores">

@@ -1,7 +1,8 @@
 # ArgFit UI
 
-![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Ionic](https://img.shields.io/badge/Ionic-9-3880FF?logo=ionic&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-10.28-F69220?logo=pnpm&logoColor=white)
 ![Status](https://img.shields.io/badge/status-2.8.0-2599D5)
 
@@ -21,7 +22,7 @@ Modern product teams often need one design system that works across dense deskto
 
 ## Project Status
 
-ArgFit UI is aligned on the stable `2.8.0` production contract. Publishable packages use exact `2.8.0` internal peers, public npm metadata and the `latest` dist-tag.
+The development branch uses Angular 22.3, CDK 22.3, TypeScript 6.0 and Ionic Angular 9. It no longer requires PrimeNG. Use Node 22.22.3+, 24.15+ or 26.x. The published `2.8.0` packages target Angular 21. See the [quickstart](docs/productive/quickstart.md) to test Angular 22 with local packages before the next release.
 
 The production release gate keeps the broad Beta+ validation substrate for regression confidence, then rebuilds and validates stable production packages under `dist/production-tarballs/`.
 

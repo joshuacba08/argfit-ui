@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -21,6 +21,7 @@ import { AfToggleComponent } from '../toggle/af-toggle.component';
     AfRadioGroupComponent,
     AfSegmentedControlComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-select label="Tipo de test" [options]="testOptions" [formControl]="testType" />
     <af-textarea label="Observaciones" [maxLength]="300" [formControl]="notes" />

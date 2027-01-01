@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfDialogDesktopComponent } from './af-dialog-desktop.component';
 
 @Component({
   imports: [AfDialogDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-dialog-desktop
       [open]="open()"

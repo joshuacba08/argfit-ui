@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import type { AfIconName } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
-import { PRODUCTIVE_COMPONENT_DOCS } from '../docs-data';
+import { ANGULAR_LABEL, PRODUCTIVE_COMPONENT_DOCS } from '../docs-data';
 import { DocsCodeBlockComponent } from '../shared/code-block.component';
 
 type PreviewTab = 'compact' | 'full';
@@ -74,14 +74,14 @@ const AGENT_FLOW: readonly AgentStep[] = [
 const COMPACT_EXCERPT = [
   '# ArgFit UI',
   '',
-  '> Adaptive Angular UI framework for product surfaces.',
+  `> Adaptive ${ANGULAR_LABEL} UI framework for product surfaces.`,
   '',
   'Canonical documentation domain: https://argfit-ui.oroyajs.com',
   '',
   '## LLM Endpoints',
   '- [Compact text index](https://argfit-ui.oroyajs.com/llms.txt)',
   '- [Full text context](https://argfit-ui.oroyajs.com/llms-full.txt)',
-  '- [PrimeNG-style compact alias](https://argfit-ui.oroyajs.com/llms/llms.txt)',
+  '- [compact alias](https://argfit-ui.oroyajs.com/llms/llms.txt)',
   '',
   '## Documentation',
   '- [Quickstart](https://argfit-ui.oroyajs.com/quickstart)',
@@ -134,7 +134,7 @@ const NEXT_STEPS: ReadonlyArray<{
   {
     icon: 'zap',
     title: 'Quickstart',
-    body: 'Install, bootstrap provideArgfitUi() and validate your Angular 21 workspace.',
+    body: `Install, bootstrap provideArgfitUi() and validate your ${ANGULAR_LABEL} workspace.`,
     route: '/quickstart',
   },
 ];
@@ -170,7 +170,7 @@ const LLMS_TOC = [
           </div>
           <p class="docs-llms-header__lead">
             Machine-readable documentation endpoints for AI coding agents, assistants and retrieval pipelines.
-            Both root paths and PrimeNG-style <code>/llms/*</code> aliases stay synchronized with the public docs.
+            Both root paths and <code>/llms/*</code> aliases stay synchronized with the public docs.
           </p>
           <div class="docs-llms-actions">
             <a href="/llms.txt" class="docs-llms-btn docs-llms-btn--primary">

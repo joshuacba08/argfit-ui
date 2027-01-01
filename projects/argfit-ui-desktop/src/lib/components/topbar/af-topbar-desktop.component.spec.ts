@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { AfBreadcrumbItem } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfTopbarDesktopComponent } from './af-topbar-desktop.component';
 
 @Component({
   imports: [AfTopbarDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-topbar-desktop
       title="Dashboard"

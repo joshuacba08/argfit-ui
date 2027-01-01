@@ -4,13 +4,12 @@ Vendor-agnostic primitive package for ArgFit UI `2.8.0`.
 
 Contains small building blocks shared by desktop, mobile and adaptive layers. Primitives may depend on `@argfit-ui/core` and `@angular/cdk`, but must not import PrimeNG, Ionic, desktop, mobile or adaptive implementations.
 
-This package participates in the current `2.8.0` production contract.
-
 ## Install
 
+For Angular 22, use [the local build instructions](https://github.com/joshuacba08/argfit-ui/blob/develop/docs/productive/quickstart.md). The published 2.8.0 packages target Angular 21.
+
 ```bash
-pnpm add @argfit-ui/core@2.8.0 @argfit-ui/primitives@2.8.0
-pnpm add @angular/cdk@^21.2.0 @lucide/angular@^1.16.0 @ng-icons/core@^33.0.0
+pnpm add @angular/cdk@^22.3.0 @lucide/angular@^1.98.0 @ng-icons/core@^33.0.0
 ```
 
 ## Available primitives
