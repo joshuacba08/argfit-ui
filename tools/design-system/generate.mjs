@@ -13,7 +13,7 @@ const workspaceRoot = fileURLToPath(new URL('../..', import.meta.url));
 const outputRoot = resolve(workspaceRoot, 'dist/design-system');
 const project = join(outputRoot, 'project');
 const catalog = JSON.parse(readFileSync(resolve(workspaceRoot, 'tools/mcp/argfit-catalog.json'), 'utf8'));
-const fontsRoot = resolve(workspaceRoot, 'projects/argfit-ui-docs/public/fonts');
+const fontsRoot = resolve(workspaceRoot, 'projects/argfit-ui-core/fonts');
 const BACKSLASH = String.fromCharCode(92);
 const cell = (text) => text.replaceAll('|', `${BACKSLASH}|`).replaceAll('\n', ' ');
 

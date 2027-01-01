@@ -242,6 +242,11 @@
                 "input": "projects/argfit-ui-docs/public"
               },
               {
+                "glob": "**/*",
+                "input": "projects/argfit-ui-core/fonts",
+                "output": "/fonts"
+              },
+              {
                 "glob": "llms*.txt",
                 "input": "projects/argfit-ui-docs/public",
                 "output": "/llms"

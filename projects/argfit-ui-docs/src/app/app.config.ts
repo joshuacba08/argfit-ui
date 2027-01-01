@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideArgfitUi } from '@argfit-ui/core';
-import { portalTheme } from './shared/theme-picker.component';
+import { portalTheme, portalTypography } from './shared/theme-picker.component';
 
 import { routes } from './app.routes';
 
@@ -14,6 +14,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     provideArgfitUi({
       theme: portalTheme(),
+      typography: portalTypography(),
       platform: 'auto',
     }),
     provideIonicAngular(),

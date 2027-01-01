@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Exo+2:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
-
 html,
 body {
   min-height: 100%;
@@ -29,6 +27,10 @@ body.sb-show-main,
 
 .sbdocs :is(h1, h2, h3, h4) {
   font-family: var(--af-font-display, 'Exo 2', system-ui, sans-serif);
+}
+
+.af-storybook-environment :where(code, pre, kbd, samp) {
+  font-family: var(--af-font-mono);
 }
 
 .sbdocs code:not(pre code) {

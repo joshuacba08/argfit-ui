@@ -10,6 +10,7 @@ const fromWorkspace = (path: string): string => `${workspaceRoot.replaceAll('\\'
 const noticesFile = '3rdpartylicenses.txt';
 
 const config: StorybookConfig = {
+  staticDirs: [{ from: '../../argfit-ui-core/fonts', to: '/fonts' }],
   stories: [
     '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../src/**/*.docs.mdx',

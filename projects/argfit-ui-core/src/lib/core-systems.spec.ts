@@ -31,6 +31,7 @@ import { ARGFIT_DARK_THEME } from './themes/argfit-dark.theme';
 import { ARGFIT_GRAPHITE_THEME } from './themes/argfit-graphite.theme';
 import { ARGFIT_LIGHT_THEME } from './themes/argfit-light.theme';
 import { AfThemeService } from './themes/theme.service';
+import { ARGFIT_TYPOGRAPHIES } from './themes/typography';
 import { AF_THEME_TOKEN_NAMES } from './tokens/theme-token-names';
 import { AF_MOBILE_MEDIA_QUERY } from './tokens/breakpoints';
 
@@ -150,6 +151,40 @@ describe('ArgFit core systems', () => {
     expect(theme.isLightTheme()).toBe(true);
     expect(document.documentElement.dataset['afTheme']).toBe('argfit-light');
     expect(document.documentElement.dataset['theme']).toBe('light');
+  });
+
+  it('preserves the type selection across every palette without mutating shared defaults', () => {
+    TestBed.configureTestingModule({ providers: [provideArgfitUi({ typography: 'tech' })] });
+    const service = TestBed.inject(AfThemeService);
+    const root = document.documentElement;
+    expect(service.currentTypography()).toBe('tech');
+    expect(service.currentTheme().tokens['--af-font-family']).toContain('Inter');
+    for (const preset of ARGFIT_TYPOGRAPHIES) {
+      service.applyTypography(preset.id);
+      for (const theme of [ARGFIT_GRAPHITE_THEME, ARGFIT_LIGHT_THEME, ARGFIT_DARK_THEME]) {
+        service.applyTheme(theme);
+        expect(root.dataset['afTypography']).toBe(preset.id);
+        expect(root.style.getPropertyValue('--af-font-display')).toContain(preset.display);
+        expect(root.style.getPropertyValue('--af-font-body')).toContain(preset.body);
+        expect(root.style.getPropertyValue('--af-font-family')).toBe(service.currentTheme().tokens['--af-font-body']);
+        expect(root.style.getPropertyValue('--af-font-mono')).toContain(preset.mono);
+        expect(root.style.getPropertyValue('--af-primary')).toBe(theme.tokens['--af-primary']);
+        expect(theme.tokens['--af-font-body']).toContain('Outfit');
+      }
+    }
+  });
+
+  it('restores the current custom theme typography when the preset is cleared', () => {
+    const service = TestBed.inject(AfThemeService);
+    const theme = {
+      ...ARGFIT_DARK_THEME,
+      tokens: { ...ARGFIT_DARK_THEME.tokens, '--af-font-display': 'Custom, serif' },
+    };
+    service.applyTheme(theme, 'editorial');
+    expect(service.currentTheme().tokens['--af-font-display']).toContain('Fraunces');
+    service.applyTypography('original');
+    expect(service.currentTheme()).toBe(theme);
+    expect(document.documentElement.style.getPropertyValue('--af-font-display')).toBe('Custom, serif');
   });
 
   it('declares every token required by the design system contract', () => {

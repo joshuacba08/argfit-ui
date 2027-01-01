@@ -29,6 +29,28 @@ export const appConfig = {
 };
 ```
 
+## Typography
+
+Import the optional local Latin fonts once in your global stylesheet.
+
+```css
+@import '@argfit-ui/core/fonts.css';
+```
+
+Choose a preset with `provideArgfitUi({ typography: 'tech' })` or call
+`AfThemeService.applyTypography('studio')` on the injected service. Changing
+the palette preserves the selection. The `original` option restores the current
+theme's own font stacks, including custom themes.
+
+| Preset | Headings | Interface | Code |
+| --- | --- | --- | --- |
+| `original` | Zalando Sans Expanded | Outfit | JetBrains Mono |
+| `tech` | Space Grotesk | Inter | Geist Mono |
+| `studio` | Manrope | DM Sans | JetBrains Mono |
+| `editorial` | Fraunces | DM Sans | Geist Mono |
+
+The font files and their individual OFL notices live together in `fonts/`.
+
 ## Productive Docs
 
 - [Quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md)

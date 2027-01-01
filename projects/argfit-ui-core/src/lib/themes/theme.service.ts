@@ -6,6 +6,7 @@ import { ARGFIT_DARK_THEME } from './argfit-dark.theme';
 import { ARGFIT_GRAPHITE_THEME } from './argfit-graphite.theme';
 import { ARGFIT_LIGHT_THEME } from './argfit-light.theme';
 import type { AfThemeDefinition, AfThemeKind } from './theme.types';
+import { withTypography, type AfTypographyPreset } from './typography';
 
 /** Built-in palettes by selector key. Multiple palettes can share a colour scheme. */
 export const ARGFIT_THEMES = {
@@ -28,18 +29,20 @@ export class AfThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly config = inject(AF_UI_CONFIG);
-  private readonly currentThemeSignal = signal<AfThemeDefinition>(
+  private readonly baseTheme = signal<AfThemeDefinition>(
     this.config.theme ?? ARGFIT_DARK_THEME,
   );
+  private readonly typography = signal<AfTypographyPreset>(this.config.typography ?? 'original');
 
-  readonly currentTheme = this.currentThemeSignal.asReadonly();
-  readonly currentThemeName = computed(() => this.currentThemeSignal().name);
-  readonly currentThemeKind = computed<AfThemeKind>(() => this.currentThemeSignal().kind);
-  readonly isDarkTheme = computed(() => this.currentThemeSignal().kind === 'dark');
-  readonly isLightTheme = computed(() => this.currentThemeSignal().kind === 'light');
+  readonly currentTypography = this.typography.asReadonly();
+  readonly currentTheme = computed(() => withTypography(this.baseTheme(), this.typography()));
+  readonly currentThemeName = computed(() => this.baseTheme().name);
+  readonly currentThemeKind = computed<AfThemeKind>(() => this.baseTheme().kind);
+  readonly isDarkTheme = computed(() => this.currentThemeKind() === 'dark');
+  readonly isLightTheme = computed(() => this.currentThemeKind() === 'light');
 
   constructor() {
-    this.applyTheme(this.currentThemeSignal());
+    this.writeTheme();
   }
 
   applyDefaultTheme(): void {
@@ -63,14 +66,25 @@ export class AfThemeService {
     this.applyTheme(this.isDarkTheme() ? ARGFIT_LIGHT_THEME : ARGFIT_DARK_THEME);
   }
 
-  applyTheme(theme: AfThemeDefinition): void {
-    this.currentThemeSignal.set(theme);
+  applyTypography(preset: AfTypographyPreset): void {
+    this.typography.set(preset);
+    this.writeTheme();
+  }
 
+  applyTheme(theme: AfThemeDefinition, typography = this.typography()): void {
+    this.baseTheme.set(theme);
+    this.typography.set(typography);
+    this.writeTheme();
+  }
+
+  private writeTheme(): void {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
 
+    const theme = this.currentTheme();
     const root = this.document.documentElement;
+    root.dataset['afTypography'] = this.typography();
     root.dataset['afTheme'] = theme.name;
     root.dataset['theme'] = theme.kind;
     root.style.colorScheme = theme.kind;

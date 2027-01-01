@@ -2,10 +2,12 @@ import { InjectionToken } from '@angular/core';
 
 import type { AfPlatformPreference } from '../types/platform.types';
 import type { AfThemeDefinition } from '../themes/theme.types';
+import type { AfTypographyPreset } from '../themes/typography';
 
 export interface AfUiConfig {
   readonly platform?: AfPlatformPreference;
   readonly theme?: AfThemeDefinition;
+  readonly typography?: AfTypographyPreset;
   /** Traduce al español los controles de escritorio compatibles. */
   readonly locale?: 'es';
 }
