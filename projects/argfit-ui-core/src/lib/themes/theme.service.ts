@@ -3,8 +3,16 @@ import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core
 
 import { AF_UI_CONFIG } from '../config/argfit-ui.config';
 import { ARGFIT_DARK_THEME } from './argfit-dark.theme';
+import { ARGFIT_GRAPHITE_THEME } from './argfit-graphite.theme';
 import { ARGFIT_LIGHT_THEME } from './argfit-light.theme';
 import type { AfThemeDefinition, AfThemeKind } from './theme.types';
+
+/** Built-in palettes by selector key. Multiple palettes can share a colour scheme. */
+export const ARGFIT_THEMES = {
+  dark: ARGFIT_DARK_THEME,
+  light: ARGFIT_LIGHT_THEME,
+  graphite: ARGFIT_GRAPHITE_THEME,
+} as const;
 
 /**
  * Runtime API for applying ArgFit themes.
@@ -46,6 +54,11 @@ export class AfThemeService {
     this.applyTheme(ARGFIT_LIGHT_THEME);
   }
 
+  applyGraphiteTheme(): void {
+    this.applyTheme(ARGFIT_GRAPHITE_THEME);
+  }
+
+  /** Binary colour-scheme toggle. Use applyTheme to select a specific palette. */
   toggleTheme(): void {
     this.applyTheme(this.isDarkTheme() ? ARGFIT_LIGHT_THEME : ARGFIT_DARK_THEME);
   }

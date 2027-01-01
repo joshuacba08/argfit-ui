@@ -40,6 +40,7 @@ export * from './lib/services/platform.service';
 export * from './lib/services/command-palette.service';
 export * from './lib/services/toast.service';
 export * from './lib/themes/argfit-dark.theme';
+export * from './lib/themes/argfit-graphite.theme';
 export * from './lib/themes/argfit-light.theme';
 export * from './lib/themes/base-tokens';
 export * from './lib/themes/theme.service';

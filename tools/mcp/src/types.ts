@@ -1,6 +1,7 @@
 export type ComponentStatus = 'documented' | 'experimental' | 'legacy-undocumented';
 export type Platform = 'desktop' | 'mobile';
-export type Theme = 'dark' | 'light';
+export const THEMES = ['dark', 'light', 'graphite'] as const;
+export type Theme = (typeof THEMES)[number];
 
 export interface ApiMember {
   readonly name: string;

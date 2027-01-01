@@ -3,7 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
-import { AfPlatformService, AfThemeService, type AfPlatformPreference } from '@argfit-ui/core';
+import { AfPlatformService, type AfPlatformPreference } from '@argfit-ui/core';
+import { ThemePickerComponent } from './shared/theme-picker.component';
 
 import { DOCS_NAV_ITEMS, PRODUCTIVE_COMPONENT_GROUPS, searchDocsAdvanced, searchProductiveComponents } from './docs-data';
 
@@ -21,7 +22,7 @@ const COMPACT_NAV_ROUTES = new Set(['/overview', '/quickstart', '/components', '
 
 @Component({
   selector: 'app-docs-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemePickerComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   encapsulation: ViewEncapsulation.None,
@@ -32,7 +33,6 @@ export class DocsLayoutComponent {
   protected readonly primaryNavItems = DOCS_NAV_ITEMS.filter((item) => COMPACT_NAV_ROUTES.has(item.route));
   protected readonly secondaryNavItems = DOCS_NAV_ITEMS.filter((item) => !COMPACT_NAV_ROUTES.has(item.route));
   protected readonly platform = inject(AfPlatformService);
-  protected readonly theme = inject(AfThemeService);
   private readonly router = inject(Router);
   private readonly routeSearchQuery = toSignal(
     this.router.events.pipe(
@@ -136,10 +136,6 @@ export class DocsLayoutComponent {
     void this.router.navigate(['/search'], {
       queryParams: query.length > 0 ? { q: query } : {},
     });
-  }
-
-  protected toggleTheme(): void {
-    this.theme.toggleTheme();
   }
 
   private readInitialSearchQuery(): string {

@@ -28,6 +28,7 @@ import type {
 import { provideArgfitUi } from './providers/provide-argfit-ui';
 import { AfPlatformService } from './services/platform.service';
 import { ARGFIT_DARK_THEME } from './themes/argfit-dark.theme';
+import { ARGFIT_GRAPHITE_THEME } from './themes/argfit-graphite.theme';
 import { ARGFIT_LIGHT_THEME } from './themes/argfit-light.theme';
 import { AfThemeService } from './themes/theme.service';
 import { AF_THEME_TOKEN_NAMES } from './tokens/theme-token-names';
@@ -116,6 +117,24 @@ describe('ArgFit core systems', () => {
     expectPalette('--af-surface-2');
   });
 
+  it('applies Graphite as a distinct dark palette and restores every token when switching', () => {
+    const service = TestBed.inject(AfThemeService);
+    const root = document.documentElement;
+    service.applyGraphiteTheme();
+    expect(service.currentThemeName()).toBe('argfit-graphite');
+    expect(service.isDarkTheme()).toBe(true);
+    expect(root.dataset['afTheme']).toBe('argfit-graphite');
+    expect(root.dataset['theme']).toBe('dark');
+    expect(root.style.colorScheme).toBe('dark');
+    expect(root.style.getPropertyValue('--af-calendar-surface')).toBe('#191B20');
+    for (const palette of [ARGFIT_LIGHT_THEME, ARGFIT_GRAPHITE_THEME, ARGFIT_DARK_THEME]) {
+      service.applyTheme(palette);
+      for (const name of AF_THEME_TOKEN_NAMES) {
+        expect(root.style.getPropertyValue(name)).toBe(palette.tokens[name]);
+      }
+    }
+  });
+
   it('honours the theme passed to provideArgfitUi', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -133,6 +152,7 @@ describe('ArgFit core systems', () => {
   it('declares every token required by the design system contract', () => {
     for (const tokenName of AF_THEME_TOKEN_NAMES) {
       expect(ARGFIT_DARK_THEME.tokens[tokenName]).toBeTruthy();
+      expect(ARGFIT_GRAPHITE_THEME.tokens[tokenName]).toBeTruthy();
       expect(ARGFIT_LIGHT_THEME.tokens[tokenName]).toBeTruthy();
     }
   });

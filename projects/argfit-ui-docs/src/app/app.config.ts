@@ -2,7 +2,8 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
-import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';
+import { provideArgfitUi } from '@argfit-ui/core';
+import { portalTheme } from './shared/theme-picker.component';
 
 import { routes } from './app.routes';
 
@@ -12,7 +13,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     provideArgfitUi({
-      theme: ARGFIT_DARK_THEME,
+      theme: portalTheme(),
       platform: 'auto',
     }),
     provideIonicAngular(),

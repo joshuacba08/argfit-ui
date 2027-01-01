@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "174d56d92702",
-    "generatedAt": "2027-01-02T04:50:25+09:00",
-    "sourceDigest": "bc80a102bcd00ba946d8d8a2e47b33cc8a9239981e6159f42b5450b01200cf20",
+    "gitSha": "70acdbfa01ff",
+    "generatedAt": "2027-01-02T04:58:47+09:00",
+    "sourceDigest": "b3a340840f9b1b1025fd7b5a23108ebb1f1e2d35692f52f49097f19fc06540bd",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -15681,7 +15681,8 @@
       "family": "color",
       "values": {
         "dark": "#E8F4FC",
-        "light": "#E8F4FC"
+        "light": "#E8F4FC",
+        "graphite": "#E8F4FC"
       }
     },
     {
@@ -15689,7 +15690,8 @@
       "family": "color",
       "values": {
         "dark": "#C3E4F7",
-        "light": "#C3E4F7"
+        "light": "#C3E4F7",
+        "graphite": "#C3E4F7"
       }
     },
     {
@@ -15697,7 +15699,8 @@
       "family": "color",
       "values": {
         "dark": "#8DCAEF",
-        "light": "#8DCAEF"
+        "light": "#8DCAEF",
+        "graphite": "#8DCAEF"
       }
     },
     {
@@ -15705,7 +15708,8 @@
       "family": "color",
       "values": {
         "dark": "#57B0E7",
-        "light": "#57B0E7"
+        "light": "#57B0E7",
+        "graphite": "#57B0E7"
       }
     },
     {
@@ -15713,7 +15717,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#2599D5"
       }
     },
     {
@@ -15721,7 +15726,8 @@
       "family": "color",
       "values": {
         "dark": "#1E7DB1",
-        "light": "#1E7DB1"
+        "light": "#1E7DB1",
+        "graphite": "#1E7DB1"
       }
     },
     {
@@ -15729,7 +15735,8 @@
       "family": "color",
       "values": {
         "dark": "#17618D",
-        "light": "#17618D"
+        "light": "#17618D",
+        "graphite": "#17618D"
       }
     },
     {
@@ -15737,7 +15744,8 @@
       "family": "color",
       "values": {
         "dark": "#114569",
-        "light": "#114569"
+        "light": "#114569",
+        "graphite": "#114569"
       }
     },
     {
@@ -15745,7 +15753,8 @@
       "family": "color",
       "values": {
         "dark": "#0C2F49",
-        "light": "#0C2F49"
+        "light": "#0C2F49",
+        "graphite": "#0C2F49"
       }
     },
     {
@@ -15753,7 +15762,8 @@
       "family": "color",
       "values": {
         "dark": "#071C2E",
-        "light": "#071C2E"
+        "light": "#071C2E",
+        "graphite": "#071C2E"
       }
     },
     {
@@ -15761,7 +15771,8 @@
       "family": "color",
       "values": {
         "dark": "#E0F7FF",
-        "light": "#E0F7FF"
+        "light": "#E0F7FF",
+        "graphite": "#E0F7FF"
       }
     },
     {
@@ -15769,7 +15780,8 @@
       "family": "color",
       "values": {
         "dark": "#B3ECFF",
-        "light": "#B3ECFF"
+        "light": "#B3ECFF",
+        "graphite": "#B3ECFF"
       }
     },
     {
@@ -15777,7 +15789,8 @@
       "family": "color",
       "values": {
         "dark": "#80E0FF",
-        "light": "#80E0FF"
+        "light": "#80E0FF",
+        "graphite": "#80E0FF"
       }
     },
     {
@@ -15785,7 +15798,8 @@
       "family": "color",
       "values": {
         "dark": "#4DD4FF",
-        "light": "#4DD4FF"
+        "light": "#4DD4FF",
+        "graphite": "#4DD4FF"
       }
     },
     {
@@ -15793,7 +15807,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#00D4FF"
+        "light": "#00D4FF",
+        "graphite": "#00D4FF"
       }
     },
     {
@@ -15801,7 +15816,8 @@
       "family": "color",
       "values": {
         "dark": "#00AACE",
-        "light": "#00AACE"
+        "light": "#00AACE",
+        "graphite": "#00AACE"
       }
     },
     {
@@ -15809,7 +15825,8 @@
       "family": "color",
       "values": {
         "dark": "#00809B",
-        "light": "#00809B"
+        "light": "#00809B",
+        "graphite": "#00809B"
       }
     },
     {
@@ -15817,7 +15834,8 @@
       "family": "color",
       "values": {
         "dark": "#005768",
-        "light": "#005768"
+        "light": "#005768",
+        "graphite": "#005768"
       }
     },
     {
@@ -15825,7 +15843,8 @@
       "family": "color",
       "values": {
         "dark": "#003340",
-        "light": "#003340"
+        "light": "#003340",
+        "graphite": "#003340"
       }
     },
     {
@@ -15833,7 +15852,8 @@
       "family": "color",
       "values": {
         "dark": "#001A22",
-        "light": "#001A22"
+        "light": "#001A22",
+        "graphite": "#001A22"
       }
     },
     {
@@ -15841,7 +15861,8 @@
       "family": "color",
       "values": {
         "dark": "#F0F4F8",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#F4F5F7"
       }
     },
     {
@@ -15849,7 +15870,8 @@
       "family": "color",
       "values": {
         "dark": "#D9E2EC",
-        "light": "#D9E2EC"
+        "light": "#D9E2EC",
+        "graphite": "#E1E4E9"
       }
     },
     {
@@ -15857,7 +15879,8 @@
       "family": "color",
       "values": {
         "dark": "#BCCCDC",
-        "light": "#BCCCDC"
+        "light": "#BCCCDC",
+        "graphite": "#C8CDD6"
       }
     },
     {
@@ -15865,7 +15888,8 @@
       "family": "color",
       "values": {
         "dark": "#9FB3C8",
-        "light": "#9FB3C8"
+        "light": "#9FB3C8",
+        "graphite": "#B6BDC9"
       }
     },
     {
@@ -15873,7 +15897,8 @@
       "family": "color",
       "values": {
         "dark": "#829AB1",
-        "light": "#829AB1"
+        "light": "#829AB1",
+        "graphite": "#9DA5B2"
       }
     },
     {
@@ -15881,7 +15906,8 @@
       "family": "color",
       "values": {
         "dark": "#627D98",
-        "light": "#627D98"
+        "light": "#627D98",
+        "graphite": "#747E8E"
       }
     },
     {
@@ -15889,7 +15915,8 @@
       "family": "color",
       "values": {
         "dark": "#486581",
-        "light": "#486581"
+        "light": "#486581",
+        "graphite": "#596170"
       }
     },
     {
@@ -15897,7 +15924,8 @@
       "family": "color",
       "values": {
         "dark": "#334E68",
-        "light": "#334E68"
+        "light": "#334E68",
+        "graphite": "#414854"
       }
     },
     {
@@ -15905,7 +15933,8 @@
       "family": "color",
       "values": {
         "dark": "#243B53",
-        "light": "#243B53"
+        "light": "#243B53",
+        "graphite": "#30343D"
       }
     },
     {
@@ -15913,7 +15942,8 @@
       "family": "color",
       "values": {
         "dark": "#102A43",
-        "light": "#102A43"
+        "light": "#102A43",
+        "graphite": "#24272D"
       }
     },
     {
@@ -15921,7 +15951,8 @@
       "family": "color",
       "values": {
         "dark": "#00C853",
-        "light": "#00C853"
+        "light": "#00C853",
+        "graphite": "#00C853"
       }
     },
     {
@@ -15929,7 +15960,8 @@
       "family": "color",
       "values": {
         "dark": "#B9F6CA",
-        "light": "#B9F6CA"
+        "light": "#B9F6CA",
+        "graphite": "#B9F6CA"
       }
     },
     {
@@ -15937,7 +15969,8 @@
       "family": "color",
       "values": {
         "dark": "#009624",
-        "light": "#009624"
+        "light": "#009624",
+        "graphite": "#009624"
       }
     },
     {
@@ -15945,7 +15978,8 @@
       "family": "color",
       "values": {
         "dark": "#FFB300",
-        "light": "#FFB300"
+        "light": "#FFB300",
+        "graphite": "#FFB300"
       }
     },
     {
@@ -15953,7 +15987,8 @@
       "family": "color",
       "values": {
         "dark": "#FFE082",
-        "light": "#FFE082"
+        "light": "#FFE082",
+        "graphite": "#FFE082"
       }
     },
     {
@@ -15961,7 +15996,8 @@
       "family": "color",
       "values": {
         "dark": "#FF8F00",
-        "light": "#FF8F00"
+        "light": "#FF8F00",
+        "graphite": "#FF8F00"
       }
     },
     {
@@ -15969,7 +16005,8 @@
       "family": "color",
       "values": {
         "dark": "#FF3D71",
-        "light": "#FF3D71"
+        "light": "#FF3D71",
+        "graphite": "#FF3D71"
       }
     },
     {
@@ -15977,7 +16014,8 @@
       "family": "color",
       "values": {
         "dark": "#FF8A9B",
-        "light": "#FF8A9B"
+        "light": "#FF8A9B",
+        "graphite": "#FF8A9B"
       }
     },
     {
@@ -15985,7 +16023,8 @@
       "family": "color",
       "values": {
         "dark": "#DB2C66",
-        "light": "#DB2C66"
+        "light": "#DB2C66",
+        "graphite": "#DB2C66"
       }
     },
     {
@@ -15993,7 +16032,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#2599D5"
       }
     },
     {
@@ -16001,7 +16041,8 @@
       "family": "color",
       "values": {
         "dark": "#8DCAEF",
-        "light": "#8DCAEF"
+        "light": "#8DCAEF",
+        "graphite": "#8DCAEF"
       }
     },
     {
@@ -16009,7 +16050,8 @@
       "family": "color",
       "values": {
         "dark": "#17618D",
-        "light": "#17618D"
+        "light": "#17618D",
+        "graphite": "#17618D"
       }
     },
     {
@@ -16017,7 +16059,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#2599D5"
       }
     },
     {
@@ -16025,7 +16068,8 @@
       "family": "color",
       "values": {
         "dark": "#57B0E7",
-        "light": "#57B0E7"
+        "light": "#57B0E7",
+        "graphite": "#57B0E7"
       }
     },
     {
@@ -16033,7 +16077,8 @@
       "family": "color",
       "values": {
         "dark": "#1E7DB1",
-        "light": "#1E7DB1"
+        "light": "#1E7DB1",
+        "graphite": "#1E7DB1"
       }
     },
     {
@@ -16041,7 +16086,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
-        "light": "rgba(37, 153, 213, 0.16)"
+        "light": "rgba(37, 153, 213, 0.16)",
+        "graphite": "rgba(37, 153, 213, 0.16)"
       }
     },
     {
@@ -16049,7 +16095,8 @@
       "family": "color",
       "values": {
         "dark": "#0A1628",
-        "light": "#0A1628"
+        "light": "#0A1628",
+        "graphite": "#101114"
       }
     },
     {
@@ -16057,7 +16104,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#00D4FF"
+        "light": "#00D4FF",
+        "graphite": "#00D4FF"
       }
     },
     {
@@ -16065,7 +16113,8 @@
       "family": "color",
       "values": {
         "dark": "#4DD4FF",
-        "light": "#4DD4FF"
+        "light": "#4DD4FF",
+        "graphite": "#4DD4FF"
       }
     },
     {
@@ -16073,7 +16122,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(0, 212, 255, 0.16)",
-        "light": "rgba(0, 212, 255, 0.16)"
+        "light": "rgba(0, 212, 255, 0.16)",
+        "graphite": "rgba(0, 212, 255, 0.16)"
       }
     },
     {
@@ -16081,7 +16131,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#00D4FF"
+        "light": "#00D4FF",
+        "graphite": "#00D4FF"
       }
     },
     {
@@ -16089,7 +16140,8 @@
       "family": "color",
       "values": {
         "dark": "#4DD4FF",
-        "light": "#4DD4FF"
+        "light": "#4DD4FF",
+        "graphite": "#4DD4FF"
       }
     },
     {
@@ -16097,7 +16149,8 @@
       "family": "color",
       "values": {
         "dark": "#FF8A9B",
-        "light": "#FF8A9B"
+        "light": "#FF8A9B",
+        "graphite": "#FF8A9B"
       }
     },
     {
@@ -16105,7 +16158,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(255, 61, 113, 0.16)",
-        "light": "rgba(255, 61, 113, 0.16)"
+        "light": "rgba(255, 61, 113, 0.16)",
+        "graphite": "rgba(255, 61, 113, 0.16)"
       }
     },
     {
@@ -16113,7 +16167,8 @@
       "family": "color",
       "values": {
         "dark": "#0A1628",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#101114"
       }
     },
     {
@@ -16121,7 +16176,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#191B20"
       }
     },
     {
@@ -16129,7 +16185,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#202329"
       }
     },
     {
@@ -16137,7 +16194,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(10, 22, 40, 0.75)",
-        "light": "rgba(16, 42, 67, 0.4)"
+        "light": "rgba(16, 42, 67, 0.4)",
+        "graphite": "rgba(7, 8, 10, 0.72)"
       }
     },
     {
@@ -16145,7 +16203,8 @@
       "family": "color",
       "values": {
         "dark": "#152A42",
-        "light": "#E8EDF3"
+        "light": "#E8EDF3",
+        "graphite": "#24272D"
       }
     },
     {
@@ -16153,7 +16212,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#191B20"
       }
     },
     {
@@ -16161,7 +16221,8 @@
       "family": "color",
       "values": {
         "dark": "#152A42",
-        "light": "#E8EDF3"
+        "light": "#E8EDF3",
+        "graphite": "#24272D"
       }
     },
     {
@@ -16169,7 +16230,8 @@
       "family": "color",
       "values": {
         "dark": "#1C3550",
-        "light": "#D9E2EC"
+        "light": "#D9E2EC",
+        "graphite": "#30343D"
       }
     },
     {
@@ -16177,7 +16239,8 @@
       "family": "color",
       "values": {
         "dark": "#234060",
-        "light": "#BCCCDC"
+        "light": "#BCCCDC",
+        "graphite": "#414854"
       }
     },
     {
@@ -16185,7 +16248,8 @@
       "family": "typography",
       "values": {
         "dark": "#F0F4F8",
-        "light": "#102A43"
+        "light": "#102A43",
+        "graphite": "#F4F5F7"
       }
     },
     {
@@ -16193,7 +16257,8 @@
       "family": "typography",
       "values": {
         "dark": "#BCCCDC",
-        "light": "#334E68"
+        "light": "#334E68",
+        "graphite": "#C8CDD6"
       }
     },
     {
@@ -16201,7 +16266,8 @@
       "family": "typography",
       "values": {
         "dark": "#829AB1",
-        "light": "#486581"
+        "light": "#486581",
+        "graphite": "#9DA5B2"
       }
     },
     {
@@ -16209,7 +16275,8 @@
       "family": "typography",
       "values": {
         "dark": "#627D98",
-        "light": "#829AB1"
+        "light": "#829AB1",
+        "graphite": "#747E8E"
       }
     },
     {
@@ -16217,7 +16284,8 @@
       "family": "typography",
       "values": {
         "dark": "#0A1628",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#101114"
       }
     },
     {
@@ -16225,7 +16293,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.10)",
-        "light": "rgba(16, 42, 67, 0.10)"
+        "light": "rgba(16, 42, 67, 0.10)",
+        "graphite": "rgba(222, 228, 240, 0.12)"
       }
     },
     {
@@ -16233,7 +16302,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.06)",
-        "light": "rgba(16, 42, 67, 0.06)"
+        "light": "rgba(16, 42, 67, 0.06)",
+        "graphite": "rgba(222, 228, 240, 0.07)"
       }
     },
     {
@@ -16241,7 +16311,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.22)",
-        "light": "rgba(16, 42, 67, 0.20)"
+        "light": "rgba(16, 42, 67, 0.20)",
+        "graphite": "rgba(222, 228, 240, 0.24)"
       }
     },
     {
@@ -16249,7 +16320,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#57B0E7"
       }
     },
     {
@@ -16257,7 +16329,8 @@
       "family": "color",
       "values": {
         "dark": "0 0 0 3px rgba(37, 153, 213, 0.32)",
-        "light": "0 0 0 3px rgba(37, 153, 213, 0.28)"
+        "light": "0 0 0 3px rgba(37, 153, 213, 0.28)",
+        "graphite": "0 0 0 3px rgba(87, 176, 231, 0.32)"
       }
     },
     {
@@ -16265,7 +16338,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(15, 29, 50, 0.8)",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#15171B"
       }
     },
     {
@@ -16273,7 +16347,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.15)",
-        "light": "rgba(16, 42, 67, 0.15)"
+        "light": "rgba(16, 42, 67, 0.15)",
+        "graphite": "rgba(222, 228, 240, 0.20)"
       }
     },
     {
@@ -16281,7 +16356,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#191B20"
       }
     },
     {
@@ -16289,7 +16365,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.10)",
-        "light": "rgba(16, 42, 67, 0.10)"
+        "light": "rgba(16, 42, 67, 0.10)",
+        "graphite": "rgba(222, 228, 240, 0.12)"
       }
     },
     {
@@ -16297,7 +16374,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 4px 12px rgba(0, 0, 0, 0.2)",
-        "light": "0 2px 8px rgba(16, 42, 67, 0.08)"
+        "light": "0 2px 8px rgba(16, 42, 67, 0.08)",
+        "graphite": "0 4px 12px rgba(0, 0, 0, 0.24)"
       }
     },
     {
@@ -16305,7 +16383,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.10)",
-        "light": "rgba(16, 42, 67, 0.08)"
+        "light": "rgba(16, 42, 67, 0.08)",
+        "graphite": "rgba(222, 228, 240, 0.09)"
       }
     },
     {
@@ -16313,7 +16392,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.22)",
-        "light": "rgba(16, 42, 67, 0.18)"
+        "light": "rgba(16, 42, 67, 0.18)",
+        "graphite": "rgba(222, 228, 240, 0.22)"
       }
     },
     {
@@ -16321,7 +16401,8 @@
       "family": "color",
       "values": {
         "dark": "#BCCCDC",
-        "light": "#486581"
+        "light": "#486581",
+        "graphite": "#C8CDD6"
       }
     },
     {
@@ -16329,7 +16410,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#2599D5"
       }
     },
     {
@@ -16337,7 +16419,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#0E7FA8"
+        "light": "#0E7FA8",
+        "graphite": "#00D4FF"
       }
     },
     {
@@ -16345,7 +16428,8 @@
       "family": "color",
       "values": {
         "dark": "#00C853",
-        "light": "#00C853"
+        "light": "#00C853",
+        "graphite": "#00C853"
       }
     },
     {
@@ -16353,7 +16437,8 @@
       "family": "color",
       "values": {
         "dark": "#FFB300",
-        "light": "#FFB300"
+        "light": "#FFB300",
+        "graphite": "#FFB300"
       }
     },
     {
@@ -16361,7 +16446,8 @@
       "family": "color",
       "values": {
         "dark": "#FF3D71",
-        "light": "#FF3D71"
+        "light": "#FF3D71",
+        "graphite": "#FF3D71"
       }
     },
     {
@@ -16369,7 +16455,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(10, 22, 40, 0.95)",
-        "light": "rgba(255, 255, 255, 0.98)"
+        "light": "rgba(255, 255, 255, 0.98)",
+        "graphite": "rgba(32, 35, 41, 0.97)"
       }
     },
     {
@@ -16377,7 +16464,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.18)",
-        "light": "rgba(16, 42, 67, 0.14)"
+        "light": "rgba(16, 42, 67, 0.14)",
+        "graphite": "rgba(222, 228, 240, 0.18)"
       }
     },
     {
@@ -16385,7 +16473,8 @@
       "family": "color",
       "values": {
         "dark": "#F0F4F8",
-        "light": "#102A43"
+        "light": "#102A43",
+        "graphite": "#F4F5F7"
       }
     },
     {
@@ -16393,7 +16482,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.12)",
-        "light": "rgba(16, 42, 67, 0.10)"
+        "light": "rgba(16, 42, 67, 0.10)",
+        "graphite": "rgba(222, 228, 240, 0.12)"
       }
     },
     {
@@ -16401,7 +16491,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
-        "light": "rgba(37, 153, 213, 0.14)"
+        "light": "rgba(37, 153, 213, 0.14)",
+        "graphite": "rgba(37, 153, 213, 0.16)"
       }
     },
     {
@@ -16409,7 +16500,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#191B20"
       }
     },
     {
@@ -16417,7 +16509,8 @@
       "family": "color",
       "values": {
         "dark": "#114569",
-        "light": "#C7E2F2"
+        "light": "#C7E2F2",
+        "graphite": "#253E51"
       }
     },
     {
@@ -16425,7 +16518,8 @@
       "family": "color",
       "values": {
         "dark": "#17618D",
-        "light": "#8DC7E8"
+        "light": "#8DC7E8",
+        "graphite": "#17618D"
       }
     },
     {
@@ -16433,7 +16527,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#2599D5"
       }
     },
     {
@@ -16441,7 +16536,8 @@
       "family": "color",
       "values": {
         "dark": "#4DD4FF",
-        "light": "#17618D"
+        "light": "#17618D",
+        "graphite": "#4DD4FF"
       }
     },
     {
@@ -16449,7 +16545,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#0B3E5E"
+        "light": "#0B3E5E",
+        "graphite": "#00D4FF"
       }
     },
     {
@@ -16457,7 +16554,8 @@
       "family": "calendar",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#191B20"
       }
     },
     {
@@ -16465,7 +16563,8 @@
       "family": "calendar",
       "values": {
         "dark": "#152A42",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#24272D"
       }
     },
     {
@@ -16473,7 +16572,8 @@
       "family": "calendar",
       "values": {
         "dark": "rgba(37, 153, 213, 0.12)",
-        "light": "rgba(16, 42, 67, 0.12)"
+        "light": "rgba(16, 42, 67, 0.12)",
+        "graphite": "rgba(222, 228, 240, 0.09)"
       }
     },
     {
@@ -16481,7 +16581,8 @@
       "family": "calendar",
       "values": {
         "dark": "rgba(37, 153, 213, 0.08)",
-        "light": "rgba(37, 153, 213, 0.10)"
+        "light": "rgba(37, 153, 213, 0.10)",
+        "graphite": "rgba(37, 153, 213, 0.08)"
       }
     },
     {
@@ -16489,7 +16590,8 @@
       "family": "calendar",
       "values": {
         "dark": "rgba(37, 153, 213, 0.18)",
-        "light": "rgba(37, 153, 213, 0.16)"
+        "light": "rgba(37, 153, 213, 0.16)",
+        "graphite": "rgba(37, 153, 213, 0.18)"
       }
     },
     {
@@ -16497,7 +16599,8 @@
       "family": "calendar",
       "values": {
         "dark": "#FF3D71",
-        "light": "#D01F4E"
+        "light": "#D01F4E",
+        "graphite": "#FF3D71"
       }
     },
     {
@@ -16505,7 +16608,8 @@
       "family": "calendar",
       "values": {
         "dark": "24px",
-        "light": "24px"
+        "light": "24px",
+        "graphite": "24px"
       }
     },
     {
@@ -16513,7 +16617,8 @@
       "family": "calendar",
       "values": {
         "dark": "32px",
-        "light": "32px"
+        "light": "32px",
+        "graphite": "32px"
       }
     },
     {
@@ -16521,7 +16626,8 @@
       "family": "calendar",
       "values": {
         "dark": "44px",
-        "light": "44px"
+        "light": "44px",
+        "graphite": "44px"
       }
     },
     {
@@ -16529,7 +16635,8 @@
       "family": "calendar",
       "values": {
         "dark": "64px",
-        "light": "64px"
+        "light": "64px",
+        "graphite": "64px"
       }
     },
     {
@@ -16537,7 +16644,8 @@
       "family": "event",
       "values": {
         "dark": "#2599D5",
-        "light": "#1E7DB1"
+        "light": "#1E7DB1",
+        "graphite": "#2599D5"
       }
     },
     {
@@ -16545,7 +16653,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
-        "light": "rgba(37, 153, 213, 0.16)"
+        "light": "rgba(37, 153, 213, 0.16)",
+        "graphite": "rgba(37, 153, 213, 0.16)"
       }
     },
     {
@@ -16553,7 +16662,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(37, 153, 213, 0.42)",
-        "light": "rgba(37, 153, 213, 0.42)"
+        "light": "rgba(37, 153, 213, 0.42)",
+        "graphite": "rgba(37, 153, 213, 0.42)"
       }
     },
     {
@@ -16561,7 +16671,8 @@
       "family": "event",
       "values": {
         "dark": "#00D4FF",
-        "light": "#00809B"
+        "light": "#00809B",
+        "graphite": "#00D4FF"
       }
     },
     {
@@ -16569,7 +16680,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(0, 212, 255, 0.16)",
-        "light": "rgba(0, 212, 255, 0.16)"
+        "light": "rgba(0, 212, 255, 0.16)",
+        "graphite": "rgba(0, 212, 255, 0.16)"
       }
     },
     {
@@ -16577,7 +16689,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(0, 212, 255, 0.42)",
-        "light": "rgba(0, 212, 255, 0.42)"
+        "light": "rgba(0, 212, 255, 0.42)",
+        "graphite": "rgba(0, 212, 255, 0.42)"
       }
     },
     {
@@ -16585,7 +16698,8 @@
       "family": "event",
       "values": {
         "dark": "#00C853",
-        "light": "#00893A"
+        "light": "#00893A",
+        "graphite": "#00C853"
       }
     },
     {
@@ -16593,7 +16707,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(0, 200, 83, 0.16)",
-        "light": "rgba(0, 200, 83, 0.16)"
+        "light": "rgba(0, 200, 83, 0.16)",
+        "graphite": "rgba(0, 200, 83, 0.16)"
       }
     },
     {
@@ -16601,7 +16716,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(0, 200, 83, 0.42)",
-        "light": "rgba(0, 200, 83, 0.42)"
+        "light": "rgba(0, 200, 83, 0.42)",
+        "graphite": "rgba(0, 200, 83, 0.42)"
       }
     },
     {
@@ -16609,7 +16725,8 @@
       "family": "event",
       "values": {
         "dark": "#FFB300",
-        "light": "#A66A00"
+        "light": "#A66A00",
+        "graphite": "#FFB300"
       }
     },
     {
@@ -16617,7 +16734,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(255, 179, 0, 0.15)",
-        "light": "rgba(255, 179, 0, 0.15)"
+        "light": "rgba(255, 179, 0, 0.15)",
+        "graphite": "rgba(255, 179, 0, 0.15)"
       }
     },
     {
@@ -16625,7 +16743,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(255, 179, 0, 0.34)",
-        "light": "rgba(255, 179, 0, 0.34)"
+        "light": "rgba(255, 179, 0, 0.34)",
+        "graphite": "rgba(255, 179, 0, 0.34)"
       }
     },
     {
@@ -16633,7 +16752,8 @@
       "family": "event",
       "values": {
         "dark": "#FF3D71",
-        "light": "#D01F4E"
+        "light": "#D01F4E",
+        "graphite": "#FF3D71"
       }
     },
     {
@@ -16641,7 +16761,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(255, 61, 113, 0.15)",
-        "light": "rgba(255, 61, 113, 0.15)"
+        "light": "rgba(255, 61, 113, 0.15)",
+        "graphite": "rgba(255, 61, 113, 0.15)"
       }
     },
     {
@@ -16649,7 +16770,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(255, 61, 113, 0.34)",
-        "light": "rgba(255, 61, 113, 0.34)"
+        "light": "rgba(255, 61, 113, 0.34)",
+        "graphite": "rgba(255, 61, 113, 0.34)"
       }
     },
     {
@@ -16657,7 +16779,8 @@
       "family": "event",
       "values": {
         "dark": "#627D98",
-        "light": "#486581"
+        "light": "#486581",
+        "graphite": "#9DA5B2"
       }
     },
     {
@@ -16665,7 +16788,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(98, 125, 152, 0.18)",
-        "light": "rgba(98, 125, 152, 0.18)"
+        "light": "rgba(98, 125, 152, 0.18)",
+        "graphite": "rgba(157, 165, 178, 0.16)"
       }
     },
     {
@@ -16673,7 +16797,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(98, 125, 152, 0.36)",
-        "light": "rgba(98, 125, 152, 0.36)"
+        "light": "rgba(98, 125, 152, 0.36)",
+        "graphite": "rgba(157, 165, 178, 0.36)"
       }
     },
     {
@@ -16681,7 +16806,8 @@
       "family": "color",
       "values": {
         "dark": "#334E68",
-        "light": "#9FB3C8"
+        "light": "#9FB3C8",
+        "graphite": "#414854"
       }
     },
     {
@@ -16689,7 +16815,8 @@
       "family": "radius",
       "values": {
         "dark": "0",
-        "light": "0"
+        "light": "0",
+        "graphite": "0"
       }
     },
     {
@@ -16697,7 +16824,8 @@
       "family": "radius",
       "values": {
         "dark": "2px",
-        "light": "2px"
+        "light": "2px",
+        "graphite": "2px"
       }
     },
     {
@@ -16705,7 +16833,8 @@
       "family": "radius",
       "values": {
         "dark": "4px",
-        "light": "4px"
+        "light": "4px",
+        "graphite": "4px"
       }
     },
     {
@@ -16713,7 +16842,8 @@
       "family": "radius",
       "values": {
         "dark": "8px",
-        "light": "8px"
+        "light": "8px",
+        "graphite": "8px"
       }
     },
     {
@@ -16721,7 +16851,8 @@
       "family": "radius",
       "values": {
         "dark": "12px",
-        "light": "12px"
+        "light": "12px",
+        "graphite": "12px"
       }
     },
     {
@@ -16729,7 +16860,8 @@
       "family": "radius",
       "values": {
         "dark": "16px",
-        "light": "16px"
+        "light": "16px",
+        "graphite": "16px"
       }
     },
     {
@@ -16737,7 +16869,8 @@
       "family": "radius",
       "values": {
         "dark": "24px",
-        "light": "24px"
+        "light": "24px",
+        "graphite": "24px"
       }
     },
     {
@@ -16745,7 +16878,8 @@
       "family": "radius",
       "values": {
         "dark": "999px",
-        "light": "999px"
+        "light": "999px",
+        "graphite": "999px"
       }
     },
     {
@@ -16753,7 +16887,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 1px 2px rgba(0, 0, 0, 0.12)",
-        "light": "0 1px 2px rgba(0, 0, 0, 0.12)"
+        "light": "0 1px 2px rgba(0, 0, 0, 0.12)",
+        "graphite": "0 1px 2px rgba(0, 0, 0, 0.12)"
       }
     },
     {
@@ -16761,7 +16896,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 2px 4px rgba(0, 0, 0, 0.16)",
-        "light": "0 2px 4px rgba(0, 0, 0, 0.16)"
+        "light": "0 2px 4px rgba(0, 0, 0, 0.16)",
+        "graphite": "0 2px 4px rgba(0, 0, 0, 0.16)"
       }
     },
     {
@@ -16769,7 +16905,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 4px 12px rgba(0, 0, 0, 0.2)",
-        "light": "0 4px 12px rgba(0, 0, 0, 0.2)"
+        "light": "0 4px 12px rgba(0, 0, 0, 0.2)",
+        "graphite": "0 4px 12px rgba(0, 0, 0, 0.2)"
       }
     },
     {
@@ -16777,7 +16914,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 8px 24px rgba(0, 0, 0, 0.24)",
-        "light": "0 8px 24px rgba(0, 0, 0, 0.24)"
+        "light": "0 8px 24px rgba(0, 0, 0, 0.24)",
+        "graphite": "0 8px 24px rgba(0, 0, 0, 0.24)"
       }
     },
     {
@@ -16785,7 +16923,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 16px 48px rgba(0, 0, 0, 0.28)",
-        "light": "0 16px 48px rgba(0, 0, 0, 0.28)"
+        "light": "0 16px 48px rgba(0, 0, 0, 0.28)",
+        "graphite": "0 16px 48px rgba(0, 0, 0, 0.28)"
       }
     },
     {
@@ -16793,7 +16932,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 0 24px rgba(37, 153, 213, 0.25)",
-        "light": "0 0 24px rgba(37, 153, 213, 0.25)"
+        "light": "0 0 24px rgba(37, 153, 213, 0.25)",
+        "graphite": "0 0 24px rgba(37, 153, 213, 0.25)"
       }
     },
     {
@@ -16801,7 +16941,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 0 24px rgba(0, 212, 255, 0.2)",
-        "light": "0 0 24px rgba(0, 212, 255, 0.2)"
+        "light": "0 0 24px rgba(0, 212, 255, 0.2)",
+        "graphite": "0 0 24px rgba(0, 212, 255, 0.2)"
       }
     },
     {
@@ -16809,7 +16950,8 @@
       "family": "spacing",
       "values": {
         "dark": "0",
-        "light": "0"
+        "light": "0",
+        "graphite": "0"
       }
     },
     {
@@ -16817,7 +16959,8 @@
       "family": "spacing",
       "values": {
         "dark": "1px",
-        "light": "1px"
+        "light": "1px",
+        "graphite": "1px"
       }
     },
     {
@@ -16825,7 +16968,8 @@
       "family": "spacing",
       "values": {
         "dark": "2px",
-        "light": "2px"
+        "light": "2px",
+        "graphite": "2px"
       }
     },
     {
@@ -16833,7 +16977,8 @@
       "family": "spacing",
       "values": {
         "dark": "4px",
-        "light": "4px"
+        "light": "4px",
+        "graphite": "4px"
       }
     },
     {
@@ -16841,7 +16986,8 @@
       "family": "spacing",
       "values": {
         "dark": "6px",
-        "light": "6px"
+        "light": "6px",
+        "graphite": "6px"
       }
     },
     {
@@ -16849,7 +16995,8 @@
       "family": "spacing",
       "values": {
         "dark": "8px",
-        "light": "8px"
+        "light": "8px",
+        "graphite": "8px"
       }
     },
     {
@@ -16857,7 +17004,8 @@
       "family": "spacing",
       "values": {
         "dark": "12px",
-        "light": "12px"
+        "light": "12px",
+        "graphite": "12px"
       }
     },
     {
@@ -16865,7 +17013,8 @@
       "family": "spacing",
       "values": {
         "dark": "16px",
-        "light": "16px"
+        "light": "16px",
+        "graphite": "16px"
       }
     },
     {
@@ -16873,7 +17022,8 @@
       "family": "spacing",
       "values": {
         "dark": "20px",
-        "light": "20px"
+        "light": "20px",
+        "graphite": "20px"
       }
     },
     {
@@ -16881,7 +17031,8 @@
       "family": "spacing",
       "values": {
         "dark": "24px",
-        "light": "24px"
+        "light": "24px",
+        "graphite": "24px"
       }
     },
     {
@@ -16889,7 +17040,8 @@
       "family": "spacing",
       "values": {
         "dark": "32px",
-        "light": "32px"
+        "light": "32px",
+        "graphite": "32px"
       }
     },
     {
@@ -16897,7 +17049,8 @@
       "family": "spacing",
       "values": {
         "dark": "40px",
-        "light": "40px"
+        "light": "40px",
+        "graphite": "40px"
       }
     },
     {
@@ -16905,7 +17058,8 @@
       "family": "spacing",
       "values": {
         "dark": "48px",
-        "light": "48px"
+        "light": "48px",
+        "graphite": "48px"
       }
     },
     {
@@ -16913,7 +17067,8 @@
       "family": "spacing",
       "values": {
         "dark": "64px",
-        "light": "64px"
+        "light": "64px",
+        "graphite": "64px"
       }
     },
     {
@@ -16921,7 +17076,8 @@
       "family": "spacing",
       "values": {
         "dark": "80px",
-        "light": "80px"
+        "light": "80px",
+        "graphite": "80px"
       }
     },
     {
@@ -16929,7 +17085,8 @@
       "family": "spacing",
       "values": {
         "dark": "96px",
-        "light": "96px"
+        "light": "96px",
+        "graphite": "96px"
       }
     },
     {
@@ -16937,7 +17094,8 @@
       "family": "typography",
       "values": {
         "dark": "\"Zalando Sans Expanded\", \"Exo 2\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
-        "light": "\"Zalando Sans Expanded\", \"Exo 2\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+        "light": "\"Zalando Sans Expanded\", \"Exo 2\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "graphite": "\"Zalando Sans Expanded\", \"Exo 2\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
       }
     },
     {
@@ -16945,7 +17103,8 @@
       "family": "typography",
       "values": {
         "dark": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
-        "light": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+        "light": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "graphite": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
       }
     },
     {
@@ -16953,7 +17112,8 @@
       "family": "typography",
       "values": {
         "dark": "\"JetBrains Mono\", \"Fira Code\", ui-monospace, monospace",
-        "light": "\"JetBrains Mono\", \"Fira Code\", ui-monospace, monospace"
+        "light": "\"JetBrains Mono\", \"Fira Code\", ui-monospace, monospace",
+        "graphite": "\"JetBrains Mono\", \"Fira Code\", ui-monospace, monospace"
       }
     },
     {
@@ -16961,7 +17121,8 @@
       "family": "typography",
       "values": {
         "dark": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
-        "light": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+        "light": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "graphite": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
       }
     },
     {
@@ -16969,7 +17130,8 @@
       "family": "typography",
       "values": {
         "dark": "0.75rem",
-        "light": "0.75rem"
+        "light": "0.75rem",
+        "graphite": "0.75rem"
       }
     },
     {
@@ -16977,7 +17139,8 @@
       "family": "typography",
       "values": {
         "dark": "0.875rem",
-        "light": "0.875rem"
+        "light": "0.875rem",
+        "graphite": "0.875rem"
       }
     },
     {
@@ -16985,7 +17148,8 @@
       "family": "typography",
       "values": {
         "dark": "1rem",
-        "light": "1rem"
+        "light": "1rem",
+        "graphite": "1rem"
       }
     },
     {
@@ -16993,7 +17157,8 @@
       "family": "typography",
       "values": {
         "dark": "1.125rem",
-        "light": "1.125rem"
+        "light": "1.125rem",
+        "graphite": "1.125rem"
       }
     },
     {
@@ -17001,7 +17166,8 @@
       "family": "typography",
       "values": {
         "dark": "1.25rem",
-        "light": "1.25rem"
+        "light": "1.25rem",
+        "graphite": "1.25rem"
       }
     },
     {
@@ -17009,7 +17175,8 @@
       "family": "typography",
       "values": {
         "dark": "1.5rem",
-        "light": "1.5rem"
+        "light": "1.5rem",
+        "graphite": "1.5rem"
       }
     },
     {
@@ -17017,7 +17184,8 @@
       "family": "typography",
       "values": {
         "dark": "2rem",
-        "light": "2rem"
+        "light": "2rem",
+        "graphite": "2rem"
       }
     },
     {
@@ -17025,7 +17193,8 @@
       "family": "typography",
       "values": {
         "dark": "2.5rem",
-        "light": "2.5rem"
+        "light": "2.5rem",
+        "graphite": "2.5rem"
       }
     },
     {
@@ -17033,7 +17202,8 @@
       "family": "typography",
       "values": {
         "dark": "3rem",
-        "light": "3rem"
+        "light": "3rem",
+        "graphite": "3rem"
       }
     },
     {
@@ -17041,7 +17211,8 @@
       "family": "typography",
       "values": {
         "dark": "3.75rem",
-        "light": "3.75rem"
+        "light": "3.75rem",
+        "graphite": "3.75rem"
       }
     },
     {
@@ -17049,7 +17220,8 @@
       "family": "typography",
       "values": {
         "dark": "0.75rem",
-        "light": "0.75rem"
+        "light": "0.75rem",
+        "graphite": "0.75rem"
       }
     },
     {
@@ -17057,7 +17229,8 @@
       "family": "typography",
       "values": {
         "dark": "0.875rem",
-        "light": "0.875rem"
+        "light": "0.875rem",
+        "graphite": "0.875rem"
       }
     },
     {
@@ -17065,7 +17238,8 @@
       "family": "typography",
       "values": {
         "dark": "1rem",
-        "light": "1rem"
+        "light": "1rem",
+        "graphite": "1rem"
       }
     },
     {
@@ -17073,7 +17247,8 @@
       "family": "typography",
       "values": {
         "dark": "1.125rem",
-        "light": "1.125rem"
+        "light": "1.125rem",
+        "graphite": "1.125rem"
       }
     },
     {
@@ -17081,7 +17256,8 @@
       "family": "typography",
       "values": {
         "dark": "1.25rem",
-        "light": "1.25rem"
+        "light": "1.25rem",
+        "graphite": "1.25rem"
       }
     },
     {
@@ -17089,7 +17265,8 @@
       "family": "typography",
       "values": {
         "dark": "1.5rem",
-        "light": "1.5rem"
+        "light": "1.5rem",
+        "graphite": "1.5rem"
       }
     },
     {
@@ -17097,7 +17274,8 @@
       "family": "typography",
       "values": {
         "dark": "400",
-        "light": "400"
+        "light": "400",
+        "graphite": "400"
       }
     },
     {
@@ -17105,7 +17283,8 @@
       "family": "typography",
       "values": {
         "dark": "500",
-        "light": "500"
+        "light": "500",
+        "graphite": "500"
       }
     },
     {
@@ -17113,7 +17292,8 @@
       "family": "typography",
       "values": {
         "dark": "600",
-        "light": "600"
+        "light": "600",
+        "graphite": "600"
       }
     },
     {
@@ -17121,7 +17301,8 @@
       "family": "typography",
       "values": {
         "dark": "700",
-        "light": "700"
+        "light": "700",
+        "graphite": "700"
       }
     },
     {
@@ -17129,7 +17310,8 @@
       "family": "typography",
       "values": {
         "dark": "1.15",
-        "light": "1.15"
+        "light": "1.15",
+        "graphite": "1.15"
       }
     },
     {
@@ -17137,7 +17319,8 @@
       "family": "typography",
       "values": {
         "dark": "1.3",
-        "light": "1.3"
+        "light": "1.3",
+        "graphite": "1.3"
       }
     },
     {
@@ -17145,7 +17328,8 @@
       "family": "typography",
       "values": {
         "dark": "1.5",
-        "light": "1.5"
+        "light": "1.5",
+        "graphite": "1.5"
       }
     },
     {
@@ -17153,7 +17337,8 @@
       "family": "typography",
       "values": {
         "dark": "1.65",
-        "light": "1.65"
+        "light": "1.65",
+        "graphite": "1.65"
       }
     },
     {
@@ -17161,7 +17346,8 @@
       "family": "color",
       "values": {
         "dark": "1.15",
-        "light": "1.15"
+        "light": "1.15",
+        "graphite": "1.15"
       }
     },
     {
@@ -17169,7 +17355,8 @@
       "family": "color",
       "values": {
         "dark": "1.5",
-        "light": "1.5"
+        "light": "1.5",
+        "graphite": "1.5"
       }
     },
     {
@@ -17177,7 +17364,8 @@
       "family": "typography",
       "values": {
         "dark": "-0.02em",
-        "light": "-0.02em"
+        "light": "-0.02em",
+        "graphite": "-0.02em"
       }
     },
     {
@@ -17185,7 +17373,8 @@
       "family": "typography",
       "values": {
         "dark": "0",
-        "light": "0"
+        "light": "0",
+        "graphite": "0"
       }
     },
     {
@@ -17193,7 +17382,8 @@
       "family": "typography",
       "values": {
         "dark": "0.02em",
-        "light": "0.02em"
+        "light": "0.02em",
+        "graphite": "0.02em"
       }
     },
     {
@@ -17201,7 +17391,8 @@
       "family": "typography",
       "values": {
         "dark": "0.06em",
-        "light": "0.06em"
+        "light": "0.06em",
+        "graphite": "0.06em"
       }
     },
     {
@@ -17209,7 +17400,8 @@
       "family": "typography",
       "values": {
         "dark": "0.1em",
-        "light": "0.1em"
+        "light": "0.1em",
+        "graphite": "0.1em"
       }
     },
     {
@@ -17217,7 +17409,8 @@
       "family": "motion",
       "values": {
         "dark": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "light": "cubic-bezier(0.22, 1, 0.36, 1)"
+        "light": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "graphite": "cubic-bezier(0.22, 1, 0.36, 1)"
       }
     },
     {
@@ -17225,7 +17418,8 @@
       "family": "motion",
       "values": {
         "dark": "cubic-bezier(0.45, 0, 0.55, 1)",
-        "light": "cubic-bezier(0.45, 0, 0.55, 1)"
+        "light": "cubic-bezier(0.45, 0, 0.55, 1)",
+        "graphite": "cubic-bezier(0.45, 0, 0.55, 1)"
       }
     },
     {
@@ -17233,7 +17427,8 @@
       "family": "motion",
       "values": {
         "dark": "cubic-bezier(0.34, 1.56, 0.64, 1)",
-        "light": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+        "light": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "graphite": "cubic-bezier(0.34, 1.56, 0.64, 1)"
       }
     },
     {
@@ -17241,7 +17436,8 @@
       "family": "motion",
       "values": {
         "dark": "120ms",
-        "light": "120ms"
+        "light": "120ms",
+        "graphite": "120ms"
       }
     },
     {
@@ -17249,7 +17445,8 @@
       "family": "motion",
       "values": {
         "dark": "200ms",
-        "light": "200ms"
+        "light": "200ms",
+        "graphite": "200ms"
       }
     },
     {
@@ -17257,7 +17454,8 @@
       "family": "motion",
       "values": {
         "dark": "350ms",
-        "light": "350ms"
+        "light": "350ms",
+        "graphite": "350ms"
       }
     },
     {
@@ -17265,7 +17463,8 @@
       "family": "motion",
       "values": {
         "dark": "500ms",
-        "light": "500ms"
+        "light": "500ms",
+        "graphite": "500ms"
       }
     },
     {
@@ -17273,7 +17472,8 @@
       "family": "motion",
       "values": {
         "dark": "120ms",
-        "light": "120ms"
+        "light": "120ms",
+        "graphite": "120ms"
       }
     },
     {
@@ -17281,7 +17481,8 @@
       "family": "motion",
       "values": {
         "dark": "200ms",
-        "light": "200ms"
+        "light": "200ms",
+        "graphite": "200ms"
       }
     },
     {
@@ -17289,7 +17490,8 @@
       "family": "motion",
       "values": {
         "dark": "350ms",
-        "light": "350ms"
+        "light": "350ms",
+        "graphite": "350ms"
       }
     },
     {
@@ -17297,7 +17499,8 @@
       "family": "motion",
       "values": {
         "dark": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "light": "cubic-bezier(0.22, 1, 0.36, 1)"
+        "light": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "graphite": "cubic-bezier(0.22, 1, 0.36, 1)"
       }
     },
     {
@@ -17305,7 +17508,8 @@
       "family": "breakpoints",
       "values": {
         "dark": "767.98px",
-        "light": "767.98px"
+        "light": "767.98px",
+        "graphite": "767.98px"
       }
     },
     {
@@ -17313,7 +17517,8 @@
       "family": "breakpoints",
       "values": {
         "dark": "1023.98px",
-        "light": "1023.98px"
+        "light": "1023.98px",
+        "graphite": "1023.98px"
       }
     },
     {
@@ -17321,7 +17526,8 @@
       "family": "breakpoints",
       "values": {
         "dark": "1024px",
-        "light": "1024px"
+        "light": "1024px",
+        "graphite": "1024px"
       }
     },
     {
@@ -17329,7 +17535,8 @@
       "family": "button",
       "values": {
         "dark": "32px",
-        "light": "32px"
+        "light": "32px",
+        "graphite": "32px"
       }
     },
     {
@@ -17337,7 +17544,8 @@
       "family": "button",
       "values": {
         "dark": "38px",
-        "light": "38px"
+        "light": "38px",
+        "graphite": "38px"
       }
     },
     {
@@ -17345,7 +17553,8 @@
       "family": "button",
       "values": {
         "dark": "44px",
-        "light": "44px"
+        "light": "44px",
+        "graphite": "44px"
       }
     },
     {
@@ -17353,7 +17562,8 @@
       "family": "button",
       "values": {
         "dark": "12px",
-        "light": "12px"
+        "light": "12px",
+        "graphite": "12px"
       }
     },
     {
@@ -17361,7 +17571,8 @@
       "family": "button",
       "values": {
         "dark": "16px",
-        "light": "16px"
+        "light": "16px",
+        "graphite": "16px"
       }
     },
     {
@@ -17369,7 +17580,8 @@
       "family": "button",
       "values": {
         "dark": "20px",
-        "light": "20px"
+        "light": "20px",
+        "graphite": "20px"
       }
     },
     {
@@ -17377,7 +17589,8 @@
       "family": "button",
       "values": {
         "dark": "8px",
-        "light": "8px"
+        "light": "8px",
+        "graphite": "8px"
       }
     }
   ],

@@ -9,7 +9,7 @@ import {
   searchComponents,
   validateUsage,
 } from './engine.js';
-import type { ArgfitCatalog, CatalogComponent, ComponentStatus, Platform, Theme } from './types.js';
+import { THEMES, type ArgfitCatalog, type CatalogComponent, type ComponentStatus, type Platform } from './types.js';
 
 const readOnlyAnnotations = {
   readOnlyHint: true,
@@ -91,14 +91,14 @@ function registerResources(server: McpServer, catalog: ArgfitCatalog, origin?: s
     'argfit-ui-tokens',
     new ResourceTemplate('argfit://tokens/{theme}', {
       list: () => ({
-        resources: (['dark', 'light'] as const).map((theme) => ({
+        resources: THEMES.map((theme) => ({
           name: `${theme} tokens`,
           title: `ArgFit UI ${theme} tokens`,
           uri: `argfit://tokens/${theme}`,
           mimeType: 'application/json',
         })),
       }),
-      complete: { theme: () => ['dark', 'light'] },
+      complete: { theme: () => [...THEMES] },
     }),
     {
       title: 'ArgFit UI design tokens',
@@ -106,8 +106,8 @@ function registerResources(server: McpServer, catalog: ArgfitCatalog, origin?: s
       mimeType: 'application/json',
     },
     (uri, variables) => {
-      const theme = String(variables['theme'] ?? 'dark');
-      if (theme !== 'dark' && theme !== 'light') return textResource(uri, `Unknown theme: ${theme}`);
+      const theme = THEMES.find(key => key === variables['theme']);
+      if (!theme) return textResource(uri, `Unknown theme: ${variables['theme']}`);
       return resource(uri, { version: catalog.library.version, theme, tokens: getTokens(catalog, { theme }) });
     },
   );
@@ -353,7 +353,7 @@ function registerTools(server: McpServer, catalog: ArgfitCatalog, origin?: strin
       title: 'Get ArgFit UI design tokens',
       description: 'Query supported semantic design tokens by theme, family or text.',
       inputSchema: {
-        theme: z.enum(['dark', 'light']).default('dark'),
+        theme: z.enum(THEMES).default('dark'),
         family: z.string().max(80).optional(),
         query: z.string().max(120).optional(),
         version: versionSchema,
@@ -365,7 +365,7 @@ function registerTools(server: McpServer, catalog: ArgfitCatalog, origin?: strin
       if (!notice.compatible) return toolError(notice.message, catalog);
       return toolResult(catalog, {
         theme,
-        tokens: getTokens(catalog, { theme: theme as Theme, family, query }),
+        tokens: getTokens(catalog, { theme, family, query }),
         version: notice,
       });
     },

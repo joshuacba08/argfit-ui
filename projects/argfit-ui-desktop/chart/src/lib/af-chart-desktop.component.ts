@@ -20,7 +20,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { AF_CHART_3D_TYPES } from '@argfit-ui/core';
+import { AF_CHART_3D_TYPES, AfThemeService } from '@argfit-ui/core';
 import type {
   AfChartAnnotation,
   AfChartAxis,
@@ -268,6 +268,7 @@ export class AfChartDesktopComponent implements AfterViewInit, OnDestroy {
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
+  private readonly theme = inject(AfThemeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly runtimeLoader = inject(AF_CHART_RUNTIME_LOADER);
@@ -346,6 +347,7 @@ export class AfChartDesktopComponent implements AfterViewInit, OnDestroy {
   constructor() {
     effect(() => {
       // Re-evaluate option whenever any input or state changes.
+      this.theme.currentTheme();
       this.type();
       this.tone();
       this.density();

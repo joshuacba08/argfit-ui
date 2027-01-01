@@ -1,0 +1,66 @@
+:host { display: inline-flex; flex: none; }
+
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--af-space-2);
+  padding-inline: var(--af-space-2);
+  min-height: 36px;
+  color: var(--af-text-main);
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border-strong);
+  border-radius: var(--af-radius-md);
+  font: var(--af-font-weight-medium) var(--af-text-sm) var(--af-font-body);
+  cursor: pointer;
+}
+
+.picker:hover, .selected {
+  background: var(--af-bg-interactive);
+  border-radius: var(--af-radius-md);
+}
+
+:host:focus-within .picker { box-shadow: var(--af-focus-ring); }
+
+.swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 1px solid var(--af-text-soft);
+  background: linear-gradient(135deg, var(--sample-base, var(--af-bg-main)) 50%, var(--sample-raised, var(--af-surface-3)) 50%);
+}
+
+.choices {
+  --af-primary-hover: var(--af-text-main);
+  --af-button-height-md: 44px;
+  --af-button-padding-x-md: 2.5rem;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.option .swatch, .option af-icon {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.option .swatch { inset-inline-start: var(--af-space-3); }
+.option af-icon { inset-inline-end: var(--af-space-3); color: var(--af-text-main); }
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sr-only { @include visually-hidden; }
+
+@media (max-width: 1080px) {
+  .name { @include visually-hidden; }
+  .picker { min-height: 44px; gap: var(--af-space-1); }
+}

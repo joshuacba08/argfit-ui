@@ -21,15 +21,7 @@
         <af-icon name="search" size="sm" />
         <span>Search docs</span>
       </a>
-      <button
-        class="portal-icon-button"
-        type="button"
-        [attr.aria-label]="theme.isDarkTheme() ? 'Switch to light theme' : 'Switch to dark theme'"
-        [title]="theme.isDarkTheme() ? 'Light mode' : 'Dark mode'"
-        (click)="theme.toggleTheme()"
-      >
-        <span class="theme-icon" [class.theme-icon--moon]="theme.isDarkTheme()" aria-hidden="true"></span>
-      </button>
+      <app-theme-picker />
       <a class="portal-github" href="https://github.com/joshuacba08/argfit-ui">
         GitHub <af-icon name="external-link" size="xs" />
       </a>
@@ -139,7 +131,7 @@
       <div>
         <span class="portal-eyebrow">Interactive showcase</span>
         <h2 id="portal-bento-heading">Real components, live on the page</h2>
-        <p>Every control below is a live standalone <code>&#64;argfit-ui/adaptive</code> component. Click, toggle, or switch dark/light mode above.</p>
+        <p>Try these live <code>&#64;argfit-ui/adaptive</code> components in Dark, Light or Graphite using the theme menu above.</p>
       </div>
       <a class="portal-text-link" routerLink="/components">
         Open component docs <af-icon name="arrow-right" size="sm" />

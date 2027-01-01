@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import { findComponent } from './catalog.js';
-import { generateUsage, recommendComponents, searchComponents, validateUsage } from './engine.js';
+import { generateUsage, getTokens, recommendComponents, searchComponents, validateUsage } from './engine.js';
 import { loadCatalog } from './catalog.js';
 
 const catalog = loadCatalog();
 
 describe('ArgFit catalog engine', () => {
+  it('resolves Graphite overrides and shared tokens for every family', () => {
+    const tokens = getTokens(catalog, { theme: 'graphite' });
+    expect(tokens.every(token => !!token.value)).toBe(true);
+    expect(tokens.find(token => token.name === '--af-bg-surface')?.value).toBe('#191B20');
+    expect(tokens.find(token => token.name === '--af-primary')?.value).toBe('#2599D5');
+  });
+
   it('validates optional Calendar exchange and controlled imports', () => {
     expect(validateUsage(catalog, `<af-calendar timeZone="UTC" [events]="sessions" [resources]="rooms"
       [exchange]="exchange" [exchangeMetaKeys]="keys" (importRequest)="review($event)" />`)).toEqual([]);

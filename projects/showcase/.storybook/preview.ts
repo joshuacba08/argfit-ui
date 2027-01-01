@@ -9,7 +9,7 @@ import { setCompodocJson } from '@storybook/addon-docs/angular';
 import { provideIonicAngular } from '@ionic/angular';
 import {
   ARGFIT_DARK_THEME,
-  ARGFIT_LIGHT_THEME,
+  ARGFIT_THEMES,
   AfPlatformService,
   AfThemeService,
   provideArgfitUi,
@@ -66,7 +66,8 @@ class AfStorybookEnvironmentComponent {
 const withArgfitEnvironment: Decorator = componentWrapperDecorator(
   AfStorybookEnvironmentComponent,
   (context) => {
-    const theme = context.globals['theme'] === 'light' ? ARGFIT_LIGHT_THEME : ARGFIT_DARK_THEME;
+    const key = context.globals['theme'];
+    const theme = key === 'light' || key === 'graphite' ? ARGFIT_THEMES[key] : ARGFIT_DARK_THEME;
     const platform = (context.globals['platform'] ?? 'desktop') as AfPlatformPreference;
 
     context.parameters['viewport'] = {
@@ -98,6 +99,7 @@ const preview: Preview = {
         items: [
           { value: 'dark', title: 'Dark' },
           { value: 'light', title: 'Light' },
+          { value: 'graphite', title: 'Graphite' },
         ],
         dynamicTitle: true,
       },

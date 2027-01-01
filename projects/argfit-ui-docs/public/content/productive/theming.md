@@ -22,11 +22,19 @@ The productive contract ships with:
 
 - `ARGFIT_DARK_THEME`
 - `ARGFIT_LIGHT_THEME`
+- `ARGFIT_GRAPHITE_THEME`
+- `ARGFIT_THEMES` (keys `dark`, `light`, `graphite`)
 - `AF_BASE_THEME_TOKENS`
 - `AF_THEME_TOKEN_NAMES`
 - `AfThemeService`
 
 ## Switch Themes At Runtime
+
+Set `theme: ARGFIT_GRAPHITE_THEME` at bootstrap or call `theme.applyGraphiteTheme()` at runtime.
+Use `theme.applyTheme(ARGFIT_THEMES[key])` for a three-way selector. The active palette is
+available through `currentThemeName()` and `data-af-theme`. Both Graphite and Dark use the
+dark colour scheme, so `isDarkTheme()` stays true and `data-theme` remains `dark`.
+The existing `toggleTheme()` switches between light and dark colour schemes.
 
 ```ts
 import { Component, inject } from '@angular/core';

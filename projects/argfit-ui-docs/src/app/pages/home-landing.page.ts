@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import {
@@ -9,10 +9,8 @@ import {
   AfProgress,
   AfSkeleton,
 } from '@argfit-ui/adaptive';
-import {
-  AfThemeService,
-  type AfIconName,
-} from '@argfit-ui/core';
+import type { AfIconName } from '@argfit-ui/core';
+import { ThemePickerComponent } from '../shared/theme-picker.component';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { version } from '../../../../../package.json';
@@ -48,6 +46,7 @@ type PackageManager = 'pnpm' | 'npm' | 'yarn';
   selector: 'app-home-landing-page',
   imports: [
     RouterLink,
+    ThemePickerComponent,
     AfIconComponent,
     AfBadge,
     AfButton,
@@ -64,8 +63,6 @@ type PackageManager = 'pnpm' | 'npm' | 'yarn';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeLandingPageComponent {
-  protected readonly theme = inject(AfThemeService);
-
   protected readonly angularLabel = ANGULAR_LABEL;
   protected readonly version = version;
   protected readonly previewLabel = 'v3 Preview';

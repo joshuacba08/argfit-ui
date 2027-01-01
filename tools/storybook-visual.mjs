@@ -133,8 +133,10 @@ const criticalA11yStories = new Set([
 const matrices = [
   { platform: 'desktop', theme: 'dark', width: 1280, height: 800 },
   { platform: 'desktop', theme: 'light', width: 1280, height: 800 },
+  { platform: 'desktop', theme: 'graphite', width: 1280, height: 800 },
   { platform: 'mobile', theme: 'dark', width: 390, height: 844 },
   { platform: 'mobile', theme: 'light', width: 390, height: 844 },
+  { platform: 'mobile', theme: 'graphite', width: 390, height: 844 },
 ];
 const failures = [];
 
@@ -202,7 +204,7 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
   const label = storyId + ' [' + matrix.platform + '/' + matrix.theme + ']';
   const context = await browserInstance.newContext({
     viewport: { width: matrix.width, height: matrix.height },
-    colorScheme: matrix.theme,
+    colorScheme: matrix.theme === 'light' ? 'light' : 'dark',
   });
   const page = await context.newPage();
   const consoleErrors = [];
@@ -268,7 +270,8 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         document.querySelector('[role="dialog"]') ?? root?.firstElementChild ?? root;
       const bounds = visibleSurface?.getBoundingClientRect();
       return {
-        theme: document.documentElement.dataset['theme'],
+        theme: document.documentElement.dataset['afTheme'],
+        scheme: document.documentElement.dataset['theme'],
         platform: document.documentElement.dataset['afPlatform'],
         backgroundToken: getComputedStyle(document.documentElement)
           .getPropertyValue('--af-bg-main')
@@ -279,10 +282,13 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       };
     });
 
-    if (state.theme !== matrix.theme) {
+    if (state.scheme !== (matrix.theme === 'light' ? 'light' : 'dark')) {
+      failures.push(label + ': incorrect colour scheme ' + state.scheme);
+    }
+    if (state.theme !== 'argfit-' + matrix.theme) {
       failures.push(
         label +
-          ': expected data-theme=' +
+          ': expected data-af-theme=argfit-' +
           matrix.theme +
           ', received ' +
           (state.theme ?? 'none') +
