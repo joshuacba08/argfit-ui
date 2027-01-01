@@ -42,6 +42,8 @@
 // está en la mitad inferior de la pantalla.
 :host([data-platform='mobile']) .af-calendar__scrim {
   align-items: flex-end;
+  box-sizing: border-box;
+  overflow: hidden;
   padding: 0;
 }
 
@@ -77,6 +79,16 @@
 
 :host([data-platform='mobile']) .af-calendar__year {
   --af-button-height-sm: 44px;
+}
+
+.af-calendar__resource {
+  display: block;
+  margin-block-end: var(--af-space-2);
+}
+
+:host([data-platform='mobile']) .af-calendar__selection {
+  --af-button-height-sm: 44px;
+  button { min-width: 44px; }
 }
 
 .af-calendar__selection {

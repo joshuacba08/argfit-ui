@@ -299,7 +299,7 @@ const meta: Meta<AfCalendarComponent> = {
     view: {
       control: 'select',
       options: ['day', 'three-day', 'week', 'work-week', 'month', 'year', 'agenda', 'resources','timeline','resource-timeline'],
-      description: 'Vista activa. El móvil resuelve semana como rango de tres días.',
+      description: 'Vista activa. En móvil, semana y recursos muestran tres días visibles. Mes incluye la agenda del día.',
     },
     density: {
       control: 'select',
@@ -880,6 +880,7 @@ export const Densities: Story = {
         <af-calendar
           [events]="events"
           view="three-day"
+          [views]="['day', 'three-day', 'agenda']"
           [anchorDate]="anchorDate"
           [timeZone]="timeZone"
           [density]="density"
@@ -1180,6 +1181,7 @@ export const CustomTemplates: Story = {
         [events]="events"
         [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
+          [views]="views"
         [anchorDate]="anchorDate"
         [timeZone]="timeZone"
         [height]="height"
@@ -1190,7 +1192,7 @@ export const CustomTemplates: Story = {
       >
         <div afCalendarToolbar style="display:flex;align-items:center;gap:12px;padding:12px 16px">
           <strong>Microciclo 7</strong>
-          <span style="color:var(--af-text-soft);font-size:var(--af-text-xs)">
+          <span style="color:var(--af-text-muted);font-size:var(--af-text-xs)">
             Toolbar provista por la aplicación
           </span>
         </div>
@@ -1198,7 +1200,7 @@ export const CustomTemplates: Story = {
         <ng-template afCalendarEvent let-event let-compact="compact">
           <span style="font-size:var(--af-text-xs);font-weight:600">{{ event.title }}</span>
           @if (!compact) {
-            <span style="font-size:var(--af-text-xs);color:var(--af-text-soft)">
+            <span style="font-size:var(--af-text-xs);color:var(--af-text-muted)">
               {{ event.subtitle }}
             </span>
           }
@@ -1581,9 +1583,12 @@ export const OfficeBooking: Story = {
   name: 'Reservas · Sala de reuniones',
 };
 
+// Rango compartido en escritorio y móvil para editar y desplazar la misma actividad.
+const interactionEvents = [event('e2', 2, '09:30', '11:00', 'Entrenamiento de campo', 'Cancha 1', 'training')];
+
 export const EventDetail: Story = {
   name: 'Detalle del evento',
-  args: { ...DEFAULT_ARGS, editable: true },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Entrenamiento de campo/ }));
 
@@ -1595,7 +1600,7 @@ export const EventDetail: Story = {
 
 export const EventEditor: Story = {
   name: 'Detalle y editor',
-  args: { ...DEFAULT_ARGS, editable: true },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true },
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Entrenamiento de campo/ }));
     await userEvent.click(await canvas.findByRole('button', { name: /Editar/ }));
@@ -1612,7 +1617,7 @@ export const EventEditor: Story = {
 
 export const CreateFromToolbar: Story = {
   name: 'Crear desde la toolbar',
-  args: { ...DEFAULT_ARGS, editable: true, selectable: true, createButton: true },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true, selectable: true, createButton: true },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /^Crear$/ }));
 
@@ -1623,7 +1628,7 @@ export const CreateFromToolbar: Story = {
 
 export const KeyboardMove: Story = {
   name: 'Mover sin arrastrar',
-  args: { ...DEFAULT_ARGS, editable: true, overlays: false },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true, overlays: false },
   play: async ({ args, canvas }) => {
     const block = canvas.getByRole('button', { name: /Entrenamiento de campo/ });
     block.focus();
@@ -1641,13 +1646,13 @@ export const KeyboardMove: Story = {
       }),
     );
     // El foco no se pierde tras la mutación.
-    await expect(document.activeElement).toBe(block);
+    await waitFor(() => expect(canvas.getByRole('button', { name: /Entrenamiento de campo/ })).toHaveFocus());
   },
 };
 
 export const KeyboardMoveCancelled: Story = {
   name: 'Escape revierte',
-  args: { ...DEFAULT_ARGS, editable: true, overlays: false },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true, overlays: false },
   play: async ({ args, canvas }) => {
     canvas.getByRole('button', { name: /Entrenamiento de campo/ }).focus();
     await userEvent.keyboard('{Enter}{ArrowDown}{Escape}');
@@ -1666,7 +1671,7 @@ export const RecurrenceScope: Story = {
     ...DEFAULT_ARGS,
     editable: true,
     overlays: false,
-    events: EVENTS.map((item) =>
+    events: interactionEvents.map((item) =>
       item.id === 'e2'
         ? { ...item, seriesId: 'serie-microciclo', occurrenceId: 'serie-microciclo-12' }
         : item,
@@ -1686,12 +1691,15 @@ export const RecurrenceScope: Story = {
 
 export const KeyboardNavigation: Story = {
   name: 'Navegación por teclado',
-  args: DEFAULT_ARGS,
-  play: async ({ args, canvas }) => {
+  args: { ...DEFAULT_ARGS, views: ['week', 'day', 'month'] },
+  play: async ({ args, canvas, canvasElement }) => {
+    const mobile = !!canvasElement.querySelector('af-calendar-mobile');
     await userEvent.click(canvas.getByRole('button', { name: 'Siguiente' }));
-    await expect(args.anchorDateChange).toHaveBeenCalledWith('2026-08-19');
+    await expect(args.anchorDateChange).toHaveBeenCalledWith(mobile ? '2026-08-15' : '2026-08-19');
     await expect(args.visibleRangeChange).toHaveBeenCalledWith(
-      expect.objectContaining({ start: '2026-08-17', end: '2026-08-24' }),
+      expect.objectContaining(mobile
+        ? { start: '2026-08-15', end: '2026-08-18' }
+        : { start: '2026-08-17', end: '2026-08-24' }),
     );
 
     await userEvent.click(canvas.getByRole('button', { name: /Mes/ }));

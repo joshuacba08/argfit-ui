@@ -175,7 +175,7 @@ export class CalendarSurface {
     for (let i = 0; i < 7; i++) {
       date = afCalendarAddDays(date, step);
       const next = this.host.querySelector<HTMLButtonElement>(
-        '.af-calendar__year button[data-date="' + date + '"]:enabled',
+        ':is(.af-calendar__year,.af-calendar__month) button[data-date="' + date + '"]:enabled',
       );
       if (next) {
         button.tabIndex = -1;

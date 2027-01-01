@@ -120,7 +120,7 @@
         <ng-container *ngTemplateOutlet="yearTemplate() ?? null" />
       }
       @case ('month') {
-        <div class="af-calendar-desktop__scroll">
+        <div class="af-calendar-desktop__scroll" tabindex="0" role="region" [attr.aria-label]="ariaLabel()">
           <div
             class="af-calendar-desktop__month"
             [style.--af-calendar-month-cell-height.px]="monthCellHeightPx()"
@@ -193,7 +193,7 @@
       }
 
       @case ('agenda') {
-        <div class="af-calendar-desktop__scroll">
+        <div class="af-calendar-desktop__scroll" tabindex="0" role="region" [attr.aria-label]="ariaLabel()">
           <div class="af-calendar-desktop__agenda" [attr.aria-label]="ariaLabel()">
             @for (row of agendaRows(); track row.date) {
               <section
@@ -415,7 +415,7 @@
           </div>
         }
 
-        <div class="af-calendar-desktop__scroll">
+        <div class="af-calendar-desktop__scroll" tabindex="0" role="region" [attr.aria-label]="ariaLabel()">
           <div
             #gridBody
             class="af-calendar-desktop__columns af-calendar-desktop__body"

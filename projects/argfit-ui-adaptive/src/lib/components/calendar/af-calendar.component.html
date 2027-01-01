@@ -42,11 +42,25 @@
   }
 </ng-template>
 
+<ng-template #mobileMonth>
+  <div class="af-calendar__month" data-slot="month" (keydown)="surface.yearKey($event)">
+    <af-calendar-mini-month [anchorDate]="activeAnchor()" [events]="occurrences()"
+      [selectedDate]="visibleAnchor()" [embedded]="true" [labels]="uiLabels()" [showAgenda]="false"
+      [cellTemplate]="cell()" [hiddenDays]="hiddenDays()" [firstDay]="firstDay()"
+      (dateSelect)="onDateSelect($event)" />
+  </div>
+</ng-template>
+
+<ng-template #viewPicker>
+  <af-select [searchable]="true" [options]="mobileViewOptions()" [value]="activeView()" [placeholder]="ariaLabel()"
+    (valueChange)="chooseMobileView($event)" />
+</ng-template>
+
 <ng-template #yearGrid>
   <div class="af-calendar__year" data-slot="year" (keydown)="surface.yearKey($event)">
     @for (month of yearMonths(); track month.date) {
       <af-calendar-mini-month [anchorDate]="month.date" [events]="month.events"
-        [selectedDate]="yearAnchor()" [embedded]="true" [labels]="uiLabels()" [showAgenda]="false"
+        [selectedDate]="visibleAnchor()" [embedded]="true" [labels]="uiLabels()" [showAgenda]="false"
         [cellTemplate]="cell()" [hiddenDays]="hiddenDays()" [firstDay]="firstDay()"
         (dateSelect)="onDateSelect($event)" />
     }
@@ -65,11 +79,16 @@
     @if (resource() && currentResource(); as item) {
       <ng-container *ngTemplateOutlet="resource()!; context: { $implicit: item, date: activeAnchor() }" />
     }
-    <af-select label="Recurso" [options]="mobileResourceOptions()" [value]="mobileResource()"
-      (valueChange)="mobileResource.set($event)" />
+    <af-select class="af-calendar__resource" [label]="uiLabels().viewLabels.resources" [searchable]="true"
+      [options]="mobileResourceOptions()" [value]="mobileResource()"
+      (valueChange)="chooseMobileResource($event)" />
   }
   <af-calendar-mobile
     #mobileRenderer
+    [monthTemplate]="mobileMonth"
+    [viewPicker]="views().length > 4 || (multiSelect() && views().length > 1) ? viewPicker : undefined"
+    [visibleDays]="currentRange().days"
+    [hiddenDays]="hiddenDays()"
     [dayHeaderTemplate]="projectedDayHeaderTemplate()"
     [groupOverlaps]="true"
     [selectable]="selectable()"
@@ -86,7 +105,7 @@
     [selection]="surface.keys()"
     (selectionToggle)="surface.toggle($event)"
     [views]="views()"
-    [anchorDate]="activeAnchor()"
+    [anchorDate]="visibleAnchor()"
     [timeZone]="zone()"
     [density]="density()"
     [firstDay]="firstDay()"
@@ -205,7 +224,7 @@
 
 @if (detailEvent(); as event) {
   <div
-    class="af-calendar__scrim"
+    #scrim class="af-calendar__scrim"
     afEscapeKey
     (afEscape)="closeOverlays()"
     (click)="closeOverlays()"
@@ -240,7 +259,7 @@
 
 @if (editorDraft(); as draft) {
   <div
-    class="af-calendar__scrim"
+    #scrim class="af-calendar__scrim"
     afEscapeKey
     (afEscape)="closeOverlays()"
     (click)="closeOverlays()"
@@ -315,7 +334,7 @@
 }
 
 @if (surface.group(); as group) {
-  <div class="af-calendar__scrim" (click)="surface.dismiss()">
+  <div #scrim class="af-calendar__scrim" (click)="surface.dismiss()">
     <div class="af-calendar__modal af-calendar__panel" role="dialog" aria-modal="true"
       [attr.aria-label]="longDate(group.date, uiLabels())" afFocusTrap data-slot="overlap-list"
       (click)="$event.stopPropagation()">

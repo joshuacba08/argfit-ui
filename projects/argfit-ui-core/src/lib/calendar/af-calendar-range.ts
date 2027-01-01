@@ -27,6 +27,8 @@ import { afCalendarResolveEndMinutes, afCalendarToMinutes } from './af-calendar-
 
 export interface AfCalendarRangeOptions {
   readonly timelineScale?: AfCalendarTimelineScale;
+  /** En móvil, la grilla horaria avanza por grupos de tres días visibles. */
+  readonly mobile?: boolean;
   readonly firstDay: AfCalendarWeekday;
   readonly hiddenDays: readonly AfCalendarWeekday[];
   readonly labels: AfCalendarLabels;
@@ -89,6 +91,21 @@ function viewSpan(view: AfCalendarView, anchorDate: string, firstDay: AfCalendar
 const VIEW_HIDDEN_DAYS: Partial<Record<AfCalendarView, readonly AfCalendarWeekday[]>> = {
   'work-week': [0, 6],
 };
+
+function compactColumns(view: AfCalendarView, options: AfCalendarRangeOptions) {
+  return options.mobile && ['three-day', 'week', 'work-week', 'resources'].includes(view);
+}
+
+function mobileDates(view: AfCalendarView, anchor: string, options: AfCalendarRangeOptions, direction: 1 | -1) {
+  const hidden = hiddenDaysFor(view, options.hiddenDays);
+  const result: string[] = [];
+  // El límite cubre incluso calendarios con un único día laborable por semana.
+  for (let i = 0; i < 21 && result.length < 3; i++) {
+    const date = afCalendarAddDays(anchor, direction === 1 ? i : -1 - i);
+    if (!hidden.has(afCalendarDayOfWeek(date))) result.push(date);
+  }
+  return result;
+}
 
 function rangeStart(view: AfCalendarView, anchorDate: string, firstDay: AfCalendarWeekday): string {
   if (view === 'year') return anchorDate.slice(0, 4) + '-01-01';
@@ -164,10 +181,22 @@ export function afCalendarVisibleRange(
   anchorDate: string,
   options: AfCalendarRangeOptions,
 ): AfCalendarVisibleRange {
+  if (compactColumns(view, options)) {
+    const days = mobileDates(view, anchorDate, options, 1);
+    return {
+      view, anchorDate, days,
+      start: days[0] ?? anchorDate,
+      end: afCalendarAddDays(days.at(-1) ?? anchorDate, 1),
+      title: rangeTitle('three-day', anchorDate, days, options.labels),
+      timeZone: options.timeZone,
+    };
+  }
   const timeline = view === 'timeline' || view === 'resource-timeline';
   const scale = timeline ? options.timelineScale ?? 'week' : view;
   const month = timeline && scale === 'month';
-  const start = month ? afCalendarStartOfMonth(anchorDate) : rangeStart(scale, anchorDate, options.firstDay);
+  const start = month ? afCalendarStartOfMonth(anchorDate)
+    : options.mobile && view === 'agenda' ? afCalendarStartOfWeek(anchorDate, options.firstDay)
+    : rangeStart(scale, anchorDate, options.firstDay);
   const span = month ? new Date(Date.UTC(+start.slice(0,4), +start.slice(5,7), 0)).getUTCDate()
     : viewSpan(scale, anchorDate, options.firstDay);
   const hidden = hiddenDaysFor(view, options.hiddenDays);
@@ -198,8 +227,13 @@ export function afCalendarNavigate(
   direction: -1 | 1,
   options: AfCalendarRangeOptions,
 ): string {
+  if (compactColumns(view, options)) {
+    if (direction < 0) return mobileDates(view, anchorDate, options, -1).at(-1) ?? anchorDate;
+    const end = afCalendarVisibleRange(view, anchorDate, options).end;
+    return mobileDates(view, end, options, 1)[0] ?? anchorDate;
+  }
   if (view === 'timeline' || view === 'resource-timeline')
-    return afCalendarNavigate(options.timelineScale ?? 'week', anchorDate, direction, options);
+    return afCalendarNavigate(options.timelineScale ?? 'week', anchorDate, direction, {...options, mobile: false});
   // El ancla de mes se normaliza al dia 1 antes de sumar: desde el 31 de enero,
   // avanzar y volver daria el 28 de enero, y la navegacion dejaria de ser
   // reversible. Con el dia 1 como ancla, ida y vuelta siempre cierran.

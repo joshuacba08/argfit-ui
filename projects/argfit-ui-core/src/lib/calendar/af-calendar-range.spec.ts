@@ -238,3 +238,38 @@ describe('afCalendarVisibleRange month height', () => {
     expect(range.end).toBe('2027-03-01');
   });
 });
+
+describe('rango compacto de AfCalendar', () => {
+  const mobile = {...options, mobile:true};
+
+  it('mantiene el paso semanal de Timeline en móvil', () => {
+    expect(afCalendarNavigate('timeline', '2026-08-12', 1, mobile)).toBe('2026-08-19');
+    expect(afCalendarNavigate('resource-timeline', '2026-08-12', -1, mobile)).toBe('2026-08-05');
+  });
+
+  it('carga la semana completa de la tira de Agenda y no pierde los días anteriores al ancla', () => {
+    expect(afCalendarVisibleRange('agenda','2026-08-12',mobile)).toMatchObject({
+      start:'2026-08-10',end:'2026-08-17',anchorDate:'2026-08-12',
+    });
+    expect(afCalendarVisibleRange('agenda','2026-08-12',options).start).toBe('2026-08-12');
+  });
+
+  it('avanza y retrocede por columnas visibles aunque haya un fin de semana y un feriado', () => {
+    const config: AfCalendarRangeOptions = {...mobile, hiddenDays:[1]};
+    const current = afCalendarVisibleRange('work-week','2026-08-14',config);
+    expect(current.days).toEqual(['2026-08-14','2026-08-18','2026-08-19']);
+    const next = afCalendarNavigate('work-week',current.anchorDate,1,config);
+    expect(next).toBe('2026-08-20');
+    expect(afCalendarNavigate('work-week',next,-1,config)).toBe(current.anchorDate);
+    expect(current.end).toBe(next);
+  });
+
+  it('conserva la vista de recursos, cruza de año y acota el caso sin días hábiles', () => {
+    expect(afCalendarVisibleRange('resources','2026-12-31',mobile)).toMatchObject({
+      view:'resources',days:['2026-12-31','2027-01-01','2027-01-02'],
+    });
+    const none: AfCalendarRangeOptions = {...mobile,hiddenDays:[0,1,2,3,4,5,6]};
+    expect(afCalendarVisibleRange('week','2026-12-31',none).days).toEqual([]);
+    expect(afCalendarNavigate('week','2026-12-31',1,none)).toBe('2026-12-31');
+  });
+});

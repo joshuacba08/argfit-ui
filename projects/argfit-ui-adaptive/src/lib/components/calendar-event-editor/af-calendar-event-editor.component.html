@@ -15,7 +15,7 @@
     </button>
   </header>
 
-  <div class="af-calendar-event-editor__body" [attr.inert]="busy() ? '' : null">
+  <div #body class="af-calendar-event-editor__body" [attr.inert]="busy() ? '' : null">
     @if (error(); as message) {
       <p class="af-calendar-event-editor__error" role="alert">
         <af-icon name="alert-triangle" size="sm" />

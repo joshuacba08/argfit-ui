@@ -79,9 +79,18 @@ const canonicalStoryIds = [
 ];
 const tabbedDocsIds = ['components-overlays-commandpalette--docs', 'data-calendar--docs'];
 const requestedStory = process.env['STORYBOOK_STORY'];
-const storyIds = requestedStory
-  ? tabbedDocsIds.includes(requestedStory) ? [] : [requestedStory]
-  : canonicalStoryIds;
+// --calendar recorre también las historias que no forman parte de la muestra global.
+const calendarAudit = mode === '--calendar';
+if (!existsSync(resolve(buildRoot, 'index.html'))) {
+  throw new Error('Storybook build not found. Run pnpm build-storybook first.');
+}
+const storyIds = calendarAudit
+  ? Object.values(JSON.parse(await readFile(resolve(buildRoot, 'index.json'), 'utf8')).entries)
+      .filter(entry => entry.type === 'story' && entry.id.startsWith('data-calendar--'))
+      .map(entry => entry.id)
+  : requestedStory
+    ? tabbedDocsIds.includes(requestedStory) ? [] : [requestedStory]
+    : canonicalStoryIds;
 const docsIds = requestedStory
   ? tabbedDocsIds.includes(requestedStory) ? [requestedStory] : []
   : tabbedDocsIds;
@@ -124,15 +133,12 @@ const matrices = [
 ];
 const failures = [];
 
-if (!['--smoke', '--a11y', '--visual'].includes(mode)) {
-  throw new Error('Unknown mode ' + mode + '. Use --smoke, --a11y or --visual.');
+if (calendarAudit && !storyIds.length) throw new Error('Missing Calendar stories.');
+if (!['--smoke', '--a11y', '--visual', '--calendar'].includes(mode)) {
+  throw new Error('Unknown mode ' + mode + '. Use --smoke, --a11y, --visual or --calendar.');
 }
 
-if (!existsSync(resolve(buildRoot, 'index.html'))) {
-  throw new Error('Storybook build not found. Run pnpm build-storybook first.');
-}
-
-if (mode === '--visual') {
+if (mode === '--visual' || calendarAudit) {
   await mkdir(screenshotRoot, { recursive: true });
 }
 
@@ -145,6 +151,12 @@ try {
     await measureCalendarTimeline(browser,server.url,screenshotRoot);
   }
   for (const storyId of storyIds) {
+    if (calendarAudit) {
+      const previous = failures.length;
+      await Promise.all(matrices.map(matrix => validateStory(browser, server.url, storyId, matrix)));
+      console.log(storyId, failures.length - previous, 'issues');
+      continue;
+    }
     for (const matrix of matrices) {
       if (mode === '--a11y' && !criticalA11yStories.has(storyId)) {
         continue;
@@ -221,7 +233,7 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       storyId +
       '&viewMode=story&globals=' +
       encodeURIComponent(globals);
-    const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 });
+    const response = await page.goto(url, { waitUntil: calendarAudit ? 'domcontentloaded' : 'networkidle', timeout: 30_000 });
 
     if (!response?.ok()) {
       failures.push(label + ': HTTP ' + (response?.status() ?? 'unknown') + '.');
@@ -287,6 +299,13 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
     }
     if (state.childCount === 0 || state.width < 1 || state.height < 1) {
       failures.push(label + ': Storybook canvas is empty.');
+    }
+
+    if (calendarAudit) {
+      await page.evaluate(() => document.fonts.ready);
+      if (await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
+        failures.push(label + ': Storybook interaction failed.');
+      }
     }
 
     if (mode === '--smoke' && storyId === narrowChartStory) {
@@ -373,7 +392,7 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
     if (storyId === 'data-calendar--series') {
       page.setDefaultTimeout(8_000);
       const card = page.locator('[data-slot="event"]').filter({ hasText: 'Movilidad' });
-      if (mode === '--visual') {
+      if (mode === '--visual' || calendarAudit) {
         await page.screenshot({path:resolve(screenshotRoot,storyId + '-grid-' + matrix.platform + '-' + matrix.theme + '.png'),fullPage:true});
       }
       await card.click();
@@ -497,10 +516,12 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
           await dialog.waitFor({ state: 'hidden' });
         }
       }
-      if (mode === '--visual') {
+      if (mode === '--visual' || calendarAudit) {
         if (storyId === calendarHoldStory) {
           await dialog.getByRole('button', { name: 'Retener' }).waitFor();
         }
+        // Espera a que el navegador notifique el cambio de altura del panel de disponibilidad.
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
         const visible = await units.evaluate((input) => {
           const field = input.parentElement.getBoundingClientRect();
           const body = input.closest('.af-calendar-event-editor__body').getBoundingClientRect();
@@ -532,7 +553,7 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         .waitFor({ state: 'visible', timeout: 8_000 });
     }
 
-    if (mode === '--a11y') {
+    if (mode === '--a11y' || calendarAudit) {
       const axeTarget = (await page.locator('[role="dialog"]').count())
         ? '[role="dialog"]'
         : (await page.locator('#docs-root').count()) ? '#docs-root' : '#storybook-root';
@@ -557,7 +578,7 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       );
     }
 
-    if (mode === '--visual') {
+    if (mode === '--visual' || calendarAudit) {
       await page.screenshot({
         path: resolve(
           screenshotRoot,
@@ -573,6 +594,37 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
           fullPage: true,
         });
       }
+    }
+
+    if (calendarAudit && matrix.platform === 'mobile') {
+      if (storyId === calendarHoldStory) {
+        // Simula el espacio que queda sobre el teclado virtual.
+        await page.setViewportSize({ width: matrix.width, height: 480 });
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        const visible = await page.getByRole('spinbutton').evaluate(input => {
+          const box = input.parentElement.getBoundingClientRect();
+          const body = input.closest('.af-calendar-event-editor__body').getBoundingClientRect();
+          const sheet = input.closest('[role=dialog]').getBoundingClientRect();
+          return sheet.bottom <= innerHeight + 1 && box.top >= body.top && box.bottom <= body.bottom;
+        });
+        if (!visible) failures.push(label + ': booking sheet is clipped at 480px height.');
+      }
+      await page.setViewportSize({ width: 320, height: 680 });
+      const issues = await page.evaluate(() => {
+        const problems = [];
+        if (document.documentElement.scrollWidth > innerWidth) problems.push('page overflow');
+        for (const el of document.querySelectorAll(
+          'af-calendar, .af-calendar-mobile__views, .af-calendar-mobile__top, .af-calendar-mobile__picker, ' +
+          '.af-calendar-mobile__strip, .af-calendar-mobile__body, [role=dialog], af-calendar-timeline, [data-slot=selection]',
+        )) {
+          if (el.scrollWidth > el.clientWidth + 2) problems.push(el.className + ' overflow');
+        }
+        for (const bar of document.querySelectorAll('.af-calendar-mobile__views')) {
+          if (!bar.querySelector('[aria-pressed=true]')) problems.push('missing active view');
+        }
+        return problems;
+      });
+      for (const issue of issues) failures.push(label + ' at 320px: ' + issue);
     }
 
     consoleErrors.forEach((error) => failures.push(label + ': console error — ' + error));

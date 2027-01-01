@@ -87,15 +87,7 @@ const EVENT_ICON: Readonly<Record<string, AfIconName>> = {
   neutral: 'calendar',
 };
 
-/**
- * Vistas que el móvil renderiza de verdad.
- *
- * Una semana de escritorio comprimida en 390 px no es una vista, es una vista
- * ilegible: `week`, `work-week` y `resources` se resuelven como rango de tres
- * días, y `month` como agenda. Para un mes en móvil está `AfCalendarMiniMonth`.
- */
-const MOBILE_VIEWS: readonly AfCalendarView[] = ['agenda', 'day', 'three-day', 'year', 'timeline', 'resource-timeline'];
-
+// El contrato conserva la vista elegida aunque varias compartan la grilla compacta.
 const VIEW_FALLBACK: Readonly<Record<AfCalendarView, AfCalendarView>> = {
   day: 'day',
   'three-day': 'three-day',
@@ -161,6 +153,7 @@ export interface AfCalendarMobileStripDay {
   readonly weekdayLabel: string;
   readonly dayNumber: string;
   readonly ariaLabel: string;
+  readonly disabled: boolean;
   readonly isSelected: boolean;
   readonly isToday: boolean;
   readonly hasEvents: boolean;
@@ -312,6 +305,10 @@ export class AfCalendarMobileComponent {
   readonly allowMutation = input<AfCalendarAllowMutation | undefined>(undefined);
   readonly mutationTimeoutMs = input(8_000);
   readonly createButton = input(false, { transform: booleanAttribute });
+  readonly monthTemplate = input<TemplateRef<unknown>>();
+  readonly viewPicker = input<TemplateRef<unknown>>();
+  readonly visibleDays = input<readonly string[]>();
+  readonly hiddenDays = input<readonly AfCalendarWeekday[]>([]);
   readonly yearTemplate = input<TemplateRef<unknown>>();
   readonly toolsTemplate = input<TemplateRef<unknown>>();
   readonly selection = input<ReadonlySet<string>>(new Set());
@@ -438,6 +435,7 @@ export class AfCalendarMobileComponent {
     });
   }
 
+  protected readonly monthVisible = computed(() => this.view() === 'month' && !!this.monthTemplate());
   protected readonly resolvedView = computed(() => VIEW_FALLBACK[this.view()]);
 
   /**
@@ -460,8 +458,8 @@ export class AfCalendarMobileComponent {
   protected readonly state = computed<AfCalendarMobileState>(() => {
     if (this.error()) return 'error';
     if (this.loading()) return 'loading';
-    if (this.empty()) return 'empty';
-    if (this.events().length > 0) return 'ready';
+    if (this.empty() || (this.visibleDays()?.length === 0 && this.resolvedView() !== 'agenda')) return 'empty';
+    if (this.monthVisible() || this.events().length > 0) return 'ready';
     return this.resolvedView() === 'agenda' ? 'empty' : 'ready';
   });
 
@@ -472,8 +470,7 @@ export class AfCalendarMobileComponent {
   });
 
   protected readonly viewOptions = computed(() => {
-    const requested = new Set(this.views().map((view) => VIEW_FALLBACK[view]));
-    return MOBILE_VIEWS.filter((view) => requested.has(view)).map((view) => ({
+    return this.views().map((view) => ({
       view,
       label: this.labels().viewLabels[view] ?? 'Año',
       icon: VIEW_ICON[view],
@@ -493,6 +490,8 @@ export class AfCalendarMobileComponent {
         weekdayLabel: labels.weekdaysShort[afCalendarDayOfWeek(date)],
         dayNumber: afCalendarDateLabel(date, labels, 'day', String(Number(date.slice(8, 10)))),
         ariaLabel: afCalendarLongDate(date, labels),
+        disabled: this.hiddenDays().includes(afCalendarDayOfWeek(date)) ||
+          (this.view() === 'work-week' && afCalendarIsWeekend(date)),
         isSelected: date === selected,
         isToday: date === today,
         hasEvents: afCalendarEventsOn(this.events(), date).length > 0,
@@ -556,8 +555,8 @@ export class AfCalendarMobileComponent {
     const events = this.previewedEvents();
     const span = this.resolvedView() === 'day' ? 1 : 3;
 
-    return Array.from({ length: span }, (_, index) => {
-      const date = afCalendarAddDays(this.anchorDate(), index);
+    const dates = this.visibleDays() ?? Array.from({length: span}, (_, i) => afCalendarAddDays(this.anchorDate(), i));
+    return dates.map(date => {
       const dayEvents = afCalendarEventsOn(events, date);
       const isToday = date === today;
       const showNow =

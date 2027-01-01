@@ -1,5 +1,9 @@
 import {
+  afterNextRender,
   booleanAttribute,
+  DestroyRef,
+  ElementRef,
+  viewChild,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -92,6 +96,26 @@ const SCOPE_LABELS: Readonly<Record<AfCalendarRecurrenceScope, string>> = {
 export class AfCalendarEventEditorComponent {
   private readonly platform = inject(AfPlatformService);
   private readonly providedTypes = inject(AF_CALENDAR_EVENT_TYPES);
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+
+  constructor() {
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      // La respuesta de disponibilidad y el teclado pueden reducir el área editable.
+      const body = this.body().nativeElement;
+      const observer = new ResizeObserver(() => {
+        const active = body.ownerDocument.activeElement;
+        if (!active || !body.contains(active)) return;
+        const field = (active.closest('af-input') ?? active).getBoundingClientRect();
+        const area = body.getBoundingClientRect();
+        if (field.bottom > area.bottom) body.scrollTop += field.bottom - area.bottom + 8;
+        else if (field.top < area.top) body.scrollTop -= area.top - field.top + 8;
+      });
+      observer.observe(body);
+      destroy.onDestroy(() => observer.disconnect());
+    });
+  }
 
   /** Borrador inicial. `null` arranca un evento nuevo con los valores por defecto. */
   readonly draft = input<AfCalendarEventDraft | null>(null);

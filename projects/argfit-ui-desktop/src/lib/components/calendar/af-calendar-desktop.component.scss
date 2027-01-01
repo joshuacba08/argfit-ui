@@ -57,7 +57,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--af-space-3);
-  padding: var(--af-space-4);
+  padding: var(--af-space-3) var(--af-space-4);
 }
 
 .af-calendar-desktop__title {
@@ -67,7 +67,7 @@
   letter-spacing: var(--af-tracking-tight);
   margin: 0;
   margin-inline-end: auto;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .af-calendar-desktop__title small {
@@ -169,7 +169,7 @@
 .af-calendar-desktop__link {
   background: none;
   border: 0;
-  color: var(--af-primary);
+  color: inherit;
   cursor: pointer;
   text-decoration: underline;
 }
@@ -187,7 +187,7 @@
 
 .af-calendar-desktop__banner--offline {
   background: color-mix(in srgb, var(--af-warning) 12%, transparent);
-  color: var(--af-warning-light);
+  color: var(--af-text-main);
 }
 
 .af-calendar-desktop__banner--partial {
@@ -197,7 +197,7 @@
 
 .af-calendar-desktop__banner--error {
   background: var(--af-danger-soft);
-  color: var(--af-danger-light);
+  color: var(--af-text-main);
 }
 
 // ── Estados vacíos y de carga ─────────────────────────────────────────
@@ -365,6 +365,11 @@
   gap: 3px;
   min-height: 28px;
   padding: 3px;
+}
+
+.af-calendar-desktop__scroll:focus-visible {
+  outline: 2px solid var(--af-primary);
+  outline-offset: -2px;
 }
 
 .af-calendar-desktop__scroll {
@@ -828,7 +833,7 @@
 }
 
 .af-calendar-desktop__chip-time {
-  color: var(--af-text-soft);
+  color: var(--af-text-muted);
   flex: none;
   font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
@@ -912,7 +917,7 @@
 .af-calendar-desktop__row-time,
 .af-calendar-desktop__row-duration {
   align-items: center;
-  color: var(--af-text-soft);
+  color: var(--af-text-muted);
   display: flex;
   font-family: var(--af-font-body);
   font-size: var(--af-text-xs);

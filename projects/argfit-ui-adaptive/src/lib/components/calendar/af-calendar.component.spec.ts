@@ -1110,3 +1110,56 @@ describe('Calendar PRO · Timeline', () => {
     expect(host.querySelector('[data-slot=timeline-scroll]')).toBeTruthy();
   });
 });
+
+describe('Calendar PRO · navegación adaptativa', () => {
+  async function mobile(inputs: Record<string,unknown>) {
+    TestBed.configureTestingModule({imports:[AfCalendarComponent]});
+    TestBed.inject(AfPlatformService).setPreference('mobile');
+    return render(inputs,true);
+  }
+
+  it('muestra el mes vacío, cambia de día sin abandonar el mes y abre su agenda', async () => {
+    const {fixture,host} = await mobile({view:'month',events:[]});
+    const calendar = fixture.componentInstance;
+    const dates: string[] = [];
+    calendar.dateSelect.subscribe(date => dates.push(date));
+    expect(host.querySelectorAll('[data-slot="month"] [data-date]:enabled')).toHaveLength(31);
+    fixture.componentRef.setInput('events',[event({date:'2026-08-13'})]);
+    fixture.detectChanges();
+    const day = host.querySelector<HTMLButtonElement>('[data-slot="month"] [data-date="2026-08-12"]')!;
+    day.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    expect(document.activeElement?.getAttribute('data-date')).toBe('2026-08-13');
+    (document.activeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(dates).toEqual(['2026-08-13']);
+    expect(calendar.currentRange().view).toBe('month');
+    expect(host.querySelector('.af-calendar-mobile__row')?.textContent).toContain('Entrenamiento');
+  });
+
+  it('mantiene la semana laboral y el rango al pulsar siguiente y volver', async () => {
+    const {fixture,host} = await mobile({view:'work-week',anchorDate:'2026-08-14',views:['day','work-week','week']});
+    const calendar = fixture.componentInstance;
+    const nav = host.querySelectorAll<HTMLButtonElement>('.af-calendar-mobile__nav button');
+    expect(host.querySelectorAll('.af-calendar-mobile__day:disabled')).toHaveLength(2);
+    expect(host.querySelectorAll('.af-calendar-mobile__dayhead')[1].textContent).toContain('17');
+    nav[1].click();
+    fixture.detectChanges();
+    expect(calendar.currentRange().days[0]).toBe('2026-08-19');
+    nav[0].click();
+    fixture.detectChanges();
+    expect(calendar.currentRange().days[0]).toBe('2026-08-14');
+    expect(host.querySelector('.af-calendar-mobile__views [aria-pressed="true"]')?.textContent).toContain('Semana laboral');
+  });
+
+  it('filtra recursos sin activar reservas y conserva asignaciones compartidas', async () => {
+    const {fixture,host} = await mobile({
+      view:'resources',selectedResourceId:'b',resources:[{id:'a',title:'Pista'},{id:'b',title:'Sala'}],
+      events:[event({resourceId:'a'}),event({id:'r',title:'Rutina',assignments:[{resourceId:'b',quantity:1}]})],
+    });
+    expect(host.querySelector('af-select.af-calendar__resource')).not.toBeNull();
+    expect(host.querySelector('[data-slot=event]')?.textContent).toContain('Rutina');
+    fixture.componentRef.setInput('selectedResourceId','a');
+    fixture.detectChanges();
+    expect(host.querySelector('[data-slot=event]')?.textContent).toContain('Entrenamiento');
+  });
+});

@@ -4,7 +4,9 @@ import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { AfCalendarMiniMonthComponent } from '../calendar-mini-month/af-calendar-mini-month.component';
 import { CalendarSurface, calendarSlot } from './af-calendar-surface';
 import {
+  afterRenderEffect,
   booleanAttribute,
+  type ElementRef,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -320,14 +322,25 @@ export class AfCalendarComponent {
   protected readonly mobileResourceOptions = computed(() =>
     this.leaves().map((resource) => ({ value: resource.id, label: resource.title })),
   );
-  protected readonly mobileResource = linkedSignal({
-    source: this.mobileResourceOptions,
-    computation: (options, previous?: { value: string }) =>
-      options.find((option) => option.value === previous?.value)?.value ?? options[0]?.value ?? '',
+  protected readonly mobileResource = computed(() => {
+    const options = this.mobileResourceOptions();
+    return options.find(option => option.value === this.activeResourceId())?.value ?? options[0]?.value ?? '';
   });
+  protected chooseMobileResource(id: string | null) {
+    if (id && id !== this.mobileResource()) {
+      this.activeResourceId.set(id);
+      this.selectedResourceIdChange.emit(id);
+    }
+  }
+  protected readonly mobileViewOptions = computed(() =>
+    this.views().map(value => ({value, label: this.uiLabels().viewLabels[value] ?? 'Año'})),
+  );
+  protected chooseMobileView(id: string | null) {
+    const view = this.views().find(value => value === id);
+    if (view) this.onViewChange(view);
+  }
   protected readonly mobileByResource = computed(
     () =>
-      !!this.booking() &&
       this.isMobile() &&
       this.activeView() === 'resources' &&
       !!this.mobileResource(),
@@ -374,9 +387,11 @@ export class AfCalendarComponent {
   private readonly barSlots = contentChildren(AfCalendarBarDirective);
   protected readonly bar = calendarSlot(this.barSlots, this.activeView);
   protected readonly currentResource = computed(() => this.resources().find(r => r.id === this.mobileResource()));
-  protected readonly yearAnchor = computed(() => {
-    const range = this.currentRange();
-    return range.days.includes(this.activeAnchor()) ? this.activeAnchor() : range.days[0];
+  protected readonly visibleAnchor = computed(() => {
+    const {days, view, anchorDate} = this.currentRange();
+    if (days.includes(anchorDate)) return anchorDate;
+    if (view === 'month') return days.find(day => day.startsWith(anchorDate.slice(0, 7))) ?? anchorDate;
+    return days[0] ?? anchorDate;
   });
   protected readonly yearMonths = computed(() => {
     const year = this.activeAnchor().slice(0, 4);
@@ -406,6 +421,7 @@ export class AfCalendarComponent {
   private readonly errorSlot = contentChild(AfCalendarErrorDirective);
   private readonly footerSlot = contentChild(AfCalendarFooterDirective);
 
+  private readonly scrim = viewChild<ElementRef<HTMLElement>>('scrim');
   private readonly calendarToolbar = viewChild<TemplateRef<unknown>>('calendarToolbar');
   private readonly calendarEmpty = viewChild<TemplateRef<unknown>>('calendarEmpty');
   private readonly calendarError = viewChild<TemplateRef<unknown>>('calendarError');
@@ -444,21 +460,51 @@ export class AfCalendarComponent {
   /** Ventana visible actual. Pública para que el consumidor la lea sin esperar el output. */
   readonly currentRange = computed<AfCalendarVisibleRange>(() => {
     const view = this.activeView();
-    const mobileColumns = this.isMobile() && ['resources','week','work-week'].includes(view);
-    const range = afCalendarVisibleRange(mobileColumns ? 'three-day' : view, this.activeAnchor(), {
+    return afCalendarVisibleRange(view, this.activeAnchor(), {
+      mobile: this.isMobile(),
       timelineScale: this.activeScale(),
       firstDay: this.firstDay(),
-      hiddenDays: mobileColumns ? [] : this.hiddenDays(),
+      hiddenDays: this.hiddenDays(),
       labels: this.uiLabels(),
       timeZone: this.zone(),
     });
-    return { ...range, view };
   });
 
   private lastEmittedRange = '';
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.session.reset());
+
+    // Apoya la hoja en la parte visible del calendario, incluso con teclado virtual.
+    afterRenderEffect(cleanup => {
+      const overlay = this.scrim()?.nativeElement;
+      const win = overlay?.ownerDocument.defaultView;
+      if (!overlay || !win || !this.isMobile()) return;
+      const viewport = win.visualViewport;
+      const fit = () => {
+        const bounds = overlay.getBoundingClientRect();
+        const top = viewport?.offsetTop ?? 0;
+        const bottom = top + (viewport?.height ?? win.innerHeight);
+        overlay.style.paddingTop = Math.max(0, top - bounds.top) + 'px';
+        overlay.style.paddingBottom = Math.max(0, bounds.bottom - bottom) + 'px';
+      };
+      fit();
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+      observer?.observe(overlay.parentElement!);
+      win.addEventListener('scroll', fit, true);
+      win.addEventListener('resize', fit);
+      viewport?.addEventListener('resize', fit);
+      viewport?.addEventListener('scroll', fit);
+      cleanup(() => {
+        observer?.disconnect();
+        win.removeEventListener('scroll', fit, true);
+        win.removeEventListener('resize', fit);
+        viewport?.removeEventListener('resize', fit);
+        viewport?.removeEventListener('scroll', fit);
+        overlay.style.removeProperty('padding-top');
+        overlay.style.removeProperty('padding-bottom');
+      });
+    });
     effect((cleanup) => {
       const renderer = this.timelineOutlet()?.componentInstance;
       if (!renderer) return;
@@ -487,7 +533,7 @@ export class AfCalendarComponent {
     // sabe qué ventana pedir hasta que el usuario navegue.
     effect(() => {
       const range = this.currentRange();
-      const key = `${range.view}|${range.start}|${range.end}|${range.timeZone}`;
+      const key = `${range.view}|${range.start}|${range.end}|${range.timeZone}|${range.days.join()}`;
       if (untracked(() => this.lastEmittedRange) === key) return;
       untracked(() => {
         this.surface.restoreVisibleFocus();
@@ -867,15 +913,6 @@ export class AfCalendarComponent {
   }
 
   protected onViewChange(view: AfCalendarView): void {
-    if (
-      this.isMobile() &&
-      this.booking() &&
-      view === 'three-day' &&
-      this.views().includes('resources') &&
-      !this.views().includes('three-day')
-    ) {
-      view = 'resources';
-    }
     if (view === this.activeView()) return;
     this.activeView.set(view);
     this.viewChange.emit(view);
@@ -883,6 +920,7 @@ export class AfCalendarComponent {
 
   protected onNavigate(direction: -1 | 1): void {
     const next = afCalendarNavigate(this.activeView(), this.activeAnchor(), direction, {
+      mobile: this.isMobile(),
       timelineScale: this.activeScale(),
       firstDay: this.firstDay(),
       hiddenDays: this.hiddenDays(),

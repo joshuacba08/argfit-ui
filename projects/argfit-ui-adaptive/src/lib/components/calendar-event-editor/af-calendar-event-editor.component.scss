@@ -492,6 +492,15 @@
   }
 }
 
+.af-calendar-event-editor[data-platform='mobile'] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  .af-calendar-event-editor__body {
+    min-height: 6rem;
+  }
+}
+
 .af-calendar-event-editor[data-platform='mobile'] .af-calendar-event-editor__foot {
   padding-bottom: max(var(--af-space-2), env(safe-area-inset-bottom));
 }

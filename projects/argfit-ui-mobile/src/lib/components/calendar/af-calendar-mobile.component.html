@@ -9,19 +9,18 @@
         {{ monthTitle() }}
         @if (labels().display?.timeZone) { <bdi>{{ timeZone() }}</bdi> }
       </h2>
-      @if (resolvedView() === 'year') {
+      <div class="af-calendar-mobile__nav">
         <button type="button" class="af-calendar-mobile__button" [attr.aria-label]="labels().previous" (click)="navigate.emit(-1)">
           <af-icon [name]="rtl() ? 'chevron-right' : 'chevron-left'" size="sm" />
         </button>
         <button type="button" class="af-calendar-mobile__button" [attr.aria-label]="labels().next" (click)="navigate.emit(1)">
           <af-icon [name]="rtl() ? 'chevron-left' : 'chevron-right'" size="sm" />
         </button>
-      }
-      <button type="button" class="af-calendar-mobile__button" (click)="todayPressed.emit()">
-        <af-icon name="calendar-days" size="xs" />
-        {{ labels().today }}
-      </button>
-      <ng-container *ngTemplateOutlet="toolsTemplate() ?? null" />
+        <button type="button" class="af-calendar-mobile__button" (click)="todayPressed.emit()">
+          {{ labels().today }}
+        </button>
+      </div>
+      @if (!viewPicker()) { <ng-container *ngTemplateOutlet="toolsTemplate() ?? null" /> }
       @if (createButton()) {
         <button type="button" class="af-calendar-mobile__fab af-calendar-mobile__fab--inline"
           [attr.aria-label]="labels().create" (click)="createPressed.emit()">
@@ -32,13 +31,14 @@
   }
 }
 
-@if (resolvedView() !== 'year') {
+@if (resolvedView() !== 'year' && !monthVisible()) {
 <div class="af-calendar-mobile__strip" role="group" aria-label="Días de la semana">
   @for (day of stripDays(); track day.date) {
     <button
       type="button"
       class="af-calendar-mobile__day"
       [class.af-calendar-mobile__day--today]="day.isToday"
+      [disabled]="day.disabled"
       [attr.aria-pressed]="day.isSelected"
       [attr.aria-label]="day.ariaLabel"
       (click)="dateSelect.emit(day.date)"
@@ -56,12 +56,19 @@
 
 }
 
-@if (viewOptions().length > 1) {
+@if (viewPicker(); as picker) {
+  <div class="af-calendar-mobile__picker">
+    <ng-container *ngTemplateOutlet="picker" />
+    @if (showToolbar() && !toolbarTemplate()) {
+      <ng-container *ngTemplateOutlet="toolsTemplate() ?? null" />
+    }
+  </div>
+} @else if (viewOptions().length > 1) {
   <div class="af-calendar-mobile__views" role="group" aria-label="Vista">
     @for (option of viewOptions(); track option.view) {
       <button
         type="button"
-        [attr.aria-pressed]="option.view === resolvedView()"
+        [attr.aria-pressed]="option.view === view()"
         (click)="viewChange.emit(option.view)"
       >
         <af-icon [name]="option.icon" size="xs" />
@@ -125,6 +132,9 @@
       <ng-container *ngTemplateOutlet="yearTemplate() ?? null" />
     } @else if (resolvedView() === 'agenda') {
       <div class="af-calendar-mobile__body">
+        @if (monthVisible()) {
+          <ng-container *ngTemplateOutlet="monthTemplate() ?? null" />
+        }
         <h3 class="af-calendar-mobile__agenda-title">{{ agendaDateLabel() }}</h3>
 
         @if (agendaItems().length === 0) {
@@ -204,6 +214,7 @@
       <div
         #allDayLane
         class="af-calendar-mobile__allday"
+        [class.af-calendar-mobile__allday--idle]="!allDayBars().length && !timedAllDayConversion()"
         [style.--af-calendar-days]="columns().length"
         [style.--af-calendar-lanes]="allDayLaneCount()"
         afPointerDrag
@@ -311,7 +322,7 @@
         </div>
       }
 
-      <div class="af-calendar-mobile__scroll">
+      <div class="af-calendar-mobile__scroll" tabindex="0" role="region" [attr.aria-label]="ariaLabel()">
         <div
           #grid
           class="af-calendar-mobile__grid"

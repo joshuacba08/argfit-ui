@@ -255,11 +255,17 @@ Lista agrupada por día, pensada como vista principal en móvil y como alternati
 
 ### Móvil
 
-Móvil no es una semana de escritorio comprimida. El renderer móvil resuelve `week`, `work-week` y `resources` como rango de tres días, y `month` como agenda; para un mes en pantalla angosta está `AfCalendarMiniMonth`. Además fuerza densidad `touch`: 24 o 32 px de slot dejarían los bloques por debajo del target táctil mínimo de 44 px.
+En móvil, Semana, Semana laboral, Tres días y Recursos muestran tres días visibles. Las flechas avanzan o retroceden un bloque completo y omiten los días ocultos. Semana laboral también salta el fin de semana. La vista elegida se conserva en `visibleRangeChange`. En Recursos, el selector permite cambiar de recurso aunque las reservas estén desactivadas. Timeline mantiene la escala elegida.
+
+Mes combina el calendario de fechas y la agenda del día seleccionado. Al elegir otra fecha, la lista se actualiza sin abandonar el mes. En Agenda se carga la semana de la tira de fechas, incluidos los días anteriores a la selección.
+
+La barra usa un selector con búsqueda cuando hay más de cuatro vistas o se comparte espacio con la selección múltiple. Las grillas usan densidad `touch` para facilitar la interacción táctil.
 
 En tres días, los eventos que comparten espacio se agrupan en una tarjeta con contador. Día admite dos columnas legibles. Si coinciden más actividades o falta espacio para pulsarlas, toca el contador para consultar todos los horarios, seleccionar actividades o abrir una para editarla. Dos turnos consecutivos conservan sus tarjetas si cada uno tiene espacio táctil suficiente.
 
 <Canvas of={CalendarStories.Simultaneous} sourceState="hidden" />
+
+Para revisar todas las historias de Calendar, ejecuta `pnpm build-storybook` y luego `node tools/storybook-visual.mjs --calendar`. El recorrido comprueba accesibilidad con axe y guarda las capturas de escritorio y móvil en ambos temas en `.tmp/storybook-visual`.
 
 ### Densidad
 
