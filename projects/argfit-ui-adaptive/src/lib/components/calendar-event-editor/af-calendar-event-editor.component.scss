@@ -98,7 +98,7 @@
   &[data-status='blocked'],
   &[data-status='invalid'] {
     > af-icon {
-      color: var(--af-danger-light);
+      color: color-mix(in srgb, var(--af-danger) 65%, var(--af-text-main));
     }
     background: var(--af-danger-soft);
   }
@@ -157,7 +157,7 @@
   align-items: center;
   background: var(--af-danger-soft);
   border-radius: var(--af-radius-md);
-  color: var(--af-danger-light);
+  color: color-mix(in srgb, var(--af-danger) 40%, var(--af-text-main));
   display: flex;
   font-size: var(--af-text-xs);
   gap: var(--af-space-2);

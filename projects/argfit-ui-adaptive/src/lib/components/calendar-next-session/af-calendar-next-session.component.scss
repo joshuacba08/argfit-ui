@@ -114,6 +114,10 @@
   font-size: var(--af-text-xs);
 }
 
+.af-calendar-next-session__actions af-button[variant='ghost'] {
+  --af-primary-hover: var(--af-text-main);
+}
+
 @container (width < 22rem) {
   .af-calendar-next-session__duration { flex-basis: 100%; }
   .af-calendar-next-session__actions af-button {

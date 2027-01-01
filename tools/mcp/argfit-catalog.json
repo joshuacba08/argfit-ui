@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "b929ecdaa01c",
-    "generatedAt": "2027-01-02T03:24:57+09:00",
-    "sourceDigest": "2caf52b64c6eaefce22b03a2d9f130e77096a08d028fb0eac46a246d7ee26b89",
+    "gitSha": "174d56d92702",
+    "generatedAt": "2027-01-02T04:50:25+09:00",
+    "sourceDigest": "bc80a102bcd00ba946d8d8a2e47b33cc8a9239981e6159f42b5450b01200cf20",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -16456,7 +16456,7 @@
       "name": "--af-calendar-surface",
       "family": "calendar",
       "values": {
-        "dark": "#191B20",
+        "dark": "#0F1D32",
         "light": "#FFFFFF"
       }
     },
@@ -16464,7 +16464,7 @@
       "name": "--af-calendar-surface-elevated",
       "family": "calendar",
       "values": {
-        "dark": "#24272D",
+        "dark": "#152A42",
         "light": "#F0F4F8"
       }
     },
@@ -16472,7 +16472,7 @@
       "name": "--af-calendar-grid-line",
       "family": "calendar",
       "values": {
-        "dark": "rgba(222, 228, 240, 0.09)",
+        "dark": "rgba(37, 153, 213, 0.12)",
         "light": "rgba(16, 42, 67, 0.12)"
       }
     },

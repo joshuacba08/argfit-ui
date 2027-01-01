@@ -115,7 +115,7 @@
 }
 
 .af-calendar-event-detail__line--state {
-  color: var(--af-warning);
+  color: color-mix(in srgb, var(--af-warning) 40%, var(--af-text-main));
 }
 
 .af-calendar-event-detail__fields {

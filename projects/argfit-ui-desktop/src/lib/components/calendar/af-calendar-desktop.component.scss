@@ -874,7 +874,7 @@
 }
 
 .af-calendar-desktop__agenda-day--today .af-calendar-desktop__agenda-number {
-  color: var(--af-primary);
+  color: color-mix(in srgb, var(--af-primary) 55%, var(--af-text-main));
 }
 
 .af-calendar-desktop__agenda-month {

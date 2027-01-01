@@ -98,7 +98,7 @@
 }
 
 .af-calendar-week-load__label--today {
-  color: var(--af-primary);
+  color: color-mix(in srgb, var(--af-primary) 55%, var(--af-text-main));
   font-weight: var(--af-font-weight-bold);
 }
 

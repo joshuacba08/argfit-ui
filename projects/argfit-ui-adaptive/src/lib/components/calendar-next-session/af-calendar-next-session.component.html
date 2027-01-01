@@ -35,7 +35,7 @@
     }
     <af-button size="sm" (pressed)="eventActivate.emit(event)">{{ actionLabel() }}</af-button>
     @if (secondaryActionLabel(); as label) {
-      <af-button size="sm" variant="secondary" icon="bell" (pressed)="secondaryActionPressed.emit(event)">{{ label }}</af-button>
+      <af-button size="sm" variant="ghost" icon="bell" (pressed)="secondaryActionPressed.emit(event)">{{ label }}</af-button>
     }
   </div>
 } @else {

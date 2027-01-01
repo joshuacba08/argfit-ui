@@ -648,7 +648,11 @@ El host expone `data-platform` y `data-view`. Las tarjetas usan `data-slot="even
 
 ## Theming
 
-El calendario consume únicamente tokens públicos `--af-*`. Los propios del componente son:
+Calendar y sus widgets heredan el tema activo de ArgFit UI. En la barra de Storybook,
+alterna entre **Dark** y **Light** para comparar la misma vista. En `argfit-dark` la
+grilla usa el azul marino de las tarjetas y las cabeceras usan `--af-surface-2`.
+En `argfit-light` la grilla es blanca y las cabeceras usan el fondo de la página.
+Para personalizar una instancia, redefine estos tokens en su contenedor.
 
 | Token                                   | Uso                                 |
 | --------------------------------------- | ----------------------------------- |

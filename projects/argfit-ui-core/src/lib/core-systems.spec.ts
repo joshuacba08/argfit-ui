@@ -99,6 +99,23 @@ describe('ArgFit core systems', () => {
     expect(document.documentElement.dataset['theme']).toBe('dark');
   });
 
+  it('keeps calendar surfaces on the active ArgFit palette across theme switches', () => {
+    const theme = TestBed.inject(AfThemeService);
+    const value = (token: string) => document.documentElement.style.getPropertyValue(token);
+
+    const expectPalette = (elevated: string) => {
+      expect(value('--af-calendar-surface')).toBe(value('--af-bg-surface'));
+      expect(value('--af-calendar-surface-elevated')).toBe(value(elevated));
+    };
+
+    theme.applyDarkTheme();
+    expectPalette('--af-surface-2');
+    theme.toggleTheme();
+    expectPalette('--af-bg-main');
+    theme.toggleTheme();
+    expectPalette('--af-surface-2');
+  });
+
   it('honours the theme passed to provideArgfitUi', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({

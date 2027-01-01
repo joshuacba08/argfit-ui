@@ -195,9 +195,9 @@ export const AF_BASE_THEME_TOKENS = {
   '--af-chart-scale-5': '#00D4FF',
 
   // ── Calendar (time grid surfaces) ───────────────────────────────────
-  '--af-calendar-surface': '#191B20',
-  '--af-calendar-surface-elevated': '#24272D',
-  '--af-calendar-grid-line': 'rgba(222, 228, 240, 0.09)',
+  '--af-calendar-surface': '#0F1D32',
+  '--af-calendar-surface-elevated': '#152A42',
+  '--af-calendar-grid-line': 'rgba(37, 153, 213, 0.12)',
   '--af-calendar-today-bg': 'rgba(37, 153, 213, 0.08)',
   '--af-calendar-selection-bg': 'rgba(37, 153, 213, 0.18)',
   '--af-calendar-now': '#FF3D71',
