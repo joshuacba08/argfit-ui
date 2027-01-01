@@ -1256,12 +1256,12 @@ function bookingExample(mode: 'ordinary' | 'local' | 'remote' | 'office'): Story
           lookup,
           remove,
           anchor: ANCHOR,
-          zone: TIME_ZONE,
+          bookingTimeZone: TIME_ZONE,
           initial: ordinary || office ? 'day' : 'resources',
           views: ordinary ? ['day', 'week', 'agenda'] : ['resources', 'day', 'week', 'agenda'],
         },
         template: `<div class="af-story-surface">
-          <af-calendar [timeZone]="zone" [anchorDate]="anchor" [view]="initial" [views]="views"
+          <af-calendar [timeZone]="bookingTimeZone" [anchorDate]="anchor" [view]="initial" [views]="views"
             [events]="events()" [eventTypes]="types" [resources]="resources" [booking]="options"
             [editable]="true" [createButton]="true" [selectable]="true" [nowIndicator]="false"
             [availability]="supply()" [bookingState]="state()" (availabilityRequest)="lookup($event)"
