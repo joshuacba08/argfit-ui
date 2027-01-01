@@ -19,6 +19,8 @@
   --portal-dim: var(--af-text-soft);
   --portal-border: var(--af-border);
   --portal-border-strong: var(--af-border-strong);
+  --portal-control-radius: calc((var(--af-radius-md) + var(--af-radius-lg)) / 2);
+  --portal-panel-radius: calc(var(--af-radius-lg) * 1.5);
   --portal-accent: var(--af-primary);
   --portal-accent-hover: var(--af-primary-hover);
   --portal-accent-ink: var(--af-accent);

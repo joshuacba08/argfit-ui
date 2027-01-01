@@ -39,6 +39,7 @@
   --af-primary-hover: var(--af-text-main);
   --af-button-padding-x-md: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--af-space-2);
   inline-size: min(17rem, 100vw - 4.25rem);
   max-inline-size: 100%;
@@ -46,6 +47,47 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--af-space-1);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--af-space-3);
+}
+
+.choices af-segmented-control {
+  min-width: 0;
+  --af-text-sm: var(--af-text-xs);
+}
+
+.choices ::ng-deep [role='radiogroup'] {
+  width: 100%;
+}
+
+.choices ::ng-deep [role='radio'] {
+  padding-inline: var(--af-space-0_5);
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: var(--af-space-3);
+  font-size: var(--af-text-sm);
+}
+
+.session af-icon {
+  box-sizing: content-box;
+  background: var(--af-primary-soft);
+  color: var(--portal-accent-ink);
+  padding: var(--af-space-2);
+  border-radius: var(--af-radius-md);
+}
+
+.session small {
+  display: block;
+  margin-top: var(--af-space-1);
+  font-family: var(--af-font-mono);
+  color: var(--af-text-muted);
 }
 
 .caption {

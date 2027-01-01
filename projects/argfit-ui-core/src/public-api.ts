@@ -45,6 +45,7 @@ export * from './lib/themes/argfit-light.theme';
 export * from './lib/themes/base-tokens';
 export * from './lib/themes/theme.service';
 export * from './lib/themes/theme.types';
+export { ARGFIT_LAYOUT_OPTIONS, resolveThemeLayout, type AfThemeLayout } from './lib/themes/layout';
 export { ARGFIT_TYPOGRAPHIES, type AfTypographyPreset } from './lib/themes/typography';
 export * from './lib/tokens/breakpoints';
 export * from './lib/tokens/theme-token-names';

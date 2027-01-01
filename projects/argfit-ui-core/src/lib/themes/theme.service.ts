@@ -7,6 +7,7 @@ import { ARGFIT_GRAPHITE_THEME } from './argfit-graphite.theme';
 import { ARGFIT_LIGHT_THEME } from './argfit-light.theme';
 import type { AfThemeDefinition, AfThemeKind } from './theme.types';
 import { withTypography, type AfTypographyPreset } from './typography';
+import { resolveThemeLayout, withLayout, type AfThemeLayout } from './layout';
 
 /** Built-in palettes by selector key. Multiple palettes can share a colour scheme. */
 export const ARGFIT_THEMES = {
@@ -33,9 +34,11 @@ export class AfThemeService {
     this.config.theme ?? ARGFIT_DARK_THEME,
   );
   private readonly typography = signal<AfTypographyPreset>(this.config.typography ?? 'original');
+  private readonly layout = signal(resolveThemeLayout(this.config.layout));
 
+  readonly currentLayout = this.layout.asReadonly();
   readonly currentTypography = this.typography.asReadonly();
-  readonly currentTheme = computed(() => withTypography(this.baseTheme(), this.typography()));
+  readonly currentTheme = computed(() => withLayout(withTypography(this.baseTheme(), this.typography()), this.layout()));
   readonly currentThemeName = computed(() => this.baseTheme().name);
   readonly currentThemeKind = computed<AfThemeKind>(() => this.baseTheme().kind);
   readonly isDarkTheme = computed(() => this.currentThemeKind() === 'dark');
@@ -71,9 +74,15 @@ export class AfThemeService {
     this.writeTheme();
   }
 
-  applyTheme(theme: AfThemeDefinition, typography = this.typography()): void {
+  applyLayout(changes: Partial<AfThemeLayout>): void {
+    this.layout.update(current => resolveThemeLayout({ ...current, ...changes }));
+    this.writeTheme();
+  }
+
+  applyTheme(theme: AfThemeDefinition, typography = this.typography(), layout = this.layout()): void {
     this.baseTheme.set(theme);
     this.typography.set(typography);
+    this.layout.set(layout);
     this.writeTheme();
   }
 
@@ -84,6 +93,10 @@ export class AfThemeService {
 
     const theme = this.currentTheme();
     const root = this.document.documentElement;
+    const layout = this.layout();
+    root.dataset['afSpacing'] = layout.spacing;
+    root.dataset['afRadius'] = layout.radius;
+    root.dataset['afBorders'] = layout.borders;
     root.dataset['afTypography'] = this.typography();
     root.dataset['afTheme'] = theme.name;
     root.dataset['theme'] = theme.kind;

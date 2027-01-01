@@ -9,13 +9,16 @@ import { setCompodocJson } from '@storybook/addon-docs/angular';
 import { provideIonicAngular } from '@ionic/angular';
 import {
   ARGFIT_DARK_THEME,
+  ARGFIT_LAYOUT_OPTIONS,
   ARGFIT_THEMES,
   ARGFIT_TYPOGRAPHIES,
   AfPlatformService,
   AfThemeService,
   provideArgfitUi,
+  resolveThemeLayout,
   type AfPlatformPreference,
   type AfThemeDefinition,
+  type AfThemeLayout,
   type AfTypographyPreset,
 } from '@argfit-ui/core';
 import docJson from '../documentation.json';
@@ -52,6 +55,7 @@ class AfStorybookEnvironmentComponent {
 
   readonly theme = input.required<AfThemeDefinition>();
   readonly typography = input<AfTypographyPreset>('original');
+  readonly layout = input<AfThemeLayout>(resolveThemeLayout());
   readonly platform = input.required<AfPlatformPreference>();
 
   constructor() {
@@ -60,7 +64,7 @@ class AfStorybookEnvironmentComponent {
       // Storybook resolves its props; skip that pass instead of applying `undefined`.
       const theme = this.theme();
       if (!theme) return;
-      this.themeService.applyTheme(theme, this.typography());
+      this.themeService.applyTheme(theme, this.typography(), this.layout());
       this.platformService.setPreference(this.platform() ?? 'desktop');
     });
   }
@@ -79,9 +83,21 @@ const withArgfitEnvironment: Decorator = componentWrapperDecorator(
       defaultViewport: platform === 'mobile' ? 'mobile' : 'desktop',
     };
 
-    return { theme, platform, typography };
+    return { theme, platform, typography, layout: resolveThemeLayout(context.globals) };
   },
 );
+
+function layoutMenu(key: keyof AfThemeLayout, description: string, icon: string) {
+  return {
+    description,
+    defaultValue: 'normal',
+    toolbar: {
+      icon,
+      title: description,
+      items: ARGFIT_LAYOUT_OPTIONS[key].map(({ value, label }) => ({ value, title: label })),
+    },
+  };
+}
 
 const preview: Preview = {
   decorators: [
@@ -119,6 +135,9 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    spacing: layoutMenu('spacing', 'Spacing', 'expand'),
+    radius: layoutMenu('radius', 'Corners', 'box'),
+    borders: layoutMenu('borders', 'Borders', 'outline'),
     platform: {
       description: 'Adaptive renderer',
       defaultValue: 'desktop',

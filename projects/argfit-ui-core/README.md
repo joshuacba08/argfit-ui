@@ -51,6 +51,28 @@ theme's own font stacks, including custom themes.
 
 The font files and their individual OFL notices live together in `fonts/`.
 
+## Spacing and borders
+
+Set independent layout defaults alongside the palette and typography.
+
+```ts
+provideArgfitUi({
+  layout: { spacing: 'compact', radius: 'rounded', borders: 'strong' },
+});
+```
+
+| Setting | Choices | Effect |
+| --- | --- | --- |
+| `spacing` | compact, normal, relaxed | 75%, 100% or 125% of spacing steps 1–6, button gap and inline padding |
+| `radius` | square, normal, rounded | Zero, original or 1.75 times the theme's XS–2XL corner radii |
+| `borders` | subtle, normal, strong | Contrast of surface, field, card and calendar grid lines |
+
+All values default to `normal`. On the injected `AfThemeService`, call
+`applyLayout({ spacing: 'relaxed' })` for a partial update, read `currentLayout()`,
+or call `applyLayout(resolveThemeLayout())` to restore the theme's own values.
+Palette and font changes preserve the layout. Button heights, calendar slot
+heights, pill shapes and focus styles keep their original tokens.
+
 ## Productive Docs
 
 - [Quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md)
