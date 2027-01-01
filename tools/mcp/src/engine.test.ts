@@ -7,6 +7,11 @@ import { loadCatalog } from './catalog.js';
 const catalog = loadCatalog();
 
 describe('ArgFit catalog engine', () => {
+  it('validates optional Calendar exchange and controlled imports', () => {
+    expect(validateUsage(catalog, `<af-calendar timeZone="UTC" [events]="sessions" [resources]="rooms"
+      [exchange]="exchange" [exchangeMetaKeys]="keys" (importRequest)="review($event)" />`)).toEqual([]);
+  });
+
   it('validates Timeline with a controlled resource hierarchy', () => {
     expect(validateUsage(catalog, `<af-calendar view="resource-timeline" timelineScale="week" resourceLayout="date-first"
       timeZone="Europe/Madrid" [resources]="rooms" [events]="sessions" [selectedResourceId]="room"

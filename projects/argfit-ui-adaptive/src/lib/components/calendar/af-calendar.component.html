@@ -1,3 +1,11 @@
+@if (exchange()) {
+  @if (exchangeRenderer) {
+    <ng-container *ngComponentOutlet="exchangeRenderer" />
+  } @else {
+    <p role="alert">Activa los archivos y la impresión con provideAfCalendarExchange().</p>
+  }
+}
+
 <ng-template #calendarToolbar>
   @if (bar(); as template) {
     <ng-container *ngTemplateOutlet="template; context: barContext()" />
@@ -46,33 +54,12 @@
 </ng-template>
 
 @if (activeView() === 'timeline' || activeView() === 'resource-timeline') {
-  <af-calendar-timeline
-    #timelineRenderer
-    [range]="currentRange()" [events]="occurrences()" [nodes]="hierarchy().nodes"
-    [scale]="activeScale()" [layout]="activeLayout()" [views]="views()"
-    [selected]="activeResourceId()" [collapsed]="foldedGroups()"
-    (scaleChange)="activeScale.set($event); timelineScaleChange.emit($event)"
-    (layoutChange)="activeLayout.set($event); resourceLayoutChange.emit($event)"
-    (selectedChange)="activeResourceId.set($event); selectedResourceIdChange.emit($event)"
-    (collapsedChange)="foldedGroups.set($event); collapsedResourceIdsChange.emit($event)"
-    [labels]="uiLabels()" [mobile]="isMobile()" [height]="height()" [minTime]="minTime()"
-    [ariaLabel]="ariaLabel()" [showToolbar]="showToolbar()" [createButton]="createButton()"
-    [selection]="surface.keys()" [multiSelect]="multiSelect()"
-    [eventTemplate]="projectedEventTemplate()" [resourceTemplate]="resource()"
-    [loading]="loading()" [partial]="partial()" [offline]="offline()" [empty]="empty()" [error]="loadError()"
-    [editable]="editable()" [moveEnabled]="moveEnabled()" [allowMutation]="allowMutation()"
-    [selectable]="selectable()" [createDurationMinutes]="createDurationMinutes()"
-    (navigate)="onNavigate($event)" (today)="onToday()" (viewChange)="onViewChange($event)"
-    (retry)="retry.emit()" (create)="onCreatePressed()" (dateSelect)="onDateSelect($event)"
-    (activate)="onEventActivate($event)" (toggle)="surface.toggle($event)"
-    (group)="surface.openGroup($event, $event.trigger)" (edit)="onInteractionEditRequest($event)"
-    (cancelled)="interactionCancel.emit($event)" (mutation)="onTimelineMutation($event)"
-    (scrolling)="surface.dismiss(false)">
-    <ng-container timelineTools *ngTemplateOutlet="calendarToolbar" />
-    <ng-container timelineError *ngTemplateOutlet="projectedErrorTemplate() ?? null" />
-    <ng-container timelineEmpty *ngTemplateOutlet="projectedEmptyTemplate() ?? null" />
-    <ng-container timelineFooter *ngTemplateOutlet="projectedFooterTemplate() ?? null" />
-  </af-calendar-timeline>
+  @if (timeline) {
+    <ng-container #timelineRenderer="ngComponentOutlet" [ngComponentOutlet]="timeline"
+      [ngComponentOutletInputs]="timelineInputs()" />
+  } @else {
+    <p role="alert">Activa la línea temporal con provideAfCalendarTimeline().</p>
+  }
 } @else if (isMobile()) {
   @if (mobileByResource()) {
     @if (resource() && currentResource(); as item) {

@@ -11,6 +11,7 @@ import {
   type AfCalendarMutationRequest, type AfCalendarEventDraft,
 } from '@argfit-ui/core';
 
+import { provideAfCalendarTimeline } from './af-calendar-timeline.component';
 import { AfCalendarComponent } from './af-calendar.component';
 import { AF_CALENDAR_SLOT_DIRECTIVES } from './af-calendar-slots.directive';
 import { AF_CALENDAR_TEMPLATE_DIRECTIVES } from './af-calendar-event.directive';
@@ -32,6 +33,7 @@ async function render(inputs: Record<string, unknown> = {}, reuseModule = false)
   if (!reuseModule) {
     await TestBed.configureTestingModule({
       imports: [AfCalendarComponent],
+      providers: [provideAfCalendarTimeline()],
     }).compileComponents();
   }
 

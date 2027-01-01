@@ -72,7 +72,7 @@
       </div>
     </div>
   }
-  <ng-content select="[timelineTools]" />
+  <ng-container *ngTemplateOutlet="tools() ?? null" />
 }
 @if (offline() || partial()) {
   <div class="notice" role="status">
@@ -82,7 +82,7 @@
 }
 @if (error()) {
   <div class="notice" role="alert">
-    {{ error() }}<ng-content select="[timelineError]" />
+    {{ error() }}<ng-container *ngTemplateOutlet="errorTemplate() ?? null" />
     <af-button variant="secondary" (pressed)="retry.emit()">{{ labels().retry }}</af-button>
   </div>
 } @else if (loading()) {
@@ -91,7 +91,7 @@
   empty() || !countX() || !lanes().length || (!grouped() && !lanes()[0].count && !selectable())
 ) {
   <div role="status" class="notice">
-    {{ labels().noEvents }}<ng-content select="[timelineEmpty]" />
+    {{ labels().noEvents }}<ng-container *ngTemplateOutlet="emptyTemplate() ?? null" />
   </div>
 } @else {
   <div
@@ -292,4 +292,4 @@
 @if (message()) {
   <div class="notice" role="status">{{ message() }}</div>
 }
-<ng-content select="[timelineFooter]" />
+<ng-container *ngTemplateOutlet="footer() ?? null" />

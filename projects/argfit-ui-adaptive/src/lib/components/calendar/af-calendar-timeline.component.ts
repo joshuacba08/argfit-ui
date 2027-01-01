@@ -1,3 +1,4 @@
+import { AF_TIMELINE_RENDERER } from './af-calendar-extensions';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -99,6 +100,10 @@ const LAYOUTS = ['rows', 'date-first', 'resource-first'] as const;
   },
 })
 export class CalendarTimelineComponent {
+  readonly tools = input<TemplateRef<unknown>>();
+  readonly errorTemplate = input<TemplateRef<unknown>>();
+  readonly emptyTemplate = input<TemplateRef<unknown>>();
+  readonly footer = input<TemplateRef<unknown>>();
   readonly range = input.required<AfCalendarVisibleRange>();
   readonly events = input.required<readonly AfCalendarEvent[]>();
   readonly nodes = input.required<readonly AfCalendarResourceNode[]>();
@@ -631,4 +636,9 @@ export class CalendarTimelineComponent {
       );
     }
   }
+}
+
+/** Activa las vistas timeline y resource-timeline en el árbol del consumidor. */
+export function provideAfCalendarTimeline(): import('@angular/core').Provider {
+  return { provide: AF_TIMELINE_RENDERER, useValue: CalendarTimelineComponent };
 }

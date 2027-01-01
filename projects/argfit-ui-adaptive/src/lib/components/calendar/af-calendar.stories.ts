@@ -5,7 +5,7 @@ import {
   type Meta,
   type StoryObj,
 } from '@storybook/angular-vite';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import {
   provideAfCalendarEventTypes, AF_CALENDAR_DEFAULT_LABELS, afCalendarExpandRecurrence,
@@ -13,13 +13,15 @@ import {
   type AfCalendarAvailability,
   type AfCalendarAvailabilityRequest,
   type AfCalendarBookingRequest,
-  type AfCalendarBookingState,
+  type AfCalendarBookingState, type AfCalendarImportReview,
   type AfCalendarEventSaveIntent,
   type AfCalendarEvent,
   type AfCalendarEventTypeDefinition,
   type AfCalendarMutationRequest,
 } from '@argfit-ui/core';
 
+import { provideAfCalendarTimeline } from './af-calendar-timeline.component';
+import { provideAfCalendarExchange } from './af-calendar-exchange.component';
 import { AfCalendarComponent } from './af-calendar.component';
 import { AfInputComponent } from '../input/af-input.component';
 import { AF_CALENDAR_TEMPLATE_DIRECTIVES } from './af-calendar-event.directive';
@@ -248,7 +250,7 @@ const meta: Meta<AfCalendarComponent> = {
       ],
     }),
     applicationConfig({
-      providers: [provideAfCalendarEventTypes(EVENT_TYPES)],
+      providers: [provideAfCalendarEventTypes(EVENT_TYPES), provideAfCalendarTimeline(), provideAfCalendarExchange()],
     }),
   ],
   parameters: {
@@ -256,6 +258,7 @@ const meta: Meta<AfCalendarComponent> = {
       category: 'Data',
       importName: 'AfCalendar',
       useWhen: [
+        'revisar archivos JSON, CSV e iCalendar o imprimir un intervalo con filtros',
         'organizar grupos de recursos y comparar disponibilidad en una línea temporal virtualizada',
         'mostrar sesiones planificadas sobre una grilla temporal',
         'crear rutinas y entrenamientos con o sin reserva de recursos, capacidad y retención temporal',
@@ -282,12 +285,15 @@ const meta: Meta<AfCalendarComponent> = {
       description: {
         component:
           'Calendario adaptativo: grilla temporal, mes y agenda sobre un mismo modelo de ' +
-          'ocurrencias. Recibe eventos ya resueltos y emite intenciones tipadas; no hace HTTP, ' +
-          'no persiste, no expande series y nunca infiere la zona horaria del navegador.',
+          'ocurrencias. Recibe eventos resueltos o un motor de series opcional. La aplicación ' +
+          'gestiona la persistencia y las confirmaciones de reserva e importación.',
       },
     },
   },
   argTypes: {
+    exchange: {control:'boolean', description:'Activa archivos e impresión con provideAfCalendarExchange().'},
+    exchangeMetaKeys: {control:'object',description:'Campos de meta permitidos en JSON.'},
+    importRequest: {action:'importRequest',description:'Propuesta revisada, pendiente de confirmación de la aplicación.'},
     timelineScale: {control:'select',options:['day','week','month','year']},
     resourceLayout: {control:'select',options:['rows','date-first','resource-first']},
     view: {
@@ -382,6 +388,7 @@ const meta: Meta<AfCalendarComponent> = {
     template: `<div class="af-story-surface">
       <af-calendar
         [events]="events"
+        [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
         [views]="views"
         [anchorDate]="anchorDate"
@@ -435,7 +442,7 @@ export default meta;
 type Story = StoryObj<AfCalendarComponent>;
 
 const DEFAULT_ARGS = {
-  resources: [], display:undefined, timelineScale:'week' as const, resourceLayout:'rows' as const,
+  exchange: false, exchangeMetaKeys: [], resources: [], display:undefined, timelineScale:'week' as const, resourceLayout:'rows' as const,
   events: EVENTS,
   view: 'week' as const,
   views: ['day', 'three-day', 'week', 'work-week', 'month', 'agenda'] as const,
@@ -604,6 +611,53 @@ export const Playground: Story = {
     views: ['day', 'week', 'agenda', 'timeline', 'resource-timeline'],
     events: schedule,
     resources: facilities,
+  },
+};
+
+export const Exchange: Story = {
+  name: 'Archivos e impresión',
+  args: {
+    ...DEFAULT_ARGS,
+    view: 'resource-timeline',
+    views: ['resource-timeline', 'agenda', 'week'],
+    timelineScale: 'day',
+    exchange: true, exchangeMetaKeys: ['load', 'location'],
+    height: '660px',
+  },
+  render: (args) => {
+    const items = signal<readonly AfCalendarEvent[]>(schedule);
+    const rooms = signal<readonly AfCalendarResource[]>(facilities);
+    function accept(review: AfCalendarImportReview) {
+      if (review.conflicts.length || review.errors.length) return;
+      rooms.update(old => [...old,...review.resources]);
+      items.update(old => [...old,...review.events]);
+    }
+    return {
+      props: { ...args, items, rooms, accept },
+      template: `<div class="af-story-surface">
+        <af-calendar [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys" (importRequest)="accept($event)"
+          [events]="items()" [resources]="rooms()" [anchorDate]="anchorDate" [timeZone]="timeZone"
+          [view]="view" [views]="views" [timelineScale]="timelineScale" [height]="height"
+          [partial]="partial" [offline]="offline" [loading]="loading" [error]="error" />
+      </div>`,
+    };
+  },
+};
+
+export const ExchangeReview: Story = {
+  ...Exchange,
+  name: 'Archivos · Revisar antes de descargar',
+  play: async ({canvas,canvasElement}) => {
+    const trigger = await waitFor(() => {
+      const el = canvasElement.querySelector<HTMLElement>('[data-action="export"] :is(button, ion-button)');
+      if (!el) throw new Error('Falta la acción Exportar');
+      return el;
+    });
+    await userEvent.click(trigger);
+    const csv = await canvas.findByRole('radio',{name:'CSV'});
+    await userEvent.click(csv);
+    await expect(csv).toHaveAttribute('aria-checked','true');
+    await waitFor(() => expect(canvas.getByText(/Sin recursos, asignaciones/)).toBeVisible());
   },
 };
 
@@ -1124,6 +1178,7 @@ export const CustomTemplates: Story = {
     template: `<div class="af-story-surface">
       <af-calendar
         [events]="events"
+        [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
         [anchorDate]="anchorDate"
         [timeZone]="timeZone"
@@ -1177,6 +1232,7 @@ export const Editable: Story = {
     template: `<div class="af-story-surface">
       <af-calendar
         [events]="events"
+        [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
         [views]="views"
         [anchorDate]="anchorDate"
@@ -1289,6 +1345,7 @@ export const Resources: Story = {
     template: `<div class="af-story-surface">
       <af-calendar
         [events]="events"
+        [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
         [views]="views"
         [anchorDate]="anchorDate"

@@ -3,6 +3,8 @@ export {
   AF_CALENDAR_SLOT_DIRECTIVES,
   AF_CALENDAR_TEMPLATE_DIRECTIVES,
   AfCalendar,
+  provideAfCalendarExchange,
+  provideAfCalendarTimeline,
   AfCalendarComponent,
   AfCalendarBarDirective,
   AfCalendarCellDirective,

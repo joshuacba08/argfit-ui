@@ -61,6 +61,64 @@ import {
 
 <Canvas of={CalendarStories.Default} sourceState="shown" />
 
+### Archivos e impresión
+
+Registra `provideAfCalendarExchange()` y activa `exchange` solo donde haga falta. En móvil las tres acciones abren una hoja con desplazamiento propio. En escritorio se abre un diálogo. Los archivos se procesan localmente.
+
+<Canvas of={CalendarStories.Exchange} sourceState="hidden" />
+
+```ts
+import { Component, signal } from '@angular/core';
+import { AfCalendar, provideAfCalendarExchange, provideAfCalendarTimeline } from '@argfit-ui/adaptive';
+import { afCalendarExpandRecurrence, type AfCalendarImportReview, type AfCalendarEvent,
+  type AfCalendarResource } from '@argfit-ui/core';
+
+@Component({
+  imports: [AfCalendar],
+  providers: [provideAfCalendarTimeline(), provideAfCalendarExchange()],
+  template: `<af-calendar timeZone="America/Argentina/Buenos_Aires"
+    [views]="['week','agenda','resource-timeline']" [events]="events()" [resources]="resources()"
+    [recurrence]="expand" [exchange]="true" [exchangeMetaKeys]="['load','location']"
+    (importRequest)="review($event)" />`,
+})
+export class Schedule {
+  readonly expand = afCalendarExpandRecurrence;
+  readonly events = signal<readonly AfCalendarEvent[]>([]);
+  readonly resources = signal<readonly AfCalendarResource[]>([]);
+  readonly pending = signal<AfCalendarImportReview | null>(null);
+  review(batch: AfCalendarImportReview) {
+    this.pending.set(batch);
+  }
+  // Llamar solo después de validar y confirmar el lote en la aplicación.
+  accept(batch: AfCalendarImportReview) {
+    if (batch !== this.pending() || batch.errors.length || batch.conflicts.length) return;
+    this.events.update(old => [...old, ...batch.events]);
+    this.resources.update(old => [...old, ...batch.resources]);
+    this.pending.set(null);
+  }
+}
+```
+
+**Importar** admite un archivo de hasta 5 MB. La propuesta se recalcula si el anfitrión cambia los datos. La identidad de evento combina `id`, `seriesId` y `occurrenceId`. Para recursos se compara `id`. Las coincidencias se omiten. Un cambio de contenido en la misma identidad, recursos desconocidos o capacidad insuficiente requieren corregir el archivo. Solo se emite `importRequest` al confirmar un lote nuevo sin errores ni conflictos. La revisión comprueba la reserva inicial contra los eventos conocidos. La aplicación valida la serie completa, permisos, bloqueos, retenciones y disponibilidad remota antes de guardar en una transacción.
+
+**Exportar** incluye las fuentes cargadas, también las que quedan fuera de pantalla. Aplica los permisos de lectura y filtra las fuentes antes de pasarlas al calendario. Se excluyen retenciones, versiones y campos privados. El archivo usa fechas civiles y horas de 24 horas independientes de las etiquetas regionales.
+
+- **JSON v1** conserva `version`, `timeZone`, `events` y `resources`, incluida la jerarquía, horarios, asignaciones con cantidad, reglas y excepciones. Autoriza las claves JSON de `meta` con `exchangeMetaKeys` en ambos extremos. La lista inicial está vacía. Evita secretos y referencias internas también en los campos autorizados.
+- **CSV** usa UTF-8, coma, comillas dobles y cabecera fija `id,seriesId,occurrenceId,title,subtitle,date,start,end,kind,endDate,timeZone,type,colorToken,state`. Escapa fórmulas con apóstrofo. Admite ocurrencias resueltas. Omite el catálogo, las asignaciones y los campos propios.
+- **ICS** usa iCalendar 2.0 con VEVENT simples, UID, SUMMARY, DESCRIPTION opcional y DTSTART/DTEND. Usa UTC con segundos en cero o VALUE=DATE con fin exclusivo. La importación asigna color neutro. Omite campos de dominio, asignaciones y recursos. Las horas flotantes, TZID, series, excepciones y duraciones horarias de 24 horas o más requieren otro formato. Usa JSON para trasladar series.
+
+Para una interfaz propia, importa `afCalendarExport(format, data)`, `afCalendarPreviewImport(format, text, data)` y `afCalendarPrintModel(options)` desde `@argfit-ui/core`. Los dos primeros aceptan `json`, `csv` e `ics`. El conjunto incluye `events`, `timeZone` y opcionalmente `resources` y `metaKeys`.
+
+**Imprimir** abre el diálogo del navegador. Elige desde y hasta inclusive, hasta 366 días, y un recurso o grupo. El modelo usa fin exclusivo, la zona de visualización, los días ocultos y las ocurrencias cargadas. Incluye cada actividad una vez, aunque ocupe varias filas. La vista previa muestra hasta diez. Carga el intervalo completo antes de imprimir una agenda remota.
+
+### Migración y ejemplos para asistentes
+
+- Para una agenda sencilla conserva `AfCalendar`, `events` y `timeZone`. Los eventos sin recursos siguen siendo válidos. Para reservas usa `assignments` y controla la confirmación desde el anfitrión. Una asignación individual de cantidad uno admite el campo anterior `resourceId`.
+- Conserva las ocurrencias resueltas o proporciona el motor con `[recurrence]="expand"`. Las vistas de día, semana, mes, año, agenda y recursos comparten selección, edición, plantillas y configuración regional.
+- Si ya utilizas Timeline de la fase 4, registra `provideAfCalendarTimeline()` en la aplicación o el contenedor. Se mantienen las escalas, agrupaciones y solicitudes de reasignación. Deja fuera el proveedor y la extensión de archivos si no se usan.
+- Al generar un ejemplo para un asistente, consulta `AfCalendar` en MCP y valida el fragmento con `validate_usage`. Conserva identificadores estables. El ejemplo anterior deja la aceptación en manos de la aplicación.
+- Ejecuta `pnpm build:libs` y `node tools/calendar-bundles.mjs` para comparar los dos consumidores Angular optimizados. El informe `.tmp/calendar-bundles.json` suma el JavaScript de todos los fragmentos y su gzip. Comprueba que el consumidor mínimo omite los marcadores de Timeline, recurrencia e intercambio.
+
 ### Modelo de datos
 
 El calendario trabaja con fechas civiles (`YYYY-MM-DD`) y horas de pared (`HH:mm`). **El fin de un intervalo es exclusivo**: una sesión de 09:00 a 10:00 y otra de 10:00 a 11:00 no se pisan y comparten columna.
@@ -118,6 +176,8 @@ La semana laboral no es otro motor: es la vista `week` con `hiddenDays`. Cambia 
 <Canvas of={CalendarStories.WorkWeek} sourceState="hidden" />
 
 ### Timeline
+
+Registra `provideAfCalendarTimeline()` desde `@argfit-ui/adaptive` en `providers` del contenedor, como en el ejemplo de Archivos e impresión.
 
 Usa `timeline` para ver las actividades en una línea de tiempo común. El modo `resource-timeline` reparte las mismas ocurrencias entre personas, espacios o equipamiento. En ambos casos `timelineScale` admite `day`, `week` (predeterminado), `month` y `year`. El mes abarca únicamente sus fechas civiles. El rango que emite `visibleRangeChange` mantiene el fin exclusivo.
 
@@ -456,6 +516,9 @@ expansión usa `labels.moreTemplate`.
     'timeZone',
     'display',
     'recurrence',
+    'exchange',
+    'exchangeMetaKeys',
+    'importRequest',
     'density',
     'firstDay',
     'hiddenDays',

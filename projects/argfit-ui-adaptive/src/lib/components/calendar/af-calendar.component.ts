@@ -1,5 +1,6 @@
-import { CalendarTimelineComponent } from './af-calendar-timeline.component';
-import { NgTemplateOutlet } from '@angular/common';
+import type { CalendarTimelineComponent } from './af-calendar-timeline.component';
+import { AF_TIMELINE_RENDERER, AF_EXCHANGE_RENDERER } from './af-calendar-extensions';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { AfCalendarMiniMonthComponent } from '../calendar-mini-month/af-calendar-mini-month.component';
 import { CalendarSurface, calendarSlot } from './af-calendar-surface';
 import {
@@ -25,7 +26,7 @@ import {
   AF_CALENDAR_DEFAULT_LABELS,
   afCalendarEventKey,
   afCalendarResourceTree,
-  type AfCalendarTimelineScale,
+  type AfCalendarTimelineScale, type AfCalendarImportReview,
   type AfCalendarResourceLayout,
   afCalendarDiffDays,
   afCalendarEventDuration,
@@ -111,9 +112,8 @@ import {
 @Component({
   selector: 'af-calendar',
   imports: [
-    NgTemplateOutlet,
+    NgTemplateOutlet, NgComponentOutlet,
     AfCalendarMiniMonthComponent,
-    CalendarTimelineComponent,
     AfCalendarDesktopComponent,
     AfSelectComponent,
     AfButtonComponent,
@@ -246,6 +246,13 @@ export class AfCalendarComponent {
   readonly overlays = input(true, { transform: booleanAttribute });
   readonly eventTypes = input<readonly AfCalendarEventTypeDefinition[] | undefined>(undefined);
   readonly resources = input<readonly AfCalendarResource[]>([]);
+  /** Herramientas opcionales de archivo e impresión. */
+  readonly exchange = input(false, { transform: booleanAttribute });
+  protected readonly exchangeRenderer = inject(AF_EXCHANGE_RENDERER, {optional:true});
+  readonly exchangeMetaKeys = input<readonly string[]>([]);
+  readonly importRequest = output<AfCalendarImportReview>();
+  readonly printResource = computed(() => this.mobileByResource() ? this.mobileResource() :
+    this.activeView() === 'resource-timeline' ? this.activeResourceId() : '');
   readonly timelineScale = input<AfCalendarTimelineScale>('week');
   readonly timelineScaleChange = output<AfCalendarTimelineScale>();
   readonly resourceLayout = input<AfCalendarResourceLayout>('rows');
@@ -403,7 +410,21 @@ export class AfCalendarComponent {
   private readonly calendarEmpty = viewChild<TemplateRef<unknown>>('calendarEmpty');
   private readonly calendarError = viewChild<TemplateRef<unknown>>('calendarError');
   private readonly calendarFooter = viewChild<TemplateRef<unknown>>('calendarFooter');
-  private readonly timelineRenderer = viewChild<CalendarTimelineComponent>('timelineRenderer');
+  protected readonly timeline = inject(AF_TIMELINE_RENDERER, {optional:true});
+  private readonly timelineOutlet = viewChild<NgComponentOutlet<CalendarTimelineComponent>>('timelineRenderer');
+  protected readonly timelineInputs = computed(() => ({
+    range:this.currentRange(), events:this.occurrences(), nodes:this.hierarchy().nodes,
+    scale:this.activeScale(), layout:this.activeLayout(), views:this.views(),
+    selected:this.activeResourceId(), collapsed:this.foldedGroups(), labels:this.uiLabels(),
+    mobile:this.isMobile(), height:this.height(), minTime:this.minTime(), ariaLabel:this.ariaLabel(),
+    showToolbar:this.showToolbar(), createButton:this.createButton(), selection:this.surface.keys(),
+    multiSelect:this.multiSelect(), eventTemplate:this.projectedEventTemplate(), resourceTemplate:this.resource(),
+    loading:this.loading(), partial:this.partial(), offline:this.offline(), empty:this.empty(), error:this.loadError(),
+    editable:this.editable(), moveEnabled:this.moveEnabled(), allowMutation:this.allowMutation(),
+    selectable:this.selectable(), createDurationMinutes:this.createDurationMinutes(),
+    tools:this.calendarToolbar(), errorTemplate:this.projectedErrorTemplate(),
+    emptyTemplate:this.projectedEmptyTemplate(), footer:this.projectedFooterTemplate(),
+  }));
   private readonly desktopRenderer = viewChild<AfCalendarDesktopComponent>('desktopRenderer');
   private readonly mobileRenderer = viewChild<AfCalendarMobileComponent>('mobileRenderer');
 
@@ -438,6 +459,30 @@ export class AfCalendarComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.session.reset());
+    effect((cleanup) => {
+      const renderer = this.timelineOutlet()?.componentInstance;
+      if (!renderer) return;
+      const subscriptions = [
+        renderer.scaleChange.subscribe(v => { this.activeScale.set(v); this.timelineScaleChange.emit(v); }),
+        renderer.layoutChange.subscribe(v => { this.activeLayout.set(v); this.resourceLayoutChange.emit(v); }),
+        renderer.selectedChange.subscribe(v => { this.activeResourceId.set(v); this.selectedResourceIdChange.emit(v); }),
+        renderer.collapsedChange.subscribe(v => { this.foldedGroups.set(v); this.collapsedResourceIdsChange.emit(v); }),
+        renderer.navigate.subscribe(v => this.onNavigate(v)),
+        renderer.today.subscribe(() => this.onToday()),
+        renderer.viewChange.subscribe(v => this.onViewChange(v)),
+        renderer.retry.subscribe(() => this.retry.emit()),
+        renderer.create.subscribe(() => this.onCreatePressed()),
+        renderer.dateSelect.subscribe(v => this.onDateSelect(v)),
+        renderer.activate.subscribe(v => this.onEventActivate(v)),
+        renderer.toggle.subscribe(v => this.surface.toggle(v)),
+        renderer.group.subscribe(v => this.surface.openGroup(v,v.trigger)),
+        renderer.edit.subscribe(v => this.onInteractionEditRequest(v)),
+        renderer.cancelled.subscribe(v => this.interactionCancel.emit(v)),
+        renderer.mutation.subscribe(v => this.onTimelineMutation(v)),
+        renderer.scrolling.subscribe(() => this.surface.dismiss(false)),
+      ];
+      cleanup(() => subscriptions.forEach(s => s.unsubscribe()));
+    });
     // El rango se anuncia también en el primer render: sin eso el consumidor no
     // sabe qué ventana pedir hasta que el usuario navegue.
     effect(() => {
@@ -614,7 +659,7 @@ export class AfCalendarComponent {
 
   /** Respuesta controlada de la aplicación a una intención pendiente. */
   resolveMutation(decision: AfCalendarMutationDecision): void {
-    this.timelineRenderer()?.resolveMutation(decision);
+    this.timelineOutlet()?.componentInstance?.resolveMutation(decision);
     this.desktopRenderer()?.resolveMutation(decision);
     this.mobileRenderer()?.resolveMutation(decision);
   }

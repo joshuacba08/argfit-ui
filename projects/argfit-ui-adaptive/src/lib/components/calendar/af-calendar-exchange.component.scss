@@ -1,0 +1,83 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  color: var(--af-text-main);
+  font: var(--af-text-sm)/1.45 var(--af-font-body);
+}
+.tools,
+footer,
+.dates {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--af-space-2);
+}
+.tools {
+  margin-block-end: var(--af-space-2);
+  flex-wrap: wrap;
+}
+.sheet,
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--af-space-3);
+  min-width: 0;
+}
+.file {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--af-space-2);
+}
+.file strong {
+  min-width: 0;
+}
+.sheet {
+  min-height: 0;
+  max-height: min(68dvh, 38rem);
+  overflow-wrap: anywhere;
+}
+section {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--af-space-1);
+}
+footer {
+  flex: none;
+  padding-block-start: var(--af-space-3);
+  border-block-start: 1px solid var(--af-calendar-grid-line);
+}
+.dates {
+  flex-wrap: wrap;
+}
+af-date-picker {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+small,
+p {
+  display: block;
+  color: var(--af-text-muted);
+}
+p {
+  margin: var(--af-space-2) 0 0;
+}
+summary {
+  cursor: pointer;
+  padding-block: var(--af-space-2);
+}
+article,
+details {
+  border-block-start: 1px solid var(--af-calendar-grid-line);
+  padding-block: var(--af-space-2);
+}
+@container (max-width: 420px) {
+  .tools {
+    --af-button-padding-x-sm: var(--af-space-2);
+    --af-button-height-md: 44px;
+    justify-content: space-evenly;
+    gap: 0;
+    background: var(--af-calendar-surface);
+    border-radius: var(--af-radius-lg);
+  }
+}

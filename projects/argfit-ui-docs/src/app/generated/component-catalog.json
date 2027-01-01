@@ -1021,7 +1021,7 @@
       "category": "Data",
       "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Proyecta eventos y series en la zona visible. La aplicación conserva las fuentes\ny persiste las intenciones de edición o reserva.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendar--docs",
-      "template": "<af-calendar\n  [events]=\"events\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [timelineScale]=\"timelineScale\" [resourceLayout]=\"resourceLayout\" [resources]=\"resources\" [display]=\"display\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>",
+      "template": "<af-calendar\n  [events]=\"events\"\n  [exchange]=\"exchange\" [exchangeMetaKeys]=\"exchangeMetaKeys\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [timelineScale]=\"timelineScale\" [resourceLayout]=\"resourceLayout\" [resources]=\"resources\" [display]=\"display\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>",
       "directives": [
         {
           "name": "AfCalendarEventDirective",
@@ -1265,6 +1265,24 @@
           "type": "readonly AfCalendarEventTypeDefinition[] | undefined",
           "required": false,
           "defaultValue": "undefined",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "exchange",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "<p>Herramientas opcionales de archivo e impresión.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "exchangeMetaKeys",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]",
           "description": "",
           "deprecated": false,
           "values": []
@@ -1661,6 +1679,14 @@
         {
           "name": "eventSave",
           "type": "AfCalendarEventSaveIntent",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "importRequest",
+          "type": "AfCalendarImportReview",
           "required": false,
           "defaultValue": null,
           "description": "",

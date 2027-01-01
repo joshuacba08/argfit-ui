@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "196cb958f80e",
-    "generatedAt": "2027-01-02T00:29:52+09:00",
-    "sourceDigest": "faa11649e7c6fc4dfa6cc89a172254b09c7ebec805407b9fc59987a1cb93da0a",
+    "gitSha": "2ed62b1d299d",
+    "generatedAt": "2027-01-02T01:42:38+09:00",
+    "sourceDigest": "4fc3824c023c3eb17adad1750ab773245b7692bb41f4ff650a56cffcc81fb4a3",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -1300,6 +1300,7 @@
         "mobile"
       ],
       "useWhen": [
+        "revisar archivos JSON, CSV e iCalendar o imprimir un intervalo con filtros",
         "organizar grupos de recursos y comparar disponibilidad en una línea temporal virtualizada",
         "mostrar sesiones planificadas sobre una grilla temporal",
         "crear rutinas y entrenamientos con o sin reserva de recursos, capacidad y retención temporal",
@@ -1476,6 +1477,22 @@
             "type": "readonly AfCalendarEventTypeDefinition[] | undefined",
             "required": false,
             "defaultValue": "undefined",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "exchange",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "<p>Herramientas opcionales de archivo e impresión.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "exchangeMetaKeys",
+            "type": "readonly string[]",
+            "required": false,
+            "defaultValue": "[]",
             "description": "",
             "deprecated": false
           },
@@ -1826,6 +1843,14 @@
             "deprecated": false
           },
           {
+            "name": "importRequest",
+            "type": "AfCalendarImportReview",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "interactionCancel",
             "type": "AfCalendarInteractionCancel",
             "required": false,
@@ -1948,6 +1973,7 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarFieldValue",
+        "AfCalendarImportReview",
         "AfCalendarInteractionCancel",
         "AfCalendarInteractionOrigin",
         "AfCalendarInterval",
@@ -2055,6 +2081,16 @@
           "id": "data-calendar--playground",
           "name": "Playground",
           "url": "/storybook/?path=/story/data-calendar--playground"
+        },
+        {
+          "id": "data-calendar--exchange",
+          "name": "Exchange",
+          "url": "/storybook/?path=/story/data-calendar--exchange"
+        },
+        {
+          "id": "data-calendar--exchange-review",
+          "name": "ExchangeReview",
+          "url": "/storybook/?path=/story/data-calendar--exchange-review"
         },
         {
           "id": "data-calendar--resource-timeline",
@@ -2286,7 +2322,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendar } from '@argfit-ui/adaptive';",
-        "template": "<af-calendar\n  [events]=\"events\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [timelineScale]=\"timelineScale\" [resourceLayout]=\"resourceLayout\" [resources]=\"resources\" [display]=\"display\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>"
+        "template": "<af-calendar\n  [events]=\"events\"\n  [exchange]=\"exchange\" [exchangeMetaKeys]=\"exchangeMetaKeys\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [timelineScale]=\"timelineScale\" [resourceLayout]=\"resourceLayout\" [resources]=\"resources\" [display]=\"display\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>"
       }
     },
     {
@@ -14707,6 +14743,10 @@
     {
       "name": "AfCalendarFieldValue",
       "declaration": "type AfCalendarFieldValue = string | number | boolean | readonly string[] | null;"
+    },
+    {
+      "name": "AfCalendarImportReview",
+      "declaration": "interface AfCalendarImportReview {\n  readonly events: readonly AfCalendarEvent[];\n  readonly resources: readonly AfCalendarResource[];\n  readonly duplicates: readonly string[];\n  readonly conflicts: readonly string[];\n  readonly errors: readonly string[];\n  readonly warnings: readonly string[];\n}"
     },
     {
       "name": "AfCalendarInteractionCancel",

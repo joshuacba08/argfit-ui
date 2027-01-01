@@ -54,6 +54,8 @@ const canonicalStoryIds = [
   'data-chart-card--menu-de-opciones',
   'data-datatable--default',
   'data-calendar--default',
+  'data-calendar--exchange',
+  'data-calendar--exchange-review',
   'data-calendar--resource-timeline',
   'data-calendar--resource-columns',
   'data-calendar--timeline',
@@ -99,6 +101,8 @@ const criticalA11yStories = new Set([
   'data-chart-card--menu-de-opciones',
   'patterns-authentication-unifiedaccess--access',
   'data-calendar--default',
+  'data-calendar--exchange',
+  'data-calendar--exchange-review',
   'data-calendar--resource-timeline',
   'data-calendar--resource-columns',
   'data-calendar--timeline',
@@ -302,6 +306,41 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         );
       });
       if (!aligned) failures.push(label + ': hourly lines do not match the time axis.');
+    }
+
+    if (storyId === 'data-calendar--exchange' && mode === '--smoke') {
+      page.setDefaultTimeout(7_000);
+      const buttons = page.locator('[data-slot=exchange] af-button');
+      const dialog = page.getByRole('dialog');
+      const confirm = dialog.locator('footer af-button').last();
+      await buttons.nth(1).click();
+      const download = page.waitForEvent('download');
+      await confirm.click();
+      const file = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+      if (file.version !== 1 || !file.events.length) throw new Error('Missing Calendar export.');
+      await buttons.first().click();
+      const upload = (data) => dialog.locator('input[type=file]').setInputFiles({
+        name: 'sesiones.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
+      });
+      await upload(file);
+      await dialog.getByText(/Duplicados omitidos/).waitFor();
+      if (await confirm.locator('button').first().isEnabled())
+        throw new Error('Duplicate-only import should not be actionable.');
+      await dialog.locator('.file af-button').click();
+      await upload({...file, events: [{...file.events[0], id:'import-1', title:'Sesión importada',
+        start:'15:00', end:'16:00'}]});
+      await dialog.getByText('Sesión importada').waitFor();
+      await confirm.click();
+      await buttons.last().click();
+      await dialog.getByText('8 eventos', {exact:true}).waitFor();
+      if (matrix.platform === 'mobile') {
+        await page.setViewportSize({width:640,height:320});
+        await dialog.evaluate(el => el.getAnimations({subtree:true}).forEach(a => a.finish()));
+        const rect = await confirm.boundingBox();
+        if (!rect || rect.y + rect.height > 320) throw new Error('Print action clipped in landscape.');
+      }
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'hidden'});
     }
 
     if (storyId === 'data-calendar--resource-timeline' && mode === '--smoke') {
