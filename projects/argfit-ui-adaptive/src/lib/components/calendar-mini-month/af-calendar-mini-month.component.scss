@@ -198,3 +198,33 @@
   outline: 2px solid var(--af-border-focus);
   outline-offset: 1px;
 }
+
+.af-calendar-mini-month[data-embedded='true'] {
+  background: transparent;
+  border: 0;
+  padding: var(--af-space-2);
+  min-width: 0;
+
+  .af-calendar-mini-month__month {
+    font: inherit;
+    font-size: var(--af-text-base);
+    font-weight: var(--af-font-weight-semibold);
+    text-transform: none;
+    margin: 0 0 var(--af-space-1);
+    color: var(--af-text-main);
+  }
+  .af-calendar-mini-month__weekday,
+  .af-calendar-mini-month__day {
+    font-family: var(--af-font-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .af-calendar-mini-month__day {
+    height: var(--af-button-height-sm);
+    font-size: var(--af-text-sm);
+    min-width: 0;
+    padding: 0;
+  }
+  .af-calendar-mini-month__day--outside { visibility: hidden; }
+  .af-calendar-mini-month__day:disabled { cursor: default; opacity: 0.5; }
+  .af-calendar-mini-month__day:hover { background: var(--af-calendar-surface-elevated); color: var(--af-text-main); }
+}

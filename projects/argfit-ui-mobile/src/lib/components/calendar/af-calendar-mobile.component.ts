@@ -20,6 +20,10 @@ import {
 
 import {
   AF_CALENDAR_DEFAULT_LABELS,
+  afCalendarEventKey,
+  afCalendarIsWeekend,
+  afCalendarSnap,
+  type AfCalendarDayHeaderTemplate,
   AF_CALENDAR_REQUEST_ID,
   afCalendarActivateInteraction,
   afCalendarAddDays,
@@ -88,7 +92,7 @@ const EVENT_ICON: Readonly<Record<string, AfIconName>> = {
  * ilegible: `week`, `work-week` y `resources` se resuelven como rango de tres
  * días, y `month` como agenda. Para un mes en móvil está `AfCalendarMiniMonth`.
  */
-const MOBILE_VIEWS: readonly AfCalendarView[] = ['agenda', 'day', 'three-day'];
+const MOBILE_VIEWS: readonly AfCalendarView[] = ['agenda', 'day', 'three-day', 'year'];
 
 const VIEW_FALLBACK: Readonly<Record<AfCalendarView, AfCalendarView>> = {
   day: 'day',
@@ -97,6 +101,7 @@ const VIEW_FALLBACK: Readonly<Record<AfCalendarView, AfCalendarView>> = {
   'work-week': 'three-day',
   resources: 'three-day',
   month: 'agenda',
+  year: 'year',
   agenda: 'agenda',
 };
 
@@ -106,6 +111,7 @@ const VIEW_ICON: Readonly<Record<AfCalendarView, AfIconName>> = {
   week: 'grid-2x2',
   'work-week': 'grid-2x2',
   month: 'calendar',
+  year: 'calendar-days',
   agenda: 'list',
   resources: 'layout-dashboard',
 };
@@ -194,6 +200,7 @@ export interface AfCalendarMobileColumn {
   readonly allDay: readonly AfCalendarEvent[];
   readonly boundaryGroups?: ReturnType<typeof afCalendarBoundaryGroups>;
   readonly blocks: readonly AfCalendarMobileBlock[];
+  readonly groups: readonly CalendarOverlap[];
   readonly nowOffsetPx: number | null;
 }
 
@@ -205,6 +212,36 @@ export interface AfCalendarMobileAgendaItem {
   readonly stateLabel: string | null;
   readonly ariaLabel: string;
   readonly icon: AfIconName;
+}
+
+interface CalendarOverlap {
+  top: number;
+  bottom: number;
+  events: AfCalendarEvent[];
+}
+
+/** Une intervalos transitivos y reserva el área táctil de cada botón. */
+function mobileLayout(blocks: AfCalendarMobileBlock[], limit: number) {
+  const groups: CalendarOverlap[] = [];
+  const singles: AfCalendarMobileBlock[] = [];
+  const sorted = [...blocks].sort((a, b) => a.topPx - b.topPx);
+  for (let i = 0; i < sorted.length;) {
+    const first = sorted[i];
+    const top = first.topPx;
+    let bottom = top;
+    const run: AfCalendarMobileBlock[] = [];
+    do {
+      const next = sorted[i++];
+      run.push(next);
+      bottom = Math.max(bottom, next.topPx + Math.max(44, next.heightPx));
+    } while (i < sorted.length && sorted[i].topPx < bottom);
+    if (run.length > limit || run.some((b) => b.heightPx < 44) && run.length > 1) {
+      groups.push({ top, bottom, events: run.map((b) => b.event) });
+    } else {
+      singles.push(...run.map(block => ({ ...block, heightPx: Math.max(44, block.heightPx) })));
+    }
+  }
+  return { blocks: singles, groups };
 }
 
 interface OptimisticInteraction {
@@ -267,6 +304,15 @@ export class AfCalendarMobileComponent {
   readonly allowMutation = input<AfCalendarAllowMutation | undefined>(undefined);
   readonly mutationTimeoutMs = input(8_000);
   readonly createButton = input(false, { transform: booleanAttribute });
+  readonly yearTemplate = input<TemplateRef<unknown>>();
+  readonly toolsTemplate = input<TemplateRef<unknown>>();
+  readonly selection = input<ReadonlySet<string>>(new Set());
+  readonly multiSelect = input(false);
+  readonly selectionToggle = output<AfCalendarEvent>();
+  protected readonly eventKey = afCalendarEventKey;
+  protected isSelected(event: AfCalendarEvent) {
+    return this.selection().has(afCalendarEventKey(event));
+  }
   readonly selectedEventId = input<string | undefined>(undefined);
   readonly labels = input<AfCalendarLabels>(AF_CALENDAR_DEFAULT_LABELS);
   readonly height = input('640px');
@@ -277,6 +323,14 @@ export class AfCalendarMobileComponent {
   readonly error = input<string | undefined>(undefined);
   readonly ariaLabel = input('Calendario');
 
+  readonly dayHeaderTemplate = input<AfCalendarDayHeaderTemplate>();
+  readonly groupOverlaps = input(false);
+  readonly selectable = input(false);
+  readonly slotResource = input<string>();
+  readonly createDurationMinutes = input(60);
+  readonly rangeCreateRequest = output<AfCalendarMutationRequest>();
+  readonly groupActivate = output<{ date: string; events: readonly AfCalendarEvent[]; trigger: HTMLElement }>();
+  readonly navigate = output<-1 | 1>();
   readonly eventTemplate = input<AfCalendarEventTemplate | undefined>(undefined);
   readonly toolbarTemplate = input<TemplateRef<unknown> | undefined>(undefined);
   readonly emptyTemplate = input<TemplateRef<unknown> | undefined>(undefined);
@@ -397,6 +451,7 @@ export class AfCalendarMobileComponent {
 
   protected readonly monthTitle = computed(() => {
     const date = this.anchorDate();
+    if (this.view() === 'year') return date.slice(0, 4);
     return `${this.labels().months[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
   });
 
@@ -404,7 +459,7 @@ export class AfCalendarMobileComponent {
     const requested = new Set(this.views().map((view) => VIEW_FALLBACK[view]));
     return MOBILE_VIEWS.filter((view) => requested.has(view)).map((view) => ({
       view,
-      label: this.labels().viewLabels[view],
+      label: this.labels().viewLabels[view] ?? 'Año',
       icon: VIEW_ICON[view],
     }));
   });
@@ -495,15 +550,7 @@ export class AfCalendarMobileComponent {
         nowMinutes >= bounds.minMinutes &&
         nowMinutes <= bounds.maxMinutes;
 
-      return {
-        date,
-        weekdayLabel: labels.weekdaysShort[afCalendarDayOfWeek(date)],
-        dayNumber: String(Number(date.slice(8, 10))),
-        ariaLabel: afCalendarLongDate(date, labels),
-        isToday,
-        allDay: dayEvents.filter((event) => event.kind === 'all-day'),
-        boundaryGroups: afCalendarBoundaryGroups(dayEvents, bounds, labels),
-        blocks: afCalendarLayoutDay(dayEvents, bounds).map((laid) => {
+      const blocks = afCalendarLayoutDay(dayEvents, bounds).map((laid) => {
           const rangeHint = [
             laid.startsBeforeGrid ? labels.startsBeforeGrid ?? 'Empieza antes del horario visible' : '',
             laid.endsAfterGrid ? labels.endsAfterGrid ?? 'Termina después del horario visible' : '',
@@ -525,7 +572,19 @@ export class AfCalendarMobileComponent {
             dragging: state?.eventId === laid.event.id && state.active,
             keyboardActive: keyboardId === laid.event.id,
           };
-        }),
+        });
+      const layout = this.groupOverlaps() && !state?.active && !keyboardId
+        ? mobileLayout(blocks, span === 1 ? 2 : 1)
+        : { blocks, groups: [] };
+      return {
+        date,
+        weekdayLabel: labels.weekdaysShort[afCalendarDayOfWeek(date)],
+        dayNumber: String(Number(date.slice(8, 10))),
+        ariaLabel: afCalendarLongDate(date, labels),
+        isToday,
+        allDay: dayEvents.filter((event) => event.kind === 'all-day'),
+        boundaryGroups: afCalendarBoundaryGroups(dayEvents, bounds, labels),
+        ...layout,
         nowOffsetPx: showNow
           ? afCalendarMinutesToPixels(nowMinutes - bounds.minMinutes, slot)
           : null,
@@ -661,12 +720,49 @@ export class AfCalendarMobileComponent {
     return parts.join(', ');
   }
 
+  protected dayHeaderContext(column: AfCalendarMobileColumn) {
+    return {
+      $implicit: column.date, date: column.date, isToday: column.isToday,
+      isWeekend: afCalendarIsWeekend(column.date),
+      eventCount: afCalendarEventsOn(this.events(), column.date).length,
+    };
+  }
+
+  protected resetSlotGesture() {
+    this.armGesture();
+    this.pending = null;
+  }
+
+  protected onSlotClick(click: MouseEvent, date: string) {
+    if (!this.selectable() || (click.target as HTMLElement).closest('button')) return;
+    if (this.suppressNextClick) { this.suppressNextClick = false; return; }
+    const { minMinutes, maxMinutes } = this.bounds();
+    const duration = Math.min(maxMinutes - minMinutes, this.maxDurationMinutes() ?? Infinity,
+      Math.max(this.minDurationMinutes(), this.createDurationMinutes()));
+    const startMinutes = Math.max(minMinutes,
+      Math.min(maxMinutes - duration, afCalendarSnap(this.minuteAtClientY(click.clientY))));
+    const state = afCalendarActivateInteraction(afCalendarBeginInteraction({
+      mode: 'create', origin: 'touch', date, startMinutes, endMinutes: startMinutes + duration,
+      resourceId: this.slotResource(),
+    }));
+    const request = afCalendarMutationRequest({
+      kind: 'create', requestId: this.nextRequestId(), timeZone: this.timeZone(),
+      origin: state.origin, proposed: afCalendarProposedInterval(state),
+    });
+    const validation = afCalendarValidateMutation(request, this.allowMutation());
+    if (validation.allowed) this.rangeCreateRequest.emit(request);
+    else {
+      this.announcement.set(validation.message ?? 'Destino no permitido');
+      this.interactionCancel.emit({ reason: 'invalid-target', requestId: request.requestId });
+    }
+  }
+
   protected eventContext(event: AfCalendarEvent, compact = false) {
     return {
       $implicit: event,
       event,
       compact,
-      selected: false,
+      selected: this.isSelected(event) || event.id === this.selectedEventId(),
       durationMinutes:
         event.kind === 'all-day'
           ? 0
@@ -674,9 +770,13 @@ export class AfCalendarMobileComponent {
     };
   }
 
-  protected onEventActivate(event: AfCalendarEvent): void {
+  protected onEventActivate(event: AfCalendarEvent, pointer?: MouseEvent): void {
     if (this.suppressNextClick) {
       this.suppressNextClick = false;
+      return;
+    }
+    if (this.multiSelect() && (pointer?.ctrlKey || pointer?.metaKey)) {
+      this.selectionToggle.emit(event);
       return;
     }
     this.eventActivate.emit(event);
@@ -799,6 +899,11 @@ export class AfCalendarMobileComponent {
 
   /** Camino sin arrastre, también en móvil: hay teclados bluetooth y lectores. */
   protected onBlockKeydown(event: KeyboardEvent, block: AfCalendarMobileBlock): void {
+    if (this.multiSelect() && event.key === ' ' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      this.selectionToggle.emit(block.event);
+      return;
+    }
     if (!block.movable) return;
     if (event.key === 'F2') {
       event.preventDefault();

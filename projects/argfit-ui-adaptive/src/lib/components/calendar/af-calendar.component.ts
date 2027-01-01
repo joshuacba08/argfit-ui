@@ -1,3 +1,6 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { AfCalendarMiniMonthComponent } from '../calendar-mini-month/af-calendar-mini-month.component';
+import { CalendarSurface, calendarSlot } from './af-calendar-surface';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -19,6 +22,13 @@ import {
 
 import {
   AF_CALENDAR_DEFAULT_LABELS,
+  afCalendarEventKey,
+  afCalendarDiffDays,
+  afCalendarEventDuration,
+  afCalendarEventsOn,
+  afCalendarLongDate,
+  type AfCalendarBarContext,
+  type AfCalendarPanelContext,
   AF_CALENDAR_EVENT_TYPES,
   afCalendarAssignments,
   type AfCalendarBookingOptions,
@@ -60,6 +70,7 @@ import { AfCalendarDesktopComponent } from '@argfit-ui/desktop';
 import { AfCalendarMobileComponent } from '@argfit-ui/mobile';
 import { AfEscapeKeyDirective, AfFocusTrapDirective } from '@argfit-ui/primitives';
 
+import { AfButtonComponent } from '../button/af-button.component';
 import { AfSelectComponent } from '../select/af-select.component';
 import { CalendarBookingSession } from './af-calendar-booking-session';
 import { AfCalendarEventDetailComponent } from '../calendar-event-detail/af-calendar-event-detail.component';
@@ -67,6 +78,10 @@ import { AfCalendarEventEditorComponent } from '../calendar-event-editor/af-cale
 
 import {
   AfCalendarDayHeaderDirective,
+  AfCalendarCellDirective,
+  AfCalendarPanelDirective,
+  AfCalendarBarDirective,
+  AfCalendarResourceDirective,
   AfCalendarEventDirective,
   AfCalendarEditorFieldsDirective,
 } from './af-calendar-event.directive';
@@ -92,8 +107,11 @@ import {
 @Component({
   selector: 'af-calendar',
   imports: [
+    NgTemplateOutlet,
+    AfCalendarMiniMonthComponent,
     AfCalendarDesktopComponent,
     AfSelectComponent,
+    AfButtonComponent,
     AfCalendarEventDetailComponent,
     AfCalendarEventEditorComponent,
     AfCalendarMobileComponent,
@@ -105,6 +123,14 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'af-calendar',
+    '[attr.data-view]': 'activeView()',
+    '(contextmenu)': 'openMenu($event)',
+    '(keydown)': 'surfaceKey($event)',
+    '(focusin)': 'showHint($event)',
+    '(mouseover)': 'showHint($event)',
+    '(mouseout)': 'surface.hint.set(null)',
+    '(focusout)': 'surface.hint.set(null)',
+    '(pointerdown)': 'surface.hint.set(null)',
     '[attr.data-platform]': 'isMobile() ? "mobile" : "desktop"',
   },
 })
@@ -200,6 +226,10 @@ export class AfCalendarComponent {
   readonly visibleRangeChange = output<AfCalendarVisibleRange>();
   readonly viewChange = output<AfCalendarView>();
   readonly anchorDateChange = output<string>();
+  readonly multiSelect = input(false, { transform: booleanAttribute });
+  readonly selectedEvents = input<readonly AfCalendarEvent[]>([]);
+  readonly selectedEventsChange = output<readonly AfCalendarEvent[]>();
+  readonly dateSelect = output<string>();
   readonly eventActivate = output<AfCalendarEvent>();
   readonly retry = output<void>();
 
@@ -257,8 +287,50 @@ export class AfCalendarComponent {
   });
 
   protected readonly editorFields = contentChildren(AfCalendarEditorFieldsDirective);
-  private readonly eventSlot = contentChild(AfCalendarEventDirective);
-  private readonly dayHeaderSlot = contentChild(AfCalendarDayHeaderDirective);
+  protected readonly surface = new CalendarSurface(this.events, this.selectedEvents,
+    this.multiSelect, value => this.selectedEventsChange.emit(value));
+  protected readonly eventKey = afCalendarEventKey;
+  protected readonly longDate = afCalendarLongDate;
+  private readonly projectedEventTemplateSlots = contentChildren(AfCalendarEventDirective);
+  protected readonly projectedEventTemplate = calendarSlot(this.projectedEventTemplateSlots, this.activeView);
+  private readonly projectedDayHeaderTemplateSlots = contentChildren(AfCalendarDayHeaderDirective);
+  protected readonly projectedDayHeaderTemplate = calendarSlot(this.projectedDayHeaderTemplateSlots, this.activeView);
+  private readonly cellSlots = contentChildren(AfCalendarCellDirective);
+  protected readonly cell = calendarSlot(this.cellSlots, this.activeView);
+  private readonly resourceSlots = contentChildren(AfCalendarResourceDirective);
+  protected readonly resource = calendarSlot(this.resourceSlots, this.activeView);
+  private readonly panelSlots = contentChildren(AfCalendarPanelDirective);
+  protected readonly panel = calendarSlot(this.panelSlots, this.activeView);
+  private readonly barSlots = contentChildren(AfCalendarBarDirective);
+  protected readonly bar = calendarSlot(this.barSlots, this.activeView);
+  protected readonly currentResource = computed(() => this.resources().find(r => r.id === this.mobileResource()));
+  protected readonly yearAnchor = computed(() => {
+    const range = this.currentRange();
+    return range.days.includes(this.activeAnchor()) ? this.activeAnchor() : range.days[0];
+  });
+  protected readonly yearMonths = computed(() => {
+    const year = this.activeAnchor().slice(0, 4);
+    const events = this.events();
+    return Array.from({length:12}, (_, index) => {
+      const prefix = year + '-' + String(index + 1).padStart(2,'0');
+      const date = prefix + '-01';
+      return { date, events: events.filter(event => event.date.startsWith(prefix) ||
+        (event.kind === 'all-day' && event.date < date && (event.endDate ?? '') > date)) };
+    });
+  });
+  protected readonly barContext = computed<AfCalendarBarContext>(() => ({
+    $implicit: this.currentRange(),
+    navigate: step => this.onNavigate(step),
+    today: () => this.onToday(),
+    changeView: view => this.onViewChange(view),
+  }));
+  protected panelContext(event: AfCalendarEvent): AfCalendarPanelContext {
+    return {
+      $implicit: event,
+      close: () => this.closeOverlays(),
+      edit: this.canEdit(event) ? () => this.onDetailEdit(event) : undefined,
+    };
+  }
   private readonly toolbarSlot = contentChild(AfCalendarToolbarDirective);
   private readonly emptySlot = contentChild(AfCalendarEmptyDirective);
   private readonly errorSlot = contentChild(AfCalendarErrorDirective);
@@ -271,10 +343,8 @@ export class AfCalendarComponent {
   private readonly desktopRenderer = viewChild<AfCalendarDesktopComponent>('desktopRenderer');
   private readonly mobileRenderer = viewChild<AfCalendarMobileComponent>('mobileRenderer');
 
-  protected readonly projectedEventTemplate = computed(() => this.eventSlot()?.templateRef);
-  protected readonly projectedDayHeaderTemplate = computed(() => this.dayHeaderSlot()?.templateRef);
   protected readonly projectedToolbarTemplate = computed(() =>
-    this.toolbarSlot() ? this.calendarToolbar() : undefined,
+    this.bar() || this.toolbarSlot() ? this.calendarToolbar() : undefined,
   );
   protected readonly projectedEmptyTemplate = computed(() =>
     this.emptySlot() ? this.calendarEmpty() : undefined,
@@ -309,6 +379,10 @@ export class AfCalendarComponent {
       const range = this.currentRange();
       const key = `${range.view}|${range.start}|${range.end}|${range.timeZone}`;
       if (untracked(() => this.lastEmittedRange) === key) return;
+      untracked(() => {
+        this.surface.restoreVisibleFocus();
+        this.surface.dismiss(false);
+      });
       this.lastEmittedRange = key;
       this.visibleRangeChange.emit(range);
     });
@@ -334,7 +408,34 @@ export class AfCalendarComponent {
     this.editorEvent()?.seriesId ? (['this', 'this-and-following', 'all'] as const) : [],
   );
 
+  protected canEdit(event: AfCalendarEvent) {
+    return this.editable() && event.state !== 'readonly' && event.state !== 'cancelled';
+  }
+
+  protected showHint(event: MouseEvent | FocusEvent) {
+    if (!this.isMobile() && this.overlays() && !this.detailEvent() && !this.editorDraft()
+        && !('buttons' in event && event.buttons)) this.surface.anchor(event.target, false);
+  }
+
+  protected openMenu(event: MouseEvent | KeyboardEvent) {
+    if (this.overlays() && this.surface.anchor(event.target, true)) event.preventDefault();
+  }
+
+  protected surfaceKey(key: KeyboardEvent) {
+    if (key.key === 'Escape') this.surface.escape(key);
+    if ((key.shiftKey && key.key === 'F10') || key.key === 'ContextMenu') this.openMenu(key);
+  }
+
   protected onEventActivate(event: AfCalendarEvent): void {
+    if (this.multiSelect() && this.surface.choosing()) {
+      this.surface.toggle(event);
+      return;
+    }
+    this.showDetail(event);
+  }
+
+  protected showDetail(event: AfCalendarEvent) {
+    this.surface.dismiss(false);
     this.eventActivate.emit(event);
     if (this.overlays()) this.detailEvent.set(event);
   }
@@ -376,6 +477,8 @@ export class AfCalendarComponent {
   }
 
   protected onDetailEdit(event: AfCalendarEvent): void {
+    if (!this.canEdit(event)) return;
+    this.surface.dismiss(false);
     this.editorPurpose.set('event');
     this.openEditor(event, {
       date: event.date,
@@ -387,25 +490,30 @@ export class AfCalendarComponent {
   protected onEditorSave(intent: AfCalendarEventSaveIntent): void {
     if (this.session.busy()) return;
     this.session.change(intent.draft);
-    if (this.session.query()) {
-      if (this.editorPurpose() === 'interaction' && !this.emitEditorMutation(intent, true)) {
-        this.session.error.set('El cambio no está permitido.');
-        return;
-      }
+    const event = this.editorEvent();
+    const draft = intent.draft;
+    const interaction = this.editorPurpose() === 'interaction';
+    const booking = !!this.session.query();
+    const changed = event && (event.kind !== draft.kind || event.date !== draft.date ||
+      (draft.kind === 'timed' ? event.start !== draft.start || event.end !== draft.end
+        : (event.endDate ?? afCalendarAddDays(event.date, 1)) !==
+          (draft.endDate ?? afCalendarAddDays(draft.date, 1))));
+    if ((event && !this.canEdit(event)) ||
+        ((interaction || changed) && !this.emitEditorMutation(intent, booking || !interaction))) {
+      this.session.error.set('El cambio no está permitido.');
+      return;
+    }
+    if (booking) {
       this.session.submit(intent, intent.eventId ? 'reschedule' : 'confirm', this.origin);
       return;
     }
-    if (this.editorPurpose() === 'interaction') {
-      this.emitEditorMutation(intent);
-      this.closeOverlays();
-      return;
-    }
-    this.eventSave.emit(intent);
+    if (!interaction) this.eventSave.emit(intent);
     this.closeOverlays();
   }
 
   protected onEventDelete(intent: AfCalendarEventDeleteIntent): void {
     const event = this.editorEvent() ?? this.detailEvent();
+    if (event && !this.canEdit(event)) return;
     if (event && this.isReservation(event)) {
       if (!this.editorDraft()) this.onDetailEdit(event);
       const draft = this.editorDraft();
@@ -431,6 +539,7 @@ export class AfCalendarComponent {
 
   /** Abre la alternativa accesible de mover/resize; F2 la invoca desde cada evento. */
   protected onInteractionEditRequest(event: AfCalendarEvent): void {
+    if (!this.canEdit(event)) return;
     if (!this.overlays()) this.eventActivate.emit(event);
     this.origin = 'keyboard';
     this.editorPurpose.set('interaction');
@@ -512,7 +621,21 @@ export class AfCalendarComponent {
     if (!event) return false;
     const draft = intent.draft;
     const converted = event.kind !== draft.kind;
-    const resized = event.start !== draft.start || event.end !== draft.end;
+    const allDay = draft.kind === 'all-day';
+    const endDate = draft.endDate ?? afCalendarAddDays(draft.date, 1);
+    const previousEnd = event.endDate ?? afCalendarAddDays(event.date, 1);
+    const duration = allDay ? afCalendarDiffDays(draft.date, endDate)
+      : afCalendarEventDuration({ ...event, ...draft });
+    const previousDuration = allDay ? afCalendarDiffDays(event.date, previousEnd)
+      : afCalendarEventDuration(event);
+    const resized = duration !== previousDuration;
+    const startChanged = event.date !== draft.date || (!allDay && event.start !== draft.start);
+    const endChanged = allDay ? endDate !== previousEnd : event.date !== draft.date || event.end !== draft.end;
+    const permitted = converted ? this.timedAllDayConversion()
+      : resized ? (!startChanged || this.resizeStartEnabled()) && (!endChanged || this.resizeEndEnabled())
+      : this.moveEnabled();
+    const validDuration = allDay ? duration >= 1 :
+      duration >= this.minDurationMinutes() && duration <= (this.maxDurationMinutes() ?? Infinity);
     const kind = converted
       ? draft.kind === 'all-day'
         ? 'timed-to-all-day'
@@ -536,8 +659,7 @@ export class AfCalendarComponent {
       },
       recurrenceScope: intent.recurrenceScope,
     });
-    const validation = afCalendarValidateMutation(request, this.allowMutation());
-    if (!validation.allowed) {
+    if (!permitted || !validDuration || !afCalendarValidateMutation(request, this.allowMutation()).allowed) {
       this.interactionCancel.emit({
         reason: 'invalid-target',
         requestId: request.requestId,
@@ -628,7 +750,14 @@ export class AfCalendarComponent {
   }
 
   protected onDateSelect(date: string): void {
+    this.dateSelect.emit(date);
     this.setAnchor(date);
+    if (this.activeView() === 'year' || this.activeView() === 'month' && !this.isMobile()) {
+      if (this.views().includes('day')) this.onViewChange('day');
+      else if (this.activeView() === 'year' && this.views().includes('month')) this.onViewChange('month');
+      else if (this.views().includes('agenda')) this.onViewChange('agenda');
+      else this.surface.openGroup({date, events: afCalendarEventsOn(this.events(), date)});
+    }
   }
 
   private setAnchor(date: string): void {

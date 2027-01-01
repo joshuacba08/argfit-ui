@@ -5,6 +5,7 @@ import type { AfCalendarEvent } from '../types/calendar.types';
 import { AF_CALENDAR_DEFAULT_LABELS } from './af-calendar-labels';
 import {
   afCalendarEventDuration,
+  afCalendarEventKey,
   afCalendarEventsOn,
   afCalendarMonthCells,
   afCalendarNavigate,
@@ -33,6 +34,23 @@ const event = (over: Partial<AfCalendarEvent> = {}): AfCalendarEvent => ({
 });
 
 describe('afCalendarVisibleRange', () => {
+  it('uses a civil year including leap day, with an exclusive end', () => {
+    const range = afCalendarVisibleRange('year', '2028-02-29', options);
+    expect(range.days).toHaveLength(366);
+    expect(range.start).toBe('2028-01-01');
+    expect(range.end).toBe('2029-01-01');
+    expect(afCalendarNavigate('year', '2028-02-29', 1, options)).toBe('2029-02-28');
+  });
+
+  it('keeps the same occurrence across Sunday and separates siblings in a series', () => {
+    const span = event({ kind: 'all-day', date: '2026-08-16', endDate: '2026-08-18',
+      seriesId: 'series', occurrenceId: 'one' });
+    const [monday] = afCalendarEventsOn([span], '2026-08-17');
+    expect(afCalendarEventKey(monday)).toBe(afCalendarEventKey(span));
+    expect(afCalendarEventKey({ ...span, occurrenceId: 'two' })).not.toBe(afCalendarEventKey(span));
+    expect(afCalendarEventsOn([span], '2026-08-18')).toEqual([]);
+  });
+
   it('spans a single day', () => {
     const range = afCalendarVisibleRange('day', '2026-08-12', options);
     expect(range.days).toEqual(['2026-08-12']);

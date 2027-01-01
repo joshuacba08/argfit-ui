@@ -42,6 +42,7 @@ const VIEW_SPAN: Readonly<Record<AfCalendarView, number>> = {
   'work-week': 7,
   // Valor nominal: la grilla de mes usa `monthSpan`, que mide el mes real.
   month: 42,
+  year: 365,
   agenda: 7,
   resources: 1,
 };
@@ -72,6 +73,10 @@ function monthSpan(anchorDate: string, firstDay: AfCalendarWeekday): number {
 }
 
 function viewSpan(view: AfCalendarView, anchorDate: string, firstDay: AfCalendarWeekday): number {
+  if (view === 'year') {
+    const year = Number(anchorDate.slice(0, 4));
+    return new Date(year, 1, 29).getMonth() === 1 ? 366 : 365;
+  }
   return view === 'month' ? monthSpan(anchorDate, firstDay) : VIEW_SPAN[view];
 }
 
@@ -81,6 +86,7 @@ const VIEW_HIDDEN_DAYS: Partial<Record<AfCalendarView, readonly AfCalendarWeekda
 };
 
 function rangeStart(view: AfCalendarView, anchorDate: string, firstDay: AfCalendarWeekday): string {
+  if (view === 'year') return anchorDate.slice(0, 4) + '-01-01';
   if (view === 'week' || view === 'work-week') return afCalendarStartOfWeek(anchorDate, firstDay);
   if (view === 'month') return afCalendarStartOfWeek(afCalendarStartOfMonth(anchorDate), firstDay);
   return anchorDate;
@@ -117,6 +123,7 @@ function rangeTitle(
     return `${labels.months[monthIndex(anchorDate)]} ${year(anchorDate)}`;
   }
 
+  if (view === 'year') return year(anchorDate);
   const first = days[0] ?? anchorDate;
   const last = days[days.length - 1] ?? first;
 
@@ -180,8 +187,14 @@ export function afCalendarNavigate(
   if (view === 'month') {
     return afCalendarAddMonths(afCalendarStartOfMonth(anchorDate), direction);
   }
+  if (view === 'year') return afCalendarAddMonths(anchorDate, direction * 12);
   const step = view === 'week' || view === 'work-week' || view === 'agenda' ? 7 : VIEW_SPAN[view];
   return afCalendarAddDays(anchorDate, step * direction);
+}
+
+/** Una ocurrencia puede aparecer en varios recursos y días. */
+export function afCalendarEventKey(event: AfCalendarEvent): string {
+  return JSON.stringify([event.id, event.seriesId, event.occurrenceId]);
 }
 
 export function afCalendarEventsOn(

@@ -7,6 +7,16 @@ import { loadCatalog } from './catalog.js';
 const catalog = loadCatalog();
 
 describe('ArgFit catalog engine', () => {
+  it('validates Calendar annual navigation, selection and scoped templates', () => {
+    const snippet = `<af-calendar view="year" [events]="items()" [timeZone]="zone()"
+      [multiSelect]="true" [selectedEvents]="selection()" (selectedEventsChange)="update($event)"
+      (dateSelect)="openDay($event)">
+      <ng-template afCalendarCell afCalendarFor="year" let-date>{{ date }}</ng-template>
+      <ng-template afCalendarEvent afCalendarFor="month" let-event>{{ event.title }}</ng-template>
+    </af-calendar>`;
+    expect(validateUsage(catalog, snippet)).toEqual([]);
+  });
+
   it('accepts optional Calendar reservations and typed activity fields', () => {
     const snippet = `<af-calendar [events]="events()" [resources]="resources()" [timeZone]="zone()"
       [booking]="options()" [availability]="supply()" [bookingState]="state()"

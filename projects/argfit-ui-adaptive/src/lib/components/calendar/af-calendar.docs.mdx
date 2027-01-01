@@ -109,9 +109,15 @@ La semana laboral no es otro motor: es la vista `week` con `hiddenDays`. Cambia 
 
 ### Mes
 
-Seis filas fijas, días fuera de mes atenuados y overflow explícito. La celda nunca crece: cuando hay más actividades de las que entran, se indica con `+N más` en lugar de ocultarlas en silencio.
+El mes ocupa las semanas necesarias y atenúa los días de los meses vecinos. Pulsa `+N más` para ver las actividades ocultas. Escape pliega la lista y devuelve el foco al botón.
 
 <Canvas of={CalendarStories.Month} sourceState="hidden" />
+
+### Año
+
+Incluye `'year'` en `views` para ofrecer doce meses con marcas de actividad. Las flechas recorren fechas habilitadas y Enter abre el día. Si Día está fuera de las vistas ofrecidas, se usa Mes, Agenda o la lista de esa fecha. El rango anual incluye el 29 de febrero cuando corresponde y termina al empezar el año siguiente.
+
+<Canvas of={CalendarStories.Year} sourceState="hidden" />
 
 ### Agenda
 
@@ -122,6 +128,10 @@ Lista agrupada por día, pensada como vista principal en móvil y como alternati
 ### Móvil
 
 Móvil no es una semana de escritorio comprimida. El renderer móvil resuelve `week`, `work-week` y `resources` como rango de tres días, y `month` como agenda; para un mes en pantalla angosta está `AfCalendarMiniMonth`. Además fuerza densidad `touch`: 24 o 32 px de slot dejarían los bloques por debajo del target táctil mínimo de 44 px.
+
+En tres días, los eventos que comparten espacio se agrupan en una tarjeta con contador. Día admite dos columnas legibles. Si coinciden más actividades o falta espacio para pulsarlas, toca el contador para consultar todos los horarios, seleccionar actividades o abrir una para editarla. Dos turnos consecutivos conservan sus tarjetas si cada uno tiene espacio táctil suficiente.
+
+<Canvas of={CalendarStories.Simultaneous} sourceState="hidden" />
 
 ### Densidad
 
@@ -174,6 +184,10 @@ El registro de tipos puede describir una reunión con orden del día y sala opci
 - `editorRequest` proporciona modo, borrador y evento de origen. Con `overlays=false` la aplicación hospeda el editor y controla el guardado. No persistas al seleccionar una franja. En el editor integrado usa `eventSave` para eventos ordinarios y `bookingRequest` para reservas.
 
 ## Interacción
+
+Activa `multiSelect` para marcar varias actividades con Seleccionar, Ctrl o Cmd + clic, o Ctrl + Espacio en un bloque horario. El contador se conserva al cambiar de vista. `[(selectedEvents)]` sincroniza la selección con la aplicación. Cada ocurrencia se identifica por `id`, `seriesId` y `occurrenceId`, aunque aparezca en varios días o recursos. `dateSelect` comunica una fecha civil al pulsar su cabecera o número. `selectable` controla la creación de intervalos por separado.
+
+En escritorio, enfoca una tarjeta o pasa el puntero para ver su resumen. Abre las acciones con el botón secundario o Mayús + F10. Las actividades canceladas o de solo lectura conservan el detalle. Escape cierra el menú o la lista de coincidencias y devuelve el foco al control de origen. Con `[overlays]="false"` la aplicación recibe la activación y presenta su propio detalle.
 
 Con `editable` los bloques se arrastran entre horas y días, y los handles de inicio y fin cambian la duración. `timedAllDayConversion` habilita el cruce entre la grilla horaria y la franja de día completo. Con `selectable` se dibuja un rango sobre una franja vacía para crear.
 
@@ -348,6 +362,10 @@ expansión usa `labels.moreTemplate`.
     'allowMutation',
     'mutationTimeoutMs',
     'selectable',
+    'multiSelect',
+    'selectedEvents',
+    'selectedEventsChange',
+    'dateSelect',
     'createButton',
     'overlays',
     'eventTypes',
@@ -404,6 +422,35 @@ Es de la aplicación, no del componente:
 | `afCalendarFooter`    | ranura          | el pie del calendario             |
 | `afCalendarEvent`     | template tipado | el contenido del bloque de evento |
 | `afCalendarDayHeader` | template tipado | la cabecera de columna de día     |
+| `afCalendarCell` | template tipado | el número en Mes y Año |
+| `afCalendarResource` | template tipado | el recurso |
+| `afCalendarBar` | template tipado | la navegación |
+| `afCalendarPanel` | template tipado | el contenido del detalle |
+
+Importa `AF_CALENDAR_TEMPLATE_DIRECTIVES` y usa `afCalendarFor` para especializar una plantilla en una vista. Se usa la primera coincidencia de esa vista, luego la global y finalmente la presentación integrada. Mantén el contenido de celdas y tarjetas libre de botones anidados.
+
+```html
+<af-calendar [events]="events()" [timeZone]="zone" [views]="['month', 'week']">
+  <ng-template afCalendarEvent let-item>{{ item.title }}</ng-template>
+  <ng-template afCalendarEvent afCalendarFor="week" let-item>
+    <strong>{{ item.title }}</strong>
+    <small>{{ item.subtitle }}</small>
+  </ng-template>
+</af-calendar>
+```
+
+<Canvas of={CalendarStories.ScopedTemplates} sourceState="shown" />
+
+| Contexto | Valor implícito | Otros valores |
+| --- | --- | --- |
+| Evento | actividad | `event`, `compact`, `selected`, `durationMinutes` |
+| Cabecera | fecha civil | `date`, `isToday`, `isWeekend`, `eventCount` |
+| Celda | fecha civil | datos de cabecera, `events`, `outside` |
+| Recurso | recurso | `date` |
+| Barra | rango visible | `navigate(-1 o 1)`, `today()`, `changeView(view)` |
+| Panel | actividad | `close()`, `edit` opcional según permisos |
+
+El host expone `data-platform` y `data-view`. Las tarjetas usan `data-slot="event"`, `data-selected`, `data-color` y `data-state`. Los bloques horarios incluyen `data-dragging`. Para pruebas y estilos, usa también `data-slot` con `year`, `cell` y su `data-date`, `selection`, `overlap` y su `data-count`, `overlap-list`, `preview`, `actions` o `panel`.
 
   </section>
 

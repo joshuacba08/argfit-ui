@@ -48,6 +48,10 @@ export {
 } from './lib/components/button/af-button.component';
 export {
     AF_CALENDAR_TEMPLATE_DIRECTIVES,
+    AfCalendarBarDirective,
+    AfCalendarCellDirective,
+    AfCalendarPanelDirective,
+    AfCalendarResourceDirective,
     AfCalendarDayHeaderDirective,
     AfCalendarEditorFieldsDirective,
     type AfCalendarEditorFieldsContext,

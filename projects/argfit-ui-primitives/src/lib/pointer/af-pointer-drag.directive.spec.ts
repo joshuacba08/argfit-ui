@@ -78,6 +78,19 @@ describe('AfPointerDragDirective', () => {
     expect(fixture.componentInstance.clicks()).toBe(1);
   });
 
+  it('preserves the child click target until a drag transfers capture to the host', async () => {
+    const { element } = await render();
+    const child = element.querySelector<HTMLElement>('[data-testid="handle"]')!;
+    const targets: Element[] = [];
+    element.setPointerCapture = () => targets.push(element);
+    child.setPointerCapture = () => targets.push(child);
+    child.dispatchEvent(pointer('pointerdown', { clientX: 0, clientY: 0 }));
+    expect(targets).toEqual([child]);
+    child.dispatchEvent(pointer('pointermove', { clientX: 0, clientY: 30 }));
+    expect(targets).toEqual([child, element]);
+    element.dispatchEvent(pointer('pointerup', { clientX: 0, clientY: 30 }));
+  });
+
   it('starts only after crossing the threshold', async () => {
     const { element, phases } = await render();
 

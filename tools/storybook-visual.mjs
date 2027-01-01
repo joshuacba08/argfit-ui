@@ -54,6 +54,9 @@ const canonicalStoryIds = [
   'data-chart-card--menu-de-opciones',
   'data-datatable--default',
   'data-calendar--default',
+  'data-calendar--year',
+  'data-calendar--simultaneous',
+  'data-calendar--scoped-templates',
   calendarOverflowStory,
   calendarBookingStory,
   calendarHoldStory,
@@ -91,6 +94,9 @@ const criticalA11yStories = new Set([
   'data-chart-card--menu-de-opciones',
   'patterns-authentication-unifiedaccess--access',
   'data-calendar--default',
+  'data-calendar--year',
+  'data-calendar--simultaneous',
+  'data-calendar--scoped-templates',
   calendarOverflowStory,
   calendarBookingStory,
   calendarHoldStory,
@@ -284,6 +290,53 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       if (!aligned) failures.push(label + ': hourly lines do not match the time axis.');
     }
 
+    if (storyId === 'data-calendar--year' && mode === '--smoke') {
+      page.setDefaultTimeout(8_000);
+      const date = page.locator('[data-slot="year"] button[data-date="2026-08-12"]:enabled');
+      await date.press('ArrowRight');
+      await page.locator('button[data-date="2026-08-13"]:focus').waitFor();
+      await page.keyboard.press('Enter');
+      await page.locator('af-calendar[data-view="day"]').waitFor();
+    }
+
+    if (storyId === 'data-calendar--simultaneous' && mode === '--smoke') {
+      page.setDefaultTimeout(8_000);
+      const selection = page.locator('[data-slot="selection"] button').first();
+      if (matrix.platform === 'mobile') {
+        const group = page.locator('button[data-slot="overlap"][data-count="3"]');
+        await selection.click();
+        await group.click();
+        const list = page.locator('[data-slot="overlap-list"]');
+        await list.getByText('Rutina de movilidad').click();
+        await list.getByText('Control médico').click();
+        await list.locator('button[aria-pressed=true]').nth(1).waitFor();
+        await page.keyboard.press('Escape');
+        await group.and(page.locator(':focus')).waitFor();
+        await selection.click();
+        await group.click();
+        await list.getByText('Entrenamiento de fuerza').click();
+        await page.getByRole('dialog', { name: 'Entrenamiento de fuerza', exact: true }).waitFor();
+      } else {
+        const card = page.locator('[data-slot="event"]').filter({ hasText: 'Rutina de movilidad' });
+        await card.focus();
+        await page.locator('[data-slot="preview"]').waitFor();
+        await card.click({ modifiers: ['Control'] });
+        await card.and(page.locator('[data-selected="true"]')).waitFor();
+        await card.press('Shift+F10');
+        const actions = page.locator('[data-slot="actions"]');
+        await actions.waitFor();
+        const aligned = await actions.evaluate((el) => {
+          const panel = el.getBoundingClientRect();
+          const host = el.closest('af-calendar').getBoundingClientRect();
+          return panel.left >= host.left && panel.right <= host.right &&
+            panel.top >= host.top && panel.bottom <= host.bottom;
+        });
+        if (!aligned) failures.push(label + ': actions overflow the calendar.');
+        await page.keyboard.press('Escape');
+        await card.and(page.locator(':focus')).waitFor();
+      }
+    }
+
     if (storyId === calendarBookingStory || storyId === calendarHoldStory) {
       page.setDefaultTimeout(8_000);
       await page.getByRole('button', { name: 'Crear', exact: true }).click();
@@ -336,7 +389,8 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       const hiddenEvent = page.getByRole('button', { name: /Actividad 15/ });
       await allDay.press('Enter', { timeout: 8_000 });
       await hiddenEvent.waitFor({ state: 'visible', timeout: 8_000 });
-      await allDay.press('Space');
+      await hiddenEvent.press('Escape');
+      await allDay.and(page.locator(':focus')).waitFor({ timeout: 8_000 });
       await hiddenEvent.waitFor({ state: 'hidden', timeout: 8_000 });
       const outside = page.locator('summary').filter({ hasText: 'Después de las 22:00 (1)' });
       await outside.press('Enter', { timeout: 8_000 });
@@ -384,6 +438,14 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         ),
         fullPage: true,
       });
+      if (storyId === 'data-calendar--simultaneous' && matrix.platform === 'mobile') {
+        await page.locator('[data-slot="overlap"]').click({ timeout: 8_000 });
+        await page.locator('[data-slot="overlap-list"]').waitFor({ timeout: 8_000 });
+        await page.screenshot({
+          path: resolve(screenshotRoot, storyId + '-list-mobile-' + matrix.theme + '.png'),
+          fullPage: true,
+        });
+      }
     }
 
     consoleErrors.forEach((error) => failures.push(label + ': console error — ' + error));

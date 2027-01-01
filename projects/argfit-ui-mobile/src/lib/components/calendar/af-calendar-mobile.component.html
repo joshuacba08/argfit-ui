@@ -6,14 +6,24 @@
   } @else {
     <div class="af-calendar-mobile__top">
       <h2 class="af-calendar-mobile__month">{{ monthTitle() }}</h2>
+      @if (resolvedView() === 'year') {
+        <button type="button" class="af-calendar-mobile__button" [attr.aria-label]="labels().previous" (click)="navigate.emit(-1)">
+          <af-icon name="chevron-left" size="sm" />
+        </button>
+        <button type="button" class="af-calendar-mobile__button" [attr.aria-label]="labels().next" (click)="navigate.emit(1)">
+          <af-icon name="chevron-right" size="sm" />
+        </button>
+      }
       <button type="button" class="af-calendar-mobile__button" (click)="todayPressed.emit()">
         <af-icon name="calendar-days" size="xs" />
         {{ labels().today }}
       </button>
+      <ng-container *ngTemplateOutlet="toolsTemplate() ?? null" />
     </div>
   }
 }
 
+@if (resolvedView() !== 'year') {
 <div class="af-calendar-mobile__strip" role="group" aria-label="Días de la semana">
   @for (day of stripDays(); track day.date) {
     <button
@@ -34,6 +44,8 @@
     </button>
   }
 </div>
+
+}
 
 @if (viewOptions().length > 1) {
   <div class="af-calendar-mobile__views" role="group" aria-label="Vista">
@@ -100,7 +112,9 @@
   }
 
   @default {
-    @if (resolvedView() === 'agenda') {
+    @if (resolvedView() === 'year') {
+      <ng-container *ngTemplateOutlet="yearTemplate() ?? null" />
+    } @else if (resolvedView() === 'agenda') {
       <div class="af-calendar-mobile__body">
         <h3 class="af-calendar-mobile__agenda-title">{{ agendaDateLabel() }}</h3>
 
@@ -111,15 +125,19 @@
           </div>
         } @else {
           <ul class="af-calendar-mobile__agenda" [attr.aria-label]="ariaLabel()">
-            @for (item of agendaItems(); track item.event.id) {
+            @for (item of agendaItems(); track eventKey(item.event)) {
               <li>
                 <button
                   type="button"
                   class="af-calendar-mobile__row"
+                  data-slot="event"
+                  [attr.data-event-key]="eventKey(item.event)"
+                  [attr.data-selected]="isSelected(item.event)"
+                  [attr.aria-pressed]="multiSelect() ? isSelected(item.event) : null"
                   [attr.data-color]="item.event.colorToken"
                   [attr.data-state]="item.event.state ?? 'normal'"
                   [attr.aria-label]="item.ariaLabel"
-                  (click)="onEventActivate(item.event)"
+                  (click)="onEventActivate(item.event, $event)"
                 >
                   <span class="af-calendar-mobile__row-time">
                     {{ item.timeLabel }}
@@ -164,8 +182,12 @@
             class="af-calendar-mobile__dayhead"
             [class.af-calendar-mobile__dayhead--today]="column.isToday"
           >
+            @if (dayHeaderTemplate(); as template) {
+              <ng-container *ngTemplateOutlet="template; context: dayHeaderContext(column)" />
+            } @else {
             <span class="af-calendar-mobile__dow">{{ column.weekdayLabel }}</span>
             <span class="af-calendar-mobile__dnum">{{ column.dayNumber }}</span>
+            }
           </div>
         }
       </div>
@@ -194,20 +216,26 @@
             [class.af-calendar-mobile__allday-bar--dragging]="bar.dragging"
             [style.grid-column]="grid ? bar.gridColumn + ' / span ' + bar.gridSpan : null"
             [style.grid-row]="grid ? bar.lane + 1 : null"
+            data-slot="event"
+            [attr.data-event-key]="eventKey(bar.event)"
+            [attr.data-selected]="isSelected(bar.event)"
+            [attr.aria-pressed]="multiSelect() ? isSelected(bar.event) : null"
             [attr.data-color]="bar.event.colorToken"
             [attr.data-state]="bar.event.state ?? 'normal'"
             [attr.aria-label]="bar.ariaLabel"
             aria-keyshortcuts="F2 Space M R Shift+R Enter Escape ArrowLeft ArrowRight"
             (pointerdown)="onAllDayPointerDown($event, bar.event)"
             (keydown)="onAllDayKeydown($event, bar.event)"
-            (click)="onEventActivate(bar.event)"
+            (click)="onEventActivate(bar.event, $event)"
           >
             @if (bar.continuesBefore) {
               <af-icon name="chevron-left" size="xs" aria-hidden="true" />
             } @else {
               <af-icon [name]="bar.icon" size="xs" aria-hidden="true" />
             }
-            <span>{{ bar.event.title }}</span>
+            @if (eventTemplate(); as template) {
+                  <ng-container *ngTemplateOutlet="template; context: eventContext(bar.event, true)" />
+                } @else { <span>{{ bar.event.title }}</span> }
             @if (bar.continuesAfter) {
               <af-icon name="chevron-right" size="xs" aria-hidden="true" />
             }
@@ -218,7 +246,7 @@
           <div class="af-calendar-mobile__allday-lane" [style.grid-column]="index + 2" aria-hidden="true"></div>
         }
 
-        @for (bar of visibleAllDayBars(); track bar.event.id + '@' + bar.gridColumn) {
+        @for (bar of visibleAllDayBars(); track eventKey(bar.event) + '@' + bar.gridColumn) {
           <ng-container *ngTemplateOutlet="allDayBar; context: { $implicit: bar, grid: true }" />
         }
 
@@ -231,7 +259,7 @@
             >
               <summary>{{ labels().moreTemplate.replace('{count}', hidden.length.toString()) }}</summary>
               <div class="af-calendar-mobile__overflow-list">
-                @for (bar of hidden; track bar.event.id) {
+                @for (bar of hidden; track eventKey(bar.event)) {
                   <ng-container *ngTemplateOutlet="allDayBar; context: { $implicit: bar, grid: false }" />
                 }
               </div>
@@ -249,14 +277,18 @@
                 <details class="af-calendar-mobile__overflow">
                   <summary>{{ group.label }}</summary>
                   <div class="af-calendar-mobile__overflow-list">
-                    @for (event of group.events; track event.id) {
+                    @for (event of group.events; track eventKey(event)) {
                       <button
                         type="button"
                         class="af-calendar-mobile__allday-event af-calendar-mobile__boundary-event"
+                        data-slot="event"
+                        [attr.data-event-key]="eventKey(event)"
+                        [attr.data-selected]="isSelected(event)"
+                        [attr.aria-pressed]="multiSelect() ? isSelected(event) : null"
                         [attr.data-color]="event.colorToken"
                         [attr.data-state]="event.state ?? 'normal'"
                         [attr.aria-label]="eventAriaLabel(event)"
-                        (click)="onEventActivate(event)"
+                        (click)="onEventActivate(event, $event)"
                       >
                         <span>{{ event.title }}</span>
                         <time>{{ event.start }} – {{ event.end }}</time>
@@ -295,6 +327,8 @@
           @for (column of columns(); track column.date) {
             <div
               class="af-calendar-mobile__col"
+              (pointerdown)="resetSlotGesture()"
+              (click)="onSlotClick($event, column.date)"
               [class.af-calendar-mobile__col--today]="column.isToday"
               role="group"
               [attr.aria-label]="column.ariaLabel"
@@ -305,14 +339,37 @@
                 }
               </div>
 
-              @for (block of column.blocks; track block.event.id) {
+              @for (group of column.groups; track group.top) {
+                <button #cluster type="button" class="af-calendar-mobile__cluster" data-slot="overlap"
+                  [style.top.px]="group.top" [style.height.px]="group.bottom - group.top"
+                  [attr.data-color]="group.events[0].colorToken"
+                  [attr.data-count]="group.events.length"
+                  [attr.aria-label]="group.events.length + ' ' + (labels().simultaneous ?? 'actividades simultáneas') + ' · ' + group.events[0].start"
+                  (click)="groupActivate.emit({date: column.date, events: group.events, trigger: cluster})">
+                  <strong><af-icon name="list" size="xs" /> {{ group.events.length }}</strong>
+                  @if (group.bottom - group.top > 60) {
+                    <span>{{ group.events[0].start }}</span>
+                  }
+                  @for (item of group.events.slice(0, 3); track eventKey(item)) {
+                    @if (group.bottom - group.top >= 80 + $index * 20) {
+                      <span [attr.data-color]="item.colorToken">{{ item.title }}</span>
+                    }
+                  }
+                </button>
+              }
+              @for (block of column.blocks; track eventKey(block.event)) {
                 <button
                   type="button"
                   class="af-calendar-mobile__event"
                   [class.af-calendar-mobile__event--tiny]="block.compact"
                   [class.af-calendar-mobile__event--movable]="block.movable"
+                  [attr.data-dragging]="block.dragging"
                   [class.af-calendar-mobile__event--dragging]="block.dragging"
                   [class.af-calendar-mobile__event--keyboard]="block.keyboardActive"
+                  data-slot="event"
+                  [attr.data-event-key]="eventKey(block.event)"
+                  [attr.data-selected]="isSelected(block.event)"
+                  [attr.aria-pressed]="multiSelect() ? isSelected(block.event) : null"
                   [attr.data-color]="block.event.colorToken"
                   [attr.data-state]="block.event.state ?? 'normal'"
                   [attr.aria-label]="block.ariaLabel"
@@ -324,7 +381,7 @@
                   [style.width]="'calc(' + block.widthPercent + '% - 4px)'"
                   (pointerdown)="onBlockPointerDown($event, block, 'move')"
                   (keydown)="onBlockKeydown($event, block)"
-                  (click)="onEventActivate(block.event)"
+                  (click)="onEventActivate(block.event, $event)"
                 >
                   @if (block.movable && (resizeStartEnabled() || resizeEndEnabled())) {
                     @if (resizeStartEnabled()) {

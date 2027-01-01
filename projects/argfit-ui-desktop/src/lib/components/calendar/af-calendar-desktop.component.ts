@@ -20,6 +20,9 @@ import {
 
 import {
   AF_CALENDAR_DEFAULT_LABELS,
+  afCalendarEventKey,
+  type AfCalendarResourceContext,
+  type AfCalendarCellContext,
   AF_CALENDAR_MONTH_CELL_PX,
   AF_CALENDAR_REQUEST_ID,
   afCalendarActivateInteraction,
@@ -116,6 +119,7 @@ const VIEW_ICON: Readonly<Record<AfCalendarView, AfIconName>> = {
   week: 'grid-2x2',
   'work-week': 'grid-2x2',
   month: 'calendar',
+  year: 'calendar-days',
   agenda: 'list',
   resources: 'layout-dashboard',
 };
@@ -236,6 +240,7 @@ export interface AfCalendarDesktopMonthCell {
   readonly ariaLabel: string;
   readonly isToday: boolean;
   readonly isOutside: boolean;
+  readonly context: AfCalendarCellContext;
   readonly visible: readonly AfCalendarEvent[];
   readonly overflowCount: number;
   readonly overflowLabel: string;
@@ -364,11 +369,23 @@ export class AfCalendarDesktopComponent {
   readonly empty = input(false, { transform: booleanAttribute });
   readonly error = input<string | undefined>(undefined);
   readonly ariaLabel = input('Calendario');
+  readonly yearTemplate = input<TemplateRef<unknown>>();
+  readonly toolsTemplate = input<TemplateRef<unknown>>();
+  readonly selection = input<ReadonlySet<string>>(new Set());
+  readonly multiSelect = input(false);
+  readonly selectionToggle = output<AfCalendarEvent>();
+  protected readonly eventKey = afCalendarEventKey;
+  protected isSelected(event: AfCalendarEvent) {
+    return this.selection().has(afCalendarEventKey(event));
+  }
   readonly selectedEventId = input<string | undefined>(undefined);
   /** Columnas de la vista `resources`. Sin recursos, la vista cae a `day`. */
   readonly resources = input<readonly AfCalendarResource[]>([]);
 
   readonly eventTemplate = input<AfCalendarEventTemplate | undefined>(undefined);
+  readonly dateSelect = output<string>();
+  readonly cellTemplate = input<TemplateRef<AfCalendarCellContext>>();
+  readonly resourceTemplate = input<TemplateRef<AfCalendarResourceContext>>();
   readonly dayHeaderTemplate = input<AfCalendarDayHeaderTemplate | undefined>(undefined);
   readonly toolbarTemplate = input<TemplateRef<unknown> | undefined>(undefined);
   readonly emptyTemplate = input<TemplateRef<unknown> | undefined>(undefined);
@@ -531,6 +548,7 @@ export class AfCalendarDesktopComponent {
     'week',
     'work-week',
     'month',
+    'year',
     'resources',
   ]);
 
@@ -576,7 +594,7 @@ export class AfCalendarDesktopComponent {
   protected readonly viewOptions = computed(() =>
     this.views().map((view) => ({
       view,
-      label: this.labels().viewLabels[view],
+      label: this.labels().viewLabels[view] ?? 'Año',
       icon: VIEW_ICON[view],
     })),
   );
@@ -797,6 +815,11 @@ export class AfCalendarDesktopComponent {
         ariaLabel: afCalendarLongDate(date, labels),
         isToday: date === today,
         isOutside: !afCalendarIsSameMonth(date, anchor),
+        context: {
+          $implicit: date, date, events: dayEvents, eventCount: dayEvents.length,
+          isToday: date === today, isWeekend: afCalendarIsWeekend(date),
+          outside: !afCalendarIsSameMonth(date, anchor),
+        },
         visible,
         overflowCount,
         overflowLabel: expanded
@@ -879,7 +902,7 @@ export class AfCalendarDesktopComponent {
       $implicit: event,
       event,
       compact,
-      selected: event.id === this.selectedEventId(),
+      selected: this.isSelected(event) || event.id === this.selectedEventId(),
       durationMinutes:
         event.kind === 'all-day'
           ? 0
@@ -922,13 +945,24 @@ export class AfCalendarDesktopComponent {
     return parts.join(', ');
   }
 
+  protected closeMonthOverflow(key: Event, cell: AfCalendarDesktopMonthCell) {
+    if (!cell.expanded) return;
+    key.stopPropagation();
+    this.expandedCell.set(null);
+    (key.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.af-calendar-desktop__more')?.focus();
+  }
+
   protected onMonthOverflowToggle(cell: AfCalendarDesktopMonthCell): void {
     this.expandedCell.update((current) => (current === cell.date ? null : cell.date));
   }
 
-  protected onEventActivate(event: AfCalendarEvent): void {
+  protected onEventActivate(event: AfCalendarEvent, pointer?: MouseEvent): void {
     if (this.suppressNextClick) {
       this.suppressNextClick = false;
+      return;
+    }
+    if (this.multiSelect() && (pointer?.ctrlKey || pointer?.metaKey)) {
+      this.selectionToggle.emit(event);
       return;
     }
     this.eventActivate.emit(event);
@@ -1174,6 +1208,11 @@ export class AfCalendarDesktopComponent {
    * sin esto la release no se acepta.
    */
   protected onBlockKeydown(event: KeyboardEvent, block: AfCalendarDesktopBlock): void {
+    if (this.multiSelect() && event.key === ' ' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      this.selectionToggle.emit(block.event);
+      return;
+    }
     if (!block.movable) return;
 
     if (event.key === 'F2') {

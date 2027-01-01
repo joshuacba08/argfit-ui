@@ -1,4 +1,6 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
+    type TemplateRef,
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
@@ -12,6 +14,9 @@ import {
 import {
     AF_CALENDAR_DEFAULT_LABELS,
     afCalendarAddMonths,
+    afCalendarDayOfWeek,
+    afCalendarIsWeekend,
+    type AfCalendarCellContext,
     afCalendarEventsOn,
     afCalendarIsSameMonth,
     afCalendarLongDate,
@@ -37,6 +42,8 @@ export interface AfCalendarMiniMonthDay {
   readonly isSelected: boolean;
   readonly isInRange: boolean;
   readonly hasEvents: boolean;
+  readonly hidden: boolean;
+  readonly context: AfCalendarCellContext;
 }
 
 export interface AfCalendarMiniMonthItem {
@@ -53,12 +60,12 @@ export interface AfCalendarMiniMonthItem {
  */
 @Component({
   selector: 'af-calendar-mini-month',
-  imports: [AfIconComponent],
+  imports: [AfIconComponent, NgTemplateOutlet],
   templateUrl: './af-calendar-mini-month.component.html',
   styleUrl: './af-calendar-mini-month.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'af-calendar-mini-month' },
+  host: { class: 'af-calendar-mini-month', '[attr.data-embedded]': 'embedded()' },
 })
 export class AfCalendarMiniMonthComponent {
   readonly events = input<readonly AfCalendarEvent[]>([]);
@@ -66,6 +73,9 @@ export class AfCalendarMiniMonthComponent {
   readonly selectedDate = input<string | undefined>(undefined);
   readonly firstDay = input<AfCalendarWeekday>(1);
   readonly labels = input<AfCalendarLabels>(AF_CALENDAR_DEFAULT_LABELS);
+  readonly embedded = input(false, { transform: booleanAttribute });
+  readonly hiddenDays = input<readonly AfCalendarWeekday[]>([]);
+  readonly cellTemplate = input<TemplateRef<AfCalendarCellContext>>();
   readonly showAgenda = input(true, { transform: booleanAttribute });
   readonly heading = input('Planificación');
   /** Rango resaltado, normalmente la ventana visible del calendario principal. */
@@ -112,7 +122,13 @@ export class AfCalendarMiniMonthComponent {
     const from = this.rangeStart();
     const to = this.rangeEnd();
 
-    return afCalendarMonthCells(month, this.firstDay()).map((date) => ({
+    return afCalendarMonthCells(month, this.firstDay()).map((date) => {
+      const events = afCalendarEventsOn(this.events(), date);
+      const outside = !afCalendarIsSameMonth(date, month);
+      return {
+      context: { $implicit: date, date, events, eventCount: events.length, outside,
+        isToday: date === today, isWeekend: afCalendarIsWeekend(date) },
+      hidden: this.hiddenDays().includes(afCalendarDayOfWeek(date)),
       date,
       dayNumber: String(Number(date.slice(8, 10))),
       ariaLabel: afCalendarLongDate(date, labels),
@@ -120,8 +136,9 @@ export class AfCalendarMiniMonthComponent {
       isToday: date === today,
       isSelected: date === selected,
       isInRange: from !== undefined && to !== undefined && date >= from && date < to,
-      hasEvents: afCalendarEventsOn(this.events(), date).length > 0,
-    }));
+      hasEvents: events.length > 0,
+    };
+    });
   });
 
   protected readonly selectedLabel = computed(() =>

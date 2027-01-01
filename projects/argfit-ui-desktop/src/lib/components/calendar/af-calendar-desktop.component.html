@@ -57,6 +57,7 @@
           {{ labels().create }}
         </button>
       }
+      <ng-container *ngTemplateOutlet="toolsTemplate() ?? null" />
     </div>
   }
 }
@@ -115,6 +116,9 @@
 
   @default {
     @switch (view()) {
+      @case ('year') {
+        <ng-container *ngTemplateOutlet="yearTemplate() ?? null" />
+      }
       @case ('month') {
         <div class="af-calendar-desktop__scroll">
           <div
@@ -132,28 +136,43 @@
             @for (cell of monthCells(); track cell.date) {
               <div
                 class="af-calendar-desktop__month-cell"
+                data-slot="cell" [attr.data-date]="cell.date"
+                (keydown.escape)="closeMonthOverflow($event, cell)"
                 [class.af-calendar-desktop__month-cell--outside]="cell.isOutside"
                 [class.af-calendar-desktop__month-cell--today]="cell.isToday"
                 role="group"
                 [attr.aria-label]="cell.ariaLabel"
               >
-                <span class="af-calendar-desktop__month-number">{{ cell.dayNumber }}</span>
+                <button type="button" class="af-calendar-desktop__month-number"
+                  [attr.aria-label]="cell.ariaLabel" (click)="dateSelect.emit(cell.date)">
+                  @if (cellTemplate(); as template) {
+                    <ng-container *ngTemplateOutlet="template; context: cell.context" />
+                  } @else { {{ cell.dayNumber }} }
+                </button>
 
-                @for (event of cell.visible; track event.id) {
+                @for (event of cell.visible; track eventKey(event)) {
                   <button
                     type="button"
                     class="af-calendar-desktop__chip"
+                    data-slot="event"
+                    [attr.data-event-key]="eventKey(event)"
+                    [attr.data-selected]="isSelected(event)"
+                    [attr.aria-pressed]="multiSelect() ? isSelected(event) : null"
                     [attr.data-color]="event.colorToken"
                     [attr.data-state]="event.state ?? 'normal'"
                     [attr.aria-label]="eventAriaLabel(event)"
-                    (click)="onEventActivate(event)"
+                    (click)="onEventActivate(event, $event)"
                   >
+                    @if (eventTemplate(); as template) {
+                      <ng-container *ngTemplateOutlet="template; context: eventContext(event, true)" />
+                    } @else {
                     @if (event.kind === 'all-day') {
                       <af-icon [name]="eventIcon(event)" size="xs" />
                     } @else {
                       <time class="af-calendar-desktop__chip-time">{{ event.start }}</time>
                     }
                     <span class="af-calendar-desktop__chip-title">{{ event.title }}</span>
+                    }
                   </button>
                 }
 
@@ -189,15 +208,19 @@
                 </h3>
 
                 <ul class="af-calendar-desktop__agenda-list">
-                  @for (event of row.events; track event.id) {
+                  @for (event of row.events; track eventKey(event)) {
                     <li>
                       <button
                         type="button"
                         class="af-calendar-desktop__row"
+                        data-slot="event"
+                        [attr.data-event-key]="eventKey(event)"
+                        [attr.data-selected]="isSelected(event)"
+                        [attr.aria-pressed]="multiSelect() ? isSelected(event) : null"
                         [attr.data-color]="event.colorToken"
                         [attr.data-state]="event.state ?? 'normal'"
                         [attr.aria-label]="eventAriaLabel(event)"
-                        (click)="onEventActivate(event)"
+                        (click)="onEventActivate(event, $event)"
                       >
                         <span class="af-calendar-desktop__row-time">{{
                           eventTimeLabel(event)
@@ -250,7 +273,9 @@
               [class.af-calendar-desktop__dayhead--weekend]="column.isWeekend"
               [class.af-calendar-desktop__dayhead--resource]="column.resource"
             >
-              @if (column.resource; as resource) {
+              @if (column.resource && resourceTemplate()) {
+                <ng-container *ngTemplateOutlet="resourceTemplate()!; context: { $implicit: column.resource, date: column.date }" />
+              } @else if (column.resource; as resource) {
                 <span
                   class="af-calendar-desktop__resource-icon"
                   [attr.data-color]="resource.colorToken ?? 'neutral'"
@@ -271,7 +296,8 @@
                 />
               } @else {
                 <span class="af-calendar-desktop__dow">{{ column.weekdayLabel }}</span>
-                <span class="af-calendar-desktop__dnum">{{ column.dayNumber }}</span>
+                <button type="button" class="af-calendar-desktop__dnum"
+                  [attr.aria-label]="column.ariaLabel" (click)="dateSelect.emit(column.date)">{{ column.dayNumber }}</button>
               }
             </div>
           }
@@ -302,20 +328,26 @@
                 [class.af-calendar-desktop__chip--dragging]="bar.dragging"
                 [style.grid-column]="grid ? bar.gridColumn + ' / span ' + bar.gridSpan : null"
                 [style.grid-row]="grid ? bar.lane + 1 : null"
+                data-slot="event"
+                [attr.data-event-key]="eventKey(bar.event)"
+                [attr.data-selected]="isSelected(bar.event)"
+                [attr.aria-pressed]="multiSelect() ? isSelected(bar.event) : null"
                 [attr.data-color]="bar.event.colorToken"
                 [attr.data-state]="bar.event.state ?? 'normal'"
                 [attr.aria-label]="bar.ariaLabel"
                 aria-keyshortcuts="F2 Space M R Shift+R Enter Escape ArrowLeft ArrowRight"
                 (pointerdown)="onAllDayPointerDown($event, bar.event)"
                 (keydown)="onAllDayKeydown($event, bar.event)"
-                (click)="onEventActivate(bar.event)"
+                (click)="onEventActivate(bar.event, $event)"
               >
                 @if (bar.continuesBefore) {
                   <af-icon name="chevron-left" size="xs" aria-hidden="true" />
                 } @else {
                   <af-icon [name]="bar.icon" size="xs" aria-hidden="true" />
                 }
-                <span class="af-calendar-desktop__chip-title">{{ bar.event.title }}</span>
+                @if (eventTemplate(); as template) {
+                  <ng-container *ngTemplateOutlet="template; context: eventContext(bar.event, true)" />
+                } @else { <span class="af-calendar-desktop__chip-title">{{ bar.event.title }}</span> }
                 @if (bar.continuesAfter) {
                   <af-icon name="chevron-right" size="xs" aria-hidden="true" />
                 }
@@ -326,7 +358,7 @@
               <div class="af-calendar-desktop__allday-lane" [style.grid-column]="index + 2" aria-hidden="true"></div>
             }
 
-            @for (bar of visibleAllDayBars(); track bar.event.id + '@' + bar.gridColumn) {
+            @for (bar of visibleAllDayBars(); track eventKey(bar.event) + '@' + bar.gridColumn) {
               <ng-container *ngTemplateOutlet="allDayBar; context: { $implicit: bar, grid: true }" />
             }
 
@@ -339,7 +371,7 @@
                 >
                   <summary>{{ labels().moreTemplate.replace('{count}', hidden.length.toString()) }}</summary>
                   <div class="af-calendar-desktop__overflow-list">
-                    @for (bar of hidden; track bar.event.id) {
+                    @for (bar of hidden; track eventKey(bar.event)) {
                       <ng-container *ngTemplateOutlet="allDayBar; context: { $implicit: bar, grid: false }" />
                     }
                   </div>
@@ -358,14 +390,18 @@
                   <details class="af-calendar-desktop__overflow">
                     <summary>{{ group.label }}</summary>
                     <div class="af-calendar-desktop__overflow-list">
-                      @for (event of group.events; track event.id) {
+                      @for (event of group.events; track eventKey(event)) {
                         <button
                           type="button"
                           class="af-calendar-desktop__chip-event"
+                          data-slot="event"
+                          [attr.data-event-key]="eventKey(event)"
+                          [attr.data-selected]="isSelected(event)"
+                          [attr.aria-pressed]="multiSelect() ? isSelected(event) : null"
                           [attr.data-color]="event.colorToken"
                           [attr.data-state]="event.state ?? 'normal'"
                           [attr.aria-label]="eventAriaLabel(event)"
-                          (click)="onEventActivate(event)"
+                          (click)="onEventActivate(event, $event)"
                         >
                           <span>{{ event.title }}</span>
                           <time>{{ event.start }} – {{ event.end }}</time>
@@ -417,17 +453,22 @@
                   }
                 </div>
 
-                @for (block of column.blocks; track block.event.id) {
+                @for (block of column.blocks; track eventKey(block.event)) {
                   <button
                     type="button"
                     class="af-calendar-desktop__event"
                     [class.af-calendar-desktop__event--tiny]="block.compact"
                     [class.af-calendar-desktop__event--movable]="block.movable"
+                    [attr.data-dragging]="block.dragging"
                     [class.af-calendar-desktop__event--dragging]="block.dragging"
                     [class.af-calendar-desktop__event--keyboard]="block.keyboardActive"
                     [class.af-calendar-desktop__event--selected]="
                       block.event.id === selectedEventId()
                     "
+                    data-slot="event"
+                    [attr.data-event-key]="eventKey(block.event)"
+                    [attr.data-selected]="isSelected(block.event)"
+                    [attr.aria-pressed]="multiSelect() ? isSelected(block.event) : null"
                     [attr.data-color]="block.event.colorToken"
                     [attr.data-state]="block.event.state ?? 'normal'"
                     [attr.aria-label]="block.ariaLabel"
@@ -439,7 +480,7 @@
                     [style.width]="'calc(' + block.widthPercent + '% - 4px)'"
                     (pointerdown)="onBlockPointerDown($event, block, 'move')"
                     (keydown)="onBlockKeydown($event, block)"
-                    (click)="onEventActivate(block.event)"
+                    (click)="onEventActivate(block.event, $event)"
                   >
                     @if (block.movable && (resizeStartEnabled() || resizeEndEnabled())) {
                       @if (resizeStartEnabled()) {

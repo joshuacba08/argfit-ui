@@ -288,7 +288,7 @@ const meta: Meta<AfCalendarComponent> = {
   argTypes: {
     view: {
       control: 'select',
-      options: ['day', 'three-day', 'week', 'work-week', 'month', 'agenda'],
+      options: ['day', 'three-day', 'week', 'work-week', 'month', 'year', 'agenda', 'resources'],
       description: 'Vista activa. El móvil resuelve semana como rango de tres días.',
     },
     density: {
@@ -393,6 +393,9 @@ const meta: Meta<AfCalendarComponent> = {
         [editable]="editable"
         [timedAllDayConversion]="timedAllDayConversion"
         [selectable]="selectable"
+        [multiSelect]="multiSelect"
+        (selectedEventsChange)="selectedEventsChange($event)"
+        (dateSelect)="dateSelect($event)"
         [createDurationMinutes]="createDurationMinutes"
         [monthCellHeightPx]="monthCellHeightPx"
         [edgeNavigation]="edgeNavigation"
@@ -443,6 +446,9 @@ const DEFAULT_ARGS = {
   editable: false,
   timedAllDayConversion: false,
   selectable: false,
+  multiSelect: false,
+  selectedEventsChange: fn(),
+  dateSelect: fn(),
   createDurationMinutes: 60,
   monthCellHeightPx: 104,
   edgeNavigation: true,
@@ -759,6 +765,59 @@ export const ErrorState: Story = {
 export const Offline: Story = {
   name: 'Offline y parcial',
   args: { ...DEFAULT_ARGS, offline: true, partial: true, height: '520px' },
+};
+
+export const Year: Story = {
+  name: 'Año y detalle por fecha',
+  args: {
+    ...DEFAULT_ARGS, view: 'year', views: ['day', 'week', 'month', 'year', 'agenda'],
+    height: '760px',
+    events: [
+      ...SPANNING,
+      ...Array.from({ length: 12 }, (_, index) =>
+        event('check-' + index, 0, '09:00', '10:00', 'Control mensual', 'Plantel', 'medical', {
+          date: '2026-' + String(index + 1).padStart(2, '0') + '-12',
+        })),
+    ],
+  },
+};
+
+export const Simultaneous: Story = {
+  name: 'Eventos simultáneos y selección',
+  args: {
+    ...DEFAULT_ARGS, view: 'three-day', views: ['day', 'three-day', 'agenda'],
+    editable: true, selectable: true, multiSelect: true, height: '690px',
+    events: [
+      event('a', 2, '08:00', '10:30', 'Entrenamiento de fuerza', 'Gimnasio', 'gym'),
+      event('b', 2, '08:00', '09:00', 'Rutina de movilidad', 'Sala 2', 'training'),
+      event('c', 2, '09:00', '10:00', 'Control médico', 'Consultorio', 'medical', { state: 'readonly' }),
+      event('d', 3, '09:00', '10:30', 'Técnica', 'Cancha 1', 'training'),
+      event('e', 4, '08:00', '09:00', 'Video', 'Sala 3', 'video'),
+      event('f', 2, '11:00', '12:00', 'Recuperación', 'Piscina', 'medical'),
+      event('g', 4, '11:00', '12:30', 'Amistoso', 'Visitante', 'match'),
+    ],
+  },
+};
+
+export const ScopedTemplates: Story = {
+  name: 'Tarjetas por vista',
+  args: { ...DEFAULT_ARGS, events: SPANNING },
+  render: (args) => ({
+    props: args,
+    template: `<af-calendar [events]="events" [anchorDate]="anchorDate" [timeZone]="timeZone"
+      [view]="view" [views]="views" [height]="height" [minTime]="minTime" [maxTime]="maxTime">
+      <ng-template afCalendarEvent let-item>{{ item.title }}</ng-template>
+      <ng-template afCalendarEvent afCalendarFor="month" let-item>
+        <strong>{{ item.title }}</strong>
+      </ng-template>
+      <ng-template afCalendarEvent afCalendarFor="week" let-item let-compact="compact">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <strong>{{ item.title }}</strong>
+          @if (!compact) { <small style="display:block">{{ item.subtitle }}</small> }
+        </span>
+      </ng-template>
+    </af-calendar>`,
+  }),
 };
 
 export const CustomTemplates: Story = {

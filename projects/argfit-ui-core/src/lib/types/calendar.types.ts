@@ -20,6 +20,7 @@ export type AfCalendarView =
   | 'week'
   | 'work-week'
   | 'month'
+  | 'year'
   | 'agenda'
   | 'resources';
 
@@ -117,6 +118,9 @@ export interface AfCalendarVisibleRange {
  * idioma y terminología sin que la librería tome una dependencia de i18n.
  */
 export interface AfCalendarLabels {
+  readonly simultaneous?: string;
+  readonly selectEvents?: string;
+  readonly clearSelection?: string;
   /** Longitud 7, índice 0 = domingo. */
   readonly weekdaysLong: readonly string[];
   /** Longitud 7, índice 0 = domingo. */
@@ -161,7 +165,7 @@ export interface AfCalendarLabels {
   readonly partial: string;
   readonly retry: string;
   readonly create: string;
-  readonly viewLabels: Readonly<Record<AfCalendarView, string>>;
+  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year'>, string> & { year?: string }>;
   readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;
 }
 
@@ -195,3 +199,23 @@ export interface AfCalendarDayHeaderContext {
 }
 
 export type AfCalendarDayHeaderTemplate = TemplateRef<AfCalendarDayHeaderContext>;
+
+export interface AfCalendarCellContext extends AfCalendarDayHeaderContext {
+  readonly events: readonly AfCalendarEvent[];
+  readonly outside: boolean;
+}
+export interface AfCalendarResourceContext {
+  readonly $implicit: AfCalendarResource;
+  readonly date: string;
+}
+export interface AfCalendarPanelContext {
+  readonly $implicit: AfCalendarEvent;
+  readonly close: () => void;
+  readonly edit?: () => void;
+}
+export interface AfCalendarBarContext {
+  readonly $implicit: AfCalendarVisibleRange;
+  readonly navigate: (step: -1 | 1) => void;
+  readonly today: () => void;
+  readonly changeView: (view: AfCalendarView) => void;
+}

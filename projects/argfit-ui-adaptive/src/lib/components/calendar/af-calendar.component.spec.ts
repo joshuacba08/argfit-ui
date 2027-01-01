@@ -47,6 +47,85 @@ async function render(inputs: Record<string, unknown> = {}, reuseModule = false)
 }
 
 describe('AfCalendarComponent', () => {
+  it('opens a date in the annual grid and keeps a single roving tab stop', async () => {
+    const { host, fixture } = await render({ view: 'year', views: ['year', 'day'], hiddenDays: [0] });
+    const dates: string[] = [];
+    fixture.componentInstance.dateSelect.subscribe(date => dates.push(date));
+    expect(host.querySelectorAll('af-calendar-mini-month')).toHaveLength(12);
+    const day = host.querySelector<HTMLButtonElement>('[data-slot="year"] [tabindex="0"]')!;
+    expect(day.dataset['date']).toBe('2026-08-12');
+    day.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    const stops = host.querySelectorAll<HTMLButtonElement>('[data-slot="year"] [tabindex="0"]');
+    expect(stops).toHaveLength(1);
+    stops[0].click();
+    fixture.detectChanges();
+    expect(dates).toEqual(['2026-08-13']);
+    expect(fixture.componentInstance.currentRange().view).toBe('day');
+  });
+
+  it('selects by occurrence, keeps the selection across views and honors parent resets', async () => {
+    const items = [event({ occurrenceId: 'one' }), event({ occurrenceId: 'two', start: '11:00', end: '12:00' })];
+    const { host, fixture } = await render({ multiSelect: true, events: items });
+    const changes: string[][] = [];
+    fixture.componentInstance.selectedEventsChange.subscribe(value =>
+      changes.push(value.map(item => item.occurrenceId!)));
+    host.querySelector('[data-slot="event"]')!.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+    fixture.componentRef.setInput('view', 'agenda');
+    fixture.detectChanges();
+    expect(changes).toEqual([['one']]);
+    expect(host.querySelectorAll('[data-selected="true"]')).toHaveLength(1);
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
+    fixture.componentRef.setInput('selectedEvents', []);
+    fixture.detectChanges();
+    expect(host.querySelectorAll('[data-selected="true"]')).toHaveLength(0);
+  });
+
+  it('offers no edit action on a readonly event even in an editable calendar', async () => {
+    const { host, fixture } = await render({ events: [event({ state: 'readonly' })], editable: true });
+    const card = host.querySelector<HTMLButtonElement>('[data-slot="event"]')!;
+    card.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
+    fixture.detectChanges();
+    const menu = host.querySelector('[data-slot="actions"]')!;
+    expect(menu.textContent).toContain('Ver detalles');
+    expect(menu.textContent).not.toContain('Editar');
+    menu.querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('[role="dialog"]')!.textContent).not.toContain('Editar');
+  });
+
+  it('groups three simultaneous mobile events but leaves the adjacent session separate', async () => {
+    await TestBed.configureTestingModule({ imports: [AfCalendarComponent] }).compileComponents();
+    TestBed.inject(AfPlatformService).setPreference('mobile');
+    const events = [event(), event({ id: 'b', title: 'Rutina' }), event({ id: 'c' }),
+      event({ id: 'd', start: '10:30', end: '11:00' })];
+    const { host, fixture } = await render({ view: 'day', events }, true);
+    const activated: AfCalendarEvent[] = [];
+    fixture.componentInstance.eventActivate.subscribe(item => activated.push(item));
+    expect(host.querySelectorAll('[data-slot="event"]')).toHaveLength(1);
+    host.querySelector<HTMLButtonElement>('[data-slot="overlap"]')!.click();
+    fixture.detectChanges();
+    const list = host.querySelectorAll<HTMLButtonElement>('.af-calendar__list button');
+    expect(list).toHaveLength(3);
+    Array.from(list).find(item => item.textContent.includes('Rutina'))!.click();
+    expect(activated).toEqual([events[1]]);
+  });
+
+  it('restores focus when Escape collapses the additional events for a date', async () => {
+    const events = Array.from({ length: 8 }, (_, index) => event({ id: String(index) }));
+    const { fixture, host } = await render({ view: 'month', events });
+    const more = host.querySelector<HTMLButtonElement>('.af-calendar-desktop__more')!;
+    more.click();
+    fixture.detectChanges();
+    const cards = host.querySelectorAll<HTMLButtonElement>('[data-slot="event"]');
+    expect(cards).toHaveLength(8);
+    cards[7].focus();
+    cards[7].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(more);
+  });
+
   it('renders the desktop renderer by default', async () => {
     const { host } = await render();
 
@@ -245,6 +324,24 @@ describe('AfCalendarComponent overlays', () => {
     expect(saved).toHaveLength(1);
     expect(saved[0]).toMatchObject({ eventId: 'e1', draft: { typeId: 'training' } });
     expect(host.querySelector('.af-calendar__scrim')).toBeNull();
+  });
+
+  it('keeps the draft open when a move is disabled, even from the detail editor', async () => {
+    const { fixture, host, flush, byText } = await open();
+    fixture.componentRef.setInput('moveEnabled', false);
+    const saved: unknown[] = [];
+    fixture.componentInstance.eventSave.subscribe(value => saved.push(value));
+    byText('Editar').click();
+    await flush();
+    const date = host.querySelector<HTMLInputElement>('input[type=date]')!;
+    date.value = '2026-08-13';
+    date.dispatchEvent(new Event('input', { bubbles: true }));
+    date.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    byText('Guardar').click();
+    await flush();
+    expect(saved).toEqual([]);
+    expect(host.textContent).toContain('El cambio no está permitido.');
   });
 
   it('emits the delete intent from the detail', async () => {
@@ -619,6 +716,7 @@ describe('AfCalendarComponent overlays', () => {
       [timeZone]="timeZone"
       anchorDate="2026-08-12"
       [empty]="empty()"
+      [view]="view()"
       [editable]="true"
       (eventSave)="saved.set($event.draft.values['routine'])"
     >
@@ -626,6 +724,12 @@ describe('AfCalendarComponent overlays', () => {
         <button type="button" class="custom-field" (click)="setField('routine', 'Movilidad')">
           {{ draft.title }}
         </button>
+      </ng-template>
+      <ng-template afCalendarEvent afCalendarFor="month" let-item>
+        <span class="month-card">{{ item.title }}</span>
+      </ng-template>
+      <ng-template afCalendarCell afCalendarFor="month" let-date>
+        <span class="month-date">{{ date }}</span>
       </ng-template>
       <div afCalendarToolbar>Toolbar propia</div>
       <div afCalendarEmpty>Nada planificado</div>
@@ -640,6 +744,7 @@ class AfCalendarSlotHostComponent {
   readonly events = signal<readonly AfCalendarEvent[]>([event()]);
   readonly saved = signal<unknown>(null);
   readonly empty = signal(false);
+  readonly view = signal<'week' | 'month'>('week');
 }
 
 describe('AfCalendarComponent slots', () => {
@@ -654,6 +759,18 @@ describe('AfCalendarComponent slots', () => {
 
     return { fixture, host: fixture.nativeElement as HTMLElement };
   };
+
+  it('prefers a scoped template over a global one only in the matching view', async () => {
+    const { host, fixture } = await renderHost();
+    fixture.componentInstance.view.set('month');
+    fixture.detectChanges();
+    expect(host.querySelector('.month-card')!.textContent).toContain('Entrenamiento');
+    expect(host.querySelector('.month-date')).not.toBeNull();
+    expect(host.querySelector('.custom-event')).toBeNull();
+    fixture.componentInstance.view.set('week');
+    fixture.detectChanges();
+    expect(host.querySelector('.custom-event')).not.toBeNull();
+  });
 
   it('projects routine fields without replacing time controls or duplicating the save', async () => {
     const { fixture, host } = await renderHost();

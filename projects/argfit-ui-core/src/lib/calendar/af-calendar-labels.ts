@@ -59,6 +59,7 @@ export const AF_CALENDAR_DEFAULT_LABELS: AfCalendarLabels = {
     week: 'Semana',
     'work-week': 'Semana laboral',
     month: 'Mes',
+    year: 'Año',
     agenda: 'Agenda',
     resources: 'Recursos',
   },
