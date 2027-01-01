@@ -899,7 +899,7 @@
       "selector": "af-button",
       "package": "@argfit-ui/adaptive",
       "category": "Actions",
-      "description": "Primary action control with adaptive desktop and mobile renderers.",
+      "description": "Adaptive action button. Press anywhere to start a ripple at the pointer, or use Enter or Space for a centered ripple. Keyboard focus stays visible. Reduced motion keeps immediate feedback without scaling or ripples. Disabled and loading buttons ignore presses.",
       "docsUrl": "/storybook/?path=/docs/components-actions-button--docs",
       "template": "<af-button\n  [variant]=\"variant\"\n  [size]=\"size\"\n  [type]=\"type\"\n  [disabled]=\"disabled\"\n  [loading]=\"loading\"\n  [fullWidth]=\"fullWidth\"\n  [icon]=\"icon\"\n  [iconPosition]=\"iconPosition\"\n  [ariaLabel]=\"ariaLabel\"\n  (pressed)=\"pressed($event)\"\n>Click Me</af-button>",
       "directives": [],

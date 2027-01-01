@@ -7,6 +7,7 @@
   [class.af-button-mobile--sm]="size() === 'sm'"
   [class.af-button-mobile--md]="size() === 'md'"
   [class.af-button-mobile--lg]="size() === 'lg'"
+  [afButtonFeedback]="ripple"
   [type]="type()"
   [disabled]="disabled() || loading()"
   [expand]="fullWidth() ? 'block' : undefined"
@@ -33,3 +34,4 @@
     <af-icon class="af-button-mobile__icon" [name]="icon()!" decorative />
   }
 </ion-button>
+<span #ripple class="af-button-ripple" aria-hidden="true"></span>

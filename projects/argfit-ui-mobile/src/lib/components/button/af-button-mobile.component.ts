@@ -16,13 +16,13 @@ import {
   type AfButtonVariant,
   type AfIconName,
 } from '@argfit-ui/core';
-import { AfIconComponent } from '@argfit-ui/primitives';
+import { AfButtonFeedbackDirective, AfIconComponent } from '@argfit-ui/primitives';
 
 let nextAfMobileButtonId = 0;
 
 @Component({
   selector: 'af-button-mobile',
-  imports: [AfIconComponent, IonButton, IonSpinner],
+  imports: [AfButtonFeedbackDirective, AfIconComponent, IonButton, IonSpinner],
   templateUrl: './af-button-mobile.component.html',
   styleUrl: './af-button-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,7 +50,7 @@ export class AfButtonMobileComponent {
   }
 
   protected onClick(event: MouseEvent): void {
-    if (this.loading()) {
+    if (this.disabled() || this.loading()) {
       event.preventDefault();
       event.stopPropagation();
       return;

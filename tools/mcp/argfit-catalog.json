@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "8c137674a66d",
-    "generatedAt": "2027-01-02T05:13:45+09:00",
-    "sourceDigest": "836ab3285dfa7fc367e3f61a538bab086eb970b0b5620fdad0c2027b3e66bc8e",
+    "gitSha": "6483faa32b53",
+    "generatedAt": "2027-01-02T05:28:47+09:00",
+    "sourceDigest": "12c56e7d8f06a042de8717a095e01f90074167899ff6d065ca65cad7cf0002cc",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -1134,7 +1134,7 @@
       "title": "Components/Actions/Button",
       "category": "Actions",
       "status": "documented",
-      "description": "Primary action control with adaptive desktop and mobile renderers.",
+      "description": "Adaptive action button. Press anywhere to start a ripple at the pointer, or use Enter or Space for a centered ripple. Keyboard focus stays visible. Reduced motion keeps immediate feedback without scaling or ripples. Disabled and loading buttons ignore presses.",
       "platforms": [
         "desktop",
         "mobile"
@@ -1157,7 +1157,11 @@
         "--af-primary-contrast",
         "--af-color-neutral-50",
         "--af-color-neutral-900",
-        "--af-button-height-md"
+        "--af-button-height-md",
+        "--af-focus-ring",
+        "--af-duration-fast",
+        "--af-duration-normal",
+        "--af-duration-slower"
       ],
       "api": {
         "inputs": [
@@ -1265,6 +1269,11 @@
           "id": "components-actions-button--secondary",
           "name": "Secondary",
           "url": "/storybook/?path=/story/components-actions-button--secondary"
+        },
+        {
+          "id": "components-actions-button--press-feedback",
+          "name": "PressFeedback",
+          "url": "/storybook/?path=/story/components-actions-button--press-feedback"
         },
         {
           "id": "components-actions-button--disabled",

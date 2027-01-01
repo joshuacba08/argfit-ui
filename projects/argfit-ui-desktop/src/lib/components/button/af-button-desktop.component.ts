@@ -15,13 +15,13 @@ import {
   type AfButtonVariant,
   type AfIconName,
 } from '@argfit-ui/core';
-import { AfIconComponent } from '@argfit-ui/primitives';
+import { AfButtonFeedbackDirective, AfIconComponent } from '@argfit-ui/primitives';
 
 import { AF_DESKTOP_BASE_STYLES } from '../../providers/af-desktop-base-styles';
 
 @Component({
   selector: 'af-button-desktop',
-  imports: [AfIconComponent],
+  imports: [AfButtonFeedbackDirective, AfIconComponent],
   templateUrl: './af-button-desktop.component.html',
   styleUrl: './af-button-desktop.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,7 +48,7 @@ export class AfButtonDesktopComponent {
   }
 
   protected onClick(event: MouseEvent): void {
-    if (this.loading()) {
+    if (this.disabled() || this.loading()) {
       event.preventDefault();
       event.stopPropagation();
       return;

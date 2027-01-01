@@ -20,12 +20,16 @@ const meta: Meta<AfButtonComponent> = {
         '--af-color-neutral-50',
         '--af-color-neutral-900',
         '--af-button-height-md',
+        '--af-focus-ring',
+        '--af-duration-fast',
+        '--af-duration-normal',
+        '--af-duration-slower',
       ],
       related: ['AfProgress', 'AfDialog'],
     },
     docs: {
       description: {
-        component: 'Primary action control with adaptive desktop and mobile renderers.',
+        component: 'Adaptive action button. Press anywhere to start a ripple at the pointer, or use Enter or Space for a centered ripple. Keyboard focus stays visible. Reduced motion keeps immediate feedback without scaling or ripples. Disabled and loading buttons ignore presses.',
       },
     },
   },
@@ -122,6 +126,28 @@ export const Secondary: Story = {
   play: async ({ canvasElement }) => {
     await expectButtonInk(canvasElement, '--af-color-neutral-50');
   },
+};
+
+export const PressFeedback: Story = {
+  args: { pressed: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Try a tap near an edge, a quick second press and keyboard navigation. All variants follow the selected theme. The animation never delays the pressed event.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: var(--af-space-3); align-items: center">
+        <af-button icon="check" (pressed)="pressed($event)">Save</af-button>
+        <af-button variant="secondary" (pressed)="pressed($event)">Preview</af-button>
+        <af-button variant="ghost" (pressed)="pressed($event)">Cancel</af-button>
+        <af-button variant="danger" icon="trash" (pressed)="pressed($event)">Delete</af-button>
+      </div>
+    `,
+  }),
 };
 
 export const Disabled: Story = {
