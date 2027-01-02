@@ -45,7 +45,7 @@ When `0.1.0-beta.0` is published:
 
 1. Update all `@argfit-ui/*` packages together.
 2. Keep exact prerelease versions aligned.
-3. Reinstall or validate peer dependencies for Angular, CDK, PrimeNG, Ionic, Lucide and ECharts.
+3. Reinstall or validate peer dependencies for Angular, CDK, PrimeNG, Ionic, Ng Icons and ECharts.
 
 Example target install:
 

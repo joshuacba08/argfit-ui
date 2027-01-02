@@ -29,7 +29,7 @@ const runtimeDependencies = [
   '@angular/platform-browser',
   '@angular/router',
   '@ionic/angular',
-  '@lucide/angular',
+  '@ng-icons/core',
   'echarts',
   'postcss',
   'rxjs',

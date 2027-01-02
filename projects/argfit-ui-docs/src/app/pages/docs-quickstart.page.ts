@@ -341,7 +341,7 @@ export class DocsQuickstartPageComponent {
     const packages = ['core', 'primitives', 'chart-runtime', 'desktop', 'mobile', 'adaptive']
       .map((name) => `@argfit-ui/${name}@${VERSION}`);
     return [
-      `${verb} @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@^6.1.0`,
+      `${verb} @angular/cdk@22.3 @ionic/angular@9.1.2 @ng-icons/core@33 echarts@^6.1.0`,
       `${verb} ${packages.join(' ')}`,
     ].join('\n');
   });

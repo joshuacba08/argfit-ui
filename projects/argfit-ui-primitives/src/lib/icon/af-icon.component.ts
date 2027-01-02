@@ -11,201 +11,163 @@ import {
 } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import {
-  LucideActivity,
-  LucideAlertTriangle,
-  LucideArrowDown,
-  LucideArrowLeft,
-  LucideArrowRight,
-  LucideArrowUp,
-  LucideBarChart3,
-  LucideBattery,
-  LucideBell,
-  LucideBluetooth,
-  LucideCalendar,
-  LucideCalendarDays,
-  LucideCheck,
-  LucideCheckSquare,
-  LucideChevronDown,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideChevronUp,
-  LucideCircleAlert,
-  LucideCircleCheck,
-  LucideClock,
-  LucideColumns3,
-  LucideCopy,
-  LucideCpu,
-  LucideDownload,
-  LucideDumbbell,
-  LucideDynamicIcon,
-  LucideEdit,
-  LucideExternalLink,
-  LucideEye,
-  LucideEyeOff,
-  LucideFileText,
-  LucideFilter,
-  LucideGrid2X2,
-  LucideHome,
-  LucideImage,
-  LucideInfo,
-  LucideKanban,
-  LucideLayoutDashboard,
-  LucideList,
-  LucideLogIn,
-  LucideLogOut,
-  LucideMapPin,
-  LucideMaximize,
-  LucideMenu,
-  LucideMinimize,
-  LucideMonitor,
-  LucideMoreHorizontal,
-  LucideMoreVertical,
-  LucideMove,
-  LucidePanelTop,
-  LucidePause,
-  LucidePieChart,
-  LucidePlay,
-  LucidePlus,
-  LucideRefreshCw,
-  LucideRepeat,
-  LucideSave,
-  LucideSearch,
-  LucideSettings,
-  LucideShare2,
-  LucideStethoscope,
-  LucideTable,
-  LucideTarget,
-  LucideTrash,
-  LucideTrophy,
-  LucideUndo2,
-  LucideUpload,
-  LucideUser,
-  LucideUsers,
-  LucideVideo,
-  LucideWifi,
-  LucideWifiOff,
-  LucideX,
-  LucideZap,
-  isLucideIconComponent,
-  type LucideIcon,
-  type LucideIconData,
-} from '@lucide/angular';
+  tablerActivity,
+  tablerAlertCircle,
+  tablerAlertTriangle,
+  tablerArrowBackUp,
+  tablerArrowDown,
+  tablerArrowLeft,
+  tablerArrowRight,
+  tablerArrowUp,
+  tablerArrowsMove,
+  tablerBarbell,
+  tablerBattery,
+  tablerBell,
+  tablerBluetooth,
+  tablerBolt,
+  tablerCalendar,
+  tablerCalendarWeek,
+  tablerChartBar,
+  tablerChartPie,
+  tablerCheck,
+  tablerCheckbox,
+  tablerChevronDown,
+  tablerChevronLeft,
+  tablerChevronRight,
+  tablerChevronUp,
+  tablerCircleCheck,
+  tablerClock,
+  tablerColumns3,
+  tablerCopy,
+  tablerCpu,
+  tablerDeviceDesktop,
+  tablerDeviceFloppy,
+  tablerDots,
+  tablerDotsVertical,
+  tablerDownload,
+  tablerEdit,
+  tablerExternalLink,
+  tablerEye,
+  tablerEyeOff,
+  tablerFileText,
+  tablerFilter,
+  tablerHome,
+  tablerInfoCircle,
+  tablerLayoutDashboard,
+  tablerLayoutGrid,
+  tablerLayoutKanban,
+  tablerLayoutNavbar,
+  tablerList,
+  tablerLogin,
+  tablerLogout,
+  tablerMapPin,
+  tablerMaximize,
+  tablerMenu,
+  tablerMinimize,
+  tablerPhoto,
+  tablerPlayerPause,
+  tablerPlayerPlay,
+  tablerPlus,
+  tablerRefresh,
+  tablerRepeat,
+  tablerSearch,
+  tablerSettings,
+  tablerShare,
+  tablerStethoscope,
+  tablerTable,
+  tablerTarget,
+  tablerTrash,
+  tablerTrophy,
+  tablerUpload,
+  tablerUser,
+  tablerUsers,
+  tablerVideo,
+  tablerWifi,
+  tablerWifiOff,
+  tablerX,
+} from '@ng-icons/tabler-icons';
 
-import {
-  AF_ICON_NAMES,
-  type AfBuiltInIconName,
-  type AfIconName,
-  type AfIconSize,
-  type AfIconTone,
-} from '@argfit-ui/core';
+import type { AfBuiltInIconName, AfIconName, AfIconSize, AfIconTone } from '@argfit-ui/core';
 
 import { AF_ICON_REGISTRATIONS, type AfIconRegistration } from './af-icon.providers';
 
-/**
- * Registry of every Lucide icon exposed through the ArgFit `AfIconName` type.
- *
- * Listed explicitly so tree-shaking can prune the rest of the Lucide bundle
- * and so the registry stays auditable. Add to both this map and
- * `AfIconName` when a new icon is needed.
- */
-const AF_ICON_REGISTRY: readonly LucideIcon[] = [
-  LucideActivity,
-  LucideAlertTriangle,
-  LucideArrowDown,
-  LucideArrowLeft,
-  LucideArrowRight,
-  LucideArrowUp,
-  LucideBarChart3,
-  LucideBattery,
-  LucideBell,
-  LucideBluetooth,
-  LucideCalendar,
-  LucideCalendarDays,
-  LucideCheck,
-  LucideCheckSquare,
-  LucideChevronDown,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideChevronUp,
-  LucideCircleAlert,
-  LucideCircleCheck,
-  LucideClock,
-  LucideColumns3,
-  LucideCopy,
-  LucideCpu,
-  LucideDownload,
-  LucideDumbbell,
-  LucideEdit,
-  LucideExternalLink,
-  LucideEye,
-  LucideEyeOff,
-  LucideFileText,
-  LucideFilter,
-  LucideGrid2X2,
-  LucideHome,
-  LucideImage,
-  LucideInfo,
-  LucideKanban,
-  LucideLayoutDashboard,
-  LucideList,
-  LucideLogIn,
-  LucideLogOut,
-  LucideMapPin,
-  LucideMaximize,
-  LucideMenu,
-  LucideMinimize,
-  LucideMonitor,
-  LucideMoreHorizontal,
-  LucideMoreVertical,
-  LucideMove,
-  LucidePanelTop,
-  LucidePause,
-  LucidePieChart,
-  LucidePlay,
-  LucidePlus,
-  LucideRefreshCw,
-  LucideRepeat,
-  LucideSave,
-  LucideSearch,
-  LucideSettings,
-  LucideShare2,
-  LucideStethoscope,
-  LucideTable,
-  LucideTarget,
-  LucideTrash,
-  LucideTrophy,
-  LucideUndo2,
-  LucideUpload,
-  LucideUser,
-  LucideUsers,
-  LucideVideo,
-  LucideWifi,
-  LucideWifiOff,
-  LucideX,
-  LucideZap,
-];
-
-const AF_BUILT_IN_ICONS = new Map<AfBuiltInIconName, LucideIconData>(
-  AF_ICON_NAMES.map((name, index) => {
-    const icon = AF_ICON_REGISTRY[index];
-    if (!icon) {
-      throw new Error(`[ArgFit UI] Built-in icon "${name}" has no Lucide definition.`);
-    }
-
-    const data = isLucideIconComponent(icon) ? icon.icon : icon;
-    if (data.name !== name && !data.aliases?.includes(name)) {
-      throw new Error(
-        `[ArgFit UI] Built-in icon "${name}" is paired with Lucide "${data.name}".`,
-      );
-    }
-
-    return [name, data] as const;
-  }),
-);
-
-if (AF_ICON_REGISTRY.length !== AF_ICON_NAMES.length) {
-  throw new Error('[ArgFit UI] The built-in icon names and Lucide registry are out of sync.');
-}
+// Only named SVG imports belong here. Keep the public keys independent of the collection.
+const AF_BUILT_IN_ICONS: Readonly<Record<AfBuiltInIconName, string>> = {
+  activity: tablerActivity,
+  'alert-triangle': tablerAlertTriangle,
+  'arrow-down': tablerArrowDown,
+  'arrow-left': tablerArrowLeft,
+  'arrow-right': tablerArrowRight,
+  'arrow-up': tablerArrowUp,
+  'bar-chart-3': tablerChartBar,
+  battery: tablerBattery,
+  bell: tablerBell,
+  bluetooth: tablerBluetooth,
+  calendar: tablerCalendar,
+  'calendar-days': tablerCalendarWeek,
+  check: tablerCheck,
+  'check-square': tablerCheckbox,
+  'chevron-down': tablerChevronDown,
+  'chevron-left': tablerChevronLeft,
+  'chevron-right': tablerChevronRight,
+  'chevron-up': tablerChevronUp,
+  'circle-alert': tablerAlertCircle,
+  'circle-check': tablerCircleCheck,
+  clock: tablerClock,
+  'columns-3': tablerColumns3,
+  copy: tablerCopy,
+  cpu: tablerCpu,
+  download: tablerDownload,
+  dumbbell: tablerBarbell,
+  edit: tablerEdit,
+  'external-link': tablerExternalLink,
+  eye: tablerEye,
+  'eye-off': tablerEyeOff,
+  'file-text': tablerFileText,
+  filter: tablerFilter,
+  'grid-2x2': tablerLayoutGrid,
+  home: tablerHome,
+  image: tablerPhoto,
+  info: tablerInfoCircle,
+  kanban: tablerLayoutKanban,
+  'layout-dashboard': tablerLayoutDashboard,
+  list: tablerList,
+  'log-in': tablerLogin,
+  'log-out': tablerLogout,
+  'map-pin': tablerMapPin,
+  maximize: tablerMaximize,
+  menu: tablerMenu,
+  minimize: tablerMinimize,
+  monitor: tablerDeviceDesktop,
+  'more-horizontal': tablerDots,
+  'more-vertical': tablerDotsVertical,
+  move: tablerArrowsMove,
+  'panel-top': tablerLayoutNavbar,
+  pause: tablerPlayerPause,
+  'pie-chart': tablerChartPie,
+  play: tablerPlayerPlay,
+  plus: tablerPlus,
+  'refresh-cw': tablerRefresh,
+  repeat: tablerRepeat,
+  save: tablerDeviceFloppy,
+  search: tablerSearch,
+  settings: tablerSettings,
+  'share-2': tablerShare,
+  stethoscope: tablerStethoscope,
+  table: tablerTable,
+  target: tablerTarget,
+  trash: tablerTrash,
+  trophy: tablerTrophy,
+  'undo-2': tablerArrowBackUp,
+  upload: tablerUpload,
+  user: tablerUser,
+  users: tablerUsers,
+  video: tablerVideo,
+  wifi: tablerWifi,
+  'wifi-off': tablerWifiOff,
+  x: tablerX,
+  zap: tablerBolt,
+};
 
 const AF_ICON_SIZE_PX: Record<AfIconSize, number> = {
   xs: 12,
@@ -227,31 +189,19 @@ const AF_ICON_TONE_VAR: Record<AfIconTone, string> = {
 @Component({
   selector: 'af-icon',
   standalone: true,
-  imports: [LucideDynamicIcon, NgIcon],
+  imports: [NgIcon],
   template: `
-    @if (resolvedIcon(); as resolved) {
-      @if (resolved.kind === 'lucide') {
-        <svg
-          [lucideIcon]="resolved.icon"
-          [size]="px()"
-          [strokeWidth]="strokeWidth() ?? 2"
-          [color]="color()"
-          [title]="decorative() ? null : (ariaLabel() ?? null)"
-          [attr.role]="decorative() ? null : 'img'"
-          [attr.focusable]="false"
-        ></svg>
-      } @else {
-        <ng-icon
-          [svg]="resolved.svg"
-          [size]="ngSize()"
-          [color]="color()"
-          [strokeWidth]="strokeWidth() ?? 2"
-          [attr.role]="decorative() ? null : 'img'"
-          [attr.aria-label]="decorative() ? null : (ariaLabel() ?? null)"
-          [attr.aria-hidden]="decorative()"
-          [attr.focusable]="false"
-        />
-      }
+    @if (resolvedIcon(); as svg) {
+      <ng-icon
+        [svg]="svg"
+        [size]="ngSize()"
+        [color]="color()"
+        [strokeWidth]="strokeWidth() ?? 2"
+        [attr.role]="decorative() ? null : 'img'"
+        [attr.aria-label]="decorative() ? null : (ariaLabel() ?? null)"
+        [attr.aria-hidden]="decorative()"
+        [attr.focusable]="false"
+      />
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -302,14 +252,12 @@ export class AfIconComponent {
   protected readonly px = computed<number>(() => AF_ICON_SIZE_PX[this.size()]);
   protected readonly ngSize = computed<string>(() => `${this.px()}px`);
   protected readonly color = computed<string>(() => AF_ICON_TONE_VAR[this.tone()]);
-  protected readonly resolvedIcon = computed<AfIconRegistration | undefined>(() => {
+  protected readonly resolvedIcon = computed<string | undefined>(() => {
     const name = this.name();
-    if (!name.includes(':')) {
-      const icon = AF_BUILT_IN_ICONS.get(name as AfBuiltInIconName);
-      return icon ? { kind: 'lucide', name: `lucide:${name}`, icon } : undefined;
-    }
-
-    return this.externalIcons.get(name);
+    if (name.includes(':')) return this.externalIcons.get(name)?.svg;
+    return Object.hasOwn(AF_BUILT_IN_ICONS, name)
+      ? AF_BUILT_IN_ICONS[name as AfBuiltInIconName]
+      : undefined;
   });
 
   constructor() {
@@ -317,7 +265,7 @@ export class AfIconComponent {
       if (isDevMode() && !this.resolvedIcon()) {
         console.warn(
           `[ArgFit UI] Icon "${this.name()}" is not registered. ` +
-            'Register external icons with provideAfLucideIcons() or provideAfNgIcons().',
+            'Register external icons with provideAfNgIcons().',
         );
       }
     });

@@ -34,7 +34,7 @@ If the user invokes this skill without any other guidance, ask them what they wa
 - Border radii: 8-12px cards, 8px inputs, 999px pills for buttons
 - Shadows: Subtle with blue glow on hover/focus
 - Motion: ease-out (0.22, 1, 0.36, 1), 200ms default
-- Icons: Lucide-style outline (1.8px stroke)
+- Icons: Tabler outline via Ng Icons (1.8px stroke)
 
 ### Frameworks
 - Mobile: Ionic + Angular (bottom tabs, full-width cards, segment controls)

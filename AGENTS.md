@@ -1,6 +1,6 @@
 # ArgFit UI agent instructions
 
-Use NgIcon from `@ng-icons/core` for new interface icons. Import individual icon definitions and preserve the public `AfIconName` API for icons provided by consumers.
+Use NgIcon from `@ng-icons/core` for all interface icons. Import individual icon definitions and preserve the public `AfIconName` API for icons provided by consumers.
 
 Storybook is the single source of truth for public component behavior and documentation.
 

@@ -524,7 +524,7 @@ En claro, \`primary\`, \`success\`, \`warning\`, \`danger\` y \`accent\` no lleg
 
 ## Iconografía
 
-- Los iconos vienen del componente: cada entrada \`icon\` recibe uno de los nombres de la librería (trazo, estilo Lucide). No dibujes iconos propios ni uses emojis.
+- Los iconos vienen del componente: cada entrada \`icon\` recibe uno de los nombres de la librería (Ng Icons con trazos de Tabler). No dibujes iconos propios ni uses emojis.
 - Nombres disponibles: ${iconNames.map((icon) => `\`${icon}\``).join(', ')}.
 
 ## Componentes

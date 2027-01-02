@@ -442,10 +442,10 @@ describe('App', () => {
     const iconCells = compiled.querySelectorAll('.icon-cell af-icon');
     expect(iconCells.length).toBeGreaterThanOrEqual(12);
 
-    const firstSvg = iconCells[0].querySelector('svg') as SVGElement;
-    expect(firstSvg).not.toBeNull();
-    expect(firstSvg.getAttribute('role')).toBe('img');
-    expect(firstSvg.querySelector('title')?.textContent ?? '').not.toBe('');
+    const firstIcon = iconCells[0].querySelector('ng-icon') as HTMLElement;
+    expect(firstIcon.querySelector('svg')).not.toBeNull();
+    expect(firstIcon.getAttribute('role')).toBe('img');
+    expect(firstIcon.getAttribute('aria-label')?.trim()).toBeTruthy();
   });
 
   it('renders the AfChart vertical slice with empty and ready states', async () => {

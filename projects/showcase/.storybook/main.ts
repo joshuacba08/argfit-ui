@@ -14,6 +14,7 @@ const config: StorybookConfig = {
   stories: [
     '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../src/**/*.docs.mdx',
+    '../../argfit-ui-primitives/src/**/*.stories.ts',
     '../../argfit-ui-adaptive/src/**/*.docs.mdx',
     '../../argfit-ui-adaptive/src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],

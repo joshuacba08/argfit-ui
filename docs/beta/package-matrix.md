@@ -27,7 +27,7 @@ Fecha de actualizacion: 2026-05-21.
 | --- | --- | --- |
 | `@angular/cdk` | base infra Angular UI | normal Angular dependency |
 | `@ionic/angular` | renderer mobile interno | instalar, no importar desde componentes de app adaptativa |
-| `@lucide/angular` | icon runtime | instalar, no acoplar APIs internas si no hace falta |
+| `@ng-icons/core` | icon runtime | instalar, no acoplar APIs internas si no hace falta |
 | `echarts` | charts internos | instalar, no importar desde la app para usar `AfChart` |
 | `primeng` | renderer desktop interno | instalar, no importar desde componentes adaptive |
 

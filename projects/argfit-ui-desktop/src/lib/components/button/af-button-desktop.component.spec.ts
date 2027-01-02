@@ -47,7 +47,7 @@ describe('AfButtonDesktopComponent', () => {
     const icon = button.querySelector('af-icon') as HTMLElement;
 
     expect(button.firstElementChild).toBe(icon);
-    expect(icon.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('ng-icon')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('keeps the page-wide border-box reset, once and before the app styles', async () => {

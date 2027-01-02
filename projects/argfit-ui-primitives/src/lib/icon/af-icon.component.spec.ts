@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LucideAlarmClock } from '@lucide/angular';
 import { heroUser } from '@ng-icons/heroicons/outline';
-import { tablerBallFootball } from '@ng-icons/tabler-icons';
+import { tablerAlarm, tablerBallFootball } from '@ng-icons/tabler-icons';
 import { AF_ICON_NAMES, type AfIconName } from '@argfit-ui/core';
 
 import { AfIconComponent } from './af-icon.component';
-import { provideAfLucideIcons, provideAfNgIcons } from './af-icon.providers';
+import { provideAfNgIcons } from './af-icon.providers';
 
 @Component({
   standalone: true,
@@ -34,17 +33,16 @@ class IconHostComponent {}
   standalone: true,
   imports: [AfIconComponent],
   providers: [
-    provideAfLucideIcons(LucideAlarmClock),
     provideAfNgIcons('hero', { user: heroUser }),
-    provideAfNgIcons('tabler', { 'ball-football': tablerBallFootball }),
+    provideAfNgIcons('tabler', { 'alarm-clock': tablerAlarm, 'ball-football': tablerBallFootball }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <af-icon
-      name="lucide:alarm-clock"
+      name="tabler:alarm-clock"
       [decorative]="false"
       ariaLabel="Alarma"
-      data-testid="lucide"
+      data-testid="alarm"
     />
     <af-icon name="hero:user" [decorative]="false" ariaLabel="Usuario" data-testid="hero" />
     <af-icon name="tabler:ball-football" size="lg" data-testid="tabler" />
@@ -61,7 +59,7 @@ class ExternalIconHostComponent {}
 class MissingIconHostComponent {}
 
 describe('AfIconComponent', () => {
-  it('renders a registered Lucide icon and exposes the accessible label', () => {
+  it('renders a built-in NgIcon and exposes the accessible label', () => {
     const fixture = TestBed.createComponent(IconHostComponent);
     fixture.detectChanges();
 
@@ -71,12 +69,11 @@ describe('AfIconComponent', () => {
     expect(search.getAttribute('data-size')).toBe('md');
     expect(search.getAttribute('data-tone')).toBe('default');
 
-    const svg = search.querySelector('svg') as SVGElement;
-    expect(svg).not.toBeNull();
-    expect(svg.getAttribute('role')).toBe('img');
-    expect(svg.getAttribute('aria-hidden')).toBe('false');
-    const title = svg.querySelector('title');
-    expect(title?.textContent).toBe('Buscar');
+    const icon = search.querySelector('ng-icon') as HTMLElement;
+    expect(icon.getAttribute('role')).toBe('img');
+    expect(icon.getAttribute('aria-hidden')).toBe('false');
+    expect(icon.getAttribute('aria-label')).toBe('Buscar');
+    const svg = icon.querySelector('svg') as SVGElement;
     expect(svg.querySelectorAll('path,circle,line,rect,polyline').length).toBeGreaterThan(0);
   });
 
@@ -90,25 +87,25 @@ describe('AfIconComponent', () => {
     expect(trash.getAttribute('data-tone')).toBe('danger');
     expect(trash.style.getPropertyValue('--af-icon-size')).toBe('20px');
 
-    const trashSvg = trash.querySelector('svg') as SVGElement;
-    expect(trashSvg.getAttribute('aria-hidden')).toBe('true');
-    expect(trashSvg.querySelector('title')).toBeNull();
+    const trashIcon = trash.querySelector('ng-icon') as HTMLElement;
+    expect(trashIcon.getAttribute('aria-hidden')).toBe('true');
+    expect(trashIcon.querySelector('title')).toBeNull();
 
     const check = host.querySelector('[data-testid="check"]') as HTMLElement;
     expect(check.style.color).toBe('currentcolor');
-    const checkSvg = check.querySelector('svg') as SVGElement;
-    expect(checkSvg.getAttribute('aria-hidden')).toBe('true');
+    const checkIcon = check.querySelector('ng-icon') as HTMLElement;
+    expect(checkIcon.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('renders registered Lucide and ng-icons definitions through the same API', () => {
+  it('renders registered icons from multiple collections through the same API', () => {
     const fixture = TestBed.createComponent(ExternalIconHostComponent);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const lucideSvg = host.querySelector('[data-testid="lucide"] svg') as SVGElement;
-    expect(lucideSvg.querySelectorAll('path,circle,line').length).toBeGreaterThan(0);
-    expect(lucideSvg.getAttribute('role')).toBe('img');
-    expect(lucideSvg.querySelector('title')?.textContent).toBe('Alarma');
+    const alarm = host.querySelector('[data-testid="alarm"] ng-icon') as HTMLElement;
+    expect(alarm.querySelector('svg path')).not.toBeNull();
+    expect(alarm.getAttribute('role')).toBe('img');
+    expect(alarm.getAttribute('aria-label')).toBe('Alarma');
 
     const hero = host.querySelector('[data-testid="hero"] ng-icon') as HTMLElement;
     expect(hero).not.toBeNull();
@@ -155,14 +152,17 @@ describe('AfIconComponent', () => {
     );
   });
 
-  /**
-   * El registro es la única fuente de verdad del bundle de iconos, y una unión de tipos
-   * no detecta un nombre kebab mal escrito: Lucide resuelve por `iconData.name`, y un
-   * nombre inexistente no lanza — renderiza un `<svg>` vacío.
-   *
-   * Este test recorre `AF_ICON_NAMES` y falla si alguno no dibuja nada, de modo que
-   * ampliar el set no puede introducir un icono fantasma en silencio.
-   */
+  it('updates the same NgIcon when its built-in name changes', () => {
+    const fixture = TestBed.createComponent(SingleIconHostComponent);
+    fixture.detectChanges();
+    const icon = fixture.nativeElement.querySelector('ng-icon') as HTMLElement;
+    const initial = icon.innerHTML;
+    fixture.componentInstance.name.set('eye-off');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('ng-icon')).toBe(icon);
+    expect(icon.innerHTML).not.toEqual(initial);
+  });
+
   describe('registro completo', () => {
     it.each([...AF_ICON_NAMES])('resuelve el icono «%s» a un trazado real', (name) => {
       const fixture = TestBed.createComponent(SingleIconHostComponent);
@@ -170,7 +170,7 @@ describe('AfIconComponent', () => {
       fixture.detectChanges();
 
       const svg = (fixture.nativeElement as HTMLElement).querySelector(
-        '[data-testid="icon"] svg',
+        '[data-testid="icon"] ng-icon svg',
       ) as SVGElement | null;
 
       expect(svg).not.toBeNull();

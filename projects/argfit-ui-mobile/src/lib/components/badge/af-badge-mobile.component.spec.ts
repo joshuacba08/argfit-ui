@@ -45,6 +45,6 @@ describe('AfBadgeMobileComponent', () => {
     const iconSvg = badge.querySelector('af-icon svg') as SVGElement;
 
     expect(dot.getAttribute('aria-hidden')).toBe('true');
-    expect(iconSvg.getAttribute('aria-hidden')).toBe('true');
+    expect(iconSvg.closest('ng-icon[aria-hidden="true"]')).not.toBeNull();
   });
 });

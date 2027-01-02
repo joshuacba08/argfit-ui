@@ -66,7 +66,7 @@ External peers reflect the current Angular and renderer stack used by the worksp
 | Package | External peers |
 | --- | --- |
 | `@argfit-ui/core` | `@angular/common`, `@angular/core` |
-| `@argfit-ui/primitives` | `@angular/cdk`, `@angular/common`, `@angular/core`, `@lucide/angular` |
+| `@argfit-ui/primitives` | `@angular/cdk`, `@angular/common`, `@angular/core`, `@ng-icons/core` |
 | `@argfit-ui/desktop` | `@angular/cdk`, `@angular/common`, `@angular/core`, `@angular/forms`, `primeng`, `echarts` |
 | `@argfit-ui/mobile` | `@angular/cdk`, `@angular/common`, `@angular/core`, `@ionic/angular`, `echarts` |
 | `@argfit-ui/adaptive` | `@angular/common`, `@angular/core`, `@angular/forms` plus internal renderer peers |

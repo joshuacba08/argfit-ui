@@ -27,19 +27,19 @@ const packageDefinitions = [
     name: '@argfit-ui/primitives',
     distDirectory: 'dist/argfit-ui-primitives',
     internalPeers: ['@argfit-ui/core'],
-    requiredPeers: ['@angular/cdk', '@angular/common', '@angular/core', '@lucide/angular'],
+    requiredPeers: ['@angular/cdk', '@angular/common', '@angular/core', '@ng-icons/core'],
   },
   {
     name: '@argfit-ui/desktop',
     distDirectory: 'dist/argfit-ui-desktop',
     internalPeers: ['@argfit-ui/chart-runtime', '@argfit-ui/core', '@argfit-ui/primitives'],
-    requiredPeers: ['@angular/aria', '@angular/cdk', '@angular/common', '@angular/core', '@angular/forms'],
+    requiredPeers: ['@angular/aria', '@angular/cdk', '@angular/common', '@angular/core', '@angular/forms', '@ng-icons/core'],
   },
   {
     name: '@argfit-ui/mobile',
     distDirectory: 'dist/argfit-ui-mobile',
     internalPeers: ['@argfit-ui/chart-runtime', '@argfit-ui/core', '@argfit-ui/primitives'],
-    requiredPeers: ['@angular/aria', '@angular/cdk', '@angular/common', '@angular/core', '@ionic/angular'],
+    requiredPeers: ['@angular/aria', '@angular/cdk', '@angular/common', '@angular/core', '@ionic/angular', '@ng-icons/core'],
   },
   {
     name: '@argfit-ui/adaptive',

@@ -70,6 +70,6 @@ describe('AfButtonMobileComponent', () => {
     const icon = button.querySelector('af-icon') as HTMLElement;
 
     expect(button.lastElementChild).toBe(icon);
-    expect(icon.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('ng-icon')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

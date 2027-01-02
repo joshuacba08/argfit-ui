@@ -77,7 +77,7 @@ Allowed internal implementation details:
 - `@argfit-ui/desktop` may use PrimeNG internally.
 - `@argfit-ui/mobile` may use Ionic internally.
 - Chart implementations may use ECharts internally.
-- Icon primitives may use Lucide internally.
+- Icon primitives may use Ng Icons internally.
 
 Public contracts must stay ArgFit-owned: `Af*` components, `Af*` directives, `Af*` services and `Af*` types.
 

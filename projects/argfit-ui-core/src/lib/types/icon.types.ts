@@ -1,12 +1,7 @@
 /**
  * Curated set of icon names supported by `<af-icon>`.
  *
- * Names use Lucide's kebab-case identifiers but the contract is owned by
- * ArgFit UI. The list stays bounded on purpose so the primitive ships a small
- * bundle and adopters get compile-time validation — but it has to be wide
- * enough that products don't fall back to hand-rolled SVG, which is exactly
- * what the primitive exists to prevent.
- *
+ * ArgFit owns these stable names independently of the underlying icon set.
  * Grouped by intent. When adding a name, add it to `AF_ICON_NAMES` below and to
  * the registry in `af-icon.component.ts`; the primitive's spec renders every
  * name and fails if one does not resolve.
@@ -98,7 +93,7 @@ export type AfBuiltInIconName =
  * Namespaced icon registered by an ArgFit icon provider.
  *
  * The namespace keeps third-party collections from colliding with ArgFit's
- * stable built-in names. Examples: `lucide:alarm-clock`, `hero:user`.
+ * stable built-in names. Examples: `tabler:alarm-clock`, `hero:user`.
  */
 export type AfExternalIconName = `${string}:${string}`;
 
@@ -106,11 +101,7 @@ export type AfExternalIconName = `${string}:${string}`;
 export type AfIconName = AfBuiltInIconName | AfExternalIconName;
 
 /**
- * Every `AfIconName` as a runtime array.
- *
- * Exists so the primitive can assert in tests that each declared name resolves
- * to a real Lucide icon: a type union alone cannot catch a kebab-case typo, and
- * an unresolved name renders an empty `<svg>` instead of failing loudly.
+ * Runtime catalog used by Storybook and the render test for each built-in icon.
  */
 export const AF_ICON_NAMES: readonly AfBuiltInIconName[] = [
   'activity',

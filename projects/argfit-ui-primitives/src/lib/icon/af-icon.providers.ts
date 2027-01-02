@@ -1,13 +1,6 @@
 import { InjectionToken, type Provider } from '@angular/core';
-import { isLucideIconComponent, type LucideIcon, type LucideIconData } from '@lucide/angular';
 
 import type { AfExternalIconName } from '@argfit-ui/core';
-
-export interface AfLucideIconRegistration {
-  readonly kind: 'lucide';
-  readonly name: AfExternalIconName;
-  readonly icon: LucideIconData;
-}
 
 export interface AfNgIconRegistration {
   readonly kind: 'ng-icon';
@@ -15,7 +8,7 @@ export interface AfNgIconRegistration {
   readonly svg: string;
 }
 
-export type AfIconRegistration = AfLucideIconRegistration | AfNgIconRegistration;
+export type AfIconRegistration = AfNgIconRegistration;
 
 /** @internal Multi-token consumed by `AfIconComponent`. */
 export const AF_ICON_REGISTRATIONS = new InjectionToken<readonly AfIconRegistration[][]>(
@@ -37,25 +30,6 @@ function assertSegment(value: string, label: string): void {
       `[ArgFit UI] Invalid ${label} "${value}". Use lowercase kebab-case without colons.`,
     );
   }
-}
-
-/**
- * Registers individually imported Lucide icons under the `lucide:*` namespace.
- * Only the supplied icons become reachable and therefore remain tree-shakeable.
- */
-export function provideAfLucideIcons(...icons: readonly (LucideIcon | LucideIconData)[]): Provider {
-  const registrations: AfLucideIconRegistration[] = [];
-
-  for (const icon of icons) {
-    const data = isLucideIconComponent(icon) ? icon.icon : icon;
-    registrations.push({ kind: 'lucide', name: `lucide:${data.name}`, icon: data });
-
-    for (const alias of data.aliases ?? []) {
-      registrations.push({ kind: 'lucide', name: `lucide:${alias}`, icon: data });
-    }
-  }
-
-  return registrationProvider(registrations);
 }
 
 /**

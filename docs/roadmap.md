@@ -49,7 +49,7 @@ The system should support:
 - TailwindCSS
 - PrimeNG
 - Ionic Angular
-- Lucide icons
+- Ng Icons with a built-in Tabler catalog
 - ECharts
 
 ---

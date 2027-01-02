@@ -30,7 +30,7 @@ pnpm add @argfit-ui/adaptive@0.1.0-beta.0
 Install the external peers required by the current beta contract:
 
 ```bash
-pnpm add @angular/cdk@^21.2.0 @ionic/angular@^8.8.7 @lucide/angular@^1.16.0 echarts@^6.1.0 primeng@^21.1.8
+pnpm add @angular/cdk@^21.2.0 @ionic/angular@^8.8.7 @ng-icons/core echarts@^6.1.0 primeng@^21.1.8
 ```
 
 Angular packages such as `@angular/common`, `@angular/core` and `@angular/forms` should already exist in a normal Angular 21 application.

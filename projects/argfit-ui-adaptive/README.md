@@ -11,7 +11,7 @@ Use the [Angular 22 quickstart](https://github.com/joshuacba08/argfit-ui/blob/ma
 Install the renderer dependencies in your Angular app.
 
 ```bash
-pnpm add @angular/aria@22.3.6 @angular/cdk@22.3.6 @angular/forms@^22.3.0 @ionic/angular@^9.1.2 @lucide/angular@^1.98.0 @ng-icons/core@^33.0.0 echarts@^6.1.0
+pnpm add @angular/aria@22.3.6 @angular/cdk@22.3.6 @angular/forms@^22.3.0 @ionic/angular@^9.1.2 @ng-icons/core@^33.0.0 echarts@^6.1.0
 ```
 
 ## Usage

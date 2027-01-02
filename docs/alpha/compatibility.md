@@ -25,7 +25,7 @@ Renderer packages have implementation dependencies:
 - `@argfit-ui/desktop` uses PrimeNG internally for selected desktop controls.
 - `@argfit-ui/mobile` uses Ionic Angular/custom elements internally for selected mobile controls.
 - Chart components use ECharts internally.
-- Icon primitives use Lucide internally.
+- Icon primitives use Ng Icons internally.
 
 These providers are implementation details unless a consumer intentionally imports renderer packages directly.
 

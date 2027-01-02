@@ -11,10 +11,6 @@ export * from './lib/focus/af-focus-trap.directive';
 export * from './lib/icon/af-icon.component';
 export * from './lib/motion/af-button-feedback.directive';
 export * from './lib/motion/af-flip.directive';
-export { provideAfLucideIcons, provideAfNgIcons } from './lib/icon/af-icon.providers';
-export type {
-  AfIconRegistration,
-  AfLucideIconRegistration,
-  AfNgIconRegistration,
-} from './lib/icon/af-icon.providers';
+export { provideAfNgIcons } from './lib/icon/af-icon.providers';
+export type { AfIconRegistration, AfNgIconRegistration } from './lib/icon/af-icon.providers';
 export * from './lib/pointer/af-pointer-drag.directive';

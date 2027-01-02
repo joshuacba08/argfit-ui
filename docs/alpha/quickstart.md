@@ -27,7 +27,7 @@ pnpm add @argfit-ui/adaptive@0.1.0-alpha.0
 Install the external peers required by the current alpha stack:
 
 ```bash
-pnpm add @angular/cdk@^21.2.0 @ionic/angular@^8.8.7 @lucide/angular@^1.16.0 echarts@^6.1.0 primeng@^21.1.8
+pnpm add @angular/cdk@^21.2.0 @ionic/angular@^8.8.7 @ng-icons/core echarts@^6.1.0 primeng@^21.1.8
 ```
 
 Angular packages should already be present in a normal Angular 21 app: `@angular/common`, `@angular/core`, `@angular/forms` and related framework packages.

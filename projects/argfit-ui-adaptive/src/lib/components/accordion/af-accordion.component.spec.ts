@@ -138,14 +138,14 @@ describe('AfAccordionComponent', () => {
       const { fixture, root } = createAccordion();
       await fixture.whenStable();
       const button = root.querySelector('button')!;
-      const chevron = button.querySelector('ng-icon');
+      const chevron = button.querySelector('ng-icon[class$="__chevron"]');
       expect(chevron?.getAttribute('aria-hidden')).toBe('true');
       expect(chevron?.querySelector('svg')).not.toBeNull();
       button.click();
       fixture.detectChanges();
       await fixture.whenStable();
       expect(button.getAttribute('aria-expanded')).toBe('false');
-      expect(button.querySelector('ng-icon')).toBe(chevron);
+      expect(button.querySelector('ng-icon[class$="__chevron"]')).toBe(chevron);
     });
 
     it(platform + ' links every header to a stable region across reorders and platform changes', async () => {

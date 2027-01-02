@@ -151,8 +151,8 @@ expectIncludes('projects/argfit-ui-adaptive/src/lib/components/password/af-passw
   'AfPasswordMobileComponent',
 ]);
 expectIncludes('projects/argfit-ui-primitives/src/lib/icon/af-icon.component.ts', [
-  'LucideEye',
-  'LucideEyeOff',
+  'tablerEye',
+  'tablerEyeOff',
 ]);
 
 expectIncludes('projects/argfit-ui-core/src/lib/types/feedback.types.ts', [

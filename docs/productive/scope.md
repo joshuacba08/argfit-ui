@@ -58,7 +58,7 @@ Included and frozen for `1.0.x`:
 
 - accessibility helpers: visually hidden, focus trap, initial focus, escape-key behavior
 - shared icon primitive
-- explicit Lucide and `@ng-icons/*` registration helpers; concrete icon packs remain optional
+- built-in Tabler icons rendered by NgIcon and explicit registration of additional `@ng-icons/*` collections
 
 ### `@argfit-ui/adaptive` as `2.0-adaptive`
 

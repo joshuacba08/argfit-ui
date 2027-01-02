@@ -23,6 +23,8 @@ const layoutStories = new Map([
 ]);
 const canonicalStoryIds = [
   ...layoutStories.keys(),
+  'components-foundation-icon--built-in-gallery',
+  'components-foundation-icon--external-collections',
   'components-surfaces-accordion--keyboard',
   'components-actions-button--primary',
   'components-surfaces-card--default',
@@ -108,6 +110,8 @@ const docsIds = requestedStory
   : tabbedDocsIds;
 const criticalA11yStories = new Set([
   ...layoutStories.keys(),
+  'components-foundation-icon--built-in-gallery',
+  'components-foundation-icon--external-collections',
   'components-surfaces-accordion--keyboard',
   'components-actions-button--primary',
   'components-forms-input--primary',
@@ -276,6 +280,12 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       return phase === 'finished' || phase === 'errored';
     }, undefined, { timeout: 15_000 });
 
+    if (storyId.startsWith('components-foundation-icon--')) {
+      const icons = page.locator('#storybook-root af-icon');
+      if (!await icons.count() || await icons.locator('ng-icon svg').count() !== await icons.count()) {
+        failures.push(label + ': missing NgIcon definitions.');
+      }
+    }
     if (storyId === 'components-surfaces-accordion--keyboard') {
       if (await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
         failures.push(label + ': accordion keyboard interaction failed.');
@@ -731,7 +741,7 @@ async function validateAccordionMotion(page) {
     await page.emulateMedia({ reducedMotion });
     await group.evaluate(async (root, reduced) => {
       const trigger = root.querySelector('button[aria-expanded="true"]');
-      const icon = trigger.querySelector('ng-icon');
+      const icon = trigger.querySelector('ng-icon[class$="__chevron"]');
       const region = document.getElementById(trigger.getAttribute('aria-controls'));
       await Promise.all(root.getAnimations({ subtree: true }).map(a => a.finished));
       const height = region.offsetHeight;
@@ -759,7 +769,7 @@ async function validateAccordionMotion(page) {
       }
 
       if (reduced) {
-        const closed = root.querySelector('button[aria-expanded="false"] ng-icon');
+        const closed = root.querySelector('button[aria-expanded="false"] ng-icon[class$="__chevron"]');
         const original = root.getAttribute('dir');
         root.setAttribute('dir', 'rtl');
         const rotation = new DOMMatrix(getComputedStyle(closed).transform);

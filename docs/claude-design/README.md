@@ -109,10 +109,9 @@ Dark theme uses subtle shadows with blue tint. Primary glow effect (`0 0 24px rg
 ## Iconography
 
 - **Style**: Outline/linear for navigation and passive icons; filled for active/selected states
-- **Stroke**: 1.5–2px, matching Lucide icon set conventions
+- **Stroke**: 1.5–2px, matching the Tabler outlines
 - **Size**: 20px (nav), 24px (actions), 16px (inline)
-- **Source**: Lucide Icons (CDN) — closest match to the clean, geometric brand aesthetic
-  - CDN: `https://unpkg.com/lucide-static@latest/font/lucide.min.css`
+- **Source**: Ng Icons with individual definitions from `@ng-icons/tabler-icons`
 - **No emoji** in the UI
 - **Custom icons**: ArgFit product icons (devices) should be custom SVGs matching the outline style
 

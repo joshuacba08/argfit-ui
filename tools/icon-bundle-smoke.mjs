@@ -18,7 +18,11 @@ if (!manifest.peerDependencies?.['@ng-icons/core']) {
   throw new Error('@ng-icons/core must remain a peer dependency of @argfit-ui/primitives.');
 }
 
-for (const unusedDefinition of ['heroUser', 'tablerBallFootball', 'lucide:alarm-clock']) {
+if (/lucide/i.test(JSON.stringify(manifest)) || /lucide/i.test(bundle)) {
+  throw new Error('The icon runtime must use Ng Icons exclusively.');
+}
+
+for (const unusedDefinition of ['heroUser', 'tablerBallFootball', 'tablerAlarm']) {
   if (bundle.includes(unusedDefinition)) {
     throw new Error(
       `Unused external icon definition leaked into the primitives bundle: ${unusedDefinition}`,
@@ -26,10 +30,14 @@ for (const unusedDefinition of ['heroUser', 'tablerBallFootball', 'lucide:alarm-
   }
 }
 
-if (!bundle.includes('provideAfLucideIcons') || !bundle.includes('provideAfNgIcons')) {
-  throw new Error('The built primitives package does not expose the external icon providers.');
+if (!manifest.dependencies?.['@ng-icons/tabler-icons'] || !bundle.includes('tablerSearch')) {
+  throw new Error('The built-in catalog must use named imports from the installed Tabler pack.');
+}
+
+if (!bundle.includes('provideAfNgIcons')) {
+  throw new Error('The built primitives package does not expose the external icon provider.');
 }
 
 console.log(
-  'Icon bundle smoke passed: providers exported and external icon packs remain consumer-selected.',
+  'Icon bundle smoke passed: NgIcon catalog and external provider verified.',
 );

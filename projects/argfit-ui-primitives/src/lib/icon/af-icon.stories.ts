@@ -1,13 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { LucideAlarmClock } from '@lucide/angular';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { heroUser } from '@ng-icons/heroicons/outline';
-import { tablerBallFootball } from '@ng-icons/tabler-icons';
-import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { tablerAlarm, tablerBallFootball } from '@ng-icons/tabler-icons';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 
 import { AF_ICON_NAMES } from '@argfit-ui/core';
 
 import { AfIconComponent } from './af-icon.component';
-import { provideAfLucideIcons, provideAfNgIcons } from './af-icon.providers';
+import { provideAfNgIcons } from './af-icon.providers';
 
 @Component({
   selector: 'af-icon-gallery-story',
@@ -51,9 +50,9 @@ import { provideAfLucideIcons, provideAfNgIcons } from './af-icon.providers';
       font-size: 0.875rem;
     }
     .gallery-search input {
-      border: 1px solid var(--af-border);
+      border: 1px solid var(--af-border-soft);
       border-radius: var(--af-radius-md);
-      background: var(--af-surface);
+      background: var(--af-bg-surface);
       color: var(--af-text-main);
       min-height: 2.75rem;
       padding: 0 0.75rem;
@@ -65,7 +64,7 @@ import { provideAfLucideIcons, provideAfNgIcons } from './af-icon.providers';
     }
     .gallery-item {
       align-items: center;
-      border: 1px solid var(--af-border);
+      border: 1px solid var(--af-border-soft);
       border-radius: var(--af-radius-md);
       display: flex;
       gap: 0.6rem;
@@ -95,16 +94,15 @@ class AfIconGalleryStoryComponent {
   selector: 'af-external-icons-story',
   imports: [AfIconComponent],
   providers: [
-    provideAfLucideIcons(LucideAlarmClock),
     provideAfNgIcons('hero', { user: heroUser }),
-    provideAfNgIcons('tabler', { 'ball-football': tablerBallFootball }),
+    provideAfNgIcons('tabler', { 'alarm-clock': tablerAlarm, 'ball-football': tablerBallFootball }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="examples">
       <span
-        ><af-icon name="lucide:alarm-clock" size="lg" decorative /><code
-          >lucide:alarm-clock</code
+        ><af-icon name="tabler:alarm-clock" size="lg" decorative /><code
+          >tabler:alarm-clock</code
         ></span
       >
       <span><af-icon name="hero:user" size="lg" decorative /><code>hero:user</code></span>
@@ -144,6 +142,7 @@ interface AfIconStoryArgs {
 const meta: Meta<AfIconStoryArgs> = {
   title: 'Components/Foundation/Icon',
   component: AfIconComponent,
+  decorators: [moduleMetadata({ imports: [AfIconGalleryStoryComponent, AfExternalIconsStoryComponent] })],
   tags: ['autodocs'],
   parameters: {
     argfit: {
@@ -167,7 +166,7 @@ const meta: Meta<AfIconStoryArgs> = {
     docs: {
       description: {
         component:
-          '`AfIconComponent` incluye un catálogo Lucide estable y permite registrar cualquier otro Lucide o definición de `@ng-icons/*` sin importar catálogos completos. Los iconos externos usan nombres con namespace.',
+          '`AfIconComponent` renderiza con `NgIcon` los nombres integrados de ArgFit mediante Tabler. Para ampliar el catálogo, importa las definiciones individuales de cualquier colección de `@ng-icons/*` y regístralas con `provideAfNgIcons`. Usa el formato `colección:nombre` en las plantillas.',
       },
     },
   },
@@ -199,23 +198,25 @@ export const Default: Story = {
 };
 
 export const BuiltInGallery: Story = {
-  render: () => ({ template: '<af-icon-gallery-story />', imports: [AfIconGalleryStoryComponent] }),
+  render: () => ({ template: '<af-icon-gallery-story />' }),
   parameters: { controls: { disable: true } },
 };
 
 export const ExternalCollections: Story = {
   render: () => ({
     template: '<af-external-icons-story />',
-    imports: [AfExternalIconsStoryComponent],
   }),
   parameters: {
     controls: { disable: true },
     docs: {
       source: {
-        code: `providers: [
-  provideAfLucideIcons(LucideAlarmClock),
+        code: `import { provideAfNgIcons } from '@argfit-ui/primitives';
+import { heroUser } from '@ng-icons/heroicons/outline';
+import { tablerAlarm, tablerBallFootball } from '@ng-icons/tabler-icons';
+
+const providers = [
   provideAfNgIcons('hero', { user: heroUser }),
-  provideAfNgIcons('tabler', { 'ball-football': tablerBallFootball }),
+  provideAfNgIcons('tabler', { 'alarm-clock': tablerAlarm, 'ball-football': tablerBallFootball }),
 ]`,
       },
     },
@@ -233,7 +234,6 @@ export const SizesAndTones: Story = {
         <af-icon name="circle-alert" size="xl" tone="danger" decorative />
       </div>
     `,
-    imports: [AfIconComponent],
   }),
   parameters: { controls: { disable: true } },
 };
