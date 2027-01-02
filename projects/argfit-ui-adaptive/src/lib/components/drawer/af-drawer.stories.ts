@@ -1,6 +1,7 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { MobileSheetExample } from '../mobile-sheet.example';
 import { AfButtonComponent } from '../button/af-button.component';
 import { AfDatePickerComponent } from '../date-picker/af-date-picker.component';
 import { AfSelectComponent } from '../select/af-select.component';
@@ -24,13 +25,14 @@ const meta: Meta<AfDrawerComponent> = {
     docs: { description: { component: 'Panel modal adaptativo que entra desde un borde. Si contiene un selector abierto, Escape cierra primero el selector y devuelve el foco a su campo.' } },
   },
   argTypes: {
+    sheetHeights: { control: 'object', description: 'Alturas móviles entre 0 (excluido) y 1. Sin valores, la altura se adapta al contenido.' },
     open: { control: 'boolean' },
     placement: { control: 'select', options: ['start', 'end', 'bottom'] },
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
   },
   render: (args) => ({
     props: args,
-    template: `<af-drawer [open]="open" [title]="title" [description]="description" [placement]="placement" [size]="size" (openChange)="openChange($event)"><p>Contenido de filtros proyectado por la aplicación.</p></af-drawer>`,
+    template: `<af-drawer [sheetHeights]="sheetHeights" [open]="open" [title]="title" [description]="description" [placement]="placement" [size]="size" (openChange)="openChange($event)"><p>Contenido de filtros proyectado por la aplicación.</p></af-drawer>`,
   }),
 };
 
@@ -40,6 +42,7 @@ type Story = StoryObj<AfDrawerComponent>;
 export const Default: Story = {
   args: {
     open: true,
+    sheetHeights: [],
     title: 'Filtros de jugadores',
     description: 'Refina la plantilla por posición y disponibilidad.',
     placement: 'end',
@@ -106,4 +109,17 @@ export const SelectorAnidado: Story = {
       }
     }
   },
+};
+
+export const MobileSheet: Story = {
+  name: 'Hoja de altura variable',
+  decorators: [moduleMetadata({ imports: [MobileSheetExample] })],
+  args: { sheetHeights: [0.55, 0.92] },
+  parameters: {
+    docs: { description: { story: 'En móvil, desliza el tirador o pulsa su flecha para ajustar la altura. Desde la altura mínima desliza hacia abajo para solicitar el cierre. También puedes usar Cerrar o Escape. La aplicación controla open y puede rechazar el cierre.' } },
+  },
+  render: (args) => ({
+    props: args,
+    template: '<af-story-mobile-sheet [heights]="sheetHeights" [drawer]="true" />',
+  }),
 };

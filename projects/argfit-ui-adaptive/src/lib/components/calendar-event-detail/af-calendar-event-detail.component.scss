@@ -242,3 +242,17 @@
   }
 }
 .af-calendar-event-detail__line bdi { overflow-wrap: anywhere; }
+
+.af-calendar-event-detail__foot--schedule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+
+  .af-calendar-event-detail__button {
+    justify-content: center;
+    margin: 0;
+    padding-inline: var(--af-space-1);
+    overflow-wrap: anywhere;
+    min-height: 44px;
+    height: auto;
+  }
+}

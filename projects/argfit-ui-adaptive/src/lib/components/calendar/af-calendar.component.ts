@@ -698,10 +698,11 @@ export class AfCalendarComponent {
   }
 
   /** Abre la alternativa accesible de mover/resize; F2 la invoca desde cada evento. */
-  protected onInteractionEditRequest(event: AfCalendarEvent): void {
+  protected onInteractionEditRequest(event: AfCalendarEvent, origin: 'touch' | 'keyboard' = 'keyboard'): void {
     if (!this.canEdit(event)) return;
     if (!this.overlays()) this.eventActivate.emit(event);
-    this.origin = 'keyboard';
+    this.surface.dismiss(false);
+    this.origin = origin;
     this.editorPurpose.set('interaction');
     this.openEditor(event, { date: event.date, start: event.start, end: event.end });
   }

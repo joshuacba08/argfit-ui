@@ -901,7 +901,7 @@
       "category": "Actions",
       "description": "Adaptive action button. Press anywhere to start a ripple at the pointer, or use Enter or Space for a centered ripple. Keyboard focus stays visible. Reduced motion keeps immediate feedback without scaling or ripples. Disabled and loading buttons ignore presses.",
       "docsUrl": "/storybook/?path=/docs/components-actions-button--docs",
-      "template": "<af-button\n  [variant]=\"variant\"\n  [size]=\"size\"\n  [type]=\"type\"\n  [disabled]=\"disabled\"\n  [loading]=\"loading\"\n  [fullWidth]=\"fullWidth\"\n  [icon]=\"icon\"\n  [iconPosition]=\"iconPosition\"\n  [ariaLabel]=\"ariaLabel\"\n  (pressed)=\"pressed($event)\"\n>Click Me</af-button>",
+      "template": "<af-button\n  [variant]=\"variant\"\n  [size]=\"size\"\n  [type]=\"type\"\n  [disabled]=\"disabled\"\n  [haptic]=\"haptic\"\n  [loading]=\"loading\"\n  [fullWidth]=\"fullWidth\"\n  [icon]=\"icon\"\n  [iconPosition]=\"iconPosition\"\n  [ariaLabel]=\"ariaLabel\"\n  (pressed)=\"pressed($event)\"\n>Click Me</af-button>",
       "directives": [],
       "inputs": [
         {
@@ -928,6 +928,15 @@
           "required": false,
           "defaultValue": "false",
           "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "haptic",
+          "type": "AfButtonHaptic",
+          "required": false,
+          "defaultValue": "false",
+          "description": "<p>Opt-in mobile feedback on an enabled button press.</p>\n",
           "deprecated": false,
           "values": []
         },
@@ -1893,7 +1902,7 @@
       "category": "Data",
       "description": "<p>Detalle de una ocurrencia del calendario.</p>\n<p>Muestra lo común a todo evento — tipo, fecha, hora, lugar, serie, estado — y\ndebajo los campos propios de su tipo, resueltos desde el esquema del registro.\nNingún campo está codificado acá: agregar un tipo de evento no toca este\ncomponente.</p>\n<p>Es una <strong>superficie plana, no un overlay</strong>. La aplicación (o el propio\n<code>AfCalendar</code>) lo hospeda en un popover, un drawer o una ruta completa; así el\nmismo detalle sirve en los tres lugares sin duplicarse.</p>\n<p>No lleva renderers separados: entre escritorio y móvil solo cambian densidad\ny ancho de los campos, y eso se resuelve con <code>isMobile()</code> y CSS. Es el mismo\ncriterio de <code>AfField</code>, <code>AfIconField</code> y <code>AfInputGroup</code>, y el que el flujo de\ntrabajo llama «decisión explícita de renderer compartido».</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendareventdetail--docs",
-      "template": "<af-calendar-event-detail\n  [event]=\"event\"\n  [canEdit]=\"canEdit\"\n  [canDelete]=\"canDelete\"\n  [canDuplicate]=\"canDuplicate\"\n  [showClose]=\"showClose\"\n  (editRequest)=\"editRequest($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (duplicateRequest)=\"duplicateRequest($event)\"\n  (closed)=\"closed()\"\n/>",
+      "template": "<af-calendar-event-detail\n  [event]=\"event\"\n  [canReschedule]=\"canReschedule\"\n  (rescheduleRequest)=\"rescheduleRequest($event)\"\n  [canEdit]=\"canEdit\"\n  [canDelete]=\"canDelete\"\n  [canDuplicate]=\"canDuplicate\"\n  [showClose]=\"showClose\"\n  (editRequest)=\"editRequest($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (duplicateRequest)=\"duplicateRequest($event)\"\n  (closed)=\"closed()\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -1916,6 +1925,15 @@
         },
         {
           "name": "canEdit",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "canReschedule",
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
@@ -2001,6 +2019,14 @@
           "defaultValue": null,
           "description": "",
           "deprecated": false
+        },
+        {
+          "name": "rescheduleRequest",
+          "type": "MouseEvent",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
         }
       ]
     },
@@ -2012,7 +2038,7 @@
       "category": "Data",
       "description": "<p>Editor genérico de eventos de calendario.</p>\n<p>Un único editor sirve a cualquier tipo: al elegir el tipo, el formulario se\nrecompone con sus campos, su duración por defecto y su color. Lo que hace\ngenérico al componente es que no conoce ningún dominio — recibe el esquema y\nlo renderiza.</p>\n<p><strong>No valida reglas de negocio.</strong> Emite el evento propuesto y el consumidor\ndecide: solapamientos, permisos, capacidad y disponibilidad son del producto.</p>\n<p>Igual que el detalle, es una superficie plana sin renderers separados: entre\nplataformas cambian densidad y ancho de campo, no la estructura.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendareventeditor--docs",
-      "template": "<af-calendar-event-editor\n  [draft]=\"draft\"\n  [mode]=\"mode\"\n  [eventTypes]=\"eventTypes\"\n  [resources]=\"resources\"\n  [timeZone]=\"timeZone\"\n  [recurrenceScopes]=\"recurrenceScopes\"\n  [eventId]=\"eventId\"\n  [seriesId]=\"seriesId\"\n  [busy]=\"busy\"\n  [allowDelete]=\"allowDelete\"\n  [error]=\"error\"\n  (save)=\"save($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (draftChange)=\"draftChange($event)\"\n  (cancelled)=\"cancelled()\"\n/>",
+      "template": "<af-calendar-event-editor\n  [draft]=\"draft\"\n  [scheduleOnly]=\"scheduleOnly\"\n  [mode]=\"mode\"\n  [eventTypes]=\"eventTypes\"\n  [resources]=\"resources\"\n  [timeZone]=\"timeZone\"\n  [recurrenceScopes]=\"recurrenceScopes\"\n  [eventId]=\"eventId\"\n  [seriesId]=\"seriesId\"\n  [busy]=\"busy\"\n  [allowDelete]=\"allowDelete\"\n  [error]=\"error\"\n  (save)=\"save($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (draftChange)=\"draftChange($event)\"\n  (cancelled)=\"cancelled()\"\n/>",
       "directives": [],
       "inputs": [
         {
@@ -2158,6 +2184,15 @@
           "type": "readonly AfCalendarResource[]",
           "required": false,
           "defaultValue": "[]",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "scheduleOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
           "description": "",
           "deprecated": false,
           "values": []
@@ -4444,7 +4479,7 @@
       "category": "Overlays",
       "description": "Accessible modal dialog with desktop and mobile presentations.",
       "docsUrl": "/storybook/?path=/docs/components-overlays-dialog--docs",
-      "template": "<af-dialog [open]=\"open\" [title]=\"title\" [description]=\"description\" [size]=\"size\" [tone]=\"tone\" [mobilePresentation]=\"mobilePresentation\" [dismissible]=\"dismissible\">\n  <p>La sesión contiene cambios sin publicar.</p>\n  <div afDialogFooter><af-button variant=\"secondary\">Cancelar</af-button><af-button>Publicar</af-button></div>\n</af-dialog>",
+      "template": "<af-dialog [sheetHeights]=\"sheetHeights\" [open]=\"open\" [title]=\"title\" [description]=\"description\" [size]=\"size\" [tone]=\"tone\" [mobilePresentation]=\"mobilePresentation\" [dismissible]=\"dismissible\">\n  <p>La sesión contiene cambios sin publicar.</p>\n  <div afDialogFooter><af-button variant=\"secondary\">Cancelar</af-button><af-button>Publicar</af-button></div>\n</af-dialog>",
       "directives": [
         {
           "name": "AfDialogHeaderDirective",
@@ -4554,6 +4589,15 @@
           "required": false,
           "defaultValue": "false",
           "description": "<p>Controls visibility. The component never closes itself: apply <code>openChange</code> to this value.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "sheetHeights",
+          "type": "readonly number[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "<p>Mobile bottom sheet heights as fractions of the visible viewport. The smallest opens first.</p>\n",
           "deprecated": false,
           "values": []
         },
@@ -4694,7 +4738,7 @@
       "category": "Overlays",
       "description": "Panel modal adaptativo que entra desde un borde. Si contiene un selector abierto, Escape cierra primero el selector y devuelve el foco a su campo.",
       "docsUrl": "/storybook/?path=/docs/components-overlays-drawer--docs",
-      "template": "<af-drawer [open]=\"open\" [title]=\"title\" [description]=\"description\" [placement]=\"placement\" [size]=\"size\" (openChange)=\"openChange($event)\"><p>Contenido de filtros proyectado por la aplicación.</p></af-drawer>",
+      "template": "<af-drawer [sheetHeights]=\"sheetHeights\" [open]=\"open\" [title]=\"title\" [description]=\"description\" [placement]=\"placement\" [size]=\"size\" (openChange)=\"openChange($event)\"><p>Contenido de filtros proyectado por la aplicación.</p></af-drawer>",
       "directives": [],
       "inputs": [
         {
@@ -4781,6 +4825,15 @@
             "end",
             "bottom"
           ]
+        },
+        {
+          "name": "sheetHeights",
+          "type": "readonly number[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "<p>Mobile bottom sheet heights as fractions of the visible viewport. The smallest opens first.</p>\n",
+          "deprecated": false,
+          "values": []
         },
         {
           "name": "size",

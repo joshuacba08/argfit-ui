@@ -14,6 +14,8 @@ const mode = process.argv.find((argument) => argument.startsWith('--')) ?? '--sm
 const calendarOverflowStory = 'data-calendar--horarios-con-excedente';
 const calendarBookingStory = 'data-calendar--local-booking';
 const suggestionsStory = 'components-forms-autocomplete--remote-infinite-scroll';
+const sheetStories = ['components-overlays-dialog--mobile-sheet', 'components-overlays-drawer--mobile-sheet'];
+const rescheduleStory = 'data-calendar--touch-reschedule';
 const tablePagesStory = 'data-datatable--reactive-pagination';
 const calendarHoldStory = 'data-calendar--remote-booking';
 const narrowChartStory = 'data-chart--segmentos-angostos';
@@ -29,6 +31,8 @@ const canonicalStoryIds = [
   'components-foundation-icon--external-collections',
   suggestionsStory,
   tablePagesStory,
+  ...sheetStories,
+  rescheduleStory,
   'components-forms-input--forms',
   'components-forms-iconfield--clear',
   'components-surfaces-accordion--keyboard',
@@ -120,6 +124,8 @@ const criticalA11yStories = new Set([
   'components-foundation-icon--external-collections',
   suggestionsStory,
   tablePagesStory,
+  ...sheetStories,
+  rescheduleStory,
   'components-forms-input--forms',
   'components-forms-iconfield--clear',
   'components-surfaces-accordion--keyboard',
@@ -274,6 +280,61 @@ async function validateReads(page, storyId) {
   }
 }
 
+async function validateSheet(page, mobile) {
+  const trigger = page.getByRole('button', { name: 'Ver sesión' });
+  const panel = page.getByRole('dialog');
+  const open = async () => {
+    await trigger.click({ timeout: 5000 });
+    await panel.waitFor({ timeout: 3000 });
+    await page.waitForFunction(() => !document.querySelector('[role=dialog]')?.getAnimations()
+      .some(animation => animation.playState === 'running'), null, { timeout: 2500 });
+  };
+  await open();
+  if (!mobile || mode !== '--smoke') return;
+  const closed = async () => {
+    await panel.waitFor({ state: 'detached', timeout: 3000 });
+    await page.waitForFunction(() =>
+      document.activeElement?.matches('af-story-mobile-sheet > af-button ion-button') &&
+      document.activeElement.shadowRoot?.activeElement?.matches('button') &&
+      document.body.style.overflow !== 'hidden', null, { timeout: 2000 });
+  };
+  await page.getByRole('button', { name: 'Ampliar panel' }).click({ timeout: 3000 });
+  await page.waitForFunction(() => document.querySelector('[role=dialog]').offsetHeight > innerHeight * 0.85,
+    null, { timeout: 2000 });
+  await page.keyboard.press('Escape');
+  await closed();
+  await open();
+  await panel.getByRole('button', { name: /Cerrar/ }).click({ timeout: 3000 });
+  await closed();
+  await open();
+  const grip = panel.locator('af-mobile-sheet-handle');
+  await grip.waitFor({ timeout: 3000 });
+  const rect = await grip.boundingBox();
+  await page.mouse.move(rect.x + 20, rect.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + 20, rect.y + 180, { steps: 8 });
+  await page.mouse.up();
+  await closed();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 790, height: 360 });
+  await open();
+  if (await panel.evaluate(el => getComputedStyle(el).animationName !== 'none')) {
+    throw new Error('The sheet must respect reduced motion.');
+  }
+  await page.getByRole('textbox').fill('Fuerza', { timeout: 3000 });
+  await page.waitForFunction(() => {
+    const field = document.activeElement.getBoundingClientRect();
+    const body = document.querySelector('[role=dialog] [class$="__body"], [role=dialog] .af-dialog__content')
+      .getBoundingClientRect();
+    return field.top >= body.top + 3 && field.bottom <= body.bottom - 3;
+  }, null, { timeout: 2500 });
+  await panel.getByRole('button', { name: 'Listo' }).click({ timeout: 3000 });
+  await closed();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open();
+}
+
 async function validateStory(browserInstance, baseUrl, storyId, matrix) {
   const label = storyId + ' [' + matrix.platform + '/' + matrix.theme + ']';
   const context = await browserInstance.newContext({
@@ -340,6 +401,17 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       return phase === 'finished' || phase === 'errored';
     }, undefined, { timeout: 15_000 });
 
+    if (sheetStories.includes(storyId)) await validateSheet(page, matrix.platform === 'mobile');
+    if (storyId === rescheduleStory && matrix.platform === 'mobile') {
+      const activity = page.getByRole('button', { name: /Entrenamiento de campo/ });
+      await activity.click({ timeout: 4000 });
+      if (mode === '--smoke') {
+        await page.getByRole('button', { name: 'Reprogramar' }).click({ timeout: 3000 });
+        await page.getByRole('combobox', { name: /Inicio/ }).selectOption('10:00', { timeout: 3000 });
+        await page.getByRole('button', { name: 'Guardar' }).click({ timeout: 3000 });
+        await page.getByRole('button', { name: /Entrenamiento de campo, 10:00 .*11:30/ }).waitFor({ timeout: 3000 });
+      }
+    }
     if (storyId === suggestionsStory || storyId === tablePagesStory) {
       if (await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
         throw new Error('Reactive query story failed to load the requested results.');

@@ -1,12 +1,12 @@
 @if (open()) {
   <div
-    class="af-dialog-mobile__backdrop"
+    afMobileViewport class="af-dialog-mobile__backdrop"
     [attr.data-presentation]="presentation()"
     (mousedown)="onBackdropPointerDown($event)" (click)="onBackdropClick($event)"
     data-af-dialog-backdrop
   >
     <div
-      class="af-dialog-mobile__panel"
+      #panel class="af-dialog-mobile__panel"
       [attr.data-size]="size()"
       [attr.data-tone]="tone()"
       [attr.data-presentation]="presentation()"
@@ -22,7 +22,8 @@
       tabindex="-1"
     >
       @if (presentation() === 'sheet') {
-        <div class="af-dialog-mobile__grabber" aria-hidden="true"></div>
+        <af-mobile-sheet-handle class="af-dialog-mobile__grabber" [panel]="panel" [heights]="sheetHeights()"
+          [dismissible]="dismissible()" (dismiss)="onCloseButton()" />
       }
 
       @if (title() || dismissible() || (description() && tone() !== 'danger')) {

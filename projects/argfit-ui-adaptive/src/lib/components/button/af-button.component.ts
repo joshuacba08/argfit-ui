@@ -9,6 +9,7 @@ import {
 
 import {
   AfPlatformService,
+  type AfButtonHaptic,
   type AfButtonIconPosition,
   type AfButtonSize,
   type AfButtonType,
@@ -37,6 +38,8 @@ export class AfButtonComponent {
   readonly icon = input<AfIconName | null>(null);
   readonly iconPosition = input<AfButtonIconPosition>('start');
   readonly ariaLabel = input<string | null>(null);
+  /** Opt-in mobile feedback on an enabled button press. */
+  readonly haptic = input<AfButtonHaptic>(false);
   readonly pressed = output<MouseEvent>();
 
   protected readonly isMobile = this.platform.isMobile;

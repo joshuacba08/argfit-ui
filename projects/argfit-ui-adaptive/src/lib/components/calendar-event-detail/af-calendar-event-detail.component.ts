@@ -80,6 +80,7 @@ export class AfCalendarEventDetailComponent {
   /** Pisa el registro inyectado cuando una pantalla usa un subconjunto. */
   readonly eventTypes = input<readonly AfCalendarEventTypeDefinition[] | undefined>(undefined);
   readonly labels = input<AfCalendarLabels>(AF_CALENDAR_DEFAULT_LABELS);
+  readonly canReschedule = input(false, { transform: booleanAttribute });
   readonly canEdit = input(false, { transform: booleanAttribute });
   readonly scopeDelete = input(false, {transform:booleanAttribute});
   protected readonly deleteScope = linkedSignal<AfCalendarEvent,AfCalendarRecurrenceScope>({
@@ -89,6 +90,7 @@ export class AfCalendarEventDetailComponent {
   readonly canDuplicate = input(false, { transform: booleanAttribute });
   readonly showClose = input(true, { transform: booleanAttribute });
 
+  readonly rescheduleRequest = output<MouseEvent>();
   readonly editRequest = output<AfCalendarEvent>();
   readonly duplicateRequest = output<AfCalendarEvent>();
   readonly deleteRequest = output<AfCalendarEventDeleteIntent>();

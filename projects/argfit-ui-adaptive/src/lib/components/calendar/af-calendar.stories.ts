@@ -1575,6 +1575,15 @@ export const OfficeBooking: Story = {
 // Rango compartido en escritorio y móvil para editar y desplazar la misma actividad.
 const interactionEvents = [event('e2', 2, '09:30', '11:00', 'Entrenamiento de campo', 'Cancha 1', 'training')];
 
+export const TouchReschedule: Story = {
+  name: 'Reprogramar sin arrastrar',
+  args: { ...Editable.args, events: interactionEvents, view: 'day', anchorDate: '2026-08-12' },
+  render: Editable.render,
+  parameters: {
+    docs: { description: { story: 'En móvil toca la actividad y elige Reprogramar. Cambia el inicio o la duración y guarda. Con teclado usa F2 sobre la actividad.' } },
+  },
+};
+
 export const EventDetail: Story = {
   name: 'Detalle del evento',
   args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true },

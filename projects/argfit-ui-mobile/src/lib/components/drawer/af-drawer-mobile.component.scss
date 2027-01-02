@@ -1,9 +1,11 @@
+@use '../../overlays/mobile-overlay' as overlay;
+
 .af-drawer-mobile {
   display: contents;
 }
 
 .af-drawer-mobile__backdrop {
-  background: rgba(10, 22, 40, 0.6);
+  background: var(--af-bg-overlay);
   backdrop-filter: blur(6px);
   display: flex;
   height: 100dvh;
@@ -41,7 +43,8 @@
 
 .af-drawer-mobile__panel[data-placement='start'],
 .af-drawer-mobile__panel[data-placement='end'] {
-  height: 100dvh;
+  height: 100%;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   width: min(88vw, 420px);
 }
 
@@ -58,7 +61,7 @@
 .af-drawer-mobile__panel[data-placement='bottom'] {
   animation: af-drawer-mobile-slide-up var(--af-duration-normal, 240ms) var(--af-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   border-radius: var(--af-radius-xl) var(--af-radius-xl) 0 0;
-  max-height: 84dvh;
+  max-height: 84%;
   padding: var(--af-space-2) var(--af-space-4) max(var(--af-space-5), env(safe-area-inset-bottom));
   width: 100%;
 }
@@ -69,32 +72,23 @@
 }
 
 .af-drawer-mobile__panel[data-size='sm'][data-placement='bottom'] {
-  max-height: 300px;
+  max-height: min(300px, 94%);
 }
 
 .af-drawer-mobile__panel[data-size='md'][data-placement='bottom'] {
-  max-height: 420px;
+  max-height: min(420px, 94%);
 }
 
 .af-drawer-mobile__panel[data-size='lg'][data-placement='bottom'] {
-  max-height: 560px;
+  max-height: min(560px, 94%);
 }
 
 .af-drawer-mobile__panel[data-size='full'][data-placement='bottom'] {
-  max-height: 96dvh;
+  max-height: 96%;
 }
 
 .af-drawer-mobile__panel[data-tone='primary'] {
   background: color-mix(in srgb, var(--af-primary) 3%, var(--af-bg-elevated));
-}
-
-.af-drawer-mobile__grabber {
-  align-self: center;
-  background: var(--af-border-strong, var(--af-border));
-  border-radius: var(--af-radius-pill);
-  height: 4px;
-  margin: var(--af-space-2) 0 var(--af-space-1);
-  width: 40px;
 }
 
 .af-drawer-mobile__header {
@@ -120,7 +114,6 @@
   font-weight: var(--af-font-weight-bold);
   line-height: var(--af-leading-tight);
   margin: 0;
-  text-transform: uppercase;
 }
 
 .af-drawer-mobile__description {
@@ -202,7 +195,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .af-drawer-mobile__backdrop,
-  .af-drawer-mobile__panel {
+  .af-drawer-mobile__panel[data-placement] {
     animation: none;
   }
 }
+
+@include overlay.viewport("af-drawer-mobile", "[data-placement=bottom]");

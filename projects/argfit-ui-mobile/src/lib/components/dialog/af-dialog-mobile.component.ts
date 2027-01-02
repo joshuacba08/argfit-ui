@@ -1,3 +1,6 @@
+import { captureMobileFocus } from '../../overlays/af-mobile-focus';
+import { AfMobileSheetHandleComponent } from '../../overlays/af-mobile-sheet-handle.component';
+import { AfMobileViewportDirective } from '../../overlays/af-mobile-viewport.directive';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
     booleanAttribute,
@@ -33,7 +36,7 @@ let nextAfMobileDialogId = 0;
 
 @Component({
   selector: 'af-dialog-mobile',
-  imports: [AfEscapeKeyDirective, AfFocusTrapDirective, AfFocusInitialDirective, AfIconComponent],
+  imports: [AfMobileSheetHandleComponent, AfMobileViewportDirective, AfEscapeKeyDirective, AfFocusTrapDirective, AfFocusInitialDirective, AfIconComponent],
   templateUrl: './af-dialog-mobile.component.html',
   styleUrl: './af-dialog-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +59,7 @@ export class AfDialogMobileComponent {
   readonly size = input<AfDialogSize>('md');
   readonly tone = input<AfDialogTone>('neutral');
   readonly presentation = input<AfDialogMobilePresentation>('sheet');
+  readonly sheetHeights = input<readonly number[]>([]);
   readonly dismissible = input(true, { transform: booleanAttribute });
   readonly closeOnBackdrop = input(true, { transform: booleanAttribute });
   readonly closeOnEscape = input(true, { transform: booleanAttribute });
@@ -185,8 +189,7 @@ export class AfDialogMobileComponent {
 
   private handleOpen(): void {
     if (this.isBrowser) {
-      this.previousActiveElement =
-        (this.document.activeElement as HTMLElement | null) ?? null;
+      this.previousActiveElement = captureMobileFocus(this.document, this.hostRef.nativeElement);
       this.lockBodyScroll();
     }
     this.opened.emit();
@@ -212,13 +215,6 @@ export class AfDialogMobileComponent {
   private restoreFocus(): void {
     const target = this.previousActiveElement;
     this.previousActiveElement = null;
-    if (
-      target &&
-      typeof target.focus === 'function' &&
-      this.document.contains(target) &&
-      !this.hostRef.nativeElement.contains(target)
-    ) {
-      target.focus();
-    }
+    if (target?.isConnected) target.focus({ preventScroll: true });
   }
 }

@@ -111,6 +111,8 @@ const meta: Meta<AfCalendarEventDetailComponent> = {
     },
   },
   argTypes: {
+    canReschedule: { control: 'boolean' },
+    rescheduleRequest: { action: 'rescheduleRequest' },
     canEdit: { control: 'boolean' },
     canDelete: { control: 'boolean' },
     canDuplicate: { control: 'boolean' },
@@ -125,6 +127,8 @@ const meta: Meta<AfCalendarEventDetailComponent> = {
     template: `<div class="af-story-surface" style="max-width:480px">
       <af-calendar-event-detail
         [event]="event"
+        [canReschedule]="canReschedule"
+        (rescheduleRequest)="rescheduleRequest($event)"
         [canEdit]="canEdit"
         [canDelete]="canDelete"
         [canDuplicate]="canDuplicate"
@@ -144,6 +148,7 @@ type Story = StoryObj<AfCalendarEventDetailComponent>;
 const DEFAULT_ARGS = {
   event: EVENT,
   canEdit: true,
+  canReschedule: false,
   canDelete: true,
   canDuplicate: false,
   showClose: true,

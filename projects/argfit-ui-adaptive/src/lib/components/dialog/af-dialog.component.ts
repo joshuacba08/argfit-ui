@@ -29,6 +29,8 @@ export class AfDialogComponent {
 
   /** Controls visibility. The component never closes itself: apply `openChange` to this value. */
   readonly open = input(false, { transform: booleanAttribute });
+  /** Mobile bottom sheet heights as fractions of the visible viewport. The smallest opens first. */
+  readonly sheetHeights = input<readonly number[]>([]);
   /** Visible heading; it also names the overlay for assistive technology. */
   readonly title = input<string | undefined>(undefined);
   /** Supporting text announced with the overlay. */

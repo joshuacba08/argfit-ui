@@ -119,6 +119,7 @@ export class AfCalendarEventEditorComponent {
 
   /** Borrador inicial. `null` arranca un evento nuevo con los valores por defecto. */
   readonly draft = input<AfCalendarEventDraft | null>(null);
+  readonly scheduleOnly = input(false, { transform: booleanAttribute });
   readonly mode = input<'create' | 'edit'>('create');
   readonly eventTypes = input<readonly AfCalendarEventTypeDefinition[] | undefined>(undefined);
   readonly resources = input<readonly AfCalendarResource[]>([]);
@@ -144,7 +145,7 @@ export class AfCalendarEventEditorComponent {
   readonly editorFields = input<readonly AfCalendarEditorFieldsDirective[]>([]);
   protected readonly customFields = computed(
     () =>
-      this.editorFields().find((item) => item.afCalendarEditorFields() === this.typeId())
+      this.scheduleOnly() ? undefined : this.editorFields().find((item) => item.afCalendarEditorFields() === this.typeId())
         ?.templateRef,
   );
   protected readonly setField = (key: string, value: AfCalendarFieldValue) =>
@@ -255,7 +256,7 @@ export class AfCalendarEventEditorComponent {
   );
 
   protected readonly fields = computed<readonly AfCalendarFieldDef[]>(
-    () => this.activeType()?.fields ?? [],
+    () => this.scheduleOnly() ? [] : this.activeType()?.fields ?? [],
   );
 
   protected readonly summary = computed(() => {
@@ -265,6 +266,7 @@ export class AfCalendarEventEditorComponent {
   });
 
   protected readonly heading = computed(() =>
+    this.scheduleOnly() ? (this.labels().reschedule ?? 'Reprogramar') :
     this.mode() === 'create' ? 'Nueva actividad' : 'Editar actividad',
   );
 

@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "3.0.0",
-    "gitSha": "e047ffd5e7a7",
-    "generatedAt": "2027-01-02T18:41:23+09:00",
-    "sourceDigest": "aee524579b9f950c8c571486d261e8bb373fa5d45c71928255ae57a2d432f3e4",
+    "gitSha": "b02a85bdca39",
+    "generatedAt": "2027-01-02T19:21:50+09:00",
+    "sourceDigest": "4dacf8d8e846672f4ac572b124e31c6f7b302a520ed0f1a4b7b11d1b4d92514d",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -1206,6 +1206,14 @@
             "deprecated": false
           },
           {
+            "name": "haptic",
+            "type": "AfButtonHaptic",
+            "required": false,
+            "defaultValue": "false",
+            "description": "<p>Opt-in mobile feedback on an enabled button press.</p>\n",
+            "deprecated": false
+          },
+          {
             "name": "icon",
             "type": "AfIconName | null",
             "required": false,
@@ -1267,6 +1275,7 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfButtonHaptic",
         "AfButtonIconPosition",
         "AfButtonSize",
         "AfButtonType",
@@ -1300,13 +1309,18 @@
           "id": "components-actions-button--loading",
           "name": "Loading",
           "url": "/storybook/?path=/story/components-actions-button--loading"
+        },
+        {
+          "id": "components-actions-button--haptic",
+          "name": "Haptic",
+          "url": "/storybook/?path=/story/components-actions-button--haptic"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-actions-button--docs",
       "example": {
         "story": "Primary",
         "typescript": "import { AfButton } from '@argfit-ui/adaptive';",
-        "template": "<af-button\n  [variant]=\"variant\"\n  [size]=\"size\"\n  [type]=\"type\"\n  [disabled]=\"disabled\"\n  [loading]=\"loading\"\n  [fullWidth]=\"fullWidth\"\n  [icon]=\"icon\"\n  [iconPosition]=\"iconPosition\"\n  [ariaLabel]=\"ariaLabel\"\n  (pressed)=\"pressed($event)\"\n>Click Me</af-button>"
+        "template": "<af-button\n  [variant]=\"variant\"\n  [size]=\"size\"\n  [type]=\"type\"\n  [disabled]=\"disabled\"\n  [haptic]=\"haptic\"\n  [loading]=\"loading\"\n  [fullWidth]=\"fullWidth\"\n  [icon]=\"icon\"\n  [iconPosition]=\"iconPosition\"\n  [ariaLabel]=\"ariaLabel\"\n  (pressed)=\"pressed($event)\"\n>Click Me</af-button>"
       }
     },
     {
@@ -2309,6 +2323,11 @@
           "url": "/storybook/?path=/story/data-calendar--office-booking"
         },
         {
+          "id": "data-calendar--touch-reschedule",
+          "name": "TouchReschedule",
+          "url": "/storybook/?path=/story/data-calendar--touch-reschedule"
+        },
+        {
           "id": "data-calendar--event-detail",
           "name": "EventDetail",
           "url": "/storybook/?path=/story/data-calendar--event-detail"
@@ -2569,6 +2588,14 @@
             "deprecated": false
           },
           {
+            "name": "canReschedule",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "event",
             "type": "AfCalendarEvent",
             "required": true,
@@ -2641,6 +2668,14 @@
             "defaultValue": null,
             "description": "",
             "deprecated": false
+          },
+          {
+            "name": "rescheduleRequest",
+            "type": "MouseEvent",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
           }
         ]
       },
@@ -2697,7 +2732,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarEventDetail } from '@argfit-ui/adaptive';",
-        "template": "<af-calendar-event-detail\n  [event]=\"event\"\n  [canEdit]=\"canEdit\"\n  [canDelete]=\"canDelete\"\n  [canDuplicate]=\"canDuplicate\"\n  [showClose]=\"showClose\"\n  (editRequest)=\"editRequest($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (duplicateRequest)=\"duplicateRequest($event)\"\n  (closed)=\"closed()\"\n/>"
+        "template": "<af-calendar-event-detail\n  [event]=\"event\"\n  [canReschedule]=\"canReschedule\"\n  (rescheduleRequest)=\"rescheduleRequest($event)\"\n  [canEdit]=\"canEdit\"\n  [canDelete]=\"canDelete\"\n  [canDuplicate]=\"canDuplicate\"\n  [showClose]=\"showClose\"\n  (editRequest)=\"editRequest($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (duplicateRequest)=\"duplicateRequest($event)\"\n  (closed)=\"closed()\"\n/>"
       }
     },
     {
@@ -2865,6 +2900,14 @@
             "deprecated": false
           },
           {
+            "name": "scheduleOnly",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "seriesId",
             "type": "string | undefined",
             "required": false,
@@ -3018,7 +3061,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendarEventEditor } from '@argfit-ui/adaptive';",
-        "template": "<af-calendar-event-editor\n  [draft]=\"draft\"\n  [mode]=\"mode\"\n  [eventTypes]=\"eventTypes\"\n  [resources]=\"resources\"\n  [timeZone]=\"timeZone\"\n  [recurrenceScopes]=\"recurrenceScopes\"\n  [eventId]=\"eventId\"\n  [seriesId]=\"seriesId\"\n  [busy]=\"busy\"\n  [allowDelete]=\"allowDelete\"\n  [error]=\"error\"\n  (save)=\"save($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (draftChange)=\"draftChange($event)\"\n  (cancelled)=\"cancelled()\"\n/>"
+        "template": "<af-calendar-event-editor\n  [draft]=\"draft\"\n  [scheduleOnly]=\"scheduleOnly\"\n  [mode]=\"mode\"\n  [eventTypes]=\"eventTypes\"\n  [resources]=\"resources\"\n  [timeZone]=\"timeZone\"\n  [recurrenceScopes]=\"recurrenceScopes\"\n  [eventId]=\"eventId\"\n  [seriesId]=\"seriesId\"\n  [busy]=\"busy\"\n  [allowDelete]=\"allowDelete\"\n  [error]=\"error\"\n  (save)=\"save($event)\"\n  (deleteRequest)=\"deleteRequest($event)\"\n  (draftChange)=\"draftChange($event)\"\n  (cancelled)=\"cancelled()\"\n/>"
       }
     },
     {
@@ -6445,6 +6488,14 @@
             "deprecated": false
           },
           {
+            "name": "sheetHeights",
+            "type": "readonly number[]",
+            "required": false,
+            "defaultValue": "[]",
+            "description": "<p>Mobile bottom sheet heights as fractions of the visible viewport. The smallest opens first.</p>\n",
+            "deprecated": false
+          },
+          {
             "name": "size",
             "type": "AfDialogSize",
             "required": false,
@@ -6554,13 +6605,18 @@
           "id": "components-overlays-dialog--danger",
           "name": "Danger",
           "url": "/storybook/?path=/story/components-overlays-dialog--danger"
+        },
+        {
+          "id": "components-overlays-dialog--mobile-sheet",
+          "name": "MobileSheet",
+          "url": "/storybook/?path=/story/components-overlays-dialog--mobile-sheet"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-overlays-dialog--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfDialog } from '@argfit-ui/adaptive';",
-        "template": "<af-dialog [open]=\"open\" [title]=\"title\" [description]=\"description\" [size]=\"size\" [tone]=\"tone\" [mobilePresentation]=\"mobilePresentation\" [dismissible]=\"dismissible\">\n  <p>La sesión contiene cambios sin publicar.</p>\n  <div afDialogFooter><af-button variant=\"secondary\">Cancelar</af-button><af-button>Publicar</af-button></div>\n</af-dialog>"
+        "template": "<af-dialog [sheetHeights]=\"sheetHeights\" [open]=\"open\" [title]=\"title\" [description]=\"description\" [size]=\"size\" [tone]=\"tone\" [mobilePresentation]=\"mobilePresentation\" [dismissible]=\"dismissible\">\n  <p>La sesión contiene cambios sin publicar.</p>\n  <div afDialogFooter><af-button variant=\"secondary\">Cancelar</af-button><af-button>Publicar</af-button></div>\n</af-dialog>"
       }
     },
     {
@@ -6749,6 +6805,14 @@
             "deprecated": false
           },
           {
+            "name": "sheetHeights",
+            "type": "readonly number[]",
+            "required": false,
+            "defaultValue": "[]",
+            "description": "<p>Mobile bottom sheet heights as fractions of the visible viewport. The smallest opens first.</p>\n",
+            "deprecated": false
+          },
+          {
             "name": "size",
             "type": "AfDrawerSize",
             "required": false,
@@ -6837,13 +6901,18 @@
           "id": "components-overlays-drawer--selector-anidado",
           "name": "SelectorAnidado",
           "url": "/storybook/?path=/story/components-overlays-drawer--selector-anidado"
+        },
+        {
+          "id": "components-overlays-drawer--mobile-sheet",
+          "name": "MobileSheet",
+          "url": "/storybook/?path=/story/components-overlays-drawer--mobile-sheet"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-overlays-drawer--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfDrawer } from '@argfit-ui/adaptive';",
-        "template": "<af-drawer [open]=\"open\" [title]=\"title\" [description]=\"description\" [placement]=\"placement\" [size]=\"size\" (openChange)=\"openChange($event)\"><p>Contenido de filtros proyectado por la aplicación.</p></af-drawer>"
+        "template": "<af-drawer [sheetHeights]=\"sheetHeights\" [open]=\"open\" [title]=\"title\" [description]=\"description\" [placement]=\"placement\" [size]=\"size\" (openChange)=\"openChange($event)\"><p>Contenido de filtros proyectado por la aplicación.</p></af-drawer>"
       }
     },
     {
@@ -14698,6 +14767,10 @@
       "declaration": "type AfBuiltInIconName =\n  // ── Navegación y dirección ──────────────────────────────────────────\n  | 'arrow-down'\n  | 'arrow-left'\n  | 'arrow-right'\n  | 'arrow-up'\n  | 'chevron-down'\n  | 'chevron-left'\n  | 'chevron-right'\n  | 'chevron-up'\n  | 'external-link'\n  | 'home'\n  | 'menu'\n  | 'more-horizontal'\n  | 'more-vertical'\n  // ── Acciones ────────────────────────────────────────────────────────\n  | 'check'\n  | 'check-square'\n  | 'copy'\n  | 'download'\n  | 'edit'\n  | 'filter'\n  | 'maximize'\n  | 'minimize'\n  | 'move'\n  | 'pause'\n  | 'play'\n  | 'plus'\n  | 'refresh-cw'\n  | 'repeat'\n  | 'save'\n  | 'search'\n  | 'share-2'\n  | 'trash'\n  | 'undo-2'\n  | 'upload'\n  | 'x'\n  // ── Estado y feedback ───────────────────────────────────────────────\n  | 'alert-triangle'\n  | 'bell'\n  | 'circle-alert'\n  | 'circle-check'\n  | 'clock'\n  | 'eye'\n  | 'eye-off'\n  | 'info'\n  // ── Conectividad y dispositivo ──────────────────────────────────────\n  | 'battery'\n  | 'bluetooth'\n  | 'cpu'\n  | 'monitor'\n  | 'wifi'\n  | 'wifi-off'\n  // ── Datos y visualización ───────────────────────────────────────────\n  | 'activity'\n  | 'bar-chart-3'\n  | 'columns-3'\n  | 'grid-2x2'\n  | 'kanban'\n  | 'layout-dashboard'\n  | 'list'\n  | 'panel-top'\n  | 'pie-chart'\n  | 'table'\n  | 'target'\n  | 'zap'\n  // ── Contenido ───────────────────────────────────────────────────────\n  | 'calendar'\n  | 'calendar-days'\n  | 'dumbbell'\n  | 'file-text'\n  | 'image'\n  | 'map-pin'\n  | 'stethoscope'\n  | 'trophy'\n  | 'video'\n  // ── Identidad ───────────────────────────────────────────────────────\n  | 'log-in'\n  | 'log-out'\n  | 'settings'\n  | 'user'\n  | 'users';"
     },
     {
+      "name": "AfButtonHaptic",
+      "declaration": "type AfButtonHaptic = boolean | (() => void | Promise<void>);"
+    },
+    {
       "name": "AfButtonIconPosition",
       "declaration": "type AfButtonIconPosition = 'start' | 'end';"
     },
@@ -14835,7 +14908,7 @@
     },
     {
       "name": "AfCalendarLabels",
-      "declaration": "interface AfCalendarLabels {\n  readonly display?: AfCalendarDisplay;\n  readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;\n  readonly simultaneous?: string;\n  readonly selectEvents?: string;\n  readonly clearSelection?: string;\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysLong: readonly string[];\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysShort: readonly string[];\n  /** Longitud 12, índice 0 = enero. */\n  readonly months: readonly string[];\n  /** Longitud 12, índice 0 = enero. Abreviaturas para rangos entre meses. */\n  readonly monthsShort: readonly string[];\n  readonly today: string;\n  readonly previous: string;\n  readonly next: string;\n  readonly allDay: string;\n  readonly noEvents: string;\n  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */\n  readonly moreTemplate: string;\n  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */\n  readonly beforeTimeTemplate?: string;\n  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */\n  readonly afterTimeTemplate?: string;\n  /** Describe un bloque cuyo inicio queda fuera del rango visible. */\n  readonly startsBeforeGrid?: string;\n  /** Describe un bloque cuyo fin queda fuera del rango visible. */\n  readonly endsAfterGrid?: string;\n  /**\n   * Texto para volver a colapsar una celda de mes expandida.\n   *\n   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin\n   * valor, el renderer usa `'Ver menos'`.\n   */\n  readonly showLess?: string;\n  /**\n   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`\n   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.\n   */\n  readonly spanTemplate?: string;\n  readonly nowIndicator: string;\n  readonly moveMode: string;\n  /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */\n  readonly moveAnnouncement: string;\n  readonly loading: string;\n  readonly offline: string;\n  readonly partial: string;\n  readonly retry: string;\n  readonly create: string;\n  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year' | 'timeline' | 'resource-timeline'>, string> & Partial<Record<AfCalendarView, string>>>;\n  readonly timeline?: Partial<Record<AfCalendarResourceLayout | 'all' | 'filter' | 'scale' | 'layout' | 'unassigned' | 'activities', string>>;\n  readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;\n}"
+      "declaration": "interface AfCalendarLabels {\n  readonly reschedule?: string;\n  readonly display?: AfCalendarDisplay;\n  readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;\n  readonly simultaneous?: string;\n  readonly selectEvents?: string;\n  readonly clearSelection?: string;\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysLong: readonly string[];\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysShort: readonly string[];\n  /** Longitud 12, índice 0 = enero. */\n  readonly months: readonly string[];\n  /** Longitud 12, índice 0 = enero. Abreviaturas para rangos entre meses. */\n  readonly monthsShort: readonly string[];\n  readonly today: string;\n  readonly previous: string;\n  readonly next: string;\n  readonly allDay: string;\n  readonly noEvents: string;\n  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */\n  readonly moreTemplate: string;\n  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */\n  readonly beforeTimeTemplate?: string;\n  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */\n  readonly afterTimeTemplate?: string;\n  /** Describe un bloque cuyo inicio queda fuera del rango visible. */\n  readonly startsBeforeGrid?: string;\n  /** Describe un bloque cuyo fin queda fuera del rango visible. */\n  readonly endsAfterGrid?: string;\n  /**\n   * Texto para volver a colapsar una celda de mes expandida.\n   *\n   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin\n   * valor, el renderer usa `'Ver menos'`.\n   */\n  readonly showLess?: string;\n  /**\n   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`\n   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.\n   */\n  readonly spanTemplate?: string;\n  readonly nowIndicator: string;\n  readonly moveMode: string;\n  /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */\n  readonly moveAnnouncement: string;\n  readonly loading: string;\n  readonly offline: string;\n  readonly partial: string;\n  readonly retry: string;\n  readonly create: string;\n  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year' | 'timeline' | 'resource-timeline'>, string> & Partial<Record<AfCalendarView, string>>>;\n  readonly timeline?: Partial<Record<AfCalendarResourceLayout | 'all' | 'filter' | 'scale' | 'layout' | 'unassigned' | 'activities', string>>;\n  readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;\n}"
     },
     {
       "name": "AfCalendarLocalAvailability",

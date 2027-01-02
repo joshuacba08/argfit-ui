@@ -10,6 +10,7 @@ import { IonButton, IonSpinner } from '@ionic/angular';
 
 import {
   AfThemeService,
+  type AfButtonHaptic,
   type AfButtonIconPosition,
   type AfButtonSize,
   type AfButtonType,
@@ -41,6 +42,8 @@ export class AfButtonMobileComponent {
   readonly iconPosition = input<AfButtonIconPosition>('start');
   readonly label = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);
+  /** Opt-in mobile feedback on an enabled button press. */
+  readonly haptic = input<AfButtonHaptic>(false);
   readonly pressed = output<MouseEvent>();
 
   protected readonly contentId = `af-button-mobile-content-${nextAfMobileButtonId++}`;
@@ -56,6 +59,23 @@ export class AfButtonMobileComponent {
       return;
     }
 
+    // WebKit does not focus tapped buttons. Give an opening overlay a return target.
+    const host = event.currentTarget as HTMLElement | null;
+    if (host && host.ownerDocument.activeElement !== host) {
+      host.shadowRoot?.querySelector('button')?.focus({ preventScroll: true });
+    }
+
+    const feedback = this.haptic();
+    if (feedback) void this.vibrate(feedback);
     this.pressed.emit(event);
+  }
+
+  private async vibrate(feedback: AfButtonHaptic): Promise<void> {
+    try {
+      if (typeof feedback === 'function') await feedback();
+      else if (typeof navigator !== 'undefined') navigator.vibrate?.(10);
+    } catch {
+      // A missing bridge or denied vibration must never prevent the action.
+    }
   }
 }

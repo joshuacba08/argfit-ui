@@ -89,7 +89,8 @@
   }
 </div>
 
-<footer class="af-calendar-event-detail__foot">
+<footer class="af-calendar-event-detail__foot"
+  [class.af-calendar-event-detail__foot--schedule]="isMobile() && canEdit() && canReschedule()">
   @if (canEdit()) {
     <button
       type="button"
@@ -98,6 +99,13 @@
     >
       <af-icon name="edit" size="xs" />
       Editar
+    </button>
+  }
+
+  @if (canEdit() && canReschedule()) {
+    <button type="button" class="af-calendar-event-detail__button" (click)="rescheduleRequest.emit($event)">
+      <af-icon name="clock" size="xs" />
+      {{ labels().reschedule ?? 'Reprogramar' }}
     </button>
   }
 

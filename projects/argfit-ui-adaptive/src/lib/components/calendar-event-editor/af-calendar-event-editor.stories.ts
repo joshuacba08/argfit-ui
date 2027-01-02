@@ -166,6 +166,7 @@ const meta: Meta<AfCalendarEventEditorComponent> = {
     },
   },
   argTypes: {
+    scheduleOnly: { control: 'boolean' },
     mode: { control: 'inline-radio', options: ['create', 'edit'] },
     busy: { control: 'boolean' },
     allowDelete: { control: 'boolean' },
@@ -180,6 +181,7 @@ const meta: Meta<AfCalendarEventEditorComponent> = {
     template: `<div class="af-story-surface" style="max-width:640px">
       <af-calendar-event-editor
         [draft]="draft"
+        [scheduleOnly]="scheduleOnly"
         [mode]="mode"
         [eventTypes]="eventTypes"
         [resources]="resources"
@@ -205,6 +207,7 @@ type Story = StoryObj<AfCalendarEventEditorComponent>;
 const DEFAULT_ARGS = {
   draft: null,
   mode: 'create' as const,
+  scheduleOnly: false,
   eventTypes: undefined,
   resources: RESOURCES,
   timeZone: TIME_ZONE,

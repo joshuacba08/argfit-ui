@@ -3,6 +3,7 @@
 @if (isMobile()) {
   <af-drawer-mobile
     [open]="open()"
+    [sheetHeights]="sheetHeights()"
     [title]="title()"
     [description]="description()"
     [placement]="placement()"

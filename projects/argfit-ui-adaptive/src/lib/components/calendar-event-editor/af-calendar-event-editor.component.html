@@ -23,7 +23,7 @@
       </p>
     }
 
-    @if (registry().length > 1) {
+    @if (!scheduleOnly() && registry().length > 1) {
       <div class="af-calendar-event-editor__types" role="radiogroup" aria-label="Tipo de actividad">
         @for (type of registry(); track type.id) {
           <button
@@ -44,6 +44,7 @@
     <label class="af-calendar-event-editor__field af-calendar-event-editor__field--wide">
       <input
         aria-label="Título"
+        [readOnly]="scheduleOnly()"
         class="af-calendar-event-editor__title-input"
         type="text"
         [value]="title()"

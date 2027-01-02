@@ -3,6 +3,7 @@
 @if (isMobile()) {
   <af-dialog-mobile
     [open]="open()"
+    [sheetHeights]="sheetHeights()"
     [title]="title()"
     [description]="description()"
     [size]="size()"

@@ -1,0 +1,60 @@
+// VisualViewport sets the containing block, even when the soft keyboard only covers part of it.
+@mixin viewport($name, $sheet) {
+  .#{$name}__backdrop {
+    box-sizing: border-box;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .#{$name}__panel {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+
+  .#{$name}__panel#{$sheet} {
+    height: var(--af-sheet-drag-height, var(--af-sheet-height, auto));
+    translate: 0 var(--af-sheet-offset, 0px);
+    gap: var(--af-space-1);
+    .#{$name}__header {
+      align-items: center;
+      padding-block: 0 var(--af-space-2);
+    }
+    .#{$name}__title { font-family: var(--af-font-body); }
+    &[data-sized] {
+      min-height: min(100%, 16rem);
+      max-height: 100%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:not([data-dragging]) {
+        transition: height var(--af-duration-normal) var(--af-motion-ease),
+          translate var(--af-duration-normal) var(--af-motion-ease);
+      }
+    }
+  }
+
+  .#{$name}__backdrop[data-keyboard] .#{$name}__panel#{$sheet} {
+    height: 100%;
+    max-height: 100%;
+    transition: none;
+  }
+
+  .#{$name}__body {
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--af-space-3);
+    padding-inline: var(--af-space-1);
+    overflow-wrap: anywhere;
+  }
+
+  // Keep a scrollable region for the focused field on short landscape keyboards.
+  .#{$name}__backdrop[data-keyboard] .#{$name}__panel {
+    min-height: 0;
+    padding-bottom: max(var(--af-space-1), env(safe-area-inset-bottom));
+    overflow-y: auto;
+    .#{$name}__body { flex-shrink: 0; overflow: visible; }
+  }
+
+  .#{$name}__close { width: 44px; height: 44px; }
+  .#{$name}__heading { overflow-wrap: anywhere; }
+}

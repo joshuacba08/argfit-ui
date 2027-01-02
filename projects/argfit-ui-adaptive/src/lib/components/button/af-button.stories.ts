@@ -47,6 +47,7 @@ const meta: Meta<AfButtonComponent> = {
       options: ['button', 'submit', 'reset'],
     },
     disabled: { control: 'boolean' },
+    haptic: { control: 'boolean', description: 'Solo móvil. true solicita vibración breve si existe. También acepta una función de la aplicación para háptica nativa.' },
     loading: { control: 'boolean' },
     fullWidth: { control: 'boolean' },
     icon: { control: 'text' },
@@ -63,6 +64,7 @@ const meta: Meta<AfButtonComponent> = {
       [size]="size"
       [type]="type"
       [disabled]="disabled"
+      [haptic]="haptic"
       [loading]="loading"
       [fullWidth]="fullWidth"
       [icon]="icon"
@@ -106,6 +108,7 @@ export const Primary: Story = {
     size: 'md',
     disabled: false,
     loading: false,
+    haptic: false,
     fullWidth: false,
     icon: 'arrow-right',
     iconPosition: 'end',
@@ -162,4 +165,10 @@ export const Loading: Story = {
     ...Primary.args,
     loading: true,
   },
+};
+
+export const Haptic: Story = {
+  name: 'Respuesta háptica opcional',
+  args: { ...Primary.args, haptic: true },
+  parameters: { docs: { description: { story: 'La respuesta táctil se suma al ripple. Con el botón deshabilitado o en carga no se solicita vibración. Si el dispositivo no la admite, pressed sigue funcionando.' } } },
 };

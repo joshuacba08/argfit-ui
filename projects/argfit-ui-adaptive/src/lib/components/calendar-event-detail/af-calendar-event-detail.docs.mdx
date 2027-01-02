@@ -70,3 +70,7 @@ No lleva versiones desktop y mobile: entre plataformas cambian densidad, ancho d
 <ArgTypes of={DetailStories} sort="requiredFirst" />
 
 <Controls of={DetailStories.Default} />
+
+Con `canEdit` y `canReschedule` se añade el botón **Reprogramar**. La salida
+`rescheduleRequest` entrega la activación del botón para distinguir el teclado
+del toque. El consumidor decide cuándo abrir el editor.

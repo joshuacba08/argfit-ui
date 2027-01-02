@@ -572,6 +572,37 @@ describe('AfCalendarComponent overlays', () => {
     expect(host.querySelector('af-calendar-event-editor')).not.toBeNull();
   });
 
+  it('offers a visible mobile alternative to dragging and emits a controlled move', async () => {
+    const { fixture, host } = await render({ view: 'day', editable: true, eventTypes: TYPES });
+    TestBed.inject(AfPlatformService).setPreference('mobile');
+    fixture.detectChanges();
+    const moves: AfCalendarMutationRequest[] = [];
+    fixture.componentInstance.eventMoveRequest.subscribe(request => moves.push(request));
+    host.querySelector<HTMLButtonElement>('.af-calendar-mobile__event')!.click();
+    fixture.detectChanges();
+    const action = () => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('Reprogramar'));
+    fixture.componentRef.setInput('moveEnabled', false);
+    fixture.componentRef.setInput('resizeStartEnabled', false);
+    fixture.componentRef.setInput('resizeEndEnabled', false);
+    fixture.detectChanges();
+    expect(action()).toBeUndefined();
+    fixture.componentRef.setInput('moveEnabled', true);
+    fixture.detectChanges();
+    action()!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    fixture.detectChanges();
+    expect(host.querySelector('af-calendar-event-detail')).toBeNull();
+    expect(host.querySelector('input[readonly]')).toBeTruthy();
+    const start = host.querySelector<HTMLSelectElement>('.af-calendar-event-editor__grid--schedule select')!;
+    start.value = '10:00';
+    start.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    expect(moves).toMatchObject([{
+      origin: 'touch', proposedInterval: { start: '2026-08-12T10:00', end: '2026-08-12T11:30' },
+    }]);
+    expect(fixture.componentInstance.events()[0].start).toBe('09:00');
+  });
+
   async function bookingEditor(mode: 'local' | 'remote' = 'local', reuseModule = false) {
     const { fixture, host } = await render(
       {

@@ -1,7 +1,7 @@
 @if (open()) {
-  <div class="af-drawer-mobile__backdrop" [attr.data-placement]="placement()" (mousedown)="onBackdropPointerDown($event)" (click)="onBackdropClick($event)" data-af-drawer-backdrop>
+  <div afMobileViewport class="af-drawer-mobile__backdrop" [attr.data-placement]="placement()" (mousedown)="onBackdropPointerDown($event)" (click)="onBackdropClick($event)" data-af-drawer-backdrop>
     <div
-      class="af-drawer-mobile__panel"
+      #panel class="af-drawer-mobile__panel"
       [attr.data-placement]="placement()"
       [attr.data-size]="size()"
       [attr.data-tone]="tone()"
@@ -17,7 +17,8 @@
       tabindex="-1"
     >
       @if (placement() === 'bottom') {
-        <div class="af-drawer-mobile__grabber" aria-hidden="true"></div>
+        <af-mobile-sheet-handle class="af-drawer-mobile__grabber" [panel]="panel" [heights]="sheetHeights()"
+          [dismissible]="dismissible()" (dismiss)="onCloseButton()" />
       }
 
       @if (title() || description() || dismissible()) {
@@ -39,7 +40,7 @@
               (click)="onCloseButton()"
               afFocusInitial
             >
-              <span aria-hidden="true">×</span>
+              <af-icon name="x" size="md" decorative />
             </button>
           }
         </header>

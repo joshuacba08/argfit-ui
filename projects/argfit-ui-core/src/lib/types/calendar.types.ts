@@ -150,6 +150,7 @@ export interface AfCalendarVisibleRange {
  * idioma y terminología sin que la librería tome una dependencia de i18n.
  */
 export interface AfCalendarLabels {
+  readonly reschedule?: string;
   readonly display?: AfCalendarDisplay;
   readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;
   readonly simultaneous?: string;

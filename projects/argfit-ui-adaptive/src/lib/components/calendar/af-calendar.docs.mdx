@@ -711,3 +711,16 @@ Los colores de evento son tokens semánticos: el consumidor pasa `colorToken`, n
 
   </section>
 </div>
+
+## Reprogramar sin arrastrar
+
+Con `editable` y los paneles integrados, toca una actividad en móvil y elige
+**Reprogramar**. Es la alternativa visible a la pulsación larga y a F2.
+El título se conserva. Al cambiar inicio o duración se solicita el movimiento
+o el ajuste mediante `eventMoveRequest` o `eventResizeRequest`. La aplicación
+devuelve los eventos actualizados. Las reservas siguen el flujo de confirmación
+y las series conservan la elección del alcance.
+
+El detalle oculta la acción para eventos de solo lectura o cancelados y cuando
+se desactivan movimiento y ambos extremos de ajuste. Personaliza el texto con
+`labels.reschedule`. La historia **Reprogramar sin arrastrar** permite probar el flujo.
