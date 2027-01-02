@@ -31,12 +31,12 @@ const meta: Meta<AfAccordionComponent> = {
       useWhen: ['Para revelar detalles de varias secciones sin mostrar todo simultáneamente.'],
       avoidWhen: ['Para cambiar entre vistas independientes; usa AfTabs.'],
       platforms: ['desktop', 'mobile'],
-      tokens: ['--af-bg-surface', '--af-border-soft', '--af-border-focus'],
+      tokens: ['--af-bg-surface', '--af-border-soft', '--af-border-focus', '--af-duration-normal', '--af-motion-ease', '--af-primary'],
       related: ['AfTabs', 'AfPanel'],
     },
     docs: {
       description: {
-        component: 'Secciones con expansión simple o múltiple. El consumidor actualiza expandedIds al aceptar expandedChange. Usa ariaLabel para distinguir los grupos. Tab recorre las cabeceras habilitadas. Las flechas verticales recorren el grupo de forma circular, Inicio y Fin van a los extremos. Intro o Espacio alternan la sección. Al contraerla se desmonta su contenido.',
+        component: 'Secciones con expansión simple o múltiple. El consumidor actualiza expandedIds al aceptar expandedChange. Usa ariaLabel para distinguir los grupos. Tab recorre las cabeceras habilitadas. Las flechas verticales recorren el grupo de forma circular, Inicio y Fin van a los extremos. Intro o Espacio alternan la sección. La flecha gira al abrir o cerrar. El contenido se desactiva al cerrar y se desmonta al terminar la animación. Con movimiento reducido, la transición se omite.',
       },
     },
   },

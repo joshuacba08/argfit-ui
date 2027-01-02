@@ -1,3 +1,7 @@
+@use '../../../../../argfit-ui-primitives/src/lib/motion/accordion' as motion;
+
+@include motion.accordion('af-accordion-desktop');
+
 .af-accordion-desktop {
   display: block;
 }

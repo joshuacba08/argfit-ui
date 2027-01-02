@@ -1,6 +1,8 @@
 import { AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger } from '@angular/aria/accordion';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
+import { NgIcon } from '@ng-icons/core';
+import { tablerChevronRight } from '@ng-icons/tabler-icons';
 import type { AfAccordionDensity, AfAccordionItem } from '@argfit-ui/core';
 import { AfAccordionBehavior, AfIconComponent } from '@argfit-ui/primitives';
 
@@ -15,6 +17,7 @@ import { AfBadgeDesktopComponent } from '../badge/af-badge-desktop.component';
     AccordionContent,
     AfBadgeDesktopComponent,
     AfIconComponent,
+    NgIcon,
     NgTemplateOutlet,
   ],
   templateUrl: './af-accordion-desktop.component.html',
@@ -28,6 +31,8 @@ import { AfBadgeDesktopComponent } from '../badge/af-badge-desktop.component';
   },
 })
 export class AfAccordionDesktopComponent extends AfAccordionBehavior {
+  protected readonly chevron = tablerChevronRight;
+
   readonly items = input<readonly AfAccordionItem[]>([]);
   readonly density = input<AfAccordionDensity>('comfortable');
   readonly ariaLabel = input('Accordion');

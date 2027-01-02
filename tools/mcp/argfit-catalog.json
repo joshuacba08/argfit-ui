@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "3.0.0",
-    "gitSha": "6acf5d1a67fa",
-    "generatedAt": "2027-01-02T13:26:23+09:00",
-    "sourceDigest": "f8a5b35ece7a29e933a3fab1ac314f02e21c2c511d88a09e89f366a4604a0ade",
+    "gitSha": "fe6170cd1fab",
+    "generatedAt": "2027-01-02T17:06:10+09:00",
+    "sourceDigest": "c4140c84de51e90dbf3f8384aabadb4778e269198dfa977d3bef32d6ef71bc7f",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -19,7 +19,7 @@
       "title": "Components/Surfaces/Accordion",
       "category": "Surfaces",
       "status": "documented",
-      "description": "Secciones con expansión simple o múltiple. El consumidor actualiza expandedIds al aceptar expandedChange. Usa ariaLabel para distinguir los grupos. Tab recorre las cabeceras habilitadas. Las flechas verticales recorren el grupo de forma circular, Inicio y Fin van a los extremos. Intro o Espacio alternan la sección. Al contraerla se desmonta su contenido.",
+      "description": "Secciones con expansión simple o múltiple. El consumidor actualiza expandedIds al aceptar expandedChange. Usa ariaLabel para distinguir los grupos. Tab recorre las cabeceras habilitadas. Las flechas verticales recorren el grupo de forma circular, Inicio y Fin van a los extremos. Intro o Espacio alternan la sección. La flecha gira al abrir o cerrar. El contenido se desactiva al cerrar y se desmonta al terminar la animación. Con movimiento reducido, la transición se omite.",
       "platforms": [
         "desktop",
         "mobile"
@@ -37,7 +37,10 @@
       "tokens": [
         "--af-bg-surface",
         "--af-border-soft",
-        "--af-border-focus"
+        "--af-border-focus",
+        "--af-duration-normal",
+        "--af-motion-ease",
+        "--af-primary"
       ],
       "api": {
         "inputs": [

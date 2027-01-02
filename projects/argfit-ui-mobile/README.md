@@ -9,7 +9,7 @@ This package contains touch-oriented implementations that render Ionic elements 
 Use the [Angular 22 quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md) for installation and the [v3 migration guide](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/migration-2-to-3.md) to upgrade.
 
 ```bash
-pnpm add @angular/aria@22.3.6 @angular/cdk@22.3.6 @ionic/angular@^9.1.2 echarts@^6.1.0
+pnpm add @ng-icons/core@^33.0.0 @angular/aria@22.3.6 @angular/cdk@22.3.6 @ionic/angular@^9.1.2 echarts@^6.1.0
 ```
 
 Consumers that render mobile components directly should initialize Ionic Angular in the host application.

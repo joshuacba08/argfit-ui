@@ -1,0 +1,62 @@
+@mixin accordion($prefix) {
+  .#{$prefix}__chevron {
+    color: var(--af-text-muted);
+    flex: none;
+    transform: rotate(0deg);
+  }
+
+  [dir='rtl'] .#{$prefix}__chevron {
+    transform: rotate(180deg);
+  }
+
+  .#{$prefix}__header-button[aria-expanded='true'] .#{$prefix}__chevron {
+    color: var(--af-primary);
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .#{$prefix}__chevron {
+      transition: transform var(--af-duration-normal) var(--af-motion-ease),
+        color var(--af-duration-normal) var(--af-motion-ease);
+    }
+
+    // Aria marks the region inert immediately. Let only the outgoing view finish.
+    .#{$prefix}__region[hidden]:has(> .af-closing) {
+      display: block;
+    }
+
+    .#{$prefix}__reveal:is(.af-opening, .af-closing) {
+      display: grid;
+      grid-template-rows: 1fr;
+      animation: #{$prefix}-reveal var(--af-duration-normal) var(--af-motion-ease) both;
+    }
+
+    .#{$prefix}__reveal.af-closing {
+      animation-name: #{$prefix}-collapse;
+    }
+
+    // A quick second activation can mount a new view during the exit.
+    .#{$prefix}__region:not([hidden]) > .af-closing {
+      display: none;
+    }
+
+    .#{$prefix}__reveal:is(.af-opening, .af-closing) > .#{$prefix}__clip {
+      min-block-size: 0;
+      overflow: clip;
+    }
+
+    @keyframes #{$prefix}-reveal {
+      from {
+        grid-template-rows: 0fr;
+        opacity: 0;
+      }
+    }
+
+    @keyframes #{$prefix}-collapse {
+      to {
+        grid-template-rows: 0fr;
+        opacity: 0;
+      }
+    }
+  }
+}

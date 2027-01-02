@@ -42,24 +42,25 @@
               </af-badge-desktop>
             }
 
-            <af-icon
-              [name]="isExpanded(item.id) ? 'chevron-down' : 'chevron-right'"
-              size="xs"
-              tone="muted"
-              [decorative]="true"
-            />
+            <ng-icon class="af-accordion-desktop__chevron" [svg]="chevron" size="16px" aria-hidden="true" />
           </span>
         </button>
       </h3>
 
       <div ngAccordionPanel #panel="ngAccordionPanel" [hidden]="!isExpanded(item.id)"
-        class="af-accordion-desktop__panel">
+        class="af-accordion-desktop__region">
         <ng-template ngAccordionContent>
-          @if (panelTemplateFor(item.id); as panelTemplateRef) {
-            <ng-container *ngTemplateOutlet="panelTemplateRef; context: { $implicit: item, item, index: itemIndex, expanded: true }" />
-          } @else {
-            <p class="af-accordion-desktop__panel-copy">{{ item.description ?? item.label }}</p>
-          }
+          <div class="af-accordion-desktop__reveal" animate.enter="af-opening" animate.leave="af-closing">
+            <div class="af-accordion-desktop__clip">
+              <div class="af-accordion-desktop__panel">
+                @if (panelTemplateFor(item.id); as panelTemplateRef) {
+                  <ng-container *ngTemplateOutlet="panelTemplateRef; context: { $implicit: item, item, index: itemIndex, expanded: true }" />
+                } @else {
+                  <p class="af-accordion-desktop__panel-copy">{{ item.description ?? item.label }}</p>
+                }
+              </div>
+            </div>
+          </div>
         </ng-template>
       </div>
     </section>

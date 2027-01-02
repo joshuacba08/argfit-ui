@@ -23,6 +23,7 @@
     "@argfit-ui/core": "3.0.0",
     "@argfit-ui/chart-runtime": "3.0.0",
     "@argfit-ui/primitives": "3.0.0",
+    "@ng-icons/core": "^33.0.0",
     "@angular/aria": "^22.3.6",
     "@angular/cdk": "^22.3.0",
     "@angular/common": "^22.3.0",
@@ -30,6 +31,7 @@
     "@angular/forms": "^22.3.0"
   },
   "dependencies": {
+    "@ng-icons/tabler-icons": "^33.4.0",
     "tslib": "^2.3.0"
   },
   "sideEffects": false,

@@ -276,9 +276,12 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       return phase === 'finished' || phase === 'errored';
     }, undefined, { timeout: 15_000 });
 
-    if (storyId === 'components-surfaces-accordion--keyboard' &&
-        await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
-      failures.push(label + ': accordion keyboard interaction failed.');
+    if (storyId === 'components-surfaces-accordion--keyboard') {
+      if (await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
+        failures.push(label + ': accordion keyboard interaction failed.');
+      } else if (mode === '--smoke') {
+        await validateAccordionMotion(page);
+      }
     }
 
     const state = await page.evaluate(() => {
@@ -717,6 +720,65 @@ async function validateTabbedDocs(browserInstance, baseUrl, docsId) {
     failures.push(label + ': ' + (error instanceof Error ? error.message : String(error)));
   } finally {
     await context.close();
+  }
+}
+
+async function validateAccordionMotion(page) {
+  const group = page.locator('af-accordion');
+  // The keyboard story finishes with the last panel open. Inspect the actual
+  // animation timeline at a fixed fraction, independent of the runner's speed.
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion });
+    await group.evaluate(async (root, reduced) => {
+      const trigger = root.querySelector('button[aria-expanded="true"]');
+      const icon = trigger.querySelector('ng-icon');
+      const region = document.getElementById(trigger.getAttribute('aria-controls'));
+      await Promise.all(root.getAnimations({ subtree: true }).map(a => a.finished));
+      const height = region.offsetHeight;
+      for (const opening of [false, true]) {
+        trigger.click();
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        const slide = region.getAnimations({ subtree: true }).find(a => a instanceof CSSAnimation);
+        const turn = icon.getAnimations().find(a => a.transitionProperty === 'transform');
+        if (reduced) {
+          if (slide || turn) throw new Error('Accordion ignored reduced motion.');
+        } else {
+          if (!slide || !turn) throw new Error('Missing accordion slide or chevron rotation.');
+          slide.pause();
+          slide.currentTime = slide.effect.getTiming().duration * 0.25;
+          if (region.offsetHeight <= 0 || region.offsetHeight >= height) {
+            throw new Error('Accordion did not interpolate panel height.');
+          }
+          slide.finish();
+          await turn.finished;
+        }
+        if (region.inert === opening || region.offsetHeight !== (opening ? height : 0)) {
+          throw new Error('Accordion visibility and accessibility state disagree.');
+        }
+      }
+
+      if (reduced) {
+        const closed = root.querySelector('button[aria-expanded="false"] ng-icon');
+        const original = root.getAttribute('dir');
+        root.setAttribute('dir', 'rtl');
+        const rotation = new DOMMatrix(getComputedStyle(closed).transform);
+        if (original === null) root.removeAttribute('dir');
+        else root.setAttribute('dir', original);
+        if (rotation.a !== -1) throw new Error('Collapsed chevron did not mirror in RTL.');
+      } else {
+        trigger.click();
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        trigger.click();
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        await Promise.all(root.getAnimations({ subtree: true }).map(a => a.finished));
+        if (region.inert || region.offsetHeight !== height || region.childElementCount !== 1) {
+          throw new Error('Rapid reopening left a missing or duplicate panel.');
+        }
+      }
+    }, reducedMotion === 'reduce');
   }
 }
 
