@@ -55,7 +55,8 @@ class AfStorybookEnvironmentComponent {
 
   readonly theme = input.required<AfThemeDefinition>();
   readonly typography = input<AfTypographyPreset>('original');
-  readonly layout = input<AfThemeLayout>(resolveThemeLayout());
+  // Decorator props share the template scope with story args such as DataView.layout.
+  readonly argfitLayout = input<AfThemeLayout>(resolveThemeLayout());
   readonly platform = input.required<AfPlatformPreference>();
 
   constructor() {
@@ -64,7 +65,7 @@ class AfStorybookEnvironmentComponent {
       // Storybook resolves its props; skip that pass instead of applying `undefined`.
       const theme = this.theme();
       if (!theme) return;
-      this.themeService.applyTheme(theme, this.typography(), this.layout());
+      this.themeService.applyTheme(theme, this.typography(), this.argfitLayout());
       this.platformService.setPreference(this.platform() ?? 'desktop');
     });
   }
@@ -83,7 +84,7 @@ const withArgfitEnvironment: Decorator = componentWrapperDecorator(
       defaultViewport: platform === 'mobile' ? 'mobile' : 'desktop',
     };
 
-    return { theme, platform, typography, layout: resolveThemeLayout(context.globals) };
+    return { theme, platform, typography, argfitLayout: resolveThemeLayout(context.globals) };
   },
 );
 

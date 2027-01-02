@@ -15,7 +15,14 @@ const calendarOverflowStory = 'data-calendar--horarios-con-excedente';
 const calendarBookingStory = 'data-calendar--local-booking';
 const calendarHoldStory = 'data-calendar--remote-booking';
 const narrowChartStory = 'data-chart--segmentos-angostos';
+// These stories own a layout argument independent of the theme's layout settings.
+const layoutStories = new Map([
+  ['data-dataview--default', 'grid'],
+  ['components-forms-radiogroup--default', 'inline'],
+  ['components-forms-radiogroup--stacked', 'stacked'],
+]);
 const canonicalStoryIds = [
+  ...layoutStories.keys(),
   'components-actions-button--primary',
   'components-surfaces-card--default',
   'components-surfaces-panel--default',
@@ -99,6 +106,7 @@ const docsIds = requestedStory
   ? tabbedDocsIds.includes(requestedStory) ? [requestedStory] : []
   : tabbedDocsIds;
 const criticalA11yStories = new Set([
+  ...layoutStories.keys(),
   'components-actions-button--primary',
   'components-forms-input--primary',
   'components-forms-select--searchable',
@@ -233,7 +241,9 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         };
       });
     }
-    const globals = 'theme:' + matrix.theme + ';platform:' + matrix.platform;
+    const checkLayout = mode === '--smoke' && layoutStories.has(storyId);
+    const globals = 'theme:' + matrix.theme + ';platform:' + matrix.platform +
+      (checkLayout ? ';spacing:compact;radius:rounded;borders:strong' : '');
     const url =
       baseUrl +
       '/iframe.html?id=' +
@@ -304,6 +314,20 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
           (state.platform ?? 'none') +
           '.',
       );
+    }
+    if (checkLayout) {
+      const { afSpacing, afRadius, afBorders } = await page.evaluate(() => document.documentElement.dataset);
+      if (afSpacing !== 'compact' || afRadius !== 'rounded' || afBorders !== 'strong') {
+        failures.push(label + ': story layout masked the global appearance settings.');
+      }
+      // Ionic radio groups always stack on mobile and have no layout input.
+      if (matrix.platform === 'desktop' || storyId === 'data-dataview--default') {
+        const layout = await page.locator('af-data-view [data-layout], af-radio-group [data-layout]')
+          .first().getAttribute('data-layout', { timeout: 5000 });
+        if (layout !== layoutStories.get(storyId)) {
+          failures.push(label + ': unexpected component layout ' + layout);
+        }
+      }
     }
     if (!state.backgroundToken) {
       failures.push(label + ': --af-bg-main is missing.');

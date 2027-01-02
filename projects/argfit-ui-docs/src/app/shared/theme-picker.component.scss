@@ -43,7 +43,8 @@
   gap: var(--af-space-2);
   inline-size: min(17rem, 100vw - 4.25rem);
   max-inline-size: 100%;
-  max-block-size: calc(100dvh - 10rem);
+  // Account for the portal header and the popover chrome at relaxed spacing.
+  max-block-size: calc(100dvh - 12rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--af-space-1);
@@ -183,7 +184,10 @@
 }
 
 @media (max-width: 767px) {
-  .choices { inline-size: 100%; }
+  .choices {
+    inline-size: 100%;
+    max-block-size: calc(100dvh - 10rem);
+  }
 }
 
 @media (max-width: 359px) {

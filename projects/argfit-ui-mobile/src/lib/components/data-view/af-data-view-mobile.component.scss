@@ -47,6 +47,10 @@
   justify-content: space-between;
 }
 
+html[data-theme='light'] .af-data-view-mobile__eyebrow {
+  color: var(--af-color-primary-600);
+}
+
 .af-data-view-mobile__eyebrow {
   color: var(--af-primary);
   font-size: var(--af-text-2xs);

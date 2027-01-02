@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "2.8.0",
-    "gitSha": "6483faa32b53",
-    "generatedAt": "2027-01-02T05:28:47+09:00",
-    "sourceDigest": "12c56e7d8f06a042de8717a095e01f90074167899ff6d065ca65cad7cf0002cc",
+    "gitSha": "0118c8dbbd76",
+    "generatedAt": "2027-01-02T06:10:58+09:00",
+    "sourceDigest": "36c6703de43fd5b73b7aac324c7f3ad5876b853d6ddb7e1fbaaa2a2bdc224643",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -11465,7 +11465,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfRadioGroup } from '@argfit-ui/adaptive';",
-        "template": "<af-radio-group [label]=\"label\" [options]=\"options\" [value]=\"value\" [layout]=\"layout\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />"
+        "template": "<af-radio-group [label]=\"label\" [options]=\"options\" [value]=\"value\" [layout]=\"layout\" [hint]=\"hint\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />"
       }
     },
     {

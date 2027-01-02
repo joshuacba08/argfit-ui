@@ -8575,7 +8575,7 @@
       "category": "Forms",
       "description": "Grupo accesible de opciones mutuamente excluyentes.",
       "docsUrl": "/storybook/?path=/docs/components-forms-radiogroup--docs",
-      "template": "<af-radio-group [label]=\"label\" [options]=\"options\" [value]=\"value\" [layout]=\"layout\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />",
+      "template": "<af-radio-group [label]=\"label\" [options]=\"options\" [value]=\"value\" [layout]=\"layout\" [hint]=\"hint\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />",
       "directives": [],
       "inputs": [
         {
