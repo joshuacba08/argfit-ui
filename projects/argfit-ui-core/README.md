@@ -1,12 +1,12 @@
 # @argfit-ui/core
 
-Core runtime package for ArgFit UI `2.8.0`.
+Core runtime package for ArgFit UI `3.0.0`.
 
 It contains vendor-agnostic tokens, themes, shared types, platform services and `provideArgfitUi`. This package must not import PrimeNG, Ionic, desktop, mobile or adaptive implementations.
 
 ## Install
 
-For Angular 22, use [the local build instructions](https://github.com/joshuacba08/argfit-ui/blob/develop/docs/productive/quickstart.md). The published 2.8.0 packages target Angular 21.
+Use the [Angular 22 quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md) for installation and the [v3 migration guide](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/migration-2-to-3.md) to upgrade.
 
 Peer dependencies:
 
@@ -78,7 +78,7 @@ heights, pill shapes and focus styles keep their original tokens.
 - [Quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md)
 - [Theming and adaptive rendering](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/theming.md)
 - [Public API](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/public-api.md)
-- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-2.8.0.md)
+- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-3.0.0.md)
 - [Support policy](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/support-policy.md)
 
 ## Build

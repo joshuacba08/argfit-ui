@@ -4,7 +4,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![Ionic](https://img.shields.io/badge/Ionic-9-3880FF?logo=ionic&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-10.28-F69220?logo=pnpm&logoColor=white)
-![Status](https://img.shields.io/badge/status-2.8.0-2599D5)
+![Status](https://img.shields.io/badge/status-3.0.0-2599D5)
 
 ArgFit UI is an adaptive Angular UI platform for enterprise applications, dashboards, SaaS products, and mobile-first workflows.
 
@@ -22,7 +22,7 @@ Modern product teams often need one design system that works across dense deskto
 
 ## Project Status
 
-The development branch uses Angular 22.3, CDK 22.3, TypeScript 6.0 and Ionic Angular 9. It no longer requires PrimeNG. Use Node 22.22.3+, 24.15+ or 26.x. The published `2.8.0` packages target Angular 21. See the [quickstart](docs/productive/quickstart.md) to test Angular 22 with local packages before the next release.
+ArgFit UI 3 requires Angular and CDK 22.3, TypeScript 6.0 and Ionic Angular 9.1.2 or later within v9. Use Node 22.22.3+, 24.15+ or 26.x. See the [quickstart](docs/productive/quickstart.md) and [migration guide](docs/productive/migration-2-to-3.md). PrimeNG is no longer required.
 
 The production release gate keeps the broad Beta+ validation substrate for regression confidence, then rebuilds and validates stable production packages under `dist/production-tarballs/`.
 
@@ -77,7 +77,7 @@ For the production consumer contract, start with:
 - [Productive enterprise readiness](docs/productive/enterprise-readiness.md)
 - [Migration beta/Beta+ to 1.0](docs/productive/migration-beta-to-1-0.md)
 - [Productive release checklist](docs/productive/release-checklist.md)
-- [Productive release notes](docs/productive/release-notes-2.8.0.md)
+- [Productive release notes](docs/productive/release-notes-3.0.0.md)
 - [Productive release operations](docs/productive/release-operations.md)
 - [Productive support policy](docs/productive/support-policy.md)
 - [Productive quality gates](docs/productive/quality-gates.md)
@@ -402,4 +402,4 @@ ArgFit UI code is expected to follow these constraints:
 
 ## Versioning And Distribution
 
-The workspace and publishable packages are aligned on `2.8.0`. The root workspace remains private. Publishable `@argfit-ui/*` packages, including `@argfit-ui/chart-runtime` and `@argfit-ui/mcp`, are MIT licensed and prepared for public npm distribution with the `latest` dist-tag, while production tarballs remain available for manual verification under `dist/production-tarballs/`.
+The workspace and publishable packages are aligned on `3.0.0`. The root workspace remains private. Publishable `@argfit-ui/*` packages, including `@argfit-ui/chart-runtime` and `@argfit-ui/mcp`, are MIT licensed and prepared for public npm distribution with the `latest` dist-tag, while production tarballs remain available for manual verification under `dist/production-tarballs/`.

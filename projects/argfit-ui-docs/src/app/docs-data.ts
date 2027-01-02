@@ -286,10 +286,10 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
   {
     title: 'Release',
     route: '/release',
-    sourcePath: 'docs/productive/release-notes-2.8.0.md',
-    summary: 'Adaptive autocomplete for local and remote catalogs on desktop and mobile.',
+    sourcePath: 'docs/productive/release-notes-3.0.0.md',
+    summary: 'Calendar PRO, configurable appearance and Angular 22.3 with Ionic 9.',
     badge: 'ship',
-    bullets: ['Remote search with debounce', 'Infinite scroll', 'Quick create'],
+    bullets: ['Calendar PRO', 'Graphite and typography', 'Angular 22 migration'],
   },
 ];
 
@@ -456,6 +456,12 @@ export const PRODUCTIVE_GUIDE_CARDS: readonly ProductiveGuideCard[] = [
     bullets: ['No vendor pivot', 'Experimental public category disappears', 'Version alignment remains mandatory'],
   }),
   guideCard({
+    title: 'Migration 2.x to 3.0',
+    sourcePath: 'docs/productive/migration-2-to-3.md',
+    summary: 'Upgrade Angular and Ionic and review desktop styling after removing PrimeNG.',
+    bullets: ['Angular 22.3', 'Ionic Angular 9', 'Native desktop controls'],
+  }),
+  guideCard({
     title: 'Migration 1.x to 2.0',
     sourcePath: 'docs/productive/migration-1-to-2.md',
     summary: 'Move AfChart imports to the lazy-friendly secondary entry point.',
@@ -483,7 +489,7 @@ export const PRODUCTIVE_GUIDE_CARDS: readonly ProductiveGuideCard[] = [
     title: 'Support policy',
     sourcePath: 'docs/productive/support-policy.md',
     summary: 'Support window, security, dependency update and deprecation rules for the productive line.',
-    bullets: ['2.x support window', 'Security and dependency updates', 'Deprecation process'],
+    bullets: ['Support window', 'Security and dependency updates', 'Deprecation process'],
   }),
 ];
 
@@ -521,7 +527,12 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
   releaseAsset({
     title: 'Support policy',
     sourcePath: 'docs/productive/support-policy.md',
-    summary: 'Support window, security maintenance, dependency update and deprecation process for 2.x.',
+    summary: 'Support window, security maintenance, dependency update and deprecation process.',
+  }),
+  releaseAsset({
+    title: 'Release notes for 3.0.0',
+    sourcePath: 'docs/productive/release-notes-3.0.0.md',
+    summary: 'Calendar PRO, new theme controls and Angular 22 without PrimeNG.',
   }),
   releaseAsset({
     title: 'Release notes for 2.8.0',
@@ -556,7 +567,7 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
 ];
 
 export const PRODUCTIVE_QUICKSTART_STEPS: readonly string[] = [
-  `Build the ${ANGULAR_LABEL} packages from develop with pnpm pack:production.`,
+  `Install the six matching UI packages from npm in your ${ANGULAR_LABEL} app.`,
   'Bootstrap the runtime with provideArgfitUi and provideIonicAngular.',
   'Keep application imports adaptive-first and use @argfit-ui/adaptive/chart for AfChart.',
   'Validate the contract locally with pnpm build:docs and pnpm release:production:check.',

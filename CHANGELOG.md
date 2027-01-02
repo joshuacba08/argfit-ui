@@ -4,6 +4,20 @@ All notable changes to ArgFit UI are documented here.
 
 ## Unreleased
 
+## 3.0.0
+
+ArgFit UI 3 brings Calendar PRO, configurable themes and Angular 22 to all seven packages. Read the [migration guide](docs/productive/migration-2-to-3.md) before upgrading.
+
+### Added
+
+- Calendar PRO supports multi-resource bookings, capacity and availability checks, recurring activities, grouped timelines, year views, localized dates, RTL and mobile overlap selection. Import previews, JSON, CSV, iCalendar and print use the same event model.
+- Graphite joins Dark and Light. Choose local typography, spacing, corner radius and border contrast independently. The portal saves preferences and Storybook exposes the same choices.
+- Buttons provide pointer ripples and keyboard feedback with reduced-motion support.
+
+### Release
+
+All seven packages target npm `latest` at 3.0.0. The release requires `pnpm release:production:check` locally and in CI before the tag is pushed.
+
 ### Changed
 
 - **Breaking change** — Applications now need Angular and CDK 22.3, TypeScript 6.0 and Ionic Angular 9.1.2 or later within v9. Upgrade Angular with its CLI migrations before installing these packages. Use Node 22.22.3+, 24.15+ or 26.x.

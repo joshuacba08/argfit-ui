@@ -65,7 +65,6 @@ type PackageManager = 'pnpm' | 'npm' | 'yarn';
 export class HomeLandingPageComponent {
   protected readonly angularLabel = ANGULAR_LABEL;
   protected readonly version = version;
-  protected readonly previewLabel = 'v3 Preview';
   protected readonly componentCount = PRODUCTIVE_COMPONENT_DOCS.length;
   protected readonly familyCount = PRODUCTIVE_COMPONENT_GROUPS.length;
   protected readonly featuredComponents = FEATURES.flatMap((feature) => {
@@ -89,13 +88,13 @@ export class HomeLandingPageComponent {
 
   // Package manager install bar
   protected readonly packageManager = signal<PackageManager>('pnpm');
-  protected readonly installCommand = 'pnpm pack:production';
+  protected readonly installCommand = `pnpm add @argfit-ui/adaptive@${version}`;
   protected readonly activeInstallCommand = computed(() => {
     const pm = this.packageManager();
     const verb = pm === 'npm' ? 'npm install' : `${pm} add`;
     return [
-      `${verb} @argfit-ui/core @argfit-ui/primitives @argfit-ui/adaptive`,
-      `${verb} @argfit-ui/desktop @argfit-ui/mobile @argfit-ui/chart-runtime`,
+      `${verb} @argfit-ui/core@${version} @argfit-ui/primitives@${version} @argfit-ui/adaptive@${version}`,
+      `${verb} @argfit-ui/desktop@${version} @argfit-ui/mobile@${version} @argfit-ui/chart-runtime@${version}`,
     ].join('\n');
   });
   protected readonly copyStatus = signal('Copy');

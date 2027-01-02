@@ -253,7 +253,7 @@ function validateProductionPublishWorkflowShape() {
   for (const snippet of [
     'name: Publish Production',
     'workflow_dispatch:',
-    "- 'v2.*.*'",
+    "- 'v3.*.*'",
     'NPM_TOKEN',
     'NODE_AUTH_TOKEN',
     'pnpm release:production:check',
@@ -270,7 +270,7 @@ function validateProductionPublishWorkflowShape() {
 function validateDocsShape() {
   for (const [filePath, snippets] of [
     ['package.json', [`"version": "${PRODUCTION_VERSION}"`, '"pack:production:dist"', '"release:production:check"', '"smoke:production:dist"', '"measure:production-performance:dist"']],
-    ['docs/productive/quality-gates.md', ['pnpm release:production:check', 'The 2.8.0 thresholds', '2.254 MB', '1,480 kB', '205 kB', '75 kB', '34.5 kB', '267 kB', '429 kB', '376 kB', '90.5 kB', 'Production tarball total']],
+    ['docs/productive/quality-gates.md', ['pnpm release:production:check', 'The 3.0.0 thresholds', '2.254 MB', '1,881 kB', '542 kB', '75 kB', '34.5 kB', '349 kB', '429 kB', '376 kB', '98 kB', 'Production tarball total']],
     ['docs/productive/scope.md', ['ArgFit UI 2.2.0 Scope', '`2.0-adaptive`']],
     ['docs/productive/public-api.md', ['Productive Public API Inventory', '2.0-renderer-specific']],
     ['docs/productive/semver-policy.md', ['Productive Semver Policy', 'Deprecation Policy']],

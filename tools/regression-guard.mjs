@@ -361,16 +361,16 @@ expectIncludes('docs/productive/semver-policy.md', [
 expectIncludes('docs/productive/quality-gates.md', [
   'Productive Quality Gates',
   'pnpm release:production:check',
-  'The 2.8.0 thresholds',
+  'The 3.0.0 thresholds',
   '2.254 MB',
-  '1,480 kB',
-  '205 kB',
+  '1,881 kB',
+  '542 kB',
   '75 kB',
   '34.5 kB',
-  '267 kB',
+  '349 kB',
   '429 kB',
   '376 kB',
-  '90.5 kB',
+  '98 kB',
   'Production tarball total',
 ]);
 
@@ -633,7 +633,7 @@ expectIncludes('.github/workflows/ci.yml', [
 expectIncludes('.github/workflows/publish-production.yml', [
   'name: Publish Production',
   'workflow_dispatch:',
-  "- 'v2.*.*'",
+  "- 'v3.*.*'",
   'NPM_TOKEN',
   'NODE_AUTH_TOKEN',
   'pnpm release:production:check',

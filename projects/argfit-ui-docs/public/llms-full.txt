@@ -2,7 +2,7 @@
 
 > Adaptive Angular 22 UI framework for serious product surfaces.
 
-The development build uses Angular 22.3, TypeScript 6.0 and Ionic 9 without PrimeNG. The npm release 2.8.0 targets Angular 21. For Angular 22 use the source build described in the quickstart.
+ArgFit UI 3.0.0 uses Angular 22.3, TypeScript 6.0 and Ionic Angular 9 without PrimeNG. Applications on Angular 21 should remain on 2.8.0 until migrated.
 
 Canonical documentation domain: https://argfit-ui.oroyajs.com
 Primary LLM index: https://argfit-ui.oroyajs.com/llms.txt
@@ -45,7 +45,7 @@ ArgFit UI is an Angular UI framework built around a semantic adaptive public API
 
 ## Install
 
-For Angular 22, run `pnpm install --frozen-lockfile` and `pnpm pack:production` on develop. Install all six UI archives together as described in the [quickstart](https://argfit-ui.oroyajs.com/quickstart).
+Install all six UI packages at 3.0.0 as described in the [quickstart](https://argfit-ui.oroyajs.com/quickstart).
 
 Renderer packages are shipped as part of the contract but should remain secondary to adaptive imports for application screens.
 

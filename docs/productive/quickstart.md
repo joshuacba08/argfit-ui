@@ -1,6 +1,6 @@
 # Productive Quickstart
 
-The develop branch uses Angular 22.3 and Ionic Angular 9 with no PrimeNG dependency. The published 2.8.0 packages target Angular 21. Use local archives to test the new requirements before the next release.
+ArgFit UI 3 uses Angular 22.3 and Ionic Angular 9. See the [migration guide](./migration-2-to-3.md) before upgrading an existing app.
 
 ## Requirements
 
@@ -13,9 +13,18 @@ The develop branch uses Angular 22.3 and Ionic Angular 9 with no PrimeNG depende
 | Package manager | pnpm `10.x` |
 | Rendering | Browser application; SSR remains outside the current productive scope |
 
+## Install from npm
+
+```bash
+pnpm add @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@^6.1.0
+pnpm add @argfit-ui/core@3.0.0 @argfit-ui/primitives@3.0.0 @argfit-ui/chart-runtime@3.0.0 @argfit-ui/desktop@3.0.0 @argfit-ui/mobile@3.0.0 @argfit-ui/adaptive@3.0.0
+```
+
+Import `@argfit-ui/core/fonts.css` once in your global CSS to host the supplied Latin fonts locally.
+
 ## Install from source
 
-In the ArgFit UI repository on the develop branch, build the packages with pnpm 10.28.2.
+In the ArgFit UI repository at tag `v3.0.0`, build the packages with pnpm 10.28.2.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -25,8 +34,8 @@ pnpm pack:production
 Copy the six UI archives from `dist/production-tarballs/` into `vendor/` in your Angular 22.3 app. The MCP archive is separate. Install the archives together so every internal peer resolves to the same build.
 
 ```bash
-pnpm add @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@6
-pnpm add ./vendor/argfit-ui-core-2.8.0.tgz ./vendor/argfit-ui-primitives-2.8.0.tgz ./vendor/argfit-ui-chart-runtime-2.8.0.tgz ./vendor/argfit-ui-desktop-2.8.0.tgz ./vendor/argfit-ui-mobile-2.8.0.tgz ./vendor/argfit-ui-adaptive-2.8.0.tgz
+pnpm add @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@^6.1.0
+pnpm add ./vendor/argfit-ui-core-3.0.0.tgz ./vendor/argfit-ui-primitives-3.0.0.tgz ./vendor/argfit-ui-chart-runtime-3.0.0.tgz ./vendor/argfit-ui-desktop-3.0.0.tgz ./vendor/argfit-ui-mobile-3.0.0.tgz ./vendor/argfit-ui-adaptive-3.0.0.tgz
 ```
 
 ## Bootstrap The Runtime
@@ -128,5 +137,5 @@ Use the broader gate before tagging or opening a final release workflow. `pnpm b
 - [Productive theming](./theming.md)
 - [Migration beta/Beta+ to 1.0](./migration-beta-to-1-0.md)
 - [Migration 1.x to 2.0](./migration-1-to-2.md)
-- [Productive release notes](./release-notes-2.8.0.md)
+- [Productive release notes](./release-notes-3.0.0.md)
 - [Productive quality gates](./quality-gates.md)

@@ -1,12 +1,12 @@
 # @argfit-ui/adaptive
 
-Primary consumer component package for ArgFit UI `2.8.0`.
+Primary consumer component package for ArgFit UI `3.0.0`.
 
 It contains lightweight orchestration components that select desktop or mobile renderers through `AfPlatformService`. Adaptive components should not import PrimeNG or Ionic directly, and application consumers should normally use this package for UI components.
 
 ## Install
 
-For Angular 22, use [the local build instructions](https://github.com/joshuacba08/argfit-ui/blob/develop/docs/productive/quickstart.md). The published 2.8.0 packages target Angular 21.
+Use the [Angular 22 quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md) for installation and the [v3 migration guide](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/migration-2-to-3.md) to upgrade.
 
 Install the renderer dependencies in your Angular app.
 
@@ -51,7 +51,7 @@ import { AfChart } from '@argfit-ui/adaptive/chart';
 - [Components](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/components.md)
 - [Public API](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/public-api.md)
 - [Accessibility](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/accessibility.md)
-- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-2.8.0.md)
+- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-3.0.0.md)
 
 ## Build
 

@@ -6,13 +6,13 @@ on:
       release_tag:
         description: Production tag to publish
         required: true
-        default: v2.8.0
+        default: v3.0.0
       publish_confirmation:
         description: Type publish-production-<release_tag> to continue
         required: true
   push:
     tags:
-      - 'v2.*.*'
+      - 'v3.*.*'
 
 permissions:
   contents: read
@@ -48,8 +48,8 @@ jobs:
             release_tag="$GITHUB_REF_NAME"
           fi
 
-          if [[ ! "$release_tag" =~ ^v2\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Production publishes require a stable v2.x.y tag. Received: $release_tag"
+          if [[ ! "$release_tag" =~ ^v3\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Production publishes require a stable v3.x.y tag. Received: $release_tag"
             exit 1
           fi
 

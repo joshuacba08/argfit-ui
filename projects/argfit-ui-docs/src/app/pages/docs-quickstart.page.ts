@@ -140,10 +140,10 @@ const QUICKSTART_TOC = [
         <header class="docs-qs-header">
           <div class="docs-qs-header__title-row">
             <h1>Quickstart</h1>
-            <span class="docs-qs-version">{{ angularLabel }} &middot; Source build</span>
+            <span class="docs-qs-version">{{ angularLabel }} &middot; npm release</span>
           </div>
           <p class="docs-qs-header__lead">
-            Use the develop branch for {{ angularLabel }} and Ionic 9. The published 2.8.0 packages still require Angular 21.
+            Use {{ angularLabel }} and Ionic 9. For an existing application, read the <a routerLink="/docs/migration-2-to-3">v3 migration guide</a>.
           </p>
           <div class="docs-qs-actions">
             <a routerLink="/components" class="docs-qs-btn docs-qs-btn--primary">
@@ -179,10 +179,7 @@ const QUICKSTART_TOC = [
                 </div>
               </div>
               <p>
-                Check out <a href="https://github.com/joshuacba08/argfit-ui/tree/develop">ArgFit UI on develop</a>.
-                Run <code>pnpm install --frozen-lockfile</code> and <code>pnpm pack:production</code> in the repository.
-                Copy the six UI archives from <code>dist/production-tarballs</code> into your app’s <code>vendor/</code>
-                directory. Skip the MCP archive. Run the following commands in your app.
+                Run both commands in your Angular app. Keep the six UI packages on the same version.
               </p>
               <docs-code-block
                 [code]="installCommands()"
@@ -341,11 +338,11 @@ export class DocsQuickstartPageComponent {
   protected readonly installCommands = computed(() => {
     const pm = this.packageManager();
     const verb = pm === 'npm' ? 'npm install' : `${pm} add`;
-    const archives = ['core', 'primitives', 'chart-runtime', 'desktop', 'mobile', 'adaptive']
-      .map((name) => `./vendor/argfit-ui-${name}-${VERSION}.tgz`);
+    const packages = ['core', 'primitives', 'chart-runtime', 'desktop', 'mobile', 'adaptive']
+      .map((name) => `@argfit-ui/${name}@${VERSION}`);
     return [
-      `${verb} @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@6`,
-      `${verb} ${archives.join(' ')}`,
+      `${verb} @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@^6.1.0`,
+      `${verb} ${packages.join(' ')}`,
     ].join('\n');
   });
 
