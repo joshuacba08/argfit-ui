@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "3.0.0",
-    "gitSha": "7fc103564740",
-    "generatedAt": "2027-01-02T12:52:40+09:00",
-    "sourceDigest": "808c65bdf47a11ce217df7e681fc76a21222df883be49d250c2229763a877258",
+    "gitSha": "6acf5d1a67fa",
+    "generatedAt": "2027-01-02T13:26:23+09:00",
+    "sourceDigest": "f8a5b35ece7a29e933a3fab1ac314f02e21c2c511d88a09e89f366a4604a0ade",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -19,7 +19,7 @@
       "title": "Components/Surfaces/Accordion",
       "category": "Surfaces",
       "status": "documented",
-      "description": "Colección de secciones expandibles con selección simple o múltiple.",
+      "description": "Secciones con expansión simple o múltiple. El consumidor actualiza expandedIds al aceptar expandedChange. Usa ariaLabel para distinguir los grupos. Tab recorre las cabeceras habilitadas. Las flechas verticales recorren el grupo de forma circular, Inicio y Fin van a los extremos. Intro o Espacio alternan la sección. Al contraerla se desmonta su contenido.",
       "platforms": [
         "desktop",
         "mobile"
@@ -36,7 +36,8 @@
       ],
       "tokens": [
         "--af-bg-surface",
-        "--af-border"
+        "--af-border-soft",
+        "--af-border-focus"
       ],
       "api": {
         "inputs": [
@@ -138,13 +139,23 @@
           "id": "components-surfaces-accordion--multiple",
           "name": "Multiple",
           "url": "/storybook/?path=/story/components-surfaces-accordion--multiple"
+        },
+        {
+          "id": "components-surfaces-accordion--disabled",
+          "name": "Disabled",
+          "url": "/storybook/?path=/story/components-surfaces-accordion--disabled"
+        },
+        {
+          "id": "components-surfaces-accordion--keyboard",
+          "name": "Keyboard",
+          "url": "/storybook/?path=/story/components-surfaces-accordion--keyboard"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-surfaces-accordion--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfAccordion } from '@argfit-ui/adaptive';",
-        "template": "<af-accordion [items]=\"items\" [expandedIds]=\"expandedIds\" [multiple]=\"multiple\" [density]=\"density\" [disabled]=\"disabled\" (expandedChange)=\"expandedChange($event)\" />"
+        "template": "<af-accordion [items]=\"items\" [expandedIds]=\"expandedIds\" [multiple]=\"multiple\"\n  [ariaLabel]=\"ariaLabel\" [density]=\"density\" [disabled]=\"disabled\"\n  (expandedChange)=\"expandedIds = $event; expandedChange($event)\" (itemToggle)=\"itemToggle($event)\">\n  <ng-template afAccordionPanel=\"profile\">Mediocampista · Dorsal 8 · Pie derecho</ng-template>\n  <ng-template afAccordionPanel=\"availability\">Disponible para la sesión del viernes. Máximo 60 minutos.</ng-template>\n  <ng-template afAccordionPanel=\"contract\">Vigente hasta el 30 de junio de 2028.</ng-template>\n</af-accordion>"
       }
     },
     {

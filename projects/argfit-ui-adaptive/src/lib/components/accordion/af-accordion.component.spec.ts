@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
+    AfPlatformService,
     provideArgfitUi,
     type AfAccordionChange,
     type AfAccordionExpandedIds,
@@ -19,8 +20,9 @@ import { AfAccordionComponent } from './af-accordion.component';
       [items]="items()"
       [expandedIds]="expandedIds()"
       [multiple]="multiple()"
+      [disabled]="disabled()"
       ariaLabel="Athlete accordion"
-      (expandedChange)="expandedIds.set($event)"
+      (expandedChange)="accept() && expandedIds.set($event)"
       (itemToggle)="changes.set([...changes(), $event])"
     >
       <ng-template afAccordionPanel="evaluation" let-item>
@@ -56,6 +58,8 @@ class AdaptiveAccordionHostComponent {
   ]);
   readonly expandedIds = signal<AfAccordionExpandedIds>(['evaluation']);
   readonly multiple = signal(false);
+  readonly disabled = signal(false);
+  readonly accept = signal(true);
   readonly changes = signal<readonly AfAccordionChange[]>([]);
 }
 
@@ -117,4 +121,101 @@ describe('AfAccordionComponent', () => {
     expect(fixture.componentInstance.expandedIds()).toEqual(['evaluation', 'readiness']);
     expect(root.querySelectorAll('.accordion-panel').length).toBe(2);
   });
+
+  for (const platform of ['desktop', 'mobile'] as const) {
+    function createAccordion() {
+      TestBed.configureTestingModule({
+        imports: [AdaptiveAccordionHostComponent],
+        providers: [provideArgfitUi({ platform })],
+      });
+      const fixture = TestBed.createComponent(AdaptiveAccordionHostComponent);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      return { fixture, host: fixture.componentInstance, root };
+    }
+
+    it(platform + ' links every header to a stable region across reorders and platform changes', async () => {
+      const { fixture, host, root } = createAccordion();
+      await fixture.whenStable();
+      const checkLinks = () => {
+        expect(root.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Athlete accordion');
+        const buttons = Array.from(root.querySelectorAll('h3 button'));
+        expect(buttons).toHaveLength(3);
+        expect(new Set(buttons.map(b => b.id)).size).toBe(3);
+        for (const button of buttons) {
+          const panel = document.getElementById(button.getAttribute('aria-controls')!);
+          expect(panel?.getAttribute('role')).toBe('region');
+          expect(panel?.getAttribute('aria-labelledby')).toBe(button.id);
+          const closed = button.getAttribute('aria-expanded') === 'false';
+          expect(panel?.hidden).toBe(closed);
+          expect(panel?.hasAttribute('inert')).toBe(closed);
+          if (closed) expect(panel?.textContent?.trim()).toBe('');
+        }
+      };
+      checkLinks();
+      const id = root.querySelector('button')!.id;
+      host.items.update(items => [...items].reverse());
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(root.querySelectorAll('button')[2].id).toBe(id);
+      checkLinks();
+      TestBed.inject(AfPlatformService).setPreference(platform === 'mobile' ? 'desktop' : 'mobile');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      checkLinks();
+      expect(host.changes()).toEqual([]);
+      expect(root.querySelector('.accordion-panel')?.textContent).toContain('Evaluacion');
+    });
+
+    it(platform + ' keeps rejected proposals controlled and emits once per activation', async () => {
+      const { fixture, host, root } = createAccordion();
+      host.accept.set(false);
+      await fixture.whenStable();
+      const [first, second, disabled] = root.querySelectorAll('button');
+      expect(disabled.disabled).toBe(true);
+      disabled.click();
+      expect(host.changes()).toHaveLength(0);
+      for (let i = 1; i <= 2; i++) {
+        second.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(host.changes()).toHaveLength(i);
+        expect(host.changes().at(-1)?.expandedIds).toEqual(['readiness']);
+        expect(first.getAttribute('aria-expanded')).toBe('true');
+        expect(second.getAttribute('aria-expanded')).toBe('false');
+      }
+      host.expandedIds.set(['readiness']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(second.getAttribute('aria-expanded')).toBe('true');
+      expect(host.changes()).toHaveLength(2);
+      host.disabled.set(true);
+      fixture.detectChanges();
+      expect(second.disabled).toBe(true);
+      second.click();
+      expect(host.changes()).toHaveLength(2);
+    });
+
+    it(platform + ' skips disabled headers, wraps and collapses with Space', async () => {
+      const { fixture, host, root } = createAccordion();
+      await fixture.whenStable();
+      const [first, second] = root.querySelectorAll('button');
+      const press = async (key: string, expected: HTMLButtonElement) => {
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(expected);
+      };
+      first.focus();
+      await press('ArrowUp', second);
+      await press('ArrowDown', first);
+      await press('End', second);
+      await press('Home', first);
+      expect(host.changes()).toHaveLength(0);
+      await press(' ', first);
+      expect(host.expandedIds()).toEqual([]);
+      expect(host.changes()).toHaveLength(1);
+      expect(root.querySelector('.accordion-panel')).toBeNull();
+    });
+  }
 });

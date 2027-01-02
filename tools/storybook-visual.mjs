@@ -23,6 +23,7 @@ const layoutStories = new Map([
 ]);
 const canonicalStoryIds = [
   ...layoutStories.keys(),
+  'components-surfaces-accordion--keyboard',
   'components-actions-button--primary',
   'components-surfaces-card--default',
   'components-surfaces-panel--default',
@@ -107,6 +108,7 @@ const docsIds = requestedStory
   : tabbedDocsIds;
 const criticalA11yStories = new Set([
   ...layoutStories.keys(),
+  'components-surfaces-accordion--keyboard',
   'components-actions-button--primary',
   'components-forms-input--primary',
   'components-forms-select--searchable',
@@ -273,6 +275,11 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       const phase = window.__STORYBOOK_PREVIEW__?.currentRender?.phase;
       return phase === 'finished' || phase === 'errored';
     }, undefined, { timeout: 15_000 });
+
+    if (storyId === 'components-surfaces-accordion--keyboard' &&
+        await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
+      failures.push(label + ': accordion keyboard interaction failed.');
+    }
 
     const state = await page.evaluate(() => {
       const root = document.querySelector('#docs-root') ?? document.querySelector('#storybook-root');
@@ -455,13 +462,16 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       page.setDefaultTimeout(8_000);
       const card = page.locator('[data-slot="event"]').filter({ hasText: 'اللياقة' });
       const first = await card.boundingBox();
+      if (!first) throw new Error('RTL keyboard event is not visible.');
       await card.press('Enter');
       await card.press('ArrowLeft');
-      await page.waitForFunction(x => Array.from(document.querySelectorAll('[data-slot="event"]'))
-        .some(el => el.textContent.includes('اللياقة') && el.getBoundingClientRect().left < x),
-        first.x, { timeout: 3000 });
-      const after = await card.boundingBox();
-      if (!first || !after || first.x <= after.x) failures.push(label + ': RTL keyboard moved in the wrong direction.');
+      // The focus animation alone can shift the card by a fraction of a pixel.
+      // Check both the announced day (Sunday to Monday) and the column in one frame.
+      await page.waitForFunction(({ x, width }) => Array.from(document.querySelectorAll('[data-slot="event"]'))
+        .some(el => el.textContent.includes('اللياقة') &&
+          el.getAttribute('aria-label')?.includes('الاثنين') &&
+          el.getBoundingClientRect().left < x - width / 2),
+        first, { timeout: 3000 });
       await card.press('Escape');
       await card.click();
       const detail = page.getByRole('dialog',{name:'اللياقة'});

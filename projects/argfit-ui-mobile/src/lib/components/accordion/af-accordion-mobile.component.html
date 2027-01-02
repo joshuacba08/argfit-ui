@@ -1,4 +1,5 @@
-<div class="af-accordion-mobile__stack" [attr.aria-label]="ariaLabel()">
+<div ngAccordionGroup role="group" [wrap]="true" [softDisabled]="false" [disabled]="disabled()"
+  class="af-accordion-mobile__stack" [attr.aria-label]="ariaLabel()">
   @for (item of items(); track item.id; let itemIndex = $index) {
     <section
       class="af-accordion-mobile__item"
@@ -7,15 +8,14 @@
     >
       <h3 class="af-accordion-mobile__heading">
         <button
-          #headerButton
+          ngAccordionTrigger
+          #trigger="ngAccordionTrigger"
+          [panel]="panel"
           type="button"
           class="af-accordion-mobile__header-button"
-          [id]="headerId(item.id)"
-          [attr.aria-expanded]="isExpanded(item.id)"
-          [attr.aria-controls]="panelId(item.id)"
-          [disabled]="disabled() || item.disabled"
-          (click)="toggleItem(item, itemIndex)"
-          (keydown)="onHeaderKeydown($event, itemIndex, item)"
+          [disabled]="!!item.disabled"
+          [expanded]="isExpanded(item.id)"
+          (expandedChange)="requestToggle(item, itemIndex, $event, trigger.expanded)"
         >
           <span class="af-accordion-mobile__copy">
             <span class="af-accordion-mobile__headline">
@@ -52,20 +52,16 @@
         </button>
       </h3>
 
-      @if (isExpanded(item.id)) {
-        <div
-          class="af-accordion-mobile__panel"
-          role="region"
-          [id]="panelId(item.id)"
-          [attr.aria-labelledby]="headerId(item.id)"
-        >
+      <div ngAccordionPanel #panel="ngAccordionPanel" [hidden]="!isExpanded(item.id)"
+        class="af-accordion-mobile__panel">
+        <ng-template ngAccordionContent>
           @if (panelTemplateFor(item.id); as panelTemplateRef) {
-            <ng-container *ngTemplateOutlet="panelTemplateRef; context: panelContext(item, itemIndex)" />
+            <ng-container *ngTemplateOutlet="panelTemplateRef; context: { $implicit: item, item, index: itemIndex, expanded: true }" />
           } @else {
             <p class="af-accordion-mobile__panel-copy">{{ item.description ?? item.label }}</p>
           }
-        </div>
-      }
+        </ng-template>
+      </div>
     </section>
   }
 </div>

@@ -8,7 +8,7 @@
 }
 
 .af-accordion-desktop__item {
-  background: color-mix(in srgb, var(--af-surface-raised) 84%, transparent);
+  background: color-mix(in srgb, var(--af-bg-surface) 84%, transparent);
   border: 1px solid var(--af-border-soft);
   border-radius: var(--af-radius-xl);
   overflow: clip;
@@ -28,12 +28,13 @@
   gap: var(--af-space-3);
   justify-content: space-between;
   padding: var(--af-space-4);
-  text-align: left;
+  text-align: start;
   width: 100%;
 }
 
 .af-accordion-desktop__header-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--af-primary) 60%, transparent);
+  border-radius: max(0px, calc(var(--af-radius-xl) - 1px));
+  outline: 2px solid var(--af-border-focus);
   outline-offset: -2px;
 }
 
@@ -44,6 +45,8 @@
 
 .af-accordion-desktop__copy {
   display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   gap: var(--af-space-1);
 }
 

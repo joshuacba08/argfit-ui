@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@angular/aria':
+        specifier: ^22.3.6
+        version: 22.3.6(@angular/cdk@22.3.6(e68e468df152bfc8212872d126f10647))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.2))
       '@angular/cdk':
         specifier: ^22.3.6
         version: 22.3.6(e68e468df152bfc8212872d126f10647)
@@ -354,6 +357,12 @@ packages:
         optional: true
       vitest:
         optional: true
+
+  '@angular/aria@22.3.6':
+    resolution: {integrity: sha512-c8DTstQhENMQXMio1d7TkCQ8y3RUeuvEKbie0ekCmPw47SC6GMU1NsoUIYImzpitSEtSMXtRwZUqFDefIa4a5A==}
+    peerDependencies:
+      '@angular/cdk': 22.3.6
+      '@angular/core': ^22.0.0 || ^23.0.0
 
   '@angular/cdk@22.3.6':
     resolution: {integrity: sha512-Im3ysXe7k12rplENTdhdrI8HrAKrgShhmbRoK6Sl1zZsfuoFnbHdPHdtu9gt7mxfny57L9wOjLclzkQjt7J0+A==}
@@ -5798,6 +5807,12 @@ snapshots:
       - tsx
       - vue-tsc
       - yaml
+
+  '@angular/aria@22.3.6(@angular/cdk@22.3.6(e68e468df152bfc8212872d126f10647))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.2))':
+    dependencies:
+      '@angular/cdk': 22.3.6(e68e468df152bfc8212872d126f10647)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.2)
+      tslib: 2.8.1
 
   '@angular/cdk@22.3.6(e68e468df152bfc8212872d126f10647)':
     dependencies:

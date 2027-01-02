@@ -9,7 +9,7 @@ This package contains desktop-oriented implementations built on native elements 
 Use the [Angular 22 quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md) for installation and the [v3 migration guide](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/migration-2-to-3.md) to upgrade.
 
 ```bash
-pnpm add @angular/cdk@^22.3.0 @angular/forms@^22.3.0 echarts@^6.1.0
+pnpm add @angular/aria@22.3.6 @angular/cdk@22.3.6 @angular/forms@^22.3.0 echarts@^6.1.0
 ```
 
 ## Usage

@@ -33,13 +33,13 @@ const packageDefinitions = [
     name: '@argfit-ui/desktop',
     distDirectory: 'dist/argfit-ui-desktop',
     internalPeers: ['@argfit-ui/chart-runtime', '@argfit-ui/core', '@argfit-ui/primitives'],
-    requiredPeers: ['@angular/cdk', '@angular/common', '@angular/core', '@angular/forms'],
+    requiredPeers: ['@angular/aria', '@angular/cdk', '@angular/common', '@angular/core', '@angular/forms'],
   },
   {
     name: '@argfit-ui/mobile',
     distDirectory: 'dist/argfit-ui-mobile',
     internalPeers: ['@argfit-ui/chart-runtime', '@argfit-ui/core', '@argfit-ui/primitives'],
-    requiredPeers: ['@angular/cdk', '@angular/common', '@angular/core', '@ionic/angular'],
+    requiredPeers: ['@angular/aria', '@angular/cdk', '@angular/common', '@angular/core', '@ionic/angular'],
   },
   {
     name: '@argfit-ui/adaptive',

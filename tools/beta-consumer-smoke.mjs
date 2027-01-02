@@ -20,6 +20,7 @@ const argfitPackages = [
 ];
 
 const runtimeDependencies = [
+  '@angular/aria',
   '@angular/cdk',
   '@angular/common',
   '@angular/compiler',

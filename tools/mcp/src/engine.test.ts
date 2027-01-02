@@ -63,6 +63,13 @@ describe('ArgFit catalog engine', () => {
     expect(searchComponents(catalog, { query: 'accordion' })[0]?.component.name).toBe('AfAccordion');
   });
 
+  it('imports the standalone panel directive used by the controlled accordion example', () => {
+    const usage = generateUsage(catalog, ['AfAccordion']);
+    expect(usage.imports).toBe("import { AfAccordion, AfAccordionPanelDirective } from '@argfit-ui/adaptive';");
+    expect(usage.template).toContain('afAccordionPanel="profile"');
+    expect(validateUsage(catalog, usage.template)).toEqual([]);
+  });
+
   it('groups generated imports by documented entry point', () => {
     const chart = findComponent(catalog, 'AfChart');
     expect(chart?.package).toBe('@argfit-ui/adaptive/chart');

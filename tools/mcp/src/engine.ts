@@ -145,6 +145,14 @@ export function generateUsage(
   for (const component of usable) {
     const names = importsByPackage.get(component.package) ?? new Set<string>();
     names.add(component.name);
+    // Standalone consumers must import projected template directives as well.
+    const templates = component.example?.template.match(/<ng-template\b[^>]*>/g) ?? [];
+    for (const directive of component.directives) {
+      const attr = /^ng-template\[(\w+)\]$/.exec(directive.selector)?.[1];
+      if (!attr) continue;
+      const binding = new RegExp('\\s(?:' + attr + '|\\[' + attr + '\\])(?=[\\s=>/])');
+      if (templates.some(tag => binding.test(tag))) names.add(directive.name);
+    }
     importsByPackage.set(component.package, names);
   }
   const imports = [...importsByPackage.entries()]

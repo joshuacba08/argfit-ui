@@ -1,5 +1,7 @@
 # ArgFit UI — Roadmap
 
+[ArgFit UI v3.1 · Plan maestro y criterios de entrega](./v3.1-plan-maestro.md)
+
 # Purpose
 
 This document defines the long-term roadmap of ArgFit UI.

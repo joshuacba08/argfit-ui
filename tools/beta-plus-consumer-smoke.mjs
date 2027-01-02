@@ -20,6 +20,7 @@ const argfitPackages = [
 ];
 
 const runtimeDependencies = [
+  '@angular/aria',
   '@angular/cdk',
   '@angular/common',
   '@angular/compiler',
@@ -130,6 +131,7 @@ function assertRepresentativeSurface() {
     '<af-data-view',
     '<af-timeline',
     '<af-tree',
+    '<af-accordion',
     '<af-tabs',
     '<af-stepper',
     '<af-splitter',
@@ -328,6 +330,7 @@ function createAppComponentSource() {
   return `import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
+  AfAccordion,
   AfAvatar,
   AfCard,
   AfCardContentDirective,
@@ -365,6 +368,7 @@ import {
 import {
   AfPlatformService,
   AfThemeService,
+  type AfAccordionExpandedIds,
   type AfDataViewItem,
   type AfKanbanAddCardEvent,
   type AfKanbanCard,
@@ -387,6 +391,7 @@ import {
   selector: 'app-root',
   imports: [
     ReactiveFormsModule,
+    AfAccordion,
     AfAvatar,
     AfCard,
     AfCardContentDirective,
@@ -523,6 +528,7 @@ export class App {
   protected readonly treeSelectedIds = signal<AfTreeSelectedIds>(['club']);
   protected readonly treeExpandedIds = signal<AfTreeExpandedIds>(['club']);
 
+  protected readonly expandedSections = signal<AfAccordionExpandedIds>([]);
   protected readonly tabItems = signal<readonly AfTabItem[]>([
     {
       id: 'profile',
@@ -964,6 +970,8 @@ function createAppTemplateSource() {
       </header>
 
       <div afCardContent class="surface-stack">
+        <af-accordion [items]="tabItems()" ariaLabel="Athlete sections"
+          [expandedIds]="expandedSections()" (expandedChange)="expandedSections.set($event)" />
         <div data-qa="tabs-control">
           <af-tabs [items]="tabItems()" [activeId]="activeTabId()" ariaLabel="Athlete tabs" (activeIdChange)="setActiveTab($event)">
             <ng-template afTabPanel="profile" let-item>

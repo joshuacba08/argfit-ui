@@ -2,6 +2,7 @@
  * Public API Surface of argfit-ui-primitives
  */
 
+export * from './lib/a11y/af-accordion-behavior';
 export * from './lib/a11y/af-live-region.component';
 export * from './lib/a11y/af-visually-hidden.component';
 export * from './lib/dismiss/af-escape-key.directive';

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import {
   provideAfCommandExecutor,
@@ -64,8 +65,9 @@ describe('AfCommandPaletteService', () => {
     service.open();
     service.setQuery('uno');
     service.setQuery('dos');
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(service.results().some((result) => result.id === 'remote:dos')).toBe(true);
+    await vi.waitFor(() => {
+      expect(service.results().some((result) => result.id === 'remote:dos')).toBe(true);
+    });
     expect(service.results().some((result) => result.id === 'remote:uno')).toBe(false);
     expect(service.providerErrors()).toEqual([]);
   });
