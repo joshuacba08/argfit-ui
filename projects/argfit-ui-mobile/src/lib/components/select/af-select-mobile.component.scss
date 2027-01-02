@@ -6,6 +6,7 @@
 
 .af-select-mobile__field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--af-space-1_5);
 }
 

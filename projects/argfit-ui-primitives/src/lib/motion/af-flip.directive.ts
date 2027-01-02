@@ -10,6 +10,8 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 
+import { readMs } from './motion-duration';
+
 /**
  * Anima el cambio de lugar de los hijos marcados, con la técnica FLIP.
  *
@@ -192,15 +194,4 @@ export class AfFlipDirective {
 
     return token || 'cubic-bezier(0.22, 1, 0.36, 1)';
   }
-}
-
-/** Lee un token de duración (`200ms` o `0.2s`) como milisegundos. */
-function readMs(view: Window | null, element: HTMLElement, token: string): number {
-  const raw = view?.getComputedStyle(element).getPropertyValue(token).trim();
-  if (!raw) return 0;
-
-  const value = Number.parseFloat(raw);
-  if (!Number.isFinite(value)) return 0;
-
-  return raw.endsWith('ms') ? value : value * 1000;
 }

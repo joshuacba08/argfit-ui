@@ -135,7 +135,7 @@ const RELEASE_TOC = [
             <div>
               <h2 id="rel-changelog-heading">Release history</h2>
               <p class="docs-rel-section__lead">
-                Chronological notes for published versions and tagged verification builds in the 2.x line.
+                Chronological notes for published versions and tagged verification builds across major versions.
               </p>
             </div>
             <span class="docs-rel-count">{{ releases.length }} versions</span>

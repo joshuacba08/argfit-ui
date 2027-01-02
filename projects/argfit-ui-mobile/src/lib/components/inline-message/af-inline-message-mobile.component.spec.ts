@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfInlineMessageMobileComponent } from './af-inline-message-mobile.component';
 
 @Component({
   imports: [AfInlineMessageMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-inline-message-mobile
       severity="success"

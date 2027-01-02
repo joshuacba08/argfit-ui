@@ -6,8 +6,8 @@ import type { AfIconName } from './icon.types';
  * Contrato público de `AfCalendar`.
  *
  * El calendario es una superficie de presentación: recibe ocurrencias ya
- * resueltas por la aplicación y emite intenciones tipadas. No expande series,
- * no persiste, no convierte zonas horarias y no infiere la zona del navegador.
+ * resueltas por la aplicación o un motor de series opcional. Proyecta los horarios
+ * en la zona declarada y emite intenciones tipadas. La aplicación persiste los cambios.
  *
  * Todas las fechas son civiles (`YYYY-MM-DD`) y todas las horas son de pared
  * (`HH:mm`) dentro de la zona declarada por el consumidor. El fin de un
@@ -20,8 +20,14 @@ export type AfCalendarView =
   | 'week'
   | 'work-week'
   | 'month'
+  | 'year'
   | 'agenda'
-  | 'resources';
+  | 'resources'
+  | 'timeline'
+  | 'resource-timeline';
+
+export type AfCalendarTimelineScale = 'day' | 'week' | 'month' | 'year';
+export type AfCalendarResourceLayout = 'rows' | 'date-first' | 'resource-first';
 
 /** Altura de slot: 24 px, 32 px y 44 px respectivamente. */
 export type AfCalendarDensity = 'compact' | 'comfortable' | 'touch';
@@ -53,7 +59,33 @@ export type AfCalendarColorToken = 'training' | 'match' | 'gym' | 'video' | 'med
 /** Día de la semana, 0 = domingo (misma convención que `Date#getDay`). */
 export type AfCalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
+export interface AfCalendarDisplay {
+  readonly timeZone?: string;
+  readonly locale?: string;
+  readonly calendar?: string;
+  readonly numberingSystem?: string;
+  readonly hour12?: boolean;
+  readonly direction?: 'ltr' | 'rtl';
+}
+
+export interface AfCalendarRecurrence {
+  readonly rrule: string;
+  readonly rDates?: readonly string[];
+  readonly exDates?: readonly string[];
+  /** Clave civil original. null cancela la ocurrencia. */
+  readonly exceptions?: Readonly<Record<string, Partial<Omit<AfCalendarEvent,
+    'id' | 'seriesId' | 'occurrenceId' | 'recurrence' | 'sourceTimeZone'>> | null>>;
+}
+
+export type AfCalendarRecurrenceEngine = (
+  event: AfCalendarEvent, range: Pick<AfCalendarVisibleRange, 'start' | 'end'>
+) => readonly AfCalendarEvent[];
+
 export interface AfCalendarEvent {
+  readonly timeZone?: string;
+  readonly sourceTimeZone?: string;
+  readonly recurrence?: AfCalendarRecurrence;
+  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];
   readonly id: string;
   /** Fecha civil `YYYY-MM-DD`. */
   readonly date: string;
@@ -82,6 +114,12 @@ export interface AfCalendarEvent {
 }
 
 export interface AfCalendarResource {
+  /** Los nodos con hijos agrupan recursos. Solo las hojas admiten reservas. */
+  readonly parentId?: string;
+  /** Sin valor, el recurso es exclusivo. */
+  readonly capacity?: number;
+  /** Si se especifican, solo se puede reservar dentro de estas ventanas locales. Domingo = 0. */
+  readonly businessHours?: readonly { readonly days: readonly number[]; readonly start: string; readonly end: string }[];
   readonly id: string;
   readonly title: string;
   readonly subtitle?: string;
@@ -112,6 +150,11 @@ export interface AfCalendarVisibleRange {
  * idioma y terminología sin que la librería tome una dependencia de i18n.
  */
 export interface AfCalendarLabels {
+  readonly display?: AfCalendarDisplay;
+  readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;
+  readonly simultaneous?: string;
+  readonly selectEvents?: string;
+  readonly clearSelection?: string;
   /** Longitud 7, índice 0 = domingo. */
   readonly weekdaysLong: readonly string[];
   /** Longitud 7, índice 0 = domingo. */
@@ -156,7 +199,8 @@ export interface AfCalendarLabels {
   readonly partial: string;
   readonly retry: string;
   readonly create: string;
-  readonly viewLabels: Readonly<Record<AfCalendarView, string>>;
+  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year' | 'timeline' | 'resource-timeline'>, string> & Partial<Record<AfCalendarView, string>>>;
+  readonly timeline?: Partial<Record<AfCalendarResourceLayout | 'all' | 'filter' | 'scale' | 'layout' | 'unassigned' | 'activities', string>>;
   readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;
 }
 
@@ -190,3 +234,23 @@ export interface AfCalendarDayHeaderContext {
 }
 
 export type AfCalendarDayHeaderTemplate = TemplateRef<AfCalendarDayHeaderContext>;
+
+export interface AfCalendarCellContext extends AfCalendarDayHeaderContext {
+  readonly events: readonly AfCalendarEvent[];
+  readonly outside: boolean;
+}
+export interface AfCalendarResourceContext {
+  readonly $implicit: AfCalendarResource;
+  readonly date: string;
+}
+export interface AfCalendarPanelContext {
+  readonly $implicit: AfCalendarEvent;
+  readonly close: () => void;
+  readonly edit?: () => void;
+}
+export interface AfCalendarBarContext {
+  readonly $implicit: AfCalendarVisibleRange;
+  readonly navigate: (step: -1 | 1) => void;
+  readonly today: () => void;
+  readonly changeView: (view: AfCalendarView) => void;
+}

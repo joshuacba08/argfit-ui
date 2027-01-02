@@ -68,7 +68,7 @@ app-docs-layout {
 
 .docs-shell__topbar {
   background: color-mix(in srgb, var(--portal-bg) 88%, transparent);
-  backdrop-filter: blur(10px);
+  &:not(:has(app-theme-picker [aria-expanded='true'])) { backdrop-filter: blur(10px); }
   border-bottom: 1px solid var(--docs-sidebar-border);
   justify-content: space-between;
   margin-inline: calc(clamp(1.25rem, 3.2vw, 3rem) * -1);
@@ -251,7 +251,6 @@ app-docs-layout {
 .docs-platform-toggle button,
 .docs-search-input,
 .docs-search-button,
-.docs-theme-toggle,
 .docs-action-link {
   background: var(--docs-surface-bg);
   border: 1px solid var(--af-border-soft);
@@ -768,7 +767,6 @@ pre {
 }
 
 .docs-platform-toggle button,
-.docs-theme-toggle,
 .docs-action-link {
   appearance: none;
   color: var(--af-text-main);
@@ -781,7 +779,6 @@ pre {
 }
 
 .docs-platform-toggle button.is-active,
-.docs-theme-toggle,
 .docs-action-link {
   background: color-mix(in srgb, var(--af-primary) 14%, var(--af-bg-surface));
   border-color: color-mix(in srgb, var(--af-primary) 26%, var(--af-border-soft));
@@ -1551,14 +1548,13 @@ pre {
     width: auto;
   }
 
-  .docs-platform-toggle button,
-  .docs-theme-toggle {
+  .docs-platform-toggle button {
     font-size: 0.74rem;
     min-height: 30px;
     padding: 0.28rem 0.58rem;
   }
 
-  .docs-theme-toggle {
+  app-theme-picker {
     margin-inline-start: auto;
   }
 

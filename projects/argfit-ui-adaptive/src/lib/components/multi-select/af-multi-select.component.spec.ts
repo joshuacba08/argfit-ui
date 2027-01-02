@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -8,6 +8,7 @@ import { AfMultiSelectComponent } from './af-multi-select.component';
 
 @Component({
   imports: [ReactiveFormsModule, AfMultiSelectComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-multi-select
       label="Tipos de test"

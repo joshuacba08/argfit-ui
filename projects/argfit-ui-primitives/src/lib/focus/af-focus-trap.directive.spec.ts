@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfFocusInitialDirective } from './af-focus-initial.directive';
@@ -6,6 +6,7 @@ import { AfFocusTrapDirective } from './af-focus-trap.directive';
 
 @Component({
   imports: [AfFocusTrapDirective, AfFocusInitialDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button type="button" id="outside">outside</button>
     <section afFocusTrap [afFocusTrapEnabled]="enabled()">
@@ -21,6 +22,7 @@ class AfFocusTrapHostComponent {
 
 @Component({
   imports: [AfFocusTrapDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button type="button" id="outside">outside</button>
     <section afFocusTrap [afFocusTrapEnabled]="enabled()">

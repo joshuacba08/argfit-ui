@@ -24,6 +24,7 @@ const GUIDE_ICONS: Readonly<Record<string, AfIconName>> = {
   quickstart: 'download',
   'enterprise-readiness': 'layout-dashboard',
   'migration-beta-to-1-0': 'repeat',
+  'migration-2-to-3': 'zap',
   'migration-1-to-2': 'zap',
   'quality-gates': 'circle-check',
   'release-operations': 'settings',
@@ -32,7 +33,7 @@ const GUIDE_ICONS: Readonly<Record<string, AfIconName>> = {
 };
 
 const ARCHITECTURE_SLUGS = new Set(['accessibility', 'theming', 'quickstart', 'enterprise-readiness']);
-const MIGRATION_SLUGS = new Set(['migration-beta-to-1-0', 'migration-1-to-2']);
+const MIGRATION_SLUGS = new Set(['migration-beta-to-1-0', 'migration-1-to-2', 'migration-2-to-3']);
 
 function buildGuideSections(): readonly GuideSection[] {
   return [
@@ -45,7 +46,7 @@ function buildGuideSections(): readonly GuideSection[] {
     {
       id: 'migrations',
       title: 'Migrations',
-      lead: 'Upgrade playbooks for moving between prerelease, 1.x and the current 2.x adaptive line.',
+      lead: 'Upgrade playbooks for moving between prerelease, 1.x, 2.x and the current 3.x adaptive line.',
       guides: PRODUCTIVE_GUIDE_CARDS.filter((g) => MIGRATION_SLUGS.has(g.slug)),
     },
     {

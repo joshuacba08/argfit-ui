@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi } from '@argfit-ui/core';
@@ -6,6 +6,7 @@ import { AfTooltipComponent } from './af-tooltip.component';
 
 @Component({
   imports: [AfTooltipComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-tooltip [open]="true" text="More details" placement="bottom" tone="primary">
       <button type="button">Info</button>

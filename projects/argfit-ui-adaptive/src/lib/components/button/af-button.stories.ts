@@ -20,12 +20,16 @@ const meta: Meta<AfButtonComponent> = {
         '--af-color-neutral-50',
         '--af-color-neutral-900',
         '--af-button-height-md',
+        '--af-focus-ring',
+        '--af-duration-fast',
+        '--af-duration-normal',
+        '--af-duration-slower',
       ],
       related: ['AfProgress', 'AfDialog'],
     },
     docs: {
       description: {
-        component: 'Primary action control with adaptive desktop and mobile renderers.',
+        component: 'Adaptive action button. Press anywhere to start a ripple at the pointer, or use Enter or Space for a centered ripple. Keyboard focus stays visible. Reduced motion keeps immediate feedback without scaling or ripples. Disabled and loading buttons ignore presses.',
       },
     },
   },
@@ -72,6 +76,30 @@ const meta: Meta<AfButtonComponent> = {
 export default meta;
 type Story = StoryObj<AfButtonComponent>;
 
+async function expectButtonInk(canvas: HTMLElement, token: '--af-primary-contrast' | '--af-color-neutral-50') {
+  const button = canvas.querySelector<HTMLElement>('button, ion-button');
+  await expect(button).not.toBeNull();
+  const native = button!.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button!;
+  const icon = button!.querySelector<HTMLElement>('af-icon');
+  await expect(icon).not.toBeNull();
+  const svg = icon!.querySelector<SVGElement>('svg');
+  await expect(svg).not.toBeNull();
+
+  // Resolve the active palette using the same CSS colour serialization as the renderer.
+  const sample = canvas.ownerDocument.createElement('span');
+  sample.style.color = `var(${token})`;
+  canvas.append(sample);
+  try {
+    const expected = getComputedStyle(sample).color;
+    for (const element of [native, icon!, svg!]) {
+      await expect(getComputedStyle(element).color).toBe(expected);
+    }
+  } finally {
+    sample.remove();
+  }
+  return button!;
+}
+
 export const Primary: Story = {
   args: {
     variant: 'primary',
@@ -84,18 +112,8 @@ export const Primary: Story = {
     pressed: fn(),
   },
   play: async ({ args, canvasElement }) => {
-    const button = canvasElement.querySelector<HTMLElement>('button, ion-button');
-    await expect(button).not.toBeNull();
-    const nativeButton =
-      button!.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button!;
-    await expect(getComputedStyle(nativeButton).color).toBe('rgb(10, 22, 40)');
-    const icon = button!.querySelector<HTMLElement>('af-icon');
-    await expect(icon).not.toBeNull();
-    await expect(getComputedStyle(icon!).color).toBe('rgb(10, 22, 40)');
-    const iconSvg = icon!.querySelector<SVGElement>('svg');
-    await expect(iconSvg).not.toBeNull();
-    await expect(getComputedStyle(iconSvg!).color).toBe('rgb(10, 22, 40)');
-    await userEvent.click(button!);
+    const button = await expectButtonInk(canvasElement, '--af-primary-contrast');
+    await userEvent.click(button);
     await expect(args.pressed).toHaveBeenCalledOnce();
   },
 };
@@ -106,18 +124,30 @@ export const Secondary: Story = {
     variant: 'secondary',
   },
   play: async ({ canvasElement }) => {
-    const button = canvasElement.querySelector<HTMLElement>('button, ion-button');
-    await expect(button).not.toBeNull();
-    const nativeButton =
-      button!.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button!;
-    await expect(getComputedStyle(nativeButton).color).toBe('rgb(240, 244, 248)');
-    const icon = button!.querySelector<HTMLElement>('af-icon');
-    await expect(icon).not.toBeNull();
-    await expect(getComputedStyle(icon!).color).toBe('rgb(240, 244, 248)');
-    const iconSvg = icon!.querySelector<SVGElement>('svg');
-    await expect(iconSvg).not.toBeNull();
-    await expect(getComputedStyle(iconSvg!).color).toBe('rgb(240, 244, 248)');
+    await expectButtonInk(canvasElement, '--af-color-neutral-50');
   },
+};
+
+export const PressFeedback: Story = {
+  args: { pressed: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Try a tap near an edge, a quick second press and keyboard navigation. All variants follow the selected theme. The animation never delays the pressed event.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: var(--af-space-3); align-items: center">
+        <af-button icon="check" (pressed)="pressed($event)">Save</af-button>
+        <af-button variant="secondary" (pressed)="pressed($event)">Preview</af-button>
+        <af-button variant="ghost" (pressed)="pressed($event)">Cancel</af-button>
+        <af-button variant="danger" icon="trash" (pressed)="pressed($event)">Delete</af-button>
+      </div>
+    `,
+  }),
 };
 
 export const Disabled: Story = {

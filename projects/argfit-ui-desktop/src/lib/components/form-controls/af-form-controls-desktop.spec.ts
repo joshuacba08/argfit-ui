@@ -1,7 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { providePrimeNG } from 'primeng/config';
 
 import type { AfFormOption } from '@argfit-ui/core';
 
@@ -21,6 +19,7 @@ import { AfToggleDesktopComponent } from '../toggle/af-toggle-desktop.component'
     AfRadioGroupDesktopComponent,
     AfSegmentedControlDesktopComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-select-desktop
       label="Tipo de test"
@@ -88,7 +87,6 @@ describe('desktop form controls', () => {
   it('renders labels, states and emits value changes', async () => {
     await TestBed.configureTestingModule({
       imports: [DesktopFormControlsHostComponent],
-      providers: [providePrimeNG()],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(DesktopFormControlsHostComponent);
@@ -106,9 +104,9 @@ describe('desktop form controls', () => {
     expect(select.getAttribute('data-state')).toBe('error');
     expect(select.textContent).toContain('Selecciona un test');
 
-    const primeSelect = root.querySelector('af-select-desktop p-select.af-select-desktop__select');
-    expect(primeSelect).not.toBeNull();
-    fixture.debugElement.query(By.css('af-select-desktop p-select')).triggerEventHandler('onChange', { value: 'sj' });
+    (select.querySelector('[role="combobox"]') as HTMLElement).click();
+    fixture.detectChanges();
+    (select.querySelectorAll('[role="option"]')[1] as HTMLElement).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.testType).toBe('sj');
 

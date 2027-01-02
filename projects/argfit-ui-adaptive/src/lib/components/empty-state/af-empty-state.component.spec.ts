@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
@@ -16,6 +16,7 @@ const ACTIONS: readonly AfEmptyStateAction[] = [
 
 @Component({
   imports: [AfEmptyStateComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-empty-state
       [title]="title()"

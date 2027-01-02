@@ -101,6 +101,25 @@ describe('AfCalendarNextSessionComponent', () => {
     expect(host.textContent).toContain('10:00 – 12:00');
   });
 
+  it('keeps the primary and optional reminder actions independent', async () => {
+    const { fixture, host } = await render(AfCalendarNextSessionComponent, {
+      ...BASE,
+      timeZone: TIME_ZONE,
+      secondaryActionLabel: 'Recordarme',
+    });
+    const calls: string[] = [];
+    fixture.componentInstance.eventActivate.subscribe(event => calls.push('open ' + event.id));
+    fixture.componentInstance.secondaryActionPressed.subscribe(event => calls.push('remind ' + event.id));
+    const buttons = host.querySelectorAll('button');
+    expect(buttons).toHaveLength(2);
+    buttons[0].click();
+    buttons[1].click();
+    expect(calls).toEqual(['open w2', 'remind w2']);
+    fixture.componentRef.setInput('secondaryActionLabel', undefined);
+    fixture.detectChanges();
+    expect(host.querySelectorAll('button')).toHaveLength(1);
+  });
+
   it('counts down only before the activity starts', async () => {
     // 09:20: el test de salto ya terminó, así que la próxima es a las 10:00.
     const before = await render(AfCalendarNextSessionComponent, {

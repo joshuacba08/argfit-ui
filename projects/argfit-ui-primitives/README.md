@@ -1,16 +1,15 @@
 # @argfit-ui/primitives
 
-Vendor-agnostic primitive package for ArgFit UI `2.8.0`.
+Vendor-agnostic primitive package for ArgFit UI `3.0.0`.
 
 Contains small building blocks shared by desktop, mobile and adaptive layers. Primitives may depend on `@argfit-ui/core` and `@angular/cdk`, but must not import PrimeNG, Ionic, desktop, mobile or adaptive implementations.
 
-This package participates in the current `2.8.0` production contract.
-
 ## Install
 
+Use the [Angular 22 quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md) for installation and the [v3 migration guide](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/migration-2-to-3.md) to upgrade.
+
 ```bash
-pnpm add @argfit-ui/core@2.8.0 @argfit-ui/primitives@2.8.0
-pnpm add @angular/cdk@^21.2.0 @lucide/angular@^1.16.0 @ng-icons/core@^33.0.0
+pnpm add @angular/cdk@^22.3.0 @lucide/angular@^1.98.0 @ng-icons/core@^33.0.0
 ```
 
 ## Available primitives
@@ -69,7 +68,7 @@ page is the canonical catalog and integration guide.
 - [Components](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/components.md)
 - [Public API](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/public-api.md)
 - [Accessibility](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/accessibility.md)
-- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-2.8.0.md)
+- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-3.0.0.md)
 
 ## Build
 

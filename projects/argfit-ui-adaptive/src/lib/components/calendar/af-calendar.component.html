@@ -1,5 +1,18 @@
+@if (exchange()) {
+  @if (exchangeRenderer) {
+    <ng-container *ngComponentOutlet="exchangeRenderer" />
+  } @else {
+    <p role="alert">Activa los archivos y la impresión con provideAfCalendarExchange().</p>
+  }
+}
+
 <ng-template #calendarToolbar>
-  <ng-content select="[afCalendarToolbar]" />
+  @if (bar(); as template) {
+    <ng-container *ngTemplateOutlet="template; context: barContext()" />
+  } @else {
+    <ng-content select="[afCalendarToolbar]" />
+  }
+  <ng-container *ngTemplateOutlet="selectionTools" />
 </ng-template>
 
 <ng-template #calendarEmpty>
@@ -14,14 +27,86 @@
   <ng-content select="[afCalendarFooter]" />
 </ng-template>
 
-@if (isMobile()) {
+<ng-template #selectionTools>
+  @if (multiSelect() && activeView() !== 'year') {
+    <div class="af-calendar__selection" data-slot="selection">
+      <button type="button" [attr.aria-pressed]="surface.choosing()"
+        (click)="surface.choosing.set(!surface.choosing())">
+        {{ uiLabels().selectEvents ?? 'Seleccionar' }}
+        @if (surface.keys().size) { <span aria-live="polite">{{ surface.keys().size }}</span> }
+      </button>
+      @if (surface.keys().size) {
+        <button type="button" (click)="surface.clear()" [attr.aria-label]="uiLabels().clearSelection ?? 'Limpiar selección'">×</button>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #mobileMonth>
+  <div class="af-calendar__month" data-slot="month" (keydown)="surface.yearKey($event)">
+    <af-calendar-mini-month [anchorDate]="activeAnchor()" [events]="occurrences()"
+      [selectedDate]="visibleAnchor()" [embedded]="true" [labels]="uiLabels()" [showAgenda]="false"
+      [cellTemplate]="cell()" [hiddenDays]="hiddenDays()" [firstDay]="firstDay()"
+      (dateSelect)="onDateSelect($event)" />
+  </div>
+</ng-template>
+
+<ng-template #viewPicker>
+  <af-select [searchable]="true" [options]="mobileViewOptions()" [value]="activeView()" [placeholder]="ariaLabel()"
+    (valueChange)="chooseMobileView($event)" />
+</ng-template>
+
+<ng-template #yearGrid>
+  <div class="af-calendar__year" data-slot="year" (keydown)="surface.yearKey($event)">
+    @for (month of yearMonths(); track month.date) {
+      <af-calendar-mini-month [anchorDate]="month.date" [events]="month.events"
+        [selectedDate]="visibleAnchor()" [embedded]="true" [labels]="uiLabels()" [showAgenda]="false"
+        [cellTemplate]="cell()" [hiddenDays]="hiddenDays()" [firstDay]="firstDay()"
+        (dateSelect)="onDateSelect($event)" />
+    }
+  </div>
+</ng-template>
+
+@if (activeView() === 'timeline' || activeView() === 'resource-timeline') {
+  @if (timeline) {
+    <ng-container #timelineRenderer="ngComponentOutlet" [ngComponentOutlet]="timeline"
+      [ngComponentOutletInputs]="timelineInputs()" />
+  } @else {
+    <p role="alert">Activa la línea temporal con provideAfCalendarTimeline().</p>
+  }
+} @else if (isMobile()) {
+  @if (mobileByResource()) {
+    @if (resource() && currentResource(); as item) {
+      <ng-container *ngTemplateOutlet="resource()!; context: { $implicit: item, date: activeAnchor() }" />
+    }
+    <af-select class="af-calendar__resource" [label]="uiLabels().viewLabels.resources" [searchable]="true"
+      [options]="mobileResourceOptions()" [value]="mobileResource()"
+      (valueChange)="chooseMobileResource($event)" />
+  }
   <af-calendar-mobile
     #mobileRenderer
-    [events]="events()"
+    [monthTemplate]="mobileMonth"
+    [viewPicker]="views().length > 4 || (multiSelect() && views().length > 1) ? viewPicker : undefined"
+    [visibleDays]="currentRange().days"
+    [hiddenDays]="hiddenDays()"
+    [dayHeaderTemplate]="projectedDayHeaderTemplate()"
+    [groupOverlaps]="true"
+    [selectable]="selectable()"
+    [slotResource]="mobileByResource() ? mobileResource() : undefined"
+    [createDurationMinutes]="createDurationMinutes()"
+    (rangeCreateRequest)="onRangeCreateRequest($event)"
+    (navigate)="onNavigate($event)"
+    (groupActivate)="surface.openGroup($event, $event.trigger)"
+    [events]="mobileEvents()"
     [view]="activeView()"
+    [yearTemplate]="yearGrid"
+    [toolsTemplate]="selectionTools"
+    [multiSelect]="multiSelect()"
+    [selection]="surface.keys()"
+    (selectionToggle)="surface.toggle($event)"
     [views]="views()"
-    [anchorDate]="activeAnchor()"
-    [timeZone]="timeZone()"
+    [anchorDate]="visibleAnchor()"
+    [timeZone]="zone()"
     [density]="density()"
     [firstDay]="firstDay()"
     [allDayMaxRows]="allDayMaxRows()"
@@ -40,13 +125,13 @@
     [allowMutation]="allowMutation()"
     [mutationTimeoutMs]="mutationTimeoutMs()"
     [createButton]="createButton()"
-    [labels]="labels()"
+    [labels]="uiLabels()"
     [height]="height()"
     [loading]="loading()"
     [partial]="partial()"
     [offline]="offline()"
     [empty]="empty()"
-    [error]="error()"
+    [error]="loadError()"
     [ariaLabel]="ariaLabel()"
     [eventTemplate]="projectedEventTemplate()"
     [toolbarTemplate]="projectedToolbarTemplate()"
@@ -59,9 +144,9 @@
     [selectedEventId]="selectedEventId()"
     (eventActivate)="onEventActivate($event)"
     (createPressed)="onCreatePressed()"
-    (eventMoveRequest)="eventMoveRequest.emit($event)"
-    (eventResizeRequest)="eventResizeRequest.emit($event)"
-    (recurrenceScopeRequest)="recurrenceScopeRequest.emit($event)"
+    (eventMoveRequest)="onMutation($event, 'move')"
+    (eventResizeRequest)="onMutation($event, 'resize')"
+    (recurrenceScopeRequest)="onSeriesGesture($event)"
     (interactionCancel)="interactionCancel.emit($event)"
     (interactionEditRequest)="onInteractionEditRequest($event)"
     (retry)="retry.emit()"
@@ -69,11 +154,19 @@
 } @else {
   <af-calendar-desktop
     #desktopRenderer
-    [events]="events()"
+    [cellTemplate]="cell()"
+    [resourceTemplate]="resource()"
+    (dateSelect)="onDateSelect($event)"
+    [events]="occurrences()"
     [view]="activeView()"
+    [yearTemplate]="yearGrid"
+    [toolsTemplate]="selectionTools"
+    [multiSelect]="multiSelect()"
+    [selection]="surface.keys()"
+    (selectionToggle)="surface.toggle($event)"
     [views]="views()"
     [anchorDate]="activeAnchor()"
-    [timeZone]="timeZone()"
+    [timeZone]="zone()"
     [density]="density()"
     [firstDay]="firstDay()"
     [hiddenDays]="hiddenDays()"
@@ -97,13 +190,13 @@
     [createDurationMinutes]="createDurationMinutes()"
     [monthCellHeightPx]="monthCellHeightPx()"
     [createButton]="createButton()"
-    [labels]="labels()"
+    [labels]="uiLabels()"
     [height]="height()"
     [loading]="loading()"
     [partial]="partial()"
     [offline]="offline()"
     [empty]="empty()"
-    [error]="error()"
+    [error]="loadError()"
     [ariaLabel]="ariaLabel()"
     [eventTemplate]="projectedEventTemplate()"
     [dayHeaderTemplate]="projectedDayHeaderTemplate()"
@@ -115,14 +208,14 @@
     (navigate)="onNavigate($event)"
     (todayPressed)="onToday()"
     [selectedEventId]="selectedEventId()"
-    [resources]="resources()"
+    [resources]="leaves()"
     (eventActivate)="onEventActivate($event)"
     (createPressed)="onCreatePressed()"
-    (eventMoveRequest)="eventMoveRequest.emit($event)"
-    (eventResizeRequest)="eventResizeRequest.emit($event)"
+    (eventMoveRequest)="onMutation($event, 'move')"
+    (eventResizeRequest)="onMutation($event, 'resize')"
     (rangeCreateRequest)="onRangeCreateRequest($event)"
-    (resourceAssignRequest)="resourceAssignRequest.emit($event)"
-    (recurrenceScopeRequest)="recurrenceScopeRequest.emit($event)"
+    (resourceAssignRequest)="onMutation($event, 'reassign')"
+    (recurrenceScopeRequest)="onSeriesGesture($event)"
     (interactionCancel)="interactionCancel.emit($event)"
     (interactionEditRequest)="onInteractionEditRequest($event)"
     (retry)="retry.emit()"
@@ -131,7 +224,7 @@
 
 @if (detailEvent(); as event) {
   <div
-    class="af-calendar__scrim"
+    #scrim class="af-calendar__scrim"
     afEscapeKey
     (afEscape)="closeOverlays()"
     (click)="closeOverlays()"
@@ -144,23 +237,29 @@
       afFocusTrap
       (click)="$event.stopPropagation()"
     >
+      @if (panel(); as template) {
+        <div class="af-calendar__panel" data-slot="panel">
+          <ng-container *ngTemplateOutlet="template; context: panelContext(event)" />
+        </div>
+      } @else {
       <af-calendar-event-detail
         [event]="event"
         [eventTypes]="eventTypes()"
-        [labels]="labels()"
-        [canEdit]="editable()"
-        [canDelete]="editable()"
+        [labels]="uiLabels()"
+        [canEdit]="canEdit(event)"
+        [canDelete]="canEdit(event)" [scopeDelete]="!!event.seriesId"
         (editRequest)="onDetailEdit($event)"
         (deleteRequest)="onEventDelete($event)"
         (closed)="closeOverlays()"
       />
+      }
     </div>
   </div>
 }
 
 @if (editorDraft(); as draft) {
   <div
-    class="af-calendar__scrim"
+    #scrim class="af-calendar__scrim"
     afEscapeKey
     (afEscape)="closeOverlays()"
     (click)="closeOverlays()"
@@ -175,18 +274,85 @@
     >
       <af-calendar-event-editor
         [draft]="draft"
+        [booking]="booking()"
+        [editorFields]="editorFields()"
+        [busy]="session.busy()"
+        [error]="session.error()"
+        [availabilityResult]="session.result()"
+        [holdSeconds]="session.seconds()"
+        [sourceVersion]="editorEvent()?.sourceVersion"
+        [occurrenceId]="editorEvent()?.occurrenceId"
+        [seriesId]="editorEvent()?.seriesId"
+        (draftChange)="session.change($event)"
+        (holdRequest)="session.submit($event, 'hold')"
+        (retryAvailability)="session.refresh()"
         [mode]="editorMode()"
         [eventTypes]="eventTypes()"
-        [resources]="resources()"
-        [timeZone]="timeZone()"
-        [labels]="labels()"
-        [recurrenceScopes]="editorScopes()"
+        [resources]="leaves()"
+        [timeZone]="zone()"
+        [labels]="uiLabels()"
+        [recurrenceScopes]="editorScopes()" [repeatEnabled]="!!recurrence()"
+        (scopeChange)="session.scope.set($event)"
         [eventId]="editorMode() === 'edit' ? selectedEventId() : undefined"
         [allowDelete]="editable()"
         (save)="onEditorSave($event)"
         (deleteRequest)="onEventDelete($event)"
         (cancelled)="closeOverlays()"
       />
+    </div>
+  </div>
+}
+
+@if (surface.hint(); as hint) {
+  <div role="tooltip" data-slot="preview" class="af-calendar__float af-calendar__hint"
+    [class.af-calendar__float--above]="hint.above" [style.--af-x.px]="hint.x" [style.top.px]="hint.y">
+    <strong>{{ hint.event.title }}</strong>
+    <span>{{ longDate(hint.event.date, uiLabels()) }} · {{ hint.event.kind === 'all-day' ? uiLabels().allDay : clock(hint.event.start) + ' – ' + clock(hint.event.end) }}</span>
+    @if (hint.event.subtitle) { <span>{{ hint.event.subtitle }}</span> }
+  </div>
+}
+
+@if (surface.popup(); as menu) {
+  <div class="af-calendar__backdrop" (click)="surface.dismiss()" (contextmenu)="$event.preventDefault(); surface.dismiss()">
+    <div class="af-calendar__float af-calendar__menu" data-slot="actions" role="dialog"
+      [attr.aria-label]="menu.event.title" afFocusTrap
+      [class.af-calendar__float--above]="menu.above" [style.--af-x.px]="menu.x" [style.top.px]="menu.y"
+      (click)="$event.stopPropagation()">
+      <strong>{{ menu.event.title }}</strong>
+      <button type="button" (click)="showDetail(menu.event)">Ver detalles</button>
+      @if (canEdit(menu.event)) {
+        <button type="button" (click)="onDetailEdit(menu.event)">Editar</button>
+      }
+      @if (multiSelect()) {
+        <button type="button" (click)="surface.toggle(menu.event); surface.dismiss()">
+          {{ surface.keys().has(eventKey(menu.event)) ? 'Quitar de la selección' : (uiLabels().selectEvents ?? 'Seleccionar') }}
+        </button>
+      }
+      <button type="button" (click)="surface.dismiss()">Cerrar</button>
+    </div>
+  </div>
+}
+
+@if (surface.group(); as group) {
+  <div #scrim class="af-calendar__scrim" (click)="surface.dismiss()">
+    <div class="af-calendar__modal af-calendar__panel" role="dialog" aria-modal="true"
+      [attr.aria-label]="longDate(group.date, uiLabels())" afFocusTrap data-slot="overlap-list"
+      (click)="$event.stopPropagation()">
+      <header>
+        <strong>{{ longDate(group.date, uiLabels()) }}</strong>
+        <af-button size="sm" variant="secondary" (pressed)="surface.dismiss()">Cerrar</af-button>
+      </header>
+      <div class="af-calendar__list">
+        @for (item of group.events; track eventKey(item)) {
+          <button type="button" [attr.data-color]="item.colorToken"
+            [attr.aria-pressed]="multiSelect() && surface.choosing() ? surface.keys().has(eventKey(item)) : null"
+            (click)="onEventActivate(item)">
+            <span>{{ item.kind === 'all-day' ? uiLabels().allDay : clock(item.start) + ' – ' + clock(item.end) }}</span>
+            <strong>{{ item.title }}</strong>
+            @if (item.subtitle) { <span>{{ item.subtitle }}</span> }
+          </button>
+        } @empty { <p>{{ uiLabels().noEvents }}</p> }
+      </div>
     </div>
   </div>
 }

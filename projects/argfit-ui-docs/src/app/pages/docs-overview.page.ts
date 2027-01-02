@@ -5,6 +5,7 @@ import type { AfIconName } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import {
+  ANGULAR_LABEL,
   PRODUCTIVE_COMPONENT_DOCS,
   PRODUCTIVE_COMPONENT_FAMILIES,
   PRODUCTIVE_ENTRY_POINTS,
@@ -57,7 +58,7 @@ const FRAMEWORK_LAYERS: readonly FrameworkLayer[] = [
     tone: 'renderer',
     title: 'Renderers',
     subtitle: 'Internal / opt-in bridges',
-    description: 'Platform-specific implementations. PrimeNG stays encapsulated in desktop; Ionic stays encapsulated in mobile.',
+    description: 'Platform-specific implementations. Desktop renders with ArgFit code; Ionic stays encapsulated in mobile.',
     packages: ['@argfit-ui/desktop', '@argfit-ui/mobile'],
   },
   {
@@ -72,7 +73,7 @@ const FRAMEWORK_LAYERS: readonly FrameworkLayer[] = [
 const FRAMEWORK_PRINCIPLES: readonly FrameworkPrinciple[] = [
   {
     title: 'Adaptive first',
-    description: 'One semantic API resolves to the right renderer at runtime. Consumers never import PrimeNG or Ionic directly.',
+    description: 'Register Ionic once at bootstrap. Application screens use the same adaptive components on desktop and mobile.',
     icon: 'zap',
   },
   {
@@ -119,11 +120,11 @@ const OVERVIEW_TOC = [
         <header class="docs-ov-header">
           <div class="docs-ov-header__title-row">
             <h1>Overview</h1>
-            <span class="docs-ov-version">v2.7 &middot; Angular 21</span>
+            <span class="docs-ov-version">{{ angularLabel }} &middot; Ionic 9</span>
           </div>
           <p class="docs-ov-header__lead">
             An adaptive Angular component framework with one vendor-neutral API across dense desktop dashboards
-            and touch-first mobile surfaces &mdash; keeping PrimeNG and Ionic encapsulated behind stable bridges.
+            and touch-first mobile surfaces &mdash; keeping Ionic encapsulated behind a stable bridge.
           </p>
 
           <div class="docs-ov-actions">
@@ -347,6 +348,7 @@ const OVERVIEW_TOC = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocsOverviewPageComponent {
+  protected readonly angularLabel = ANGULAR_LABEL;
   protected readonly entryPoints = PRODUCTIVE_ENTRY_POINTS;
   protected readonly quickstartSteps = PRODUCTIVE_QUICKSTART_STEPS;
   protected readonly validationCommands = PRODUCTIVE_VALIDATION_COMMANDS;

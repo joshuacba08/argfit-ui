@@ -27,7 +27,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.ts",
+            "polyfills": [],
+            "runnerConfig": "vitest.config.mts",
             "tsConfig": "projects/argfit-ui-core/tsconfig.spec.json"
           }
         }
@@ -54,7 +55,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.ts",
+            "polyfills": [],
+            "runnerConfig": "vitest.config.mts",
             "tsConfig": "projects/argfit-ui-chart-runtime/tsconfig.spec.json"
           }
         }
@@ -81,7 +83,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.ts",
+            "polyfills": [],
+            "runnerConfig": "vitest.config.mts",
             "tsConfig": "projects/argfit-ui-desktop/tsconfig.spec.json"
           }
         }
@@ -108,7 +111,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.ts",
+            "polyfills": [],
+            "runnerConfig": "vitest.config.mts",
             "tsConfig": "projects/argfit-ui-mobile/tsconfig.spec.json"
           }
         }
@@ -135,7 +139,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.ts",
+            "polyfills": [],
+            "runnerConfig": "vitest.config.mts",
             "tsConfig": "projects/argfit-ui-adaptive/tsconfig.spec.json"
           }
         }
@@ -207,7 +212,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.ts"
+            "polyfills": [],
+            "runnerConfig": "vitest.config.mts"
           }
         }
       }
@@ -234,6 +240,11 @@
               {
                 "glob": "**/*",
                 "input": "projects/argfit-ui-docs/public"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/argfit-ui-core/fonts",
+                "output": "/fonts"
               },
               {
                 "glob": "llms*.txt",
@@ -348,7 +359,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.ts",
+            "polyfills": [],
+            "runnerConfig": "vitest.config.mts",
             "tsConfig": "projects/argfit-ui-pwa-starter/tsconfig.spec.json"
           }
         }
@@ -375,7 +387,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.ts",
+            "polyfills": [],
+            "runnerConfig": "vitest.config.mts",
             "tsConfig": "projects/argfit-ui-primitives/tsconfig.spec.json"
           }
         }

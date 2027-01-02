@@ -1,12 +1,14 @@
 # ArgFit UI
 
-> Adaptive Angular UI framework for serious product surfaces.
+> Adaptive Angular 22 UI framework for serious product surfaces.
+
+ArgFit UI 3.0.0 uses Angular 22.3, TypeScript 6.0 and Ionic Angular 9 without PrimeNG. Applications on Angular 21 should remain on 2.8.0 until migrated.
 
 Canonical documentation domain: https://argfit-ui.oroyajs.com
 Primary LLM index: https://argfit-ui.oroyajs.com/llms.txt
 Full LLM context: https://argfit-ui.oroyajs.com/llms-full.txt
 
-ArgFit UI is an Angular UI framework built around a semantic adaptive public API. Consumers write application code against ArgFit-owned components and services. The adaptive layer decides whether the desktop or mobile renderer is used at runtime. PrimeNG and Ionic are internal renderer dependencies, not the normal application-facing API.
+ArgFit UI is an Angular UI framework built around a semantic adaptive public API. Consumers write application code against ArgFit-owned components and services. The adaptive layer decides whether the desktop or mobile renderer is used at runtime. Desktop renders with ArgFit code on native elements and the Angular CDK; Ionic is an internal mobile renderer dependency, not the normal application-facing API.
 
 ## Documentation Map
 
@@ -25,15 +27,15 @@ ArgFit UI is an Angular UI framework built around a semantic adaptive public API
 
 - [Compact index](https://argfit-ui.oroyajs.com/llms.txt): Concise navigation, packages, install guidance and component list.
 - [Full context](https://argfit-ui.oroyajs.com/llms-full.txt): Expanded context file for agents that need a fuller picture before generating code.
-- [Compact alias](https://argfit-ui.oroyajs.com/llms/llms.txt): PrimeNG-style alias for `/llms.txt`.
-- [Full alias](https://argfit-ui.oroyajs.com/llms/llms-full.txt): PrimeNG-style alias for `/llms-full.txt`.
+- [Compact alias](https://argfit-ui.oroyajs.com/llms/llms.txt): alias for `/llms.txt`.
+- [Full alias](https://argfit-ui.oroyajs.com/llms/llms-full.txt): alias for `/llms-full.txt`.
 
 ## Agent Rules
 
 - Prefer `@argfit-ui/adaptive` imports for application components.
 - Use `@argfit-ui/core` for `provideArgfitUi`, theme runtime, platform runtime and toast service.
 - Keep every `@argfit-ui/*` dependency aligned to the same version.
-- Do not tell consumers to import PrimeNG or Ionic unless the user is intentionally working on renderer internals.
+- Use adaptive components for UI and provideIonicAngular() for mobile bootstrap.
 - Treat renderer-specific packages (`@argfit-ui/desktop` and `@argfit-ui/mobile`) as opt-in integration paths.
 - For UI examples, use the public `Af*` component names, `af-*` selectors and documented slot directives.
 - Preserve accessibility semantics: labels, hints, errors, focus return, keyboard activation and live regions.
@@ -43,10 +45,7 @@ ArgFit UI is an Angular UI framework built around a semantic adaptive public API
 
 ## Install
 
-```bash
-pnpm add @argfit-ui/core @argfit-ui/primitives @argfit-ui/adaptive
-pnpm add @argfit-ui/desktop @argfit-ui/mobile
-```
+Install all six UI packages at 3.0.0 as described in the [quickstart](https://argfit-ui.oroyajs.com/quickstart).
 
 Renderer packages are shipped as part of the contract but should remain secondary to adaptive imports for application screens.
 
@@ -68,10 +67,12 @@ Recommended posture:
 
 ```ts
 import { ApplicationConfig } from '@angular/core';
+import { provideIonicAngular } from '@ionic/angular';
 import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideIonicAngular(),
     provideArgfitUi({ theme: ARGFIT_DARK_THEME, platform: 'auto' }),
   ],
 };
@@ -142,7 +143,7 @@ Route: https://argfit-ui.oroyajs.com/api/desktop
 Purpose: Renderer-specific desktop surfaces for intentional integration paths, not the default application contract.
 
 Highlights:
-- PrimeNG remains internal.
+- Desktop has no UI vendor dependency.
 - Opt-in path only.
 - Useful for infrastructure-specific examples.
 - Secondary to adaptive imports.
@@ -163,7 +164,7 @@ Highlights:
 
 - Application: Product code imports adaptive components and stays free of vendor APIs.
 - Adaptive: Recommended public surface. Semantic components select the renderer at runtime.
-- Renderers: Opt-in desktop and mobile surfaces. PrimeNG and Ionic stay internal.
+- Renderers: Opt-in desktop and mobile surfaces. Ionic stays internal.
 - Foundation: Runtime, theme, platform, toast orchestration and accessibility primitives.
 
 ## Component Families

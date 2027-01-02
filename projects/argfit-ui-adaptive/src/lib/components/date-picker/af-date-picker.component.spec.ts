@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -10,6 +10,7 @@ import { AfDatePickerComponent } from './af-date-picker.component';
 
 @Component({
   imports: [ReactiveFormsModule, AfDatePickerComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-date-picker
       label="Fecha de sesion"

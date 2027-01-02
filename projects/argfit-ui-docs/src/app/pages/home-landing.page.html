@@ -5,7 +5,7 @@
     <a class="portal-brand" routerLink="/">
       <span class="portal-brand__mark" aria-hidden="true">AF</span>
       <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
-      <span class="portal-brand__version">v{{ shortVersion }}</span>
+      <span class="portal-brand__version">v{{ version }}</span>
     </a>
 
     <nav class="portal-navigation" aria-label="Main navigation">
@@ -21,15 +21,7 @@
         <af-icon name="search" size="sm" />
         <span>Search docs</span>
       </a>
-      <button
-        class="portal-icon-button"
-        type="button"
-        [attr.aria-label]="theme.isDarkTheme() ? 'Switch to light theme' : 'Switch to dark theme'"
-        [title]="theme.isDarkTheme() ? 'Light mode' : 'Dark mode'"
-        (click)="theme.toggleTheme()"
-      >
-        <span class="theme-icon" [class.theme-icon--moon]="theme.isDarkTheme()" aria-hidden="true"></span>
-      </button>
+      <app-theme-picker />
       <a class="portal-github" href="https://github.com/joshuacba08/argfit-ui">
         GitHub <af-icon name="external-link" size="xs" />
       </a>
@@ -58,7 +50,7 @@
           <span class="package-link__dot" aria-hidden="true"></span>
           <code>&#64;argfit-ui/adaptive</code>
           <span class="package-link__sep" aria-hidden="true">&middot;</span>
-          <span>Angular 21</span>
+          <span>{{ angularLabel }}</span>
           <af-icon name="chevron-right" size="xs" />
         </a>
 
@@ -82,7 +74,7 @@
         </div>
 
         <div class="portal-quick-install">
-          <code>$ pnpm add &#64;argfit-ui/core &#64;argfit-ui/primitives &#64;argfit-ui/adaptive</code>
+          <code>$ {{ installCommand }}</code>
           <button
             type="button"
             class="portal-quick-install__copy"
@@ -139,7 +131,7 @@
       <div>
         <span class="portal-eyebrow">Interactive showcase</span>
         <h2 id="portal-bento-heading">Real components, live on the page</h2>
-        <p>Every control below is a live standalone <code>&#64;argfit-ui/adaptive</code> component. Click, toggle, or switch dark/light mode above.</p>
+        <p>Try these live <code>&#64;argfit-ui/adaptive</code> components in Dark, Light or Graphite using the theme menu above.</p>
       </div>
       <a class="portal-text-link" routerLink="/components">
         Open component docs <af-icon name="arrow-right" size="sm" />
@@ -166,7 +158,7 @@
             <af-badge tone="primary">Adaptive</af-badge>
             <af-badge tone="success" dot>Stable</af-badge>
             <af-badge tone="warning">Beta</af-badge>
-            <af-badge tone="accent">v{{ shortVersion }}</af-badge>
+            <af-badge tone="accent">v{{ version }}</af-badge>
           </div>
           <div class="bento-row">
             @for (chip of activeChips(); track chip) {
@@ -262,8 +254,8 @@
           <button type="button" [class.is-active]="packageManager() === 'yarn'" (click)="packageManager.set('yarn')">yarn</button>
         </div>
       </div>
-      <h2>Start in 60 seconds</h2>
-      <p>Install the aligned ArgFit UI packages, register <code>provideArgfitUi()</code> and import standalone adaptive components.</p>
+      <h2>Install the npm release</h2>
+      <p>For {{ angularLabel }} and Ionic 9, install the matching packages with their <a routerLink="/quickstart">peer dependencies</a>.</p>
       <div class="portal-terminal">
         <pre><code>{{ activeInstallCommand() }}</code></pre>
         <button class="portal-icon-button" type="button" (click)="copyInstallCommand()" aria-label="Copy install command" [title]="copyStatus()">
@@ -309,8 +301,8 @@
         <span class="portal-brand__mark" aria-hidden="true">AF</span>
         <span>ArgFit<span class="portal-brand__suffix"> UI</span></span>
       </a>
-      <p>Adaptive Angular 21 UI library for desktop dashboards and touch-first mobile applications.</p>
-      <span class="portal-footer__meta">v{{ version }} &middot; MIT License</span>
+      <p>Adaptive {{ angularLabel }} UI library for desktop dashboards and touch-first mobile applications.</p>
+      <span class="portal-footer__meta">Stable v{{ version }} &middot; MIT License</span>
     </div>
 
     <div class="portal-footer__col">

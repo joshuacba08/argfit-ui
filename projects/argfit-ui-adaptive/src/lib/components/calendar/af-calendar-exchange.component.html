@@ -1,0 +1,184 @@
+<div class="tools" role="group" aria-label="Archivos e impresión" data-slot="exchange">
+  <af-button
+    variant="ghost"
+    size="sm"
+    [icon]="mobile() ? null : 'upload'"
+    (pressed)="open('Importar')"
+    >Importar</af-button
+  >
+  <af-button
+    variant="ghost"
+    size="sm"
+    data-action="export"
+    [icon]="mobile() ? null : 'download'"
+    (pressed)="open('Exportar')"
+    >Exportar</af-button
+  >
+  <af-button
+    variant="ghost"
+    size="sm"
+    [icon]="mobile() ? null : 'file-text'"
+    (pressed)="open('Imprimir')"
+    >Imprimir</af-button
+  >
+</div>
+<af-dialog
+  [open]="!!action()"
+  [title]="(action() ?? '') + ' calendario'"
+  (openChange)="!$event && open(null)"
+>
+  @if (action(); as mode) {
+    <div class="sheet">
+      <section>
+        @if (calendar.partial() || calendar.offline()) {
+          <p>Solo se incluyen los datos cargados. La agenda puede estar incompleta.</p>
+        }
+        @switch (mode) {
+          @case ('Importar') {
+            @if (files()[0]; as file) {
+              <div class="file">
+                <strong>{{ file.name }}</strong>
+                <af-button variant="ghost" (pressed)="open('Importar')">Cambiar</af-button>
+              </div>
+            } @else {
+              <af-file-upload
+                label="Archivo de calendario"
+                accept=".json,.csv,.ics"
+                buttonLabel="Elegir archivo"
+                [files]="files()"
+                [maxSizeBytes]="5242880"
+                [maxFiles]="1"
+                (filesChange)="read($event)"
+              />
+            }
+            <div aria-live="polite">
+              @if (reading()) {
+                <p>Leyendo archivo…</p>
+              }
+              @if (review(); as r) {
+                <strong
+                  >{{ r.events.length }} eventos nuevos · {{ r.resources.length }} recursos
+                  nuevos</strong
+                >
+                @for (note of r.warnings; track note) {
+                  <p>{{ note }}</p>
+                }
+                @for (
+                  item of [
+                    { name: 'Errores', list: r.errors },
+                    { name: 'Conflictos', list: r.conflicts },
+                    { name: 'Duplicados omitidos', list: r.duplicates },
+                  ];
+                  track item.name
+                ) {
+                  @if (item.list.length) {
+                    <details [open]="item.list !== r.duplicates">
+                      <summary>{{ item.name }} ({{ item.list.length }})</summary>
+                      @for (note of item.list.slice(0, 30); track $index) {
+                        <p>{{ note }}</p>
+                      }
+                      @if (item.list.length > 30) {
+                        <small>Se muestran los primeros 30.</small>
+                      }
+                    </details>
+                  }
+                }
+                @if (r.errors.length || r.conflicts.length) {
+                  <p>Corrige el archivo antes de importar.</p>
+                }
+                @for (event of r.events.slice(0, 10); track $index) {
+                  <article>
+                    <strong>{{ event.title }}</strong
+                    ><small
+                      >{{ event.date }} ·
+                      {{
+                        event.kind === 'all-day'
+                          ? calendar.labels().allDay
+                          : event.start + ' – ' + event.end
+                      }}</small
+                    >
+                  </article>
+                }
+                @for (resource of r.resources.slice(0, 10); track resource.id) {
+                  <article>Recurso · {{ resource.title }}</article>
+                }
+                @if (r.events.length > 10 || r.resources.length > 10) {
+                  <small>Vista previa de los primeros 10 de cada tipo.</small>
+                }
+              }
+            </div>
+          }
+          @case ('Exportar') {
+            <af-segmented-control
+              ariaLabel="Formato"
+              [options]="choices"
+              [value]="format()"
+              (valueChange)="choose($event)"
+            />
+            <strong>Todos los eventos cargados ({{ calendar.events().length }})</strong>
+            @if (format() === 'json') {
+              <small>{{ calendar.resources().length }} recursos · JSON v1</small>
+            }
+            <div aria-live="polite">
+              @for (note of downloadable().value?.warnings; track note) {
+                <p>{{ note }}</p>
+              }
+              @if (downloadable().error; as msg) {
+                <p role="alert">{{ msg }}</p>
+              }
+            </div>
+          }
+          @case ('Imprimir') {
+            <div class="dates">
+              <af-date-picker label="Desde" [value]="start()" (valueChange)="start.set($event)" />
+              <af-date-picker label="Hasta" [value]="last()" (valueChange)="last.set($event)" />
+            </div>
+            @if (calendar.resources().length) {
+              <af-select
+                label="Recurso o grupo"
+                [options]="options()"
+                [searchable]="true"
+                [value]="resource()"
+                (valueChange)="resource.set($event ?? '')"
+              />
+            }
+            @if (preview().error; as msg) {
+              <p role="alert">{{ msg }}</p>
+            }
+            @if (preview().value; as model) {
+              <div aria-live="polite">
+                <strong>{{ model.rows.length }} eventos</strong>
+                <small>{{ model.filters }}</small>
+              </div>
+              <div>
+                @for (row of model.rows.slice(0, 10); track $index) {
+                  <article>
+                    <small>{{ row.when }}</small
+                    ><strong>{{ row.title }}</strong>
+                    @if (row.detail) {
+                      <small>{{ row.detail }}</small>
+                    }
+                  </article>
+                } @empty {
+                  <p>{{ calendar.labels().noEvents }}</p>
+                }
+                @if (model.rows.length > 10) {
+                  <small>Se muestran 10. Se imprimirán los {{ model.rows.length }} eventos.</small>
+                }
+              </div>
+            }
+          }
+        }
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+      </section>
+      <footer>
+        <af-button variant="ghost" (pressed)="open(null)">Cancelar</af-button>
+        <af-button [disabled]="blocked()" (pressed)="confirm()">{{
+          mode === 'Exportar' ? 'Descargar' : mode
+        }}</af-button>
+      </footer>
+    </div>
+  }
+</af-dialog>

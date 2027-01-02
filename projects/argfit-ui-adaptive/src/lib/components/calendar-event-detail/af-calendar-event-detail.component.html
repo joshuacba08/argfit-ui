@@ -31,6 +31,12 @@
     <span>
       <strong>{{ dateLabel() }}</strong>
       <span>{{ timeLabel() }}</span>
+      @if (event().timeZone && event().kind === 'timed') {
+        <bdi>{{ event().timeZone }}</bdi>
+        @if (event().sourceTimeZone && event().sourceTimeZone !== event().timeZone) {
+          <span>Origen · <bdi>{{ event().sourceTimeZone }}</bdi></span>
+        }
+      }
     </span>
   </p>
 
@@ -46,11 +52,21 @@
       <af-icon name="repeat" size="sm" />
       <span>
         <strong>Serie recurrente</strong>
-        <span>{{ seriesId }}</span>
+        <span>{{ event().occurrenceId ?? seriesId }}</span>
       </span>
     </p>
   }
 
+  @if (canDelete() && scopeDelete() && event().seriesId) {
+    <label class="af-calendar-event-detail__scope">
+      Alcance de la eliminación
+      <select [value]="deleteScope()" (change)="deleteScope.set($any($event.target).value)">
+        <option value="this">{{ labels().scopes?.this ?? 'Solo esta ocurrencia' }}</option>
+        <option value="this-and-following">{{ labels().scopes?.['this-and-following'] ?? 'Esta y las siguientes' }}</option>
+        <option value="all">{{ labels().scopes?.all ?? 'Toda la serie' }}</option>
+      </select>
+    </label>
+  }
   @if (stateLabel(); as label) {
     <p class="af-calendar-event-detail__line af-calendar-event-detail__line--state">
       <af-icon name="alert-triangle" size="sm" />

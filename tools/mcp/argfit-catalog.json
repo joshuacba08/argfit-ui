@@ -2,10 +2,10 @@
   "schemaVersion": "1.0.0",
   "library": {
     "name": "ArgFit UI",
-    "version": "2.8.0",
-    "gitSha": "908d2bd5811c",
-    "generatedAt": "2026-12-07T15:34:44-03:00",
-    "sourceDigest": "712991fec593cd440c104d75c7db677c0ef5b8145493f974f3bad245fe29cf58",
+    "version": "3.0.0",
+    "gitSha": "7fc103564740",
+    "generatedAt": "2027-01-02T12:52:40+09:00",
+    "sourceDigest": "808c65bdf47a11ce217df7e681fc76a21222df883be49d250c2229763a877258",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -1134,7 +1134,7 @@
       "title": "Components/Actions/Button",
       "category": "Actions",
       "status": "documented",
-      "description": "Primary action control with adaptive desktop and mobile renderers.",
+      "description": "Adaptive action button. Press anywhere to start a ripple at the pointer, or use Enter or Space for a centered ripple. Keyboard focus stays visible. Reduced motion keeps immediate feedback without scaling or ripples. Disabled and loading buttons ignore presses.",
       "platforms": [
         "desktop",
         "mobile"
@@ -1157,7 +1157,11 @@
         "--af-primary-contrast",
         "--af-color-neutral-50",
         "--af-color-neutral-900",
-        "--af-button-height-md"
+        "--af-button-height-md",
+        "--af-focus-ring",
+        "--af-duration-fast",
+        "--af-duration-normal",
+        "--af-duration-slower"
       ],
       "api": {
         "inputs": [
@@ -1267,6 +1271,11 @@
           "url": "/storybook/?path=/story/components-actions-button--secondary"
         },
         {
+          "id": "components-actions-button--press-feedback",
+          "name": "PressFeedback",
+          "url": "/storybook/?path=/story/components-actions-button--press-feedback"
+        },
+        {
           "id": "components-actions-button--disabled",
           "name": "Disabled",
           "url": "/storybook/?path=/story/components-actions-button--disabled"
@@ -1294,18 +1303,21 @@
       "title": "Data/Calendar",
       "category": "Data",
       "status": "documented",
-      "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Recibe las ocurrencias visibles y emite intenciones tipadas: no hace HTTP, no\npersiste, no expande series y no convierte zonas horarias. La aplicación es\nla fuente de verdad; el componente decide cómo se ve, no qué pasa.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
+      "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Proyecta eventos y series en la zona visible. La aplicación conserva las fuentes\ny persiste las intenciones de edición o reserva.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
       "platforms": [
         "desktop",
         "mobile"
       ],
       "useWhen": [
+        "revisar archivos JSON, CSV e iCalendar o imprimir un intervalo con filtros",
+        "organizar grupos de recursos y comparar disponibilidad en una línea temporal virtualizada",
         "mostrar sesiones planificadas sobre una grilla temporal",
+        "crear rutinas y entrenamientos con o sin reserva de recursos, capacidad y retención temporal",
         "alternar entre día, semana, mes y agenda sobre el mismo conjunto de datos"
       ],
       "avoidWhen": [
         "elegir una única fecha civil: usar AfDatePicker",
-        "expandir reglas de recurrencia o persistir cambios: eso es de la aplicación"
+        "persistir series o confirmar reservas fuera del rango cargado"
       ],
       "related": [
         "AfDatePicker",
@@ -1346,7 +1358,7 @@
             "type": "string | undefined",
             "required": false,
             "defaultValue": "undefined",
-            "description": "<p><code>YYYY-MM-DD</code>. Sin valor, hoy en la zona del dispositivo.</p>\n",
+            "description": "<p><code>YYYY-MM-DD</code>. Sin valor, hoy en la zona visible.</p>\n",
             "deprecated": false
           },
           {
@@ -1362,6 +1374,38 @@
             "type": "boolean",
             "required": false,
             "defaultValue": "true",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "availability",
+            "type": "AfCalendarAvailability",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "booking",
+            "type": "AfCalendarBookingOptions",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "bookingState",
+            "type": "AfCalendarBookingState",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "collapsedResourceIds",
+            "type": "readonly string[]",
+            "required": false,
+            "defaultValue": "[]",
             "description": "",
             "deprecated": false
           },
@@ -1386,6 +1430,14 @@
             "type": "AfCalendarDensity",
             "required": false,
             "defaultValue": "'comfortable'",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "display",
+            "type": "AfCalendarDisplay",
+            "required": false,
+            "defaultValue": null,
             "description": "",
             "deprecated": false
           },
@@ -1434,6 +1486,22 @@
             "type": "readonly AfCalendarEventTypeDefinition[] | undefined",
             "required": false,
             "defaultValue": "undefined",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "exchange",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "<p>Herramientas opcionales de archivo e impresión.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "exchangeMetaKeys",
+            "type": "readonly string[]",
+            "required": false,
+            "defaultValue": "[]",
             "description": "",
             "deprecated": false
           },
@@ -1526,6 +1594,14 @@
             "deprecated": false
           },
           {
+            "name": "multiSelect",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "mutationTimeoutMs",
             "type": "unknown",
             "required": false,
@@ -1566,6 +1642,14 @@
             "deprecated": false
           },
           {
+            "name": "recurrence",
+            "type": "AfCalendarRecurrenceEngine",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>Motor opcional. Las ocurrencias que proporciona la aplicación se respetan.</p>\n",
+            "deprecated": false
+          },
+          {
             "name": "resizeEndEnabled",
             "type": "boolean",
             "required": false,
@@ -1578,6 +1662,14 @@
             "type": "boolean",
             "required": false,
             "defaultValue": "true",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "resourceLayout",
+            "type": "AfCalendarResourceLayout",
+            "required": false,
+            "defaultValue": "'rows'",
             "description": "",
             "deprecated": false
           },
@@ -1598,6 +1690,22 @@
             "deprecated": false
           },
           {
+            "name": "selectedEvents",
+            "type": "readonly AfCalendarEvent[]",
+            "required": false,
+            "defaultValue": "[]",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "selectedResourceId",
+            "type": "string",
+            "required": false,
+            "defaultValue": "''",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "showToolbar",
             "type": "boolean",
             "required": false,
@@ -1610,6 +1718,14 @@
             "type": "boolean",
             "required": false,
             "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "timelineScale",
+            "type": "AfCalendarTimelineScale",
+            "required": false,
+            "defaultValue": "'week'",
             "description": "",
             "deprecated": false
           },
@@ -1648,8 +1764,48 @@
             "deprecated": false
           },
           {
+            "name": "availabilityRequest",
+            "type": "AfCalendarAvailabilityRequest",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "bookingRequest",
+            "type": "AfCalendarBookingRequest",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "collapsedResourceIdsChange",
+            "type": "readonly string[]",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "createPressed",
             "type": "void",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "dateSelect",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "editorRequest",
+            "type": "{    mode: 'create' | 'edit' | 'interaction';    draft: AfCalendarEventDraft;    event?: AfCalendarEvent;  }",
             "required": false,
             "defaultValue": null,
             "description": "",
@@ -1696,6 +1852,14 @@
             "deprecated": false
           },
           {
+            "name": "importRequest",
+            "type": "AfCalendarImportReview",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "interactionCancel",
             "type": "AfCalendarInteractionCancel",
             "required": false,
@@ -1736,8 +1900,40 @@
             "deprecated": false
           },
           {
+            "name": "resourceLayoutChange",
+            "type": "AfCalendarResourceLayout",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "retry",
             "type": "void",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "selectedEventsChange",
+            "type": "readonly AfCalendarEvent[]",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "selectedResourceIdChange",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "timelineScaleChange",
+            "type": "AfCalendarTimelineScale",
             "required": false,
             "defaultValue": null,
             "description": "",
@@ -1765,9 +1961,16 @@
         "AfBuiltInIconName",
         "AfCalendarAllDayInterval",
         "AfCalendarAllowMutation",
+        "AfCalendarAssignment",
+        "AfCalendarAvailability",
+        "AfCalendarAvailabilityRequest",
+        "AfCalendarBookingOptions",
+        "AfCalendarBookingRequest",
+        "AfCalendarBookingState",
         "AfCalendarCancelReason",
         "AfCalendarColorToken",
         "AfCalendarDensity",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventDeleteIntent",
         "AfCalendarEventDraft",
@@ -1779,21 +1982,30 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarFieldValue",
+        "AfCalendarImportReview",
         "AfCalendarInteractionCancel",
         "AfCalendarInteractionOrigin",
         "AfCalendarInterval",
         "AfCalendarLabels",
+        "AfCalendarLocalAvailability",
         "AfCalendarMutationKind",
         "AfCalendarMutationRequest",
         "AfCalendarMutationUndoRequest",
         "AfCalendarMutationValidation",
+        "AfCalendarOccupancy",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceEngine",
         "AfCalendarRecurrenceScope",
         "AfCalendarRecurrenceScopeRequest",
+        "AfCalendarRemoteAvailability",
         "AfCalendarResource",
+        "AfCalendarResourceLayout",
         "AfCalendarTimedInterval",
+        "AfCalendarTimelineScale",
         "AfCalendarView",
         "AfCalendarVisibleRange",
         "AfCalendarWeekday",
+        "AfCalendarWindow",
         "AfExternalIconName",
         "AfIconName"
       ],
@@ -1801,12 +2013,51 @@
         {
           "name": "AfCalendarEventDirective",
           "selector": "ng-template[afCalendarEvent]",
-          "inputs": []
+          "inputs": [
+            "afCalendarFor"
+          ]
         },
         {
           "name": "AfCalendarDayHeaderDirective",
           "selector": "ng-template[afCalendarDayHeader]",
-          "inputs": []
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarCellDirective",
+          "selector": "ng-template[afCalendarCell]",
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarResourceDirective",
+          "selector": "ng-template[afCalendarResource]",
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarPanelDirective",
+          "selector": "ng-template[afCalendarPanel]",
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarBarDirective",
+          "selector": "ng-template[afCalendarBar]",
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarEditorFieldsDirective",
+          "selector": "ng-template[afCalendarEditorFields]",
+          "inputs": [
+            "afCalendarEditorFields"
+          ]
         },
         {
           "name": "AfCalendarToolbarDirective",
@@ -1834,6 +2085,56 @@
           "id": "data-calendar--default",
           "name": "Default",
           "url": "/storybook/?path=/story/data-calendar--default"
+        },
+        {
+          "id": "data-calendar--playground",
+          "name": "Playground",
+          "url": "/storybook/?path=/story/data-calendar--playground"
+        },
+        {
+          "id": "data-calendar--exchange",
+          "name": "Exchange",
+          "url": "/storybook/?path=/story/data-calendar--exchange"
+        },
+        {
+          "id": "data-calendar--exchange-review",
+          "name": "ExchangeReview",
+          "url": "/storybook/?path=/story/data-calendar--exchange-review"
+        },
+        {
+          "id": "data-calendar--resource-timeline",
+          "name": "ResourceTimeline",
+          "url": "/storybook/?path=/story/data-calendar--resource-timeline"
+        },
+        {
+          "id": "data-calendar--timeline-interaction",
+          "name": "TimelineInteraction",
+          "url": "/storybook/?path=/story/data-calendar--timeline-interaction"
+        },
+        {
+          "id": "data-calendar--timeline",
+          "name": "Timeline",
+          "url": "/storybook/?path=/story/data-calendar--timeline"
+        },
+        {
+          "id": "data-calendar--resource-columns",
+          "name": "ResourceColumns",
+          "url": "/storybook/?path=/story/data-calendar--resource-columns"
+        },
+        {
+          "id": "data-calendar--timeline-scale-200",
+          "name": "TimelineScale200",
+          "url": "/storybook/?path=/story/data-calendar--timeline-scale-200"
+        },
+        {
+          "id": "data-calendar--timeline-scale-400",
+          "name": "TimelineScale400",
+          "url": "/storybook/?path=/story/data-calendar--timeline-scale-400"
+        },
+        {
+          "id": "data-calendar--timeline-rtl",
+          "name": "TimelineRtl",
+          "url": "/storybook/?path=/story/data-calendar--timeline-rtl"
         },
         {
           "id": "data-calendar--day",
@@ -1931,6 +2232,31 @@
           "url": "/storybook/?path=/story/data-calendar--offline"
         },
         {
+          "id": "data-calendar--series",
+          "name": "Series",
+          "url": "/storybook/?path=/story/data-calendar--series"
+        },
+        {
+          "id": "data-calendar--international",
+          "name": "International",
+          "url": "/storybook/?path=/story/data-calendar--international"
+        },
+        {
+          "id": "data-calendar--year",
+          "name": "Year",
+          "url": "/storybook/?path=/story/data-calendar--year"
+        },
+        {
+          "id": "data-calendar--simultaneous",
+          "name": "Simultaneous",
+          "url": "/storybook/?path=/story/data-calendar--simultaneous"
+        },
+        {
+          "id": "data-calendar--scoped-templates",
+          "name": "ScopedTemplates",
+          "url": "/storybook/?path=/story/data-calendar--scoped-templates"
+        },
+        {
           "id": "data-calendar--custom-templates",
           "name": "CustomTemplates",
           "url": "/storybook/?path=/story/data-calendar--custom-templates"
@@ -1944,6 +2270,26 @@
           "id": "data-calendar--resources",
           "name": "Resources",
           "url": "/storybook/?path=/story/data-calendar--resources"
+        },
+        {
+          "id": "data-calendar--general-events",
+          "name": "GeneralEvents",
+          "url": "/storybook/?path=/story/data-calendar--general-events"
+        },
+        {
+          "id": "data-calendar--local-booking",
+          "name": "LocalBooking",
+          "url": "/storybook/?path=/story/data-calendar--local-booking"
+        },
+        {
+          "id": "data-calendar--remote-booking",
+          "name": "RemoteBooking",
+          "url": "/storybook/?path=/story/data-calendar--remote-booking"
+        },
+        {
+          "id": "data-calendar--office-booking",
+          "name": "OfficeBooking",
+          "url": "/storybook/?path=/story/data-calendar--office-booking"
         },
         {
           "id": "data-calendar--event-detail",
@@ -1985,7 +2331,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfCalendar } from '@argfit-ui/adaptive';",
-        "template": "<af-calendar\n  [events]=\"events\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>"
+        "template": "<af-calendar\n  [events]=\"events\"\n  [exchange]=\"exchange\" [exchangeMetaKeys]=\"exchangeMetaKeys\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [timelineScale]=\"timelineScale\" [resourceLayout]=\"resourceLayout\" [resources]=\"resources\" [display]=\"display\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>"
       }
     },
     {
@@ -2102,7 +2448,9 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -2111,6 +2459,9 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -2225,6 +2576,14 @@
             "deprecated": false
           },
           {
+            "name": "scopeDelete",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "showClose",
             "type": "boolean",
             "required": false,
@@ -2270,7 +2629,9 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventDeleteIntent",
         "AfCalendarEventKind",
@@ -2280,7 +2641,9 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -2365,6 +2728,22 @@
             "deprecated": false
           },
           {
+            "name": "availabilityResult",
+            "type": "AfCalendarAvailabilityResult | null",
+            "required": false,
+            "defaultValue": "null",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "booking",
+            "type": "AfCalendarBookingOptions",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "busy",
             "type": "boolean",
             "required": false,
@@ -2378,6 +2757,14 @@
             "required": false,
             "defaultValue": "null",
             "description": "<p>Borrador inicial. <code>null</code> arranca un evento nuevo con los valores por defecto.</p>\n",
+            "deprecated": false
+          },
+          {
+            "name": "editorFields",
+            "type": "readonly AfCalendarEditorFieldsDirective[]",
+            "required": false,
+            "defaultValue": "[]",
+            "description": "",
             "deprecated": false
           },
           {
@@ -2401,6 +2788,14 @@
             "type": "readonly AfCalendarEventTypeDefinition[] | undefined",
             "required": false,
             "defaultValue": "undefined",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "holdSeconds",
+            "type": "number | null",
+            "required": false,
+            "defaultValue": "null",
             "description": "",
             "deprecated": false
           },
@@ -2433,6 +2828,14 @@
             "type": "readonly AfCalendarRecurrenceScope[]",
             "required": false,
             "defaultValue": "[]",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "repeatEnabled",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
             "description": "<p>Alcances ofrecidos al guardar una ocurrencia de serie. Vacío: no es serie.</p>\n",
             "deprecated": false
           },
@@ -2495,8 +2898,32 @@
             "deprecated": false
           },
           {
+            "name": "holdRequest",
+            "type": "AfCalendarEventSaveIntent",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "retryAvailability",
+            "type": "void",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "save",
             "type": "AfCalendarEventSaveIntent",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "scopeChange",
+            "type": "AfCalendarRecurrenceScope",
             "required": false,
             "defaultValue": null,
             "description": "",
@@ -2506,7 +2933,12 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfCalendarAssignment",
+        "AfCalendarAvailabilityResult",
+        "AfCalendarBookingOptions",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
+        "AfCalendarEvent",
         "AfCalendarEventDeleteIntent",
         "AfCalendarEventDraft",
         "AfCalendarEventKind",
@@ -2518,9 +2950,12 @@
         "AfCalendarFieldOption",
         "AfCalendarFieldValue",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
         "AfCalendarRecurrenceScope",
         "AfCalendarResource",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
+        "AfCalendarWindow",
         "AfExternalIconName",
         "AfIconName"
       ],
@@ -2614,6 +3049,22 @@
             "deprecated": false
           },
           {
+            "name": "cellTemplate",
+            "type": "TemplateRef<AfCalendarCellContext>",
+            "required": false,
+            "defaultValue": null,
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "embedded",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "",
+            "deprecated": false
+          },
+          {
             "name": "events",
             "type": "readonly AfCalendarEvent[]",
             "required": false,
@@ -2634,6 +3085,14 @@
             "type": "string",
             "required": false,
             "defaultValue": "'Planificación'",
+            "description": "",
+            "deprecated": false
+          },
+          {
+            "name": "hiddenDays",
+            "type": "readonly AfCalendarWeekday[]",
+            "required": false,
+            "defaultValue": "[]",
             "description": "",
             "deprecated": false
           },
@@ -2715,7 +3174,11 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfCalendarAssignment",
+        "AfCalendarCellContext",
         "AfCalendarColorToken",
+        "AfCalendarDayHeaderContext",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -2724,6 +3187,9 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -2783,7 +3249,8 @@
         "AfMetricCard"
       ],
       "tokens": [
-        "--af-border-strong",
+        "--af-calendar-surface",
+        "--af-calendar-grid-line",
         "--af-primary",
         "--af-event-match-accent",
         "--af-event-match-bg"
@@ -2884,7 +3351,9 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -2893,6 +3362,9 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -2908,6 +3380,11 @@
           "id": "data-calendarnextsession--countdown",
           "name": "Countdown",
           "url": "/storybook/?path=/story/data-calendarnextsession--countdown"
+        },
+        {
+          "id": "data-calendarnextsession--single-action",
+          "name": "SingleAction",
+          "url": "/storybook/?path=/story/data-calendarnextsession--single-action"
         },
         {
           "id": "data-calendarnextsession--loading",
@@ -3065,7 +3542,9 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -3074,6 +3553,9 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -3247,7 +3729,9 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -3256,6 +3740,9 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfExternalIconName",
         "AfIconName"
@@ -3396,7 +3883,9 @@
       },
       "typeNames": [
         "AfBuiltInIconName",
+        "AfCalendarAssignment",
         "AfCalendarColorToken",
+        "AfCalendarDisplay",
         "AfCalendarEvent",
         "AfCalendarEventKind",
         "AfCalendarEventState",
@@ -3405,6 +3894,9 @@
         "AfCalendarFieldKind",
         "AfCalendarFieldOption",
         "AfCalendarLabels",
+        "AfCalendarRecurrence",
+        "AfCalendarRecurrenceScope",
+        "AfCalendarResourceLayout",
         "AfCalendarView",
         "AfCalendarWeekday",
         "AfExternalIconName",
@@ -5802,6 +6294,16 @@
           "id": "components-forms-datepicker--disabled",
           "name": "Disabled",
           "url": "/storybook/?path=/story/components-forms-datepicker--disabled"
+        },
+        {
+          "id": "components-forms-datepicker--con-limites",
+          "name": "ConLimites",
+          "url": "/storybook/?path=/story/components-forms-datepicker--con-limites"
+        },
+        {
+          "id": "components-forms-datepicker--teclado",
+          "name": "Teclado",
+          "url": "/storybook/?path=/story/components-forms-datepicker--teclado"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-forms-datepicker--docs",
@@ -10182,6 +10684,11 @@
           "url": "/storybook/?path=/story/components-forms-password--default"
         },
         {
+          "id": "components-forms-password--strength-feedback",
+          "name": "StrengthFeedback",
+          "url": "/storybook/?path=/story/components-forms-password--strength-feedback"
+        },
+        {
           "id": "components-forms-password--with-error",
           "name": "WithError",
           "url": "/storybook/?path=/story/components-forms-password--with-error"
@@ -10958,7 +11465,7 @@
       "example": {
         "story": "Default",
         "typescript": "import { AfRadioGroup } from '@argfit-ui/adaptive';",
-        "template": "<af-radio-group [label]=\"label\" [options]=\"options\" [value]=\"value\" [layout]=\"layout\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />"
+        "template": "<af-radio-group [label]=\"label\" [options]=\"options\" [value]=\"value\" [layout]=\"layout\" [hint]=\"hint\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />"
       }
     },
     {
@@ -11481,6 +11988,11 @@
           "id": "components-forms-select--searchable",
           "name": "Searchable",
           "url": "/storybook/?path=/story/components-forms-select--searchable"
+        },
+        {
+          "id": "components-forms-select--keyboard-search",
+          "name": "KeyboardSearch",
+          "url": "/storybook/?path=/story/components-forms-select--keyboard-search"
         },
         {
           "id": "components-forms-select--loading-more",
@@ -14152,20 +14664,60 @@
       "declaration": "type AfCalendarAllowMutation = (\n  request: AfCalendarMutationRequest,\n) => boolean | AfCalendarMutationValidation;"
     },
     {
+      "name": "AfCalendarAssignment",
+      "declaration": "interface AfCalendarAssignment {\n  readonly resourceId: string;\n  readonly quantity: number;\n}"
+    },
+    {
+      "name": "AfCalendarAvailability",
+      "declaration": "type AfCalendarAvailability = AfCalendarLocalAvailability | AfCalendarRemoteAvailability;"
+    },
+    {
+      "name": "AfCalendarAvailabilityRequest",
+      "declaration": "interface AfCalendarAvailabilityRequest extends AfCalendarWindow {\n  /** Consultas independientes para el alcance visible. Incluye la ocurrencia editada. */\n  readonly visibleOccurrences?: readonly AfCalendarAvailabilityRequest[];\n  readonly recurrenceScope?: import('./calendar-mutation.types').AfCalendarRecurrenceScope;\n  readonly requestId: string;\n  readonly timeZone: string;\n  readonly assignments: readonly AfCalendarAssignment[];\n  readonly eventId?: string;\n  readonly occurrenceId?: string;\n  readonly seriesId?: string;\n  readonly sourceVersion?: string;\n  readonly typeId: string;\n}"
+    },
+    {
+      "name": "AfCalendarAvailabilityResult",
+      "declaration": "interface AfCalendarAvailabilityResult {\n  readonly status: 'available' | 'unknown' | 'blocked' | 'invalid';\n  readonly message: string;\n  readonly resourceId?: string;\n  readonly interval?: AfCalendarWindow;\n  readonly missing?: number;\n}"
+    },
+    {
+      "name": "AfCalendarBookingOptions",
+      "declaration": "interface AfCalendarBookingOptions {\n  readonly mode: 'local' | 'remote';\n  readonly holds?: boolean;\n  /** Sin filtro, cualquier tipo puede reservar. Los eventos sin asignación siguen siendo ordinarios. */\n  readonly types?: readonly string[];\n  readonly stepMinutes?: number;\n}"
+    },
+    {
+      "name": "AfCalendarBookingRequest",
+      "declaration": "interface AfCalendarBookingRequest extends AfCalendarEventSaveIntent {\n  /** La aplicación comprueba el resto de la serie antes de confirmar. */\n  readonly requiresSeriesValidation?: true;\n  readonly requestId: string;\n  readonly action: 'hold' | 'release' | 'confirm' | 'reschedule' | 'cancel';\n  readonly selection: AfCalendarAvailabilityRequest;\n  readonly previous?: AfCalendarEvent;\n  readonly holdId?: string;\n  readonly origin: AfCalendarInteractionOrigin | 'editor';\n}"
+    },
+    {
+      "name": "AfCalendarBookingState",
+      "declaration": "type AfCalendarBookingState = { readonly requestId: string } & (\n  | { readonly status: 'pending' | 'confirmed' | 'released' }\n  | { readonly status: 'held'; readonly holdId: string; readonly expiresAt: number }\n  | { readonly status: 'rejected' | 'expired' | 'error'; readonly message: string }\n);"
+    },
+    {
       "name": "AfCalendarCancelReason",
       "declaration": "type AfCalendarCancelReason =\n  | 'escape'\n  | 'pointer-cancel'\n  | 'invalid-target'\n  | 'rejected'\n  | 'conflict'\n  | 'timeout'\n  | 'context-change'\n  | 'blur'\n  | 'scope-dismissed';"
+    },
+    {
+      "name": "AfCalendarCellContext",
+      "declaration": "interface AfCalendarCellContext extends AfCalendarDayHeaderContext {\n  readonly events: readonly AfCalendarEvent[];\n  readonly outside: boolean;\n}"
     },
     {
       "name": "AfCalendarColorToken",
       "declaration": "type AfCalendarColorToken = 'training' | 'match' | 'gym' | 'video' | 'medical' | 'neutral';"
     },
     {
+      "name": "AfCalendarDayHeaderContext",
+      "declaration": "interface AfCalendarDayHeaderContext {\n  readonly $implicit: string;\n  readonly date: string;\n  readonly isToday: boolean;\n  readonly isWeekend: boolean;\n  readonly eventCount: number;\n}"
+    },
+    {
       "name": "AfCalendarDensity",
       "declaration": "type AfCalendarDensity = 'compact' | 'comfortable' | 'touch';"
     },
     {
+      "name": "AfCalendarDisplay",
+      "declaration": "interface AfCalendarDisplay {\n  readonly timeZone?: string;\n  readonly locale?: string;\n  readonly calendar?: string;\n  readonly numberingSystem?: string;\n  readonly hour12?: boolean;\n  readonly direction?: 'ltr' | 'rtl';\n}"
+    },
+    {
       "name": "AfCalendarEvent",
-      "declaration": "interface AfCalendarEvent {\n  readonly id: string;\n  /** Fecha civil `YYYY-MM-DD`. */\n  readonly date: string;\n  /** Hora de pared `HH:mm`. Ignorada cuando `kind` es `all-day`. */\n  readonly start: string;\n  /** Hora de pared exclusiva. Si es anterior al inicio, termina al día siguiente. Ignorada en `all-day`. */\n  readonly end: string;\n  readonly kind: AfCalendarEventKind;\n  /** Fin civil exclusivo de un evento all-day. Por defecto, `date + 1 día`. */\n  readonly endDate?: string;\n  readonly title: string;\n  readonly colorToken: AfCalendarColorToken;\n  /** Identidad de la ocurrencia dentro de una serie. */\n  readonly occurrenceId?: string;\n  /** Identidad de la serie. La expansión la resuelve la aplicación. */\n  readonly seriesId?: string;\n  readonly subtitle?: string;\n  /** `AfCalendarEventTypeDefinition['id']` cuando hay registro de tipos. */\n  readonly type?: string;\n  readonly state?: AfCalendarEventState;\n  readonly resourceId?: string;\n  /** Versión opaca para detectar conflictos; viaja en la intención. */\n  readonly sourceVersion?: string;\n  /** Campos propios del tipo. El componente no los interpreta. */\n  readonly meta?: Readonly<Record<string, unknown>>;\n}"
+      "declaration": "interface AfCalendarEvent {\n  readonly timeZone?: string;\n  readonly sourceTimeZone?: string;\n  readonly recurrence?: AfCalendarRecurrence;\n  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];\n  readonly id: string;\n  /** Fecha civil `YYYY-MM-DD`. */\n  readonly date: string;\n  /** Hora de pared `HH:mm`. Ignorada cuando `kind` es `all-day`. */\n  readonly start: string;\n  /** Hora de pared exclusiva. Si es anterior al inicio, termina al día siguiente. Ignorada en `all-day`. */\n  readonly end: string;\n  readonly kind: AfCalendarEventKind;\n  /** Fin civil exclusivo de un evento all-day. Por defecto, `date + 1 día`. */\n  readonly endDate?: string;\n  readonly title: string;\n  readonly colorToken: AfCalendarColorToken;\n  /** Identidad de la ocurrencia dentro de una serie. */\n  readonly occurrenceId?: string;\n  /** Identidad de la serie. La expansión la resuelve la aplicación. */\n  readonly seriesId?: string;\n  readonly subtitle?: string;\n  /** `AfCalendarEventTypeDefinition['id']` cuando hay registro de tipos. */\n  readonly type?: string;\n  readonly state?: AfCalendarEventState;\n  readonly resourceId?: string;\n  /** Versión opaca para detectar conflictos; viaja en la intención. */\n  readonly sourceVersion?: string;\n  /** Campos propios del tipo. El componente no los interpreta. */\n  readonly meta?: Readonly<Record<string, unknown>>;\n}"
     },
     {
       "name": "AfCalendarEventDeleteIntent",
@@ -14173,7 +14725,7 @@
     },
     {
       "name": "AfCalendarEventDraft",
-      "declaration": "interface AfCalendarEventDraft {\n  readonly typeId: string;\n  readonly title: string;\n  readonly date: string;\n  readonly start: string;\n  /** Fin **exclusivo**. */\n  readonly end: string;\n  readonly kind: AfCalendarEventKind;\n  readonly resourceId?: string;\n  /** Valores de los campos del tipo, tipados por el consumidor. */\n  readonly values: Readonly<Record<string, AfCalendarFieldValue>>;\n}"
+      "declaration": "interface AfCalendarEventDraft {\n  readonly timeZone?: string;\n  readonly sourceTimeZone?: string;\n  readonly recurrence?: import('./calendar.types').AfCalendarRecurrence;\n  readonly endDate?: string;\n  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];\n  readonly typeId: string;\n  readonly title: string;\n  readonly date: string;\n  readonly start: string;\n  /** Fin **exclusivo**. */\n  readonly end: string;\n  readonly kind: AfCalendarEventKind;\n  readonly resourceId?: string;\n  /** Valores de los campos del tipo, tipados por el consumidor. */\n  readonly values: Readonly<Record<string, AfCalendarFieldValue>>;\n}"
     },
     {
       "name": "AfCalendarEventKind",
@@ -14208,6 +14760,10 @@
       "declaration": "type AfCalendarFieldValue = string | number | boolean | readonly string[] | null;"
     },
     {
+      "name": "AfCalendarImportReview",
+      "declaration": "interface AfCalendarImportReview {\n  readonly events: readonly AfCalendarEvent[];\n  readonly resources: readonly AfCalendarResource[];\n  readonly duplicates: readonly string[];\n  readonly conflicts: readonly string[];\n  readonly errors: readonly string[];\n  readonly warnings: readonly string[];\n}"
+    },
+    {
       "name": "AfCalendarInteractionCancel",
       "declaration": "interface AfCalendarInteractionCancel {\n  readonly reason: AfCalendarCancelReason;\n  readonly requestId?: string;\n  readonly eventId?: string;\n}"
     },
@@ -14221,7 +14777,11 @@
     },
     {
       "name": "AfCalendarLabels",
-      "declaration": "interface AfCalendarLabels {\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysLong: readonly string[];\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysShort: readonly string[];\n  /** Longitud 12, índice 0 = enero. */\n  readonly months: readonly string[];\n  /** Longitud 12, índice 0 = enero. Abreviaturas para rangos entre meses. */\n  readonly monthsShort: readonly string[];\n  readonly today: string;\n  readonly previous: string;\n  readonly next: string;\n  readonly allDay: string;\n  readonly noEvents: string;\n  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */\n  readonly moreTemplate: string;\n  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */\n  readonly beforeTimeTemplate?: string;\n  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */\n  readonly afterTimeTemplate?: string;\n  /** Describe un bloque cuyo inicio queda fuera del rango visible. */\n  readonly startsBeforeGrid?: string;\n  /** Describe un bloque cuyo fin queda fuera del rango visible. */\n  readonly endsAfterGrid?: string;\n  /**\n   * Texto para volver a colapsar una celda de mes expandida.\n   *\n   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin\n   * valor, el renderer usa `'Ver menos'`.\n   */\n  readonly showLess?: string;\n  /**\n   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`\n   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.\n   */\n  readonly spanTemplate?: string;\n  readonly nowIndicator: string;\n  readonly moveMode: string;\n  /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */\n  readonly moveAnnouncement: string;\n  readonly loading: string;\n  readonly offline: string;\n  readonly partial: string;\n  readonly retry: string;\n  readonly create: string;\n  readonly viewLabels: Readonly<Record<AfCalendarView, string>>;\n  readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;\n}"
+      "declaration": "interface AfCalendarLabels {\n  readonly display?: AfCalendarDisplay;\n  readonly scopes?: Readonly<Record<import('./calendar-mutation.types').AfCalendarRecurrenceScope, string>>;\n  readonly simultaneous?: string;\n  readonly selectEvents?: string;\n  readonly clearSelection?: string;\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysLong: readonly string[];\n  /** Longitud 7, índice 0 = domingo. */\n  readonly weekdaysShort: readonly string[];\n  /** Longitud 12, índice 0 = enero. */\n  readonly months: readonly string[];\n  /** Longitud 12, índice 0 = enero. Abreviaturas para rangos entre meses. */\n  readonly monthsShort: readonly string[];\n  readonly today: string;\n  readonly previous: string;\n  readonly next: string;\n  readonly allDay: string;\n  readonly noEvents: string;\n  /** Plantilla de eventos adicionales; `{count}` se reemplaza por el número. */\n  readonly moreTemplate: string;\n  /** Encabezado del grupo antes del rango visible. Admite `{time}` y `{count}`. */\n  readonly beforeTimeTemplate?: string;\n  /** Encabezado del grupo después del rango visible. Admite `{time}` y `{count}`. */\n  readonly afterTimeTemplate?: string;\n  /** Describe un bloque cuyo inicio queda fuera del rango visible. */\n  readonly startsBeforeGrid?: string;\n  /** Describe un bloque cuyo fin queda fuera del rango visible. */\n  readonly endsAfterGrid?: string;\n  /**\n   * Texto para volver a colapsar una celda de mes expandida.\n   *\n   * Opcional para no romper los objetos de etiquetas ya escritos a mano; sin\n   * valor, el renderer usa `'Ver menos'`.\n   */\n  readonly showLess?: string;\n  /**\n   * Plantilla del rango de una ocurrencia de varios días; `{start}` y `{end}`\n   * se reemplazan por el primer y el último día. Opcional, igual que `showLess`.\n   */\n  readonly spanTemplate?: string;\n  readonly nowIndicator: string;\n  readonly moveMode: string;\n  /** `{title}`, `{day}` y `{start}` se reemplazan al anunciar un movimiento. */\n  readonly moveAnnouncement: string;\n  readonly loading: string;\n  readonly offline: string;\n  readonly partial: string;\n  readonly retry: string;\n  readonly create: string;\n  readonly viewLabels: Readonly<Record<Exclude<AfCalendarView, 'year' | 'timeline' | 'resource-timeline'>, string> & Partial<Record<AfCalendarView, string>>>;\n  readonly timeline?: Partial<Record<AfCalendarResourceLayout | 'all' | 'filter' | 'scale' | 'layout' | 'unassigned' | 'activities', string>>;\n  readonly stateLabels: Readonly<Record<AfCalendarEventState, string>>;\n}"
+    },
+    {
+      "name": "AfCalendarLocalAvailability",
+      "declaration": "interface AfCalendarLocalAvailability extends AfCalendarWindow {\n  readonly mode: 'local';\n  /** Todas las ocurrencias que intersectan la cobertura, también las que no se dibujan. */\n  readonly events: readonly AfCalendarEvent[];\n  readonly blocks?: readonly (AfCalendarWindow & { readonly resourceId?: string })[];\n  readonly holds?: readonly AfCalendarOccupancy[];\n  readonly timeZone: string;\n}"
     },
     {
       "name": "AfCalendarMutationKind",
@@ -14240,6 +14800,18 @@
       "declaration": "interface AfCalendarMutationValidation {\n  readonly allowed: boolean;\n  readonly reasonCode?: string;\n  readonly message?: string;\n  readonly severity?: 'info' | 'warning' | 'error';\n}"
     },
     {
+      "name": "AfCalendarOccupancy",
+      "declaration": "interface AfCalendarOccupancy extends AfCalendarWindow, AfCalendarAssignment {\n  readonly holdId?: string;\n}"
+    },
+    {
+      "name": "AfCalendarRecurrence",
+      "declaration": "interface AfCalendarRecurrence {\n  readonly rrule: string;\n  readonly rDates?: readonly string[];\n  readonly exDates?: readonly string[];\n  /** Clave civil original. null cancela la ocurrencia. */\n  readonly exceptions?: Readonly<Record<string, Partial<Omit<AfCalendarEvent,\n    'id' | 'seriesId' | 'occurrenceId' | 'recurrence' | 'sourceTimeZone'>> | null>>;\n}"
+    },
+    {
+      "name": "AfCalendarRecurrenceEngine",
+      "declaration": "type AfCalendarRecurrenceEngine = (\n  event: AfCalendarEvent, range: Pick<AfCalendarVisibleRange, 'start' | 'end'>\n) => readonly AfCalendarEvent[];"
+    },
+    {
       "name": "AfCalendarRecurrenceScope",
       "declaration": "type AfCalendarRecurrenceScope = 'this' | 'this-and-following' | 'all';"
     },
@@ -14248,16 +14820,28 @@
       "declaration": "interface AfCalendarRecurrenceScopeRequest {\n  readonly request: AfCalendarMutationRequest;\n  readonly scopes: readonly AfCalendarRecurrenceScope[];\n}"
     },
     {
+      "name": "AfCalendarRemoteAvailability",
+      "declaration": "interface AfCalendarRemoteAvailability {\n  readonly occurrences?: readonly AfCalendarRemoteAvailability[];\n  readonly mode: 'remote';\n  readonly requestId: string;\n  /** Saldo final, excluida la reserva en edición. No se descuenta otra vez la agenda. */\n  readonly slots: readonly (AfCalendarWindow & {\n    readonly resourceId: string;\n    readonly free: number;\n  })[];\n  readonly error?: string;\n}"
+    },
+    {
       "name": "AfCalendarResource",
-      "declaration": "interface AfCalendarResource {\n  readonly id: string;\n  readonly title: string;\n  readonly subtitle?: string;\n  readonly colorToken?: AfCalendarColorToken;\n  readonly icon?: AfIconName;\n}"
+      "declaration": "interface AfCalendarResource {\n  /** Los nodos con hijos agrupan recursos. Solo las hojas admiten reservas. */\n  readonly parentId?: string;\n  /** Sin valor, el recurso es exclusivo. */\n  readonly capacity?: number;\n  /** Si se especifican, solo se puede reservar dentro de estas ventanas locales. Domingo = 0. */\n  readonly businessHours?: readonly { readonly days: readonly number[]; readonly start: string; readonly end: string }[];\n  readonly id: string;\n  readonly title: string;\n  readonly subtitle?: string;\n  readonly colorToken?: AfCalendarColorToken;\n  readonly icon?: AfIconName;\n}"
+    },
+    {
+      "name": "AfCalendarResourceLayout",
+      "declaration": "type AfCalendarResourceLayout = 'rows' | 'date-first' | 'resource-first';"
     },
     {
       "name": "AfCalendarTimedInterval",
       "declaration": "interface AfCalendarTimedInterval {\n  readonly kind: 'timed-zoned';\n  readonly start: string;\n  /** Fin **exclusivo**. */\n  readonly end: string;\n  readonly timeZone: string;\n}"
     },
     {
+      "name": "AfCalendarTimelineScale",
+      "declaration": "type AfCalendarTimelineScale = 'day' | 'week' | 'month' | 'year';"
+    },
+    {
       "name": "AfCalendarView",
-      "declaration": "type AfCalendarView =\n  | 'day'\n  | 'three-day'\n  | 'week'\n  | 'work-week'\n  | 'month'\n  | 'agenda'\n  | 'resources';"
+      "declaration": "type AfCalendarView =\n  | 'day'\n  | 'three-day'\n  | 'week'\n  | 'work-week'\n  | 'month'\n  | 'year'\n  | 'agenda'\n  | 'resources'\n  | 'timeline'\n  | 'resource-timeline';"
     },
     {
       "name": "AfCalendarVisibleRange",
@@ -14266,6 +14850,10 @@
     {
       "name": "AfCalendarWeekday",
       "declaration": "type AfCalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;"
+    },
+    {
+      "name": "AfCalendarWindow",
+      "declaration": "interface AfCalendarWindow {\n  readonly start: string;\n  readonly end: string;\n}"
     },
     {
       "name": "AfCardDensity",
@@ -15102,7 +15690,8 @@
       "family": "color",
       "values": {
         "dark": "#E8F4FC",
-        "light": "#E8F4FC"
+        "light": "#E8F4FC",
+        "graphite": "#F6FFE6"
       }
     },
     {
@@ -15110,7 +15699,8 @@
       "family": "color",
       "values": {
         "dark": "#C3E4F7",
-        "light": "#C3E4F7"
+        "light": "#C3E4F7",
+        "graphite": "#E9FFC2"
       }
     },
     {
@@ -15118,7 +15708,8 @@
       "family": "color",
       "values": {
         "dark": "#8DCAEF",
-        "light": "#8DCAEF"
+        "light": "#8DCAEF",
+        "graphite": "#D5FF91"
       }
     },
     {
@@ -15126,7 +15717,8 @@
       "family": "color",
       "values": {
         "dark": "#57B0E7",
-        "light": "#57B0E7"
+        "light": "#57B0E7",
+        "graphite": "#C7FA70"
       }
     },
     {
@@ -15134,7 +15726,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -15142,7 +15735,8 @@
       "family": "color",
       "values": {
         "dark": "#1E7DB1",
-        "light": "#1E7DB1"
+        "light": "#1E7DB1",
+        "graphite": "#94D52C"
       }
     },
     {
@@ -15150,7 +15744,8 @@
       "family": "color",
       "values": {
         "dark": "#17618D",
-        "light": "#17618D"
+        "light": "#17618D",
+        "graphite": "#70A51C"
       }
     },
     {
@@ -15158,7 +15753,8 @@
       "family": "color",
       "values": {
         "dark": "#114569",
-        "light": "#114569"
+        "light": "#114569",
+        "graphite": "#4C731B"
       }
     },
     {
@@ -15166,7 +15762,8 @@
       "family": "color",
       "values": {
         "dark": "#0C2F49",
-        "light": "#0C2F49"
+        "light": "#0C2F49",
+        "graphite": "#324B19"
       }
     },
     {
@@ -15174,7 +15771,8 @@
       "family": "color",
       "values": {
         "dark": "#071C2E",
-        "light": "#071C2E"
+        "light": "#071C2E",
+        "graphite": "#1E2D15"
       }
     },
     {
@@ -15182,7 +15780,8 @@
       "family": "color",
       "values": {
         "dark": "#E0F7FF",
-        "light": "#E0F7FF"
+        "light": "#E0F7FF",
+        "graphite": "#E4FFF4"
       }
     },
     {
@@ -15190,7 +15789,8 @@
       "family": "color",
       "values": {
         "dark": "#B3ECFF",
-        "light": "#B3ECFF"
+        "light": "#B3ECFF",
+        "graphite": "#BDFBE1"
       }
     },
     {
@@ -15198,7 +15798,8 @@
       "family": "color",
       "values": {
         "dark": "#80E0FF",
-        "light": "#80E0FF"
+        "light": "#80E0FF",
+        "graphite": "#92F5CE"
       }
     },
     {
@@ -15206,7 +15807,8 @@
       "family": "color",
       "values": {
         "dark": "#4DD4FF",
-        "light": "#4DD4FF"
+        "light": "#4DD4FF",
+        "graphite": "#73EFC0"
       }
     },
     {
@@ -15214,7 +15816,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#00D4FF"
+        "light": "#00D4FF",
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -15222,7 +15825,8 @@
       "family": "color",
       "values": {
         "dark": "#00AACE",
-        "light": "#00AACE"
+        "light": "#00AACE",
+        "graphite": "#28C291"
       }
     },
     {
@@ -15230,7 +15834,8 @@
       "family": "color",
       "values": {
         "dark": "#00809B",
-        "light": "#00809B"
+        "light": "#00809B",
+        "graphite": "#199573"
       }
     },
     {
@@ -15238,7 +15843,8 @@
       "family": "color",
       "values": {
         "dark": "#005768",
-        "light": "#005768"
+        "light": "#005768",
+        "graphite": "#136D56"
       }
     },
     {
@@ -15246,7 +15852,8 @@
       "family": "color",
       "values": {
         "dark": "#003340",
-        "light": "#003340"
+        "light": "#003340",
+        "graphite": "#104939"
       }
     },
     {
@@ -15254,7 +15861,8 @@
       "family": "color",
       "values": {
         "dark": "#001A22",
-        "light": "#001A22"
+        "light": "#001A22",
+        "graphite": "#0B2F27"
       }
     },
     {
@@ -15262,7 +15870,8 @@
       "family": "color",
       "values": {
         "dark": "#F0F4F8",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#F4F5F7"
       }
     },
     {
@@ -15270,7 +15879,8 @@
       "family": "color",
       "values": {
         "dark": "#D9E2EC",
-        "light": "#D9E2EC"
+        "light": "#D9E2EC",
+        "graphite": "#E1E4E9"
       }
     },
     {
@@ -15278,7 +15888,8 @@
       "family": "color",
       "values": {
         "dark": "#BCCCDC",
-        "light": "#BCCCDC"
+        "light": "#BCCCDC",
+        "graphite": "#C8CDD6"
       }
     },
     {
@@ -15286,7 +15897,8 @@
       "family": "color",
       "values": {
         "dark": "#9FB3C8",
-        "light": "#9FB3C8"
+        "light": "#9FB3C8",
+        "graphite": "#B6BDC9"
       }
     },
     {
@@ -15294,7 +15906,8 @@
       "family": "color",
       "values": {
         "dark": "#829AB1",
-        "light": "#829AB1"
+        "light": "#829AB1",
+        "graphite": "#9DA5B2"
       }
     },
     {
@@ -15302,7 +15915,8 @@
       "family": "color",
       "values": {
         "dark": "#627D98",
-        "light": "#627D98"
+        "light": "#627D98",
+        "graphite": "#747E8E"
       }
     },
     {
@@ -15310,7 +15924,8 @@
       "family": "color",
       "values": {
         "dark": "#486581",
-        "light": "#486581"
+        "light": "#486581",
+        "graphite": "#596170"
       }
     },
     {
@@ -15318,7 +15933,8 @@
       "family": "color",
       "values": {
         "dark": "#334E68",
-        "light": "#334E68"
+        "light": "#334E68",
+        "graphite": "#414854"
       }
     },
     {
@@ -15326,7 +15942,8 @@
       "family": "color",
       "values": {
         "dark": "#243B53",
-        "light": "#243B53"
+        "light": "#243B53",
+        "graphite": "#30343D"
       }
     },
     {
@@ -15334,7 +15951,8 @@
       "family": "color",
       "values": {
         "dark": "#102A43",
-        "light": "#102A43"
+        "light": "#102A43",
+        "graphite": "#24272D"
       }
     },
     {
@@ -15342,7 +15960,8 @@
       "family": "color",
       "values": {
         "dark": "#00C853",
-        "light": "#00C853"
+        "light": "#00C853",
+        "graphite": "#00C853"
       }
     },
     {
@@ -15350,7 +15969,8 @@
       "family": "color",
       "values": {
         "dark": "#B9F6CA",
-        "light": "#B9F6CA"
+        "light": "#B9F6CA",
+        "graphite": "#B9F6CA"
       }
     },
     {
@@ -15358,7 +15978,8 @@
       "family": "color",
       "values": {
         "dark": "#009624",
-        "light": "#009624"
+        "light": "#009624",
+        "graphite": "#009624"
       }
     },
     {
@@ -15366,7 +15987,8 @@
       "family": "color",
       "values": {
         "dark": "#FFB300",
-        "light": "#FFB300"
+        "light": "#FFB300",
+        "graphite": "#FFB300"
       }
     },
     {
@@ -15374,7 +15996,8 @@
       "family": "color",
       "values": {
         "dark": "#FFE082",
-        "light": "#FFE082"
+        "light": "#FFE082",
+        "graphite": "#FFE082"
       }
     },
     {
@@ -15382,7 +16005,8 @@
       "family": "color",
       "values": {
         "dark": "#FF8F00",
-        "light": "#FF8F00"
+        "light": "#FF8F00",
+        "graphite": "#FF8F00"
       }
     },
     {
@@ -15390,7 +16014,8 @@
       "family": "color",
       "values": {
         "dark": "#FF3D71",
-        "light": "#FF3D71"
+        "light": "#FF3D71",
+        "graphite": "#FF3D71"
       }
     },
     {
@@ -15398,7 +16023,8 @@
       "family": "color",
       "values": {
         "dark": "#FF8A9B",
-        "light": "#FF8A9B"
+        "light": "#FF8A9B",
+        "graphite": "#FF8A9B"
       }
     },
     {
@@ -15406,7 +16032,8 @@
       "family": "color",
       "values": {
         "dark": "#DB2C66",
-        "light": "#DB2C66"
+        "light": "#DB2C66",
+        "graphite": "#DB2C66"
       }
     },
     {
@@ -15414,7 +16041,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#2599D5"
       }
     },
     {
@@ -15422,7 +16050,8 @@
       "family": "color",
       "values": {
         "dark": "#8DCAEF",
-        "light": "#8DCAEF"
+        "light": "#8DCAEF",
+        "graphite": "#8DCAEF"
       }
     },
     {
@@ -15430,7 +16059,8 @@
       "family": "color",
       "values": {
         "dark": "#17618D",
-        "light": "#17618D"
+        "light": "#17618D",
+        "graphite": "#17618D"
       }
     },
     {
@@ -15438,7 +16068,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -15446,7 +16077,8 @@
       "family": "color",
       "values": {
         "dark": "#57B0E7",
-        "light": "#57B0E7"
+        "light": "#57B0E7",
+        "graphite": "#C7FA70"
       }
     },
     {
@@ -15454,7 +16086,8 @@
       "family": "color",
       "values": {
         "dark": "#1E7DB1",
-        "light": "#1E7DB1"
+        "light": "#1E7DB1",
+        "graphite": "#94D52C"
       }
     },
     {
@@ -15462,7 +16095,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
-        "light": "rgba(37, 153, 213, 0.16)"
+        "light": "rgba(37, 153, 213, 0.16)",
+        "graphite": "rgba(181, 243, 74, 0.13)"
       }
     },
     {
@@ -15470,7 +16104,8 @@
       "family": "color",
       "values": {
         "dark": "#0A1628",
-        "light": "#0A1628"
+        "light": "#0A1628",
+        "graphite": "#101114"
       }
     },
     {
@@ -15478,7 +16113,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#00D4FF"
+        "light": "#00D4FF",
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -15486,7 +16122,8 @@
       "family": "color",
       "values": {
         "dark": "#4DD4FF",
-        "light": "#4DD4FF"
+        "light": "#4DD4FF",
+        "graphite": "#73EFC0"
       }
     },
     {
@@ -15494,7 +16131,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(0, 212, 255, 0.16)",
-        "light": "rgba(0, 212, 255, 0.16)"
+        "light": "rgba(0, 212, 255, 0.16)",
+        "graphite": "rgba(85, 230, 177, 0.14)"
       }
     },
     {
@@ -15502,7 +16140,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#00D4FF"
+        "light": "#00D4FF",
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -15510,7 +16149,8 @@
       "family": "color",
       "values": {
         "dark": "#4DD4FF",
-        "light": "#4DD4FF"
+        "light": "#4DD4FF",
+        "graphite": "#73EFC0"
       }
     },
     {
@@ -15518,7 +16158,8 @@
       "family": "color",
       "values": {
         "dark": "#FF8A9B",
-        "light": "#FF8A9B"
+        "light": "#FF8A9B",
+        "graphite": "#FF8A9B"
       }
     },
     {
@@ -15526,7 +16167,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(255, 61, 113, 0.16)",
-        "light": "rgba(255, 61, 113, 0.16)"
+        "light": "rgba(255, 61, 113, 0.16)",
+        "graphite": "rgba(255, 61, 113, 0.16)"
       }
     },
     {
@@ -15534,7 +16176,8 @@
       "family": "color",
       "values": {
         "dark": "#0A1628",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#101114"
       }
     },
     {
@@ -15542,7 +16185,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#191B20"
       }
     },
     {
@@ -15550,7 +16194,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#202329"
       }
     },
     {
@@ -15558,7 +16203,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(10, 22, 40, 0.75)",
-        "light": "rgba(16, 42, 67, 0.4)"
+        "light": "rgba(16, 42, 67, 0.4)",
+        "graphite": "rgba(7, 8, 10, 0.72)"
       }
     },
     {
@@ -15566,7 +16212,8 @@
       "family": "color",
       "values": {
         "dark": "#152A42",
-        "light": "#E8EDF3"
+        "light": "#E8EDF3",
+        "graphite": "#24272D"
       }
     },
     {
@@ -15574,7 +16221,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#191B20"
       }
     },
     {
@@ -15582,7 +16230,8 @@
       "family": "color",
       "values": {
         "dark": "#152A42",
-        "light": "#E8EDF3"
+        "light": "#E8EDF3",
+        "graphite": "#24272D"
       }
     },
     {
@@ -15590,7 +16239,8 @@
       "family": "color",
       "values": {
         "dark": "#1C3550",
-        "light": "#D9E2EC"
+        "light": "#D9E2EC",
+        "graphite": "#30343D"
       }
     },
     {
@@ -15598,7 +16248,8 @@
       "family": "color",
       "values": {
         "dark": "#234060",
-        "light": "#BCCCDC"
+        "light": "#BCCCDC",
+        "graphite": "#414854"
       }
     },
     {
@@ -15606,7 +16257,8 @@
       "family": "typography",
       "values": {
         "dark": "#F0F4F8",
-        "light": "#102A43"
+        "light": "#102A43",
+        "graphite": "#F4F5F7"
       }
     },
     {
@@ -15614,7 +16266,8 @@
       "family": "typography",
       "values": {
         "dark": "#BCCCDC",
-        "light": "#334E68"
+        "light": "#334E68",
+        "graphite": "#C8CDD6"
       }
     },
     {
@@ -15622,7 +16275,8 @@
       "family": "typography",
       "values": {
         "dark": "#829AB1",
-        "light": "#486581"
+        "light": "#486581",
+        "graphite": "#9DA5B2"
       }
     },
     {
@@ -15630,7 +16284,8 @@
       "family": "typography",
       "values": {
         "dark": "#627D98",
-        "light": "#829AB1"
+        "light": "#829AB1",
+        "graphite": "#747E8E"
       }
     },
     {
@@ -15638,7 +16293,8 @@
       "family": "typography",
       "values": {
         "dark": "#0A1628",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#101114"
       }
     },
     {
@@ -15646,7 +16302,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.10)",
-        "light": "rgba(16, 42, 67, 0.10)"
+        "light": "rgba(16, 42, 67, 0.10)",
+        "graphite": "rgba(222, 228, 240, 0.12)"
       }
     },
     {
@@ -15654,7 +16311,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.06)",
-        "light": "rgba(16, 42, 67, 0.06)"
+        "light": "rgba(16, 42, 67, 0.06)",
+        "graphite": "rgba(222, 228, 240, 0.07)"
       }
     },
     {
@@ -15662,7 +16320,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.22)",
-        "light": "rgba(16, 42, 67, 0.20)"
+        "light": "rgba(16, 42, 67, 0.20)",
+        "graphite": "rgba(222, 228, 240, 0.24)"
       }
     },
     {
@@ -15670,7 +16329,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -15678,7 +16338,8 @@
       "family": "color",
       "values": {
         "dark": "0 0 0 3px rgba(37, 153, 213, 0.32)",
-        "light": "0 0 0 3px rgba(37, 153, 213, 0.28)"
+        "light": "0 0 0 3px rgba(37, 153, 213, 0.28)",
+        "graphite": "0 0 0 3px rgba(181, 243, 74, 0.30)"
       }
     },
     {
@@ -15686,7 +16347,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(15, 29, 50, 0.8)",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#15171B"
       }
     },
     {
@@ -15694,7 +16356,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.15)",
-        "light": "rgba(16, 42, 67, 0.15)"
+        "light": "rgba(16, 42, 67, 0.15)",
+        "graphite": "rgba(222, 228, 240, 0.20)"
       }
     },
     {
@@ -15702,7 +16365,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#191B20"
       }
     },
     {
@@ -15710,7 +16374,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.10)",
-        "light": "rgba(16, 42, 67, 0.10)"
+        "light": "rgba(16, 42, 67, 0.10)",
+        "graphite": "rgba(222, 228, 240, 0.12)"
       }
     },
     {
@@ -15718,7 +16383,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 4px 12px rgba(0, 0, 0, 0.2)",
-        "light": "0 2px 8px rgba(16, 42, 67, 0.08)"
+        "light": "0 2px 8px rgba(16, 42, 67, 0.08)",
+        "graphite": "0 4px 12px rgba(0, 0, 0, 0.24)"
       }
     },
     {
@@ -15726,7 +16392,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.10)",
-        "light": "rgba(16, 42, 67, 0.08)"
+        "light": "rgba(16, 42, 67, 0.08)",
+        "graphite": "rgba(222, 228, 240, 0.09)"
       }
     },
     {
@@ -15734,7 +16401,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.22)",
-        "light": "rgba(16, 42, 67, 0.18)"
+        "light": "rgba(16, 42, 67, 0.18)",
+        "graphite": "rgba(222, 228, 240, 0.22)"
       }
     },
     {
@@ -15742,7 +16410,8 @@
       "family": "color",
       "values": {
         "dark": "#BCCCDC",
-        "light": "#486581"
+        "light": "#486581",
+        "graphite": "#C8CDD6"
       }
     },
     {
@@ -15750,7 +16419,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -15758,7 +16428,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#0E7FA8"
+        "light": "#0E7FA8",
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -15766,7 +16437,8 @@
       "family": "color",
       "values": {
         "dark": "#00C853",
-        "light": "#00C853"
+        "light": "#00C853",
+        "graphite": "#00C853"
       }
     },
     {
@@ -15774,7 +16446,8 @@
       "family": "color",
       "values": {
         "dark": "#FFB300",
-        "light": "#FFB300"
+        "light": "#FFB300",
+        "graphite": "#FFB300"
       }
     },
     {
@@ -15782,7 +16455,8 @@
       "family": "color",
       "values": {
         "dark": "#FF3D71",
-        "light": "#FF3D71"
+        "light": "#FF3D71",
+        "graphite": "#FF3D71"
       }
     },
     {
@@ -15790,7 +16464,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(10, 22, 40, 0.95)",
-        "light": "rgba(255, 255, 255, 0.98)"
+        "light": "rgba(255, 255, 255, 0.98)",
+        "graphite": "rgba(32, 35, 41, 0.97)"
       }
     },
     {
@@ -15798,7 +16473,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.18)",
-        "light": "rgba(16, 42, 67, 0.14)"
+        "light": "rgba(16, 42, 67, 0.14)",
+        "graphite": "rgba(222, 228, 240, 0.18)"
       }
     },
     {
@@ -15806,7 +16482,8 @@
       "family": "color",
       "values": {
         "dark": "#F0F4F8",
-        "light": "#102A43"
+        "light": "#102A43",
+        "graphite": "#F4F5F7"
       }
     },
     {
@@ -15814,7 +16491,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.12)",
-        "light": "rgba(16, 42, 67, 0.10)"
+        "light": "rgba(16, 42, 67, 0.10)",
+        "graphite": "rgba(222, 228, 240, 0.12)"
       }
     },
     {
@@ -15822,7 +16500,8 @@
       "family": "color",
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
-        "light": "rgba(37, 153, 213, 0.14)"
+        "light": "rgba(37, 153, 213, 0.14)",
+        "graphite": "rgba(181, 243, 74, 0.13)"
       }
     },
     {
@@ -15830,7 +16509,8 @@
       "family": "color",
       "values": {
         "dark": "#0F1D32",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#191B20"
       }
     },
     {
@@ -15838,7 +16518,8 @@
       "family": "color",
       "values": {
         "dark": "#114569",
-        "light": "#C7E2F2"
+        "light": "#C7E2F2",
+        "graphite": "#30452D"
       }
     },
     {
@@ -15846,7 +16527,8 @@
       "family": "color",
       "values": {
         "dark": "#17618D",
-        "light": "#8DC7E8"
+        "light": "#8DC7E8",
+        "graphite": "#4C7036"
       }
     },
     {
@@ -15854,7 +16536,8 @@
       "family": "color",
       "values": {
         "dark": "#2599D5",
-        "light": "#2599D5"
+        "light": "#2599D5",
+        "graphite": "#709F37"
       }
     },
     {
@@ -15862,7 +16545,8 @@
       "family": "color",
       "values": {
         "dark": "#4DD4FF",
-        "light": "#17618D"
+        "light": "#17618D",
+        "graphite": "#94D52C"
       }
     },
     {
@@ -15870,7 +16554,8 @@
       "family": "color",
       "values": {
         "dark": "#00D4FF",
-        "light": "#0B3E5E"
+        "light": "#0B3E5E",
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -15878,7 +16563,8 @@
       "family": "calendar",
       "values": {
         "dark": "#0F1D32",
-        "light": "#FFFFFF"
+        "light": "#FFFFFF",
+        "graphite": "#191B20"
       }
     },
     {
@@ -15886,7 +16572,8 @@
       "family": "calendar",
       "values": {
         "dark": "#152A42",
-        "light": "#F0F4F8"
+        "light": "#F0F4F8",
+        "graphite": "#24272D"
       }
     },
     {
@@ -15894,7 +16581,8 @@
       "family": "calendar",
       "values": {
         "dark": "rgba(37, 153, 213, 0.12)",
-        "light": "rgba(16, 42, 67, 0.12)"
+        "light": "rgba(16, 42, 67, 0.12)",
+        "graphite": "rgba(222, 228, 240, 0.09)"
       }
     },
     {
@@ -15902,7 +16590,8 @@
       "family": "calendar",
       "values": {
         "dark": "rgba(37, 153, 213, 0.08)",
-        "light": "rgba(37, 153, 213, 0.10)"
+        "light": "rgba(37, 153, 213, 0.10)",
+        "graphite": "rgba(181, 243, 74, 0.07)"
       }
     },
     {
@@ -15910,7 +16599,8 @@
       "family": "calendar",
       "values": {
         "dark": "rgba(37, 153, 213, 0.18)",
-        "light": "rgba(37, 153, 213, 0.16)"
+        "light": "rgba(37, 153, 213, 0.16)",
+        "graphite": "rgba(181, 243, 74, 0.16)"
       }
     },
     {
@@ -15918,7 +16608,8 @@
       "family": "calendar",
       "values": {
         "dark": "#FF3D71",
-        "light": "#D01F4E"
+        "light": "#D01F4E",
+        "graphite": "#FF3D71"
       }
     },
     {
@@ -15926,7 +16617,8 @@
       "family": "calendar",
       "values": {
         "dark": "24px",
-        "light": "24px"
+        "light": "24px",
+        "graphite": "24px"
       }
     },
     {
@@ -15934,7 +16626,8 @@
       "family": "calendar",
       "values": {
         "dark": "32px",
-        "light": "32px"
+        "light": "32px",
+        "graphite": "32px"
       }
     },
     {
@@ -15942,7 +16635,8 @@
       "family": "calendar",
       "values": {
         "dark": "44px",
-        "light": "44px"
+        "light": "44px",
+        "graphite": "44px"
       }
     },
     {
@@ -15950,7 +16644,8 @@
       "family": "calendar",
       "values": {
         "dark": "64px",
-        "light": "64px"
+        "light": "64px",
+        "graphite": "64px"
       }
     },
     {
@@ -15958,7 +16653,8 @@
       "family": "event",
       "values": {
         "dark": "#2599D5",
-        "light": "#1E7DB1"
+        "light": "#1E7DB1",
+        "graphite": "#B5F34A"
       }
     },
     {
@@ -15966,7 +16662,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(37, 153, 213, 0.16)",
-        "light": "rgba(37, 153, 213, 0.16)"
+        "light": "rgba(37, 153, 213, 0.16)",
+        "graphite": "rgba(181, 243, 74, 0.12)"
       }
     },
     {
@@ -15974,7 +16671,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(37, 153, 213, 0.42)",
-        "light": "rgba(37, 153, 213, 0.42)"
+        "light": "rgba(37, 153, 213, 0.42)",
+        "graphite": "rgba(181, 243, 74, 0.38)"
       }
     },
     {
@@ -15982,7 +16680,8 @@
       "family": "event",
       "values": {
         "dark": "#00D4FF",
-        "light": "#00809B"
+        "light": "#00809B",
+        "graphite": "#55E6B1"
       }
     },
     {
@@ -15990,7 +16689,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(0, 212, 255, 0.16)",
-        "light": "rgba(0, 212, 255, 0.16)"
+        "light": "rgba(0, 212, 255, 0.16)",
+        "graphite": "rgba(85, 230, 177, 0.13)"
       }
     },
     {
@@ -15998,7 +16698,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(0, 212, 255, 0.42)",
-        "light": "rgba(0, 212, 255, 0.42)"
+        "light": "rgba(0, 212, 255, 0.42)",
+        "graphite": "rgba(85, 230, 177, 0.38)"
       }
     },
     {
@@ -16006,7 +16707,8 @@
       "family": "event",
       "values": {
         "dark": "#00C853",
-        "light": "#00893A"
+        "light": "#00893A",
+        "graphite": "#00C853"
       }
     },
     {
@@ -16014,7 +16716,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(0, 200, 83, 0.16)",
-        "light": "rgba(0, 200, 83, 0.16)"
+        "light": "rgba(0, 200, 83, 0.16)",
+        "graphite": "rgba(0, 200, 83, 0.16)"
       }
     },
     {
@@ -16022,7 +16725,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(0, 200, 83, 0.42)",
-        "light": "rgba(0, 200, 83, 0.42)"
+        "light": "rgba(0, 200, 83, 0.42)",
+        "graphite": "rgba(0, 200, 83, 0.42)"
       }
     },
     {
@@ -16030,7 +16734,8 @@
       "family": "event",
       "values": {
         "dark": "#FFB300",
-        "light": "#A66A00"
+        "light": "#A66A00",
+        "graphite": "#FFB300"
       }
     },
     {
@@ -16038,7 +16743,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(255, 179, 0, 0.15)",
-        "light": "rgba(255, 179, 0, 0.15)"
+        "light": "rgba(255, 179, 0, 0.15)",
+        "graphite": "rgba(255, 179, 0, 0.15)"
       }
     },
     {
@@ -16046,7 +16752,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(255, 179, 0, 0.34)",
-        "light": "rgba(255, 179, 0, 0.34)"
+        "light": "rgba(255, 179, 0, 0.34)",
+        "graphite": "rgba(255, 179, 0, 0.34)"
       }
     },
     {
@@ -16054,7 +16761,8 @@
       "family": "event",
       "values": {
         "dark": "#FF3D71",
-        "light": "#D01F4E"
+        "light": "#D01F4E",
+        "graphite": "#FF3D71"
       }
     },
     {
@@ -16062,7 +16770,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(255, 61, 113, 0.15)",
-        "light": "rgba(255, 61, 113, 0.15)"
+        "light": "rgba(255, 61, 113, 0.15)",
+        "graphite": "rgba(255, 61, 113, 0.15)"
       }
     },
     {
@@ -16070,7 +16779,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(255, 61, 113, 0.34)",
-        "light": "rgba(255, 61, 113, 0.34)"
+        "light": "rgba(255, 61, 113, 0.34)",
+        "graphite": "rgba(255, 61, 113, 0.34)"
       }
     },
     {
@@ -16078,7 +16788,8 @@
       "family": "event",
       "values": {
         "dark": "#627D98",
-        "light": "#486581"
+        "light": "#486581",
+        "graphite": "#9DA5B2"
       }
     },
     {
@@ -16086,7 +16797,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(98, 125, 152, 0.18)",
-        "light": "rgba(98, 125, 152, 0.18)"
+        "light": "rgba(98, 125, 152, 0.18)",
+        "graphite": "rgba(157, 165, 178, 0.16)"
       }
     },
     {
@@ -16094,7 +16806,8 @@
       "family": "event",
       "values": {
         "dark": "rgba(98, 125, 152, 0.36)",
-        "light": "rgba(98, 125, 152, 0.36)"
+        "light": "rgba(98, 125, 152, 0.36)",
+        "graphite": "rgba(157, 165, 178, 0.36)"
       }
     },
     {
@@ -16102,7 +16815,8 @@
       "family": "color",
       "values": {
         "dark": "#334E68",
-        "light": "#9FB3C8"
+        "light": "#9FB3C8",
+        "graphite": "#414854"
       }
     },
     {
@@ -16110,7 +16824,8 @@
       "family": "radius",
       "values": {
         "dark": "0",
-        "light": "0"
+        "light": "0",
+        "graphite": "0"
       }
     },
     {
@@ -16118,7 +16833,8 @@
       "family": "radius",
       "values": {
         "dark": "2px",
-        "light": "2px"
+        "light": "2px",
+        "graphite": "2px"
       }
     },
     {
@@ -16126,7 +16842,8 @@
       "family": "radius",
       "values": {
         "dark": "4px",
-        "light": "4px"
+        "light": "4px",
+        "graphite": "4px"
       }
     },
     {
@@ -16134,7 +16851,8 @@
       "family": "radius",
       "values": {
         "dark": "8px",
-        "light": "8px"
+        "light": "8px",
+        "graphite": "8px"
       }
     },
     {
@@ -16142,7 +16860,8 @@
       "family": "radius",
       "values": {
         "dark": "12px",
-        "light": "12px"
+        "light": "12px",
+        "graphite": "12px"
       }
     },
     {
@@ -16150,7 +16869,8 @@
       "family": "radius",
       "values": {
         "dark": "16px",
-        "light": "16px"
+        "light": "16px",
+        "graphite": "16px"
       }
     },
     {
@@ -16158,7 +16878,8 @@
       "family": "radius",
       "values": {
         "dark": "24px",
-        "light": "24px"
+        "light": "24px",
+        "graphite": "24px"
       }
     },
     {
@@ -16166,7 +16887,8 @@
       "family": "radius",
       "values": {
         "dark": "999px",
-        "light": "999px"
+        "light": "999px",
+        "graphite": "999px"
       }
     },
     {
@@ -16174,7 +16896,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 1px 2px rgba(0, 0, 0, 0.12)",
-        "light": "0 1px 2px rgba(0, 0, 0, 0.12)"
+        "light": "0 1px 2px rgba(0, 0, 0, 0.12)",
+        "graphite": "0 1px 2px rgba(0, 0, 0, 0.12)"
       }
     },
     {
@@ -16182,7 +16905,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 2px 4px rgba(0, 0, 0, 0.16)",
-        "light": "0 2px 4px rgba(0, 0, 0, 0.16)"
+        "light": "0 2px 4px rgba(0, 0, 0, 0.16)",
+        "graphite": "0 2px 4px rgba(0, 0, 0, 0.16)"
       }
     },
     {
@@ -16190,7 +16914,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 4px 12px rgba(0, 0, 0, 0.2)",
-        "light": "0 4px 12px rgba(0, 0, 0, 0.2)"
+        "light": "0 4px 12px rgba(0, 0, 0, 0.2)",
+        "graphite": "0 4px 12px rgba(0, 0, 0, 0.2)"
       }
     },
     {
@@ -16198,7 +16923,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 8px 24px rgba(0, 0, 0, 0.24)",
-        "light": "0 8px 24px rgba(0, 0, 0, 0.24)"
+        "light": "0 8px 24px rgba(0, 0, 0, 0.24)",
+        "graphite": "0 8px 24px rgba(0, 0, 0, 0.24)"
       }
     },
     {
@@ -16206,7 +16932,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 16px 48px rgba(0, 0, 0, 0.28)",
-        "light": "0 16px 48px rgba(0, 0, 0, 0.28)"
+        "light": "0 16px 48px rgba(0, 0, 0, 0.28)",
+        "graphite": "0 16px 48px rgba(0, 0, 0, 0.28)"
       }
     },
     {
@@ -16214,7 +16941,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 0 24px rgba(37, 153, 213, 0.25)",
-        "light": "0 0 24px rgba(37, 153, 213, 0.25)"
+        "light": "0 0 24px rgba(37, 153, 213, 0.25)",
+        "graphite": "0 0 24px rgba(181, 243, 74, 0.18)"
       }
     },
     {
@@ -16222,7 +16950,8 @@
       "family": "elevation",
       "values": {
         "dark": "0 0 24px rgba(0, 212, 255, 0.2)",
-        "light": "0 0 24px rgba(0, 212, 255, 0.2)"
+        "light": "0 0 24px rgba(0, 212, 255, 0.2)",
+        "graphite": "0 0 24px rgba(85, 230, 177, 0.16)"
       }
     },
     {
@@ -16230,7 +16959,8 @@
       "family": "spacing",
       "values": {
         "dark": "0",
-        "light": "0"
+        "light": "0",
+        "graphite": "0"
       }
     },
     {
@@ -16238,7 +16968,8 @@
       "family": "spacing",
       "values": {
         "dark": "1px",
-        "light": "1px"
+        "light": "1px",
+        "graphite": "1px"
       }
     },
     {
@@ -16246,7 +16977,8 @@
       "family": "spacing",
       "values": {
         "dark": "2px",
-        "light": "2px"
+        "light": "2px",
+        "graphite": "2px"
       }
     },
     {
@@ -16254,7 +16986,8 @@
       "family": "spacing",
       "values": {
         "dark": "4px",
-        "light": "4px"
+        "light": "4px",
+        "graphite": "4px"
       }
     },
     {
@@ -16262,7 +16995,8 @@
       "family": "spacing",
       "values": {
         "dark": "6px",
-        "light": "6px"
+        "light": "6px",
+        "graphite": "6px"
       }
     },
     {
@@ -16270,7 +17004,8 @@
       "family": "spacing",
       "values": {
         "dark": "8px",
-        "light": "8px"
+        "light": "8px",
+        "graphite": "8px"
       }
     },
     {
@@ -16278,7 +17013,8 @@
       "family": "spacing",
       "values": {
         "dark": "12px",
-        "light": "12px"
+        "light": "12px",
+        "graphite": "12px"
       }
     },
     {
@@ -16286,7 +17022,8 @@
       "family": "spacing",
       "values": {
         "dark": "16px",
-        "light": "16px"
+        "light": "16px",
+        "graphite": "16px"
       }
     },
     {
@@ -16294,7 +17031,8 @@
       "family": "spacing",
       "values": {
         "dark": "20px",
-        "light": "20px"
+        "light": "20px",
+        "graphite": "20px"
       }
     },
     {
@@ -16302,7 +17040,8 @@
       "family": "spacing",
       "values": {
         "dark": "24px",
-        "light": "24px"
+        "light": "24px",
+        "graphite": "24px"
       }
     },
     {
@@ -16310,7 +17049,8 @@
       "family": "spacing",
       "values": {
         "dark": "32px",
-        "light": "32px"
+        "light": "32px",
+        "graphite": "32px"
       }
     },
     {
@@ -16318,7 +17058,8 @@
       "family": "spacing",
       "values": {
         "dark": "40px",
-        "light": "40px"
+        "light": "40px",
+        "graphite": "40px"
       }
     },
     {
@@ -16326,7 +17067,8 @@
       "family": "spacing",
       "values": {
         "dark": "48px",
-        "light": "48px"
+        "light": "48px",
+        "graphite": "48px"
       }
     },
     {
@@ -16334,7 +17076,8 @@
       "family": "spacing",
       "values": {
         "dark": "64px",
-        "light": "64px"
+        "light": "64px",
+        "graphite": "64px"
       }
     },
     {
@@ -16342,7 +17085,8 @@
       "family": "spacing",
       "values": {
         "dark": "80px",
-        "light": "80px"
+        "light": "80px",
+        "graphite": "80px"
       }
     },
     {
@@ -16350,7 +17094,8 @@
       "family": "spacing",
       "values": {
         "dark": "96px",
-        "light": "96px"
+        "light": "96px",
+        "graphite": "96px"
       }
     },
     {
@@ -16358,7 +17103,8 @@
       "family": "typography",
       "values": {
         "dark": "\"Zalando Sans Expanded\", \"Exo 2\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
-        "light": "\"Zalando Sans Expanded\", \"Exo 2\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+        "light": "\"Zalando Sans Expanded\", \"Exo 2\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "graphite": "\"Zalando Sans Expanded\", \"Exo 2\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
       }
     },
     {
@@ -16366,7 +17112,8 @@
       "family": "typography",
       "values": {
         "dark": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
-        "light": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+        "light": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "graphite": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
       }
     },
     {
@@ -16374,7 +17121,8 @@
       "family": "typography",
       "values": {
         "dark": "\"JetBrains Mono\", \"Fira Code\", ui-monospace, monospace",
-        "light": "\"JetBrains Mono\", \"Fira Code\", ui-monospace, monospace"
+        "light": "\"JetBrains Mono\", \"Fira Code\", ui-monospace, monospace",
+        "graphite": "\"JetBrains Mono\", \"Fira Code\", ui-monospace, monospace"
       }
     },
     {
@@ -16382,7 +17130,8 @@
       "family": "typography",
       "values": {
         "dark": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
-        "light": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+        "light": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "graphite": "\"Outfit\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
       }
     },
     {
@@ -16390,7 +17139,8 @@
       "family": "typography",
       "values": {
         "dark": "0.75rem",
-        "light": "0.75rem"
+        "light": "0.75rem",
+        "graphite": "0.75rem"
       }
     },
     {
@@ -16398,7 +17148,8 @@
       "family": "typography",
       "values": {
         "dark": "0.875rem",
-        "light": "0.875rem"
+        "light": "0.875rem",
+        "graphite": "0.875rem"
       }
     },
     {
@@ -16406,7 +17157,8 @@
       "family": "typography",
       "values": {
         "dark": "1rem",
-        "light": "1rem"
+        "light": "1rem",
+        "graphite": "1rem"
       }
     },
     {
@@ -16414,7 +17166,8 @@
       "family": "typography",
       "values": {
         "dark": "1.125rem",
-        "light": "1.125rem"
+        "light": "1.125rem",
+        "graphite": "1.125rem"
       }
     },
     {
@@ -16422,7 +17175,8 @@
       "family": "typography",
       "values": {
         "dark": "1.25rem",
-        "light": "1.25rem"
+        "light": "1.25rem",
+        "graphite": "1.25rem"
       }
     },
     {
@@ -16430,7 +17184,8 @@
       "family": "typography",
       "values": {
         "dark": "1.5rem",
-        "light": "1.5rem"
+        "light": "1.5rem",
+        "graphite": "1.5rem"
       }
     },
     {
@@ -16438,7 +17193,8 @@
       "family": "typography",
       "values": {
         "dark": "2rem",
-        "light": "2rem"
+        "light": "2rem",
+        "graphite": "2rem"
       }
     },
     {
@@ -16446,7 +17202,8 @@
       "family": "typography",
       "values": {
         "dark": "2.5rem",
-        "light": "2.5rem"
+        "light": "2.5rem",
+        "graphite": "2.5rem"
       }
     },
     {
@@ -16454,7 +17211,8 @@
       "family": "typography",
       "values": {
         "dark": "3rem",
-        "light": "3rem"
+        "light": "3rem",
+        "graphite": "3rem"
       }
     },
     {
@@ -16462,7 +17220,8 @@
       "family": "typography",
       "values": {
         "dark": "3.75rem",
-        "light": "3.75rem"
+        "light": "3.75rem",
+        "graphite": "3.75rem"
       }
     },
     {
@@ -16470,7 +17229,8 @@
       "family": "typography",
       "values": {
         "dark": "0.75rem",
-        "light": "0.75rem"
+        "light": "0.75rem",
+        "graphite": "0.75rem"
       }
     },
     {
@@ -16478,7 +17238,8 @@
       "family": "typography",
       "values": {
         "dark": "0.875rem",
-        "light": "0.875rem"
+        "light": "0.875rem",
+        "graphite": "0.875rem"
       }
     },
     {
@@ -16486,7 +17247,8 @@
       "family": "typography",
       "values": {
         "dark": "1rem",
-        "light": "1rem"
+        "light": "1rem",
+        "graphite": "1rem"
       }
     },
     {
@@ -16494,7 +17256,8 @@
       "family": "typography",
       "values": {
         "dark": "1.125rem",
-        "light": "1.125rem"
+        "light": "1.125rem",
+        "graphite": "1.125rem"
       }
     },
     {
@@ -16502,7 +17265,8 @@
       "family": "typography",
       "values": {
         "dark": "1.25rem",
-        "light": "1.25rem"
+        "light": "1.25rem",
+        "graphite": "1.25rem"
       }
     },
     {
@@ -16510,7 +17274,8 @@
       "family": "typography",
       "values": {
         "dark": "1.5rem",
-        "light": "1.5rem"
+        "light": "1.5rem",
+        "graphite": "1.5rem"
       }
     },
     {
@@ -16518,7 +17283,8 @@
       "family": "typography",
       "values": {
         "dark": "400",
-        "light": "400"
+        "light": "400",
+        "graphite": "400"
       }
     },
     {
@@ -16526,7 +17292,8 @@
       "family": "typography",
       "values": {
         "dark": "500",
-        "light": "500"
+        "light": "500",
+        "graphite": "500"
       }
     },
     {
@@ -16534,7 +17301,8 @@
       "family": "typography",
       "values": {
         "dark": "600",
-        "light": "600"
+        "light": "600",
+        "graphite": "600"
       }
     },
     {
@@ -16542,7 +17310,8 @@
       "family": "typography",
       "values": {
         "dark": "700",
-        "light": "700"
+        "light": "700",
+        "graphite": "700"
       }
     },
     {
@@ -16550,7 +17319,8 @@
       "family": "typography",
       "values": {
         "dark": "1.15",
-        "light": "1.15"
+        "light": "1.15",
+        "graphite": "1.15"
       }
     },
     {
@@ -16558,7 +17328,8 @@
       "family": "typography",
       "values": {
         "dark": "1.3",
-        "light": "1.3"
+        "light": "1.3",
+        "graphite": "1.3"
       }
     },
     {
@@ -16566,7 +17337,8 @@
       "family": "typography",
       "values": {
         "dark": "1.5",
-        "light": "1.5"
+        "light": "1.5",
+        "graphite": "1.5"
       }
     },
     {
@@ -16574,7 +17346,8 @@
       "family": "typography",
       "values": {
         "dark": "1.65",
-        "light": "1.65"
+        "light": "1.65",
+        "graphite": "1.65"
       }
     },
     {
@@ -16582,7 +17355,8 @@
       "family": "color",
       "values": {
         "dark": "1.15",
-        "light": "1.15"
+        "light": "1.15",
+        "graphite": "1.15"
       }
     },
     {
@@ -16590,7 +17364,8 @@
       "family": "color",
       "values": {
         "dark": "1.5",
-        "light": "1.5"
+        "light": "1.5",
+        "graphite": "1.5"
       }
     },
     {
@@ -16598,7 +17373,8 @@
       "family": "typography",
       "values": {
         "dark": "-0.02em",
-        "light": "-0.02em"
+        "light": "-0.02em",
+        "graphite": "-0.02em"
       }
     },
     {
@@ -16606,7 +17382,8 @@
       "family": "typography",
       "values": {
         "dark": "0",
-        "light": "0"
+        "light": "0",
+        "graphite": "0"
       }
     },
     {
@@ -16614,7 +17391,8 @@
       "family": "typography",
       "values": {
         "dark": "0.02em",
-        "light": "0.02em"
+        "light": "0.02em",
+        "graphite": "0.02em"
       }
     },
     {
@@ -16622,7 +17400,8 @@
       "family": "typography",
       "values": {
         "dark": "0.06em",
-        "light": "0.06em"
+        "light": "0.06em",
+        "graphite": "0.06em"
       }
     },
     {
@@ -16630,7 +17409,8 @@
       "family": "typography",
       "values": {
         "dark": "0.1em",
-        "light": "0.1em"
+        "light": "0.1em",
+        "graphite": "0.1em"
       }
     },
     {
@@ -16638,7 +17418,8 @@
       "family": "motion",
       "values": {
         "dark": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "light": "cubic-bezier(0.22, 1, 0.36, 1)"
+        "light": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "graphite": "cubic-bezier(0.22, 1, 0.36, 1)"
       }
     },
     {
@@ -16646,7 +17427,8 @@
       "family": "motion",
       "values": {
         "dark": "cubic-bezier(0.45, 0, 0.55, 1)",
-        "light": "cubic-bezier(0.45, 0, 0.55, 1)"
+        "light": "cubic-bezier(0.45, 0, 0.55, 1)",
+        "graphite": "cubic-bezier(0.45, 0, 0.55, 1)"
       }
     },
     {
@@ -16654,7 +17436,8 @@
       "family": "motion",
       "values": {
         "dark": "cubic-bezier(0.34, 1.56, 0.64, 1)",
-        "light": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+        "light": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "graphite": "cubic-bezier(0.34, 1.56, 0.64, 1)"
       }
     },
     {
@@ -16662,7 +17445,8 @@
       "family": "motion",
       "values": {
         "dark": "120ms",
-        "light": "120ms"
+        "light": "120ms",
+        "graphite": "120ms"
       }
     },
     {
@@ -16670,7 +17454,8 @@
       "family": "motion",
       "values": {
         "dark": "200ms",
-        "light": "200ms"
+        "light": "200ms",
+        "graphite": "200ms"
       }
     },
     {
@@ -16678,7 +17463,8 @@
       "family": "motion",
       "values": {
         "dark": "350ms",
-        "light": "350ms"
+        "light": "350ms",
+        "graphite": "350ms"
       }
     },
     {
@@ -16686,7 +17472,8 @@
       "family": "motion",
       "values": {
         "dark": "500ms",
-        "light": "500ms"
+        "light": "500ms",
+        "graphite": "500ms"
       }
     },
     {
@@ -16694,7 +17481,8 @@
       "family": "motion",
       "values": {
         "dark": "120ms",
-        "light": "120ms"
+        "light": "120ms",
+        "graphite": "120ms"
       }
     },
     {
@@ -16702,7 +17490,8 @@
       "family": "motion",
       "values": {
         "dark": "200ms",
-        "light": "200ms"
+        "light": "200ms",
+        "graphite": "200ms"
       }
     },
     {
@@ -16710,7 +17499,8 @@
       "family": "motion",
       "values": {
         "dark": "350ms",
-        "light": "350ms"
+        "light": "350ms",
+        "graphite": "350ms"
       }
     },
     {
@@ -16718,7 +17508,8 @@
       "family": "motion",
       "values": {
         "dark": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "light": "cubic-bezier(0.22, 1, 0.36, 1)"
+        "light": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "graphite": "cubic-bezier(0.22, 1, 0.36, 1)"
       }
     },
     {
@@ -16726,7 +17517,8 @@
       "family": "breakpoints",
       "values": {
         "dark": "767.98px",
-        "light": "767.98px"
+        "light": "767.98px",
+        "graphite": "767.98px"
       }
     },
     {
@@ -16734,7 +17526,8 @@
       "family": "breakpoints",
       "values": {
         "dark": "1023.98px",
-        "light": "1023.98px"
+        "light": "1023.98px",
+        "graphite": "1023.98px"
       }
     },
     {
@@ -16742,7 +17535,8 @@
       "family": "breakpoints",
       "values": {
         "dark": "1024px",
-        "light": "1024px"
+        "light": "1024px",
+        "graphite": "1024px"
       }
     },
     {
@@ -16750,7 +17544,8 @@
       "family": "button",
       "values": {
         "dark": "32px",
-        "light": "32px"
+        "light": "32px",
+        "graphite": "32px"
       }
     },
     {
@@ -16758,7 +17553,8 @@
       "family": "button",
       "values": {
         "dark": "38px",
-        "light": "38px"
+        "light": "38px",
+        "graphite": "38px"
       }
     },
     {
@@ -16766,7 +17562,8 @@
       "family": "button",
       "values": {
         "dark": "44px",
-        "light": "44px"
+        "light": "44px",
+        "graphite": "44px"
       }
     },
     {
@@ -16774,7 +17571,8 @@
       "family": "button",
       "values": {
         "dark": "12px",
-        "light": "12px"
+        "light": "12px",
+        "graphite": "12px"
       }
     },
     {
@@ -16782,7 +17580,8 @@
       "family": "button",
       "values": {
         "dark": "16px",
-        "light": "16px"
+        "light": "16px",
+        "graphite": "16px"
       }
     },
     {
@@ -16790,7 +17589,8 @@
       "family": "button",
       "values": {
         "dark": "20px",
-        "light": "20px"
+        "light": "20px",
+        "graphite": "20px"
       }
     },
     {
@@ -16798,11 +17598,20 @@
       "family": "button",
       "values": {
         "dark": "8px",
-        "light": "8px"
+        "light": "8px",
+        "graphite": "8px"
       }
     }
   ],
   "releaseNotes": [
+    {
+      "version": "unreleased",
+      "markdown": ""
+    },
+    {
+      "version": "3.0.0",
+      "markdown": "ArgFit UI 3 brings Calendar PRO, configurable themes and Angular 22 to all seven packages. Read the [migration guide](docs/productive/migration-2-to-3.md) before upgrading.\n\n### Added\n\n- Calendar PRO supports multi-resource bookings, capacity and availability checks, recurring activities, grouped timelines, year views, localized dates, RTL and mobile overlap selection. Import previews, JSON, CSV, iCalendar and print use the same event model.\n- Graphite joins Dark and Light. Choose local typography, spacing, corner radius and border contrast independently. The portal saves preferences and Storybook exposes the same choices.\n- Buttons provide pointer ripples and keyboard feedback with reduced-motion support.\n\n### Release\n\nAll seven packages target npm `latest` at 3.0.0. The release requires `pnpm release:production:check` locally and in CI before the tag is pushed.\n\n### Changed\n\n- **Breaking change** — Applications now need Angular and CDK 22.3, TypeScript 6.0 and Ionic Angular 9.1.2 or later within v9. Upgrade Angular with its CLI migrations before installing these packages. Use Node 22.22.3+, 24.15+ or 26.x.\n- ArgFit UI no longer depends on PrimeNG. Remove `primeng` and `providePrimeNG()` from your app unless you use them directly. `@argfit-ui/desktop` no longer lists it as a peer dependency.\n- Desktop `AfButton`, `AfPassword`, `AfSelect`, `AfDatePicker` and `AfTimePicker` are now ArgFit code. Their public API is unchanged. CSS or tests that target `data-pc-*` attributes, `p-*` elements or `p-*` classes need to target ARIA roles or the `af-*` classes instead. ArgFit UI now adds the page-wide `box-sizing: border-box` reset that PrimeNG used to add, so layouts keep their size.\n- Arrow keys in the desktop `AfSelect` stop on disabled options, as in `AfAutocomplete` and `AfListbox`. Those options still cannot be chosen.\n\n### Fixed\n\n- Desktop `AfSelect` honors `searchMode=\"server\"`. It shows results as they arrive instead of filtering them again by label.\n- Desktop `AfSelect` closes its list when focus leaves it, keeps the chosen label when the loaded options change, and takes focus when its label is clicked. Moving between the field and its search box no longer emits `focusChange`.\n- Desktop `AfDatePicker` can be used with the keyboard. Arrow keys move by day and week, Home and End go to the ends of the week, and Page Up and Page Down change the month, or the year with Shift. Before, the arrow keys never reached the days.\n- Desktop `AfDatePicker` shows which dates, months and years fall outside `min` and `max`, and marks today and the chosen month and year. The Today button is disabled when today is out of range; before, it selected it anyway.\n- Desktop `AfTimePicker` shows the limit when a step goes past `min` or `max`. Before, the field could show a time outside the range while the value stayed at the limit. An empty field starts from the current time rounded down to `minuteStep`.\n- Desktop `AfDatePicker` and `AfTimePicker` close when focus leaves them, connect their hint and error to the field for screen readers, and clear with Delete or Backspace when they are not required.\n- `AfPassword` with `feedback` shows a strength bar on desktop. It previously showed unstyled text, and the bar never filled when the labels were not in English. The level is also announced to screen readers."
+    },
     {
       "version": "2.8.0",
       "markdown": "Adds an adaptive autocomplete for searching long or remote catalogs from desktop and mobile.\n\n### Added\n\n- `AfAutocomplete` is a searchable combobox for local or remote options. Remote searches wait for `debounceTime` and the `minSearchLength`, the list requests the next page through `loadMore` once per offset as it nears its end, and `allowCreate` offers to create the typed term. Desktop opens an ARIA listbox below the field; mobile opens the search in a bottom sheet. Use the `afAutocompleteOption`, `afAutocompleteEmpty` and `afAutocompleteFooter` templates to customize rows, the empty state and the footer.\n- The MCP server finds `AfAutocomplete` when asked for an autocomplete, combobox, typeahead or search field.\n\n### Fixed\n\n- Live regions stay visually hidden. Screen-reader announcements from Calendar and other components no longer appear on screen.\n- Storybook docs pages that mount several stories no longer log a theme error.\n\n### Release\n\n- All seven packages use `2.8.0` with matching internal peers and the `latest` dist-tag. The release gate is `pnpm release:production:check`."
@@ -16906,7 +17715,7 @@
       "title": "Crear, documentar y desplegar un componente",
       "uri": "argfit://guides/component-workflow",
       "storybookUrl": "/storybook/?path=/docs/getting-started-new-component-workflow--docs",
-      "content": "import { Meta } from '@storybook/addon-docs/blocks';\n\n<Meta title=\"Getting Started/New Component Workflow\" />\n\n# Crear, documentar y desplegar un componente\n\nEsta es la guía oficial de ArgFit UI para personas y agentes de IA. **Storybook es la\núnica fuente de verdad para el contrato visual, los estados, la API y los ejemplos de\nuso de cada componente.** La aplicación Angular de documentación anterior queda como\ncontenido histórico y operativo; no recibe nuevas páginas de componentes.\n\n<div className=\"af-doc-callout\">\n  <strong>Regla de terminado</strong>\n\n  Un componente no está terminado cuando compila. Está terminado cuando su API adaptativa,\n  historias, documentación, accesibilidad y matriz desktop/mobile × dark/light son verificables\n  desde Storybook.\n</div>\n\n<div className=\"af-doc-tabs\">\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-overview\" value=\"overview\" aria-label=\"Principios\" defaultChecked />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-create\" value=\"create\" aria-label=\"Crear\" />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-document\" value=\"document\" aria-label=\"Documentar\" />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-validate\" value=\"validate\" aria-label=\"Validar\" />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-deploy\" value=\"deploy\" aria-label=\"Desplegar\" />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-ai\" value=\"ai\" aria-label=\"Checklist IA\" />\n\n  <div className=\"af-doc-tabs__list\" aria-label=\"Proceso de desarrollo de componentes\">\n    <label className=\"af-doc-tabs__tab\" data-tab=\"overview\" htmlFor=\"workflow-tab-overview\">Principios</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"create\" htmlFor=\"workflow-tab-create\">Crear</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"document\" htmlFor=\"workflow-tab-document\">Documentar</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"validate\" htmlFor=\"workflow-tab-validate\">Validar</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"deploy\" htmlFor=\"workflow-tab-deploy\">Desplegar</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"ai\" htmlFor=\"workflow-tab-ai\">Checklist IA</label>\n  </div>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"overview\">\n\n## Principios y responsabilidades\n\nArgFit Football y las demás aplicaciones consumidoras deben componer interfaces con\n`@argfit-ui/adaptive`; no deben reconstruir controles, colores o layouts reutilizables con\nHTML y CSS propios. ArgFit UI resuelve presentación e interacción genérica. La aplicación\nconserva navegación, permisos, datos, OAuth, temporizadores y estados de negocio.\n\n<table className=\"af-doc-table\">\n  <thead><tr><th>Capa</th><th>Responsabilidad</th><th>No debe contener</th></tr></thead>\n  <tbody>\n    <tr><td><code>core</code></td><td>Tipos, tokens, tema y servicios compartidos.</td><td>PrimeNG, Ionic o renderers.</td></tr>\n    <tr><td><code>primitives</code></td><td>Piezas estructurales y accesibles sin vendor.</td><td>Componentes adaptativos o wrappers de vendor.</td></tr>\n    <tr><td><code>chart-runtime</code></td><td>Motor ECharts compartido y cargado bajo demanda por los renderers.</td><td>Componentes Angular públicos, PrimeNG, Ionic o lógica de producto.</td></tr>\n    <tr><td><code>desktop</code></td><td>Renderer productivo y denso; PrimeNG es interno.</td><td>API pública acoplada a PrimeNG.</td></tr>\n    <tr><td><code>mobile</code></td><td>Renderer táctil, safe areas e Ionic interno.</td><td>API pública acoplada a Ionic.</td></tr>\n    <tr><td><code>adaptive</code></td><td>Contrato público y selección de renderer.</td><td>Lógica de producto o duplicación visual.</td></tr>\n    <tr><td><code>Storybook</code></td><td>Contrato ejecutable, estados, API y guía de uso.</td><td>Demos ficticias sin valor documental.</td></tr>\n  </tbody>\n</table>\n\n### Antes de escribir código\n\n1. Busca si el concepto ya existe y puede extenderse sin romper su API.\n2. Define el concepto semántico: `AfDatePicker`, no `AfPrimeCalendar`.\n3. Escribe primero el contrato público: inputs, outputs, slots y estados.\n4. Decide qué pertenece a UI y qué debe permanecer en la aplicación consumidora.\n5. Diseña los cuatro resultados: desktop/dark, desktop/light, mobile/dark y mobile/light.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"create\">\n\n## Crear el componente\n\n### Estructura esperada\n\n```text\nprojects/\n  argfit-ui-core/src/lib/types/<name>.types.ts\n  argfit-ui-desktop/src/lib/components/<name>/\n    af-<name>-desktop.component.{ts,html,scss,spec.ts}\n  argfit-ui-mobile/src/lib/components/<name>/\n    af-<name>-mobile.component.{ts,html,scss,spec.ts}\n  argfit-ui-adaptive/src/lib/components/<name>/\n    af-<name>.component.{ts,html,scss,spec.ts}\n    af-<name>.stories.ts\n    af-<name>.docs.mdx        # cuando necesita guía editorial propia\n```\n\nNo todos los componentes necesitan archivos HTML o SCSS separados, pero las responsabilidades\nde las capas no cambian.\n\n### Orden de implementación\n\n1. **Contrato:** añade tipos vendor-neutral en `core` y expórtalos desde su `public-api.ts`.\n2. **Renderers:** implementa desktop y mobile con la misma semántica, estados y accesibilidad.\n3. **Fachada adaptativa:** usa `AfPlatformService`, delega el render y reexpone una sola API.\n4. **Exports:** exporta renderers en sus paquetes y el componente público en `adaptive/public-api.ts`.\n5. **Pruebas unitarias:** cubre inputs, outputs, slots, teclado, ARIA y cambio de plataforma.\n6. **Tokens:** usa `--af-*`; ningún color, radio o espaciado de producto debe quedar hardcoded.\n\n### Esqueleto de la fachada adaptativa\n\n```ts\n@Component({\n  selector: 'af-example',\n  imports: [AfExampleDesktopComponent, AfExampleMobileComponent],\n  templateUrl: './af-example.component.html',\n  styleUrl: './af-example.component.scss',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class AfExampleComponent {\n  private readonly platform = inject(AfPlatformService);\n\n  readonly value = input<string | null>(null);\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly valueChange = output<string | null>();\n  protected readonly isMobile = this.platform.isMobile;\n}\n```\n\nLa fachada transforma sólo lo necesario para mantener un contrato estable. No consulta APIs,\nno navega y no conoce reglas de ArgFit Football.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"document\">\n\n## Documentar en Storybook\n\nLa historia vive junto al componente adaptativo. Todo nuevo componente debe tener una página\nDocs: usa `tags: ['autodocs']` para el caso simple o un archivo `.docs.mdx` para componentes\ncon decisiones de uso, composición, theming o ejemplos extensos.\n\n### Historia mínima aceptable\n\n```ts\nimport type { Meta, StoryObj } from '@storybook/angular-vite';\nimport { expect, fn, userEvent } from 'storybook/test';\nimport { AfExampleComponent } from './af-example.component';\n\nconst meta: Meta<AfExampleComponent> = {\n  title: 'Components/Forms/Example',\n  component: AfExampleComponent,\n  tags: ['autodocs'],\n  parameters: {\n    argfit: {\n      category: 'Forms',\n      importName: 'AfExample',\n      useWhen: ['Describe the user intent this component solves.'],\n      avoidWhen: ['Describe the closest misuse or product responsibility.'],\n      platforms: ['desktop', 'mobile'],\n      tokens: ['--af-input-bg', '--af-border-focus'],\n      related: ['AfInput'],\n    },\n    docs: { description: { component: 'Qué resuelve y cuándo usarlo.' } },\n  },\n  argTypes: {\n    disabled: { control: 'boolean' },\n    size: { control: 'select', options: ['sm', 'md', 'lg'] },\n  },\n};\n\nexport default meta;\ntype Story = StoryObj<AfExampleComponent>;\n\nexport const Default: Story = {\n  args: { disabled: false, valueChange: fn() },\n  play: async ({ args, canvas }) => {\n    await userEvent.click(canvas.getByRole('button'));\n    await expect(args.valueChange).toHaveBeenCalledOnce();\n  },\n};\n```\n\n### Contenido obligatorio\n\n<div className=\"af-doc-checklist\">\n  <div><strong>Canónica</strong>Una historia `Default` o equivalente que explique el uso normal.</div>\n  <div><strong>Estados</strong>Loading, empty, error, disabled, readonly y variantes relevantes.</div>\n  <div><strong>Controles</strong><code>argTypes</code> tipados para la API que una persona debe explorar.</div>\n  <div><strong>Interacción</strong><code>play</code> para teclado, selección, eventos y flujos importantes.</div>\n  <div><strong>API</strong>Descripción, imports públicos y límites de responsabilidad.</div>\n  <div><strong>Theming</strong>Tokens públicos relevantes; nunca una lista de colores privados.</div>\n  <div><strong>MCP</strong><code>parameters.argfit</code> completo para búsqueda, recomendaciones y ejemplos verificables.</div>\n</div>\n\nUsa las categorías `Components`, `Data`, `Feedback`, `Patterns` o `Experimental`. Un componente\nestable no debe permanecer en `Experimental`. Para documentación editorial con tabs, toma\n`af-date-picker.docs.mdx` como referencia.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"validate\">\n\n## Probar y validar\n\nDurante el desarrollo ejecuta Storybook directamente desde source; no hace falta precompilar\nlas librerías:\n\n```bash\npnpm storybook\n```\n\nAntes de abrir o actualizar un PR:\n\n```bash\npnpm guard:architecture\npnpm guard:storybook\npnpm build-storybook\npnpm test-storybook\npnpm test-storybook:a11y\npnpm test-storybook:visual\npnpm guard:mcp-catalog\npnpm mcp:test\n```\n\n`guard:storybook` impide introducir un componente adaptativo sin historia y también rechaza\nhistorias sin `autodocs` ni MDX. Las excepciones históricas viven en una allowlist explícita;\nno se añaden componentes nuevos a esa lista.\n\n`guard:mcp-catalog` comprueba que el catálogo derivado coincide con Storybook, Compodoc,\nexports y tokens. No edites `tools/mcp/argfit-catalog.json` manualmente: actualiza la historia\no el contrato público y ejecuta `pnpm generate:mcp-catalog`.\n\n### Matriz de aceptación\n\n<table className=\"af-doc-table\">\n  <thead><tr><th>Matriz</th><th>Qué revisar</th></tr></thead>\n  <tbody>\n    <tr><td>Desktop / Dark</td><td>Densidad, teclado, overlays, contraste y foco.</td></tr>\n    <tr><td>Desktop / Light</td><td>Tokens, bordes, elevación y ausencia de colores hardcoded.</td></tr>\n    <tr><td>Mobile / Dark</td><td>Touch targets, scroll, safe areas y renderer correcto.</td></tr>\n    <tr><td>Mobile / Light</td><td>Legibilidad, estados nativos y layout estrecho.</td></tr>\n  </tbody>\n</table>\n\nEl trabajo falla si hay canvas vacío, error de consola, request fallido, token requerido ausente,\nviolación axe seria/crítica o diferencia visual no revisada.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"deploy\">\n\n## Desplegar cambios\n\n### Preview de documentación\n\n1. Sube una rama y abre un PR.\n2. El job **Storybook quality gate** ejecuta coverage, build, smoke, axe y capturas de la matriz.\n3. Revisa el artifact `storybook` de GitHub Actions cuando haya una diferencia visual.\n4. Vercel usa `pnpm build:portal`; el catálogo estático se publica bajo `/storybook/` y la\n   integración de Vercel genera la preview del PR.\n5. Prueba navegación directa a una página Docs y a una Story antes de aprobar.\n\n```bash\npnpm build:portal\n```\n\nLa documentación de componentes se edita sólo en Storybook aunque el portal Angular histórico\nsiga disponible en `/`. No copies el mismo contenido a ambos sitios.\n\n### Publicación de paquetes npm\n\nPublicar Storybook y publicar `@argfit-ui/*` son procesos distintos. Un cambio de componente\npuede desplegar su preview sin publicar una versión npm. Para una release estable, actualiza\nversiones y changelog, ejecuta el gate completo y usa el workflow protegido:\n\n```bash\npnpm release:production:check\n```\n\nDespués se crea el tag estable correspondiente y `.github/workflows/publish-production.yml`\npublica los cinco paquetes con `latest`. No ejecutes `npm publish` manualmente desde una rama.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"ai\">\n\n## Protocolo para agentes de IA\n\nUn agente debe seguir este orden y reportar evidencia concreta:\n\n1. Leer esta guía, `docs/architecture.md` y los archivos del componente más cercano por función.\n2. Inspeccionar cambios sin confirmar y preservar trabajo ajeno.\n3. Diseñar la API pública antes de elegir PrimeNG, Ionic o markup interno.\n4. Implementar las capas mínimas necesarias sin mover lógica de negocio a la librería.\n5. Añadir exports, specs, historia, Docs y estados en el mismo cambio.\n6. Verificar visualmente la misma instancia de Storybook en las cuatro matrices.\n7. Ejecutar guards y pruebas proporcionales; no declarar éxito sólo porque TypeScript compila.\n8. Consultar `get_component` y ejecutar `validate_usage` mediante el MCP cuando esté disponible.\n9. Entregar archivos cambiados, comandos ejecutados y cualquier deuda restante.\n\n### Prohibido\n\n- Crear un componente público sin historia o sin Docs.\n- Crear una historia sin el bloque tipado <code>parameters.argfit</code>.\n- Añadir la nueva carpeta a la allowlist de Storybook.\n- Documentar el componente en `projects/argfit-ui-docs`.\n- Exponer tipos de PrimeNG/Ionic en la API adaptativa.\n- Introducir colores, spacing o tipografía de producto fuera de los tokens `--af-*`.\n- Incorporar OAuth, routing, permisos, fetching o máquinas de estado de una aplicación.\n- Abrir otro servidor de Storybook si el puerto `6006` ya está en uso.\n\n### Definición de terminado\n\n<div className=\"af-doc-checklist\">\n  <div><strong>01 · API</strong>Vendor-neutral, estable y exportada.</div>\n  <div><strong>02 · Renderers</strong>Desktop y mobile correctos, o decisión explícita de renderer compartido.</div>\n  <div><strong>03 · Unit tests</strong>Contrato, accesibilidad, eventos y proyección cubiertos.</div>\n  <div><strong>04 · Stories</strong>Historia canónica, estados y controles tipados.</div>\n  <div><strong>05 · Docs</strong><code>autodocs</code> o MDX con import, uso, API y theming.</div>\n  <div><strong>06 · Matriz</strong>Desktop/mobile × dark/light revisado.</div>\n  <div><strong>07 · Gates</strong>Guard, build, smoke, axe y visual sin fallos.</div>\n  <div><strong>08 · Preview</strong>Navegación directa bajo <code>/storybook/</code>.</div>\n</div>\n\n  </section>\n</div>\n"
+      "content": "import { Meta } from '@storybook/addon-docs/blocks';\n\n<Meta title=\"Getting Started/New Component Workflow\" />\n\n# Crear, documentar y desplegar un componente\n\nEsta es la guía oficial de ArgFit UI para personas y agentes de IA. **Storybook es la\núnica fuente de verdad para el contrato visual, los estados, la API y los ejemplos de\nuso de cada componente.** La aplicación Angular de documentación anterior queda como\ncontenido histórico y operativo; no recibe nuevas páginas de componentes.\n\n<div className=\"af-doc-callout\">\n  <strong>Regla de terminado</strong>\n\n  Un componente no está terminado cuando compila. Está terminado cuando su API adaptativa,\n  historias, documentación, accesibilidad y matriz desktop/mobile × dark/light son verificables\n  desde Storybook.\n</div>\n\n<div className=\"af-doc-tabs\">\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-overview\" value=\"overview\" aria-label=\"Principios\" defaultChecked />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-create\" value=\"create\" aria-label=\"Crear\" />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-document\" value=\"document\" aria-label=\"Documentar\" />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-validate\" value=\"validate\" aria-label=\"Validar\" />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-deploy\" value=\"deploy\" aria-label=\"Desplegar\" />\n  <input className=\"af-doc-tabs__input\" type=\"radio\" name=\"component-workflow-tabs\" id=\"workflow-tab-ai\" value=\"ai\" aria-label=\"Checklist IA\" />\n\n  <div className=\"af-doc-tabs__list\" aria-label=\"Proceso de desarrollo de componentes\">\n    <label className=\"af-doc-tabs__tab\" data-tab=\"overview\" htmlFor=\"workflow-tab-overview\">Principios</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"create\" htmlFor=\"workflow-tab-create\">Crear</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"document\" htmlFor=\"workflow-tab-document\">Documentar</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"validate\" htmlFor=\"workflow-tab-validate\">Validar</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"deploy\" htmlFor=\"workflow-tab-deploy\">Desplegar</label>\n    <label className=\"af-doc-tabs__tab\" data-tab=\"ai\" htmlFor=\"workflow-tab-ai\">Checklist IA</label>\n  </div>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"overview\">\n\n## Principios y responsabilidades\n\nArgFit Football y las demás aplicaciones consumidoras deben componer interfaces con\n`@argfit-ui/adaptive`; no deben reconstruir controles, colores o layouts reutilizables con\nHTML y CSS propios. ArgFit UI resuelve presentación e interacción genérica. La aplicación\nconserva navegación, permisos, datos, OAuth, temporizadores y estados de negocio.\n\n<table className=\"af-doc-table\">\n  <thead><tr><th>Capa</th><th>Responsabilidad</th><th>No debe contener</th></tr></thead>\n  <tbody>\n    <tr><td><code>core</code></td><td>Tipos, tokens, tema y servicios compartidos.</td><td>PrimeNG, Ionic o renderers.</td></tr>\n    <tr><td><code>primitives</code></td><td>Piezas estructurales y accesibles sin vendor.</td><td>Componentes adaptativos o wrappers de vendor.</td></tr>\n    <tr><td><code>chart-runtime</code></td><td>Motor ECharts compartido y cargado bajo demanda por los renderers.</td><td>Componentes Angular públicos, PrimeNG, Ionic o lógica de producto.</td></tr>\n    <tr><td><code>desktop</code></td><td>Renderer productivo y denso, sobre elementos nativos y Angular CDK.</td><td>PrimeNG u otra librería de componentes.</td></tr>\n    <tr><td><code>mobile</code></td><td>Renderer táctil, safe areas e Ionic interno.</td><td>API pública acoplada a Ionic.</td></tr>\n    <tr><td><code>adaptive</code></td><td>Contrato público y selección de renderer.</td><td>Lógica de producto o duplicación visual.</td></tr>\n    <tr><td><code>Storybook</code></td><td>Contrato ejecutable, estados, API y guía de uso.</td><td>Demos ficticias sin valor documental.</td></tr>\n  </tbody>\n</table>\n\n### Antes de escribir código\n\n1. Busca si el concepto ya existe y puede extenderse sin romper su API.\n2. Define el concepto semántico: `AfDatePicker`, no `AfPrimeCalendar`.\n3. Escribe primero el contrato público: inputs, outputs, slots y estados.\n4. Decide qué pertenece a UI y qué debe permanecer en la aplicación consumidora.\n5. Diseña los cuatro resultados: desktop/dark, desktop/light, mobile/dark y mobile/light.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"create\">\n\n## Crear el componente\n\n### Estructura esperada\n\n```text\nprojects/\n  argfit-ui-core/src/lib/types/<name>.types.ts\n  argfit-ui-desktop/src/lib/components/<name>/\n    af-<name>-desktop.component.{ts,html,scss,spec.ts}\n  argfit-ui-mobile/src/lib/components/<name>/\n    af-<name>-mobile.component.{ts,html,scss,spec.ts}\n  argfit-ui-adaptive/src/lib/components/<name>/\n    af-<name>.component.{ts,html,scss,spec.ts}\n    af-<name>.stories.ts\n    af-<name>.docs.mdx        # cuando necesita guía editorial propia\n```\n\nNo todos los componentes necesitan archivos HTML o SCSS separados, pero las responsabilidades\nde las capas no cambian.\n\n### Orden de implementación\n\n1. **Contrato:** añade tipos vendor-neutral en `core` y expórtalos desde su `public-api.ts`.\n2. **Renderers:** implementa desktop y mobile con la misma semántica, estados y accesibilidad.\n3. **Fachada adaptativa:** usa `AfPlatformService`, delega el render y reexpone una sola API.\n4. **Exports:** exporta renderers en sus paquetes y el componente público en `adaptive/public-api.ts`.\n5. **Pruebas unitarias:** cubre inputs, outputs, slots, teclado, ARIA y cambio de plataforma.\n6. **Tokens:** usa `--af-*`; ningún color, radio o espaciado de producto debe quedar hardcoded.\n\n### Esqueleto de la fachada adaptativa\n\n```ts\n@Component({\n  selector: 'af-example',\n  imports: [AfExampleDesktopComponent, AfExampleMobileComponent],\n  templateUrl: './af-example.component.html',\n  styleUrl: './af-example.component.scss',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class AfExampleComponent {\n  private readonly platform = inject(AfPlatformService);\n\n  readonly value = input<string | null>(null);\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly valueChange = output<string | null>();\n  protected readonly isMobile = this.platform.isMobile;\n}\n```\n\nLa fachada transforma sólo lo necesario para mantener un contrato estable. No consulta APIs,\nno navega y no conoce reglas de ArgFit Football.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"document\">\n\n## Documentar en Storybook\n\nLa historia vive junto al componente adaptativo. Todo nuevo componente debe tener una página\nDocs: usa `tags: ['autodocs']` para el caso simple o un archivo `.docs.mdx` para componentes\ncon decisiones de uso, composición, theming o ejemplos extensos.\n\n### Historia mínima aceptable\n\n```ts\nimport type { Meta, StoryObj } from '@storybook/angular-vite';\nimport { expect, fn, userEvent } from 'storybook/test';\nimport { AfExampleComponent } from './af-example.component';\n\nconst meta: Meta<AfExampleComponent> = {\n  title: 'Components/Forms/Example',\n  component: AfExampleComponent,\n  tags: ['autodocs'],\n  parameters: {\n    argfit: {\n      category: 'Forms',\n      importName: 'AfExample',\n      useWhen: ['Describe the user intent this component solves.'],\n      avoidWhen: ['Describe the closest misuse or product responsibility.'],\n      platforms: ['desktop', 'mobile'],\n      tokens: ['--af-input-bg', '--af-border-focus'],\n      related: ['AfInput'],\n    },\n    docs: { description: { component: 'Qué resuelve y cuándo usarlo.' } },\n  },\n  argTypes: {\n    disabled: { control: 'boolean' },\n    size: { control: 'select', options: ['sm', 'md', 'lg'] },\n  },\n};\n\nexport default meta;\ntype Story = StoryObj<AfExampleComponent>;\n\nexport const Default: Story = {\n  args: { disabled: false, valueChange: fn() },\n  play: async ({ args, canvas }) => {\n    await userEvent.click(canvas.getByRole('button'));\n    await expect(args.valueChange).toHaveBeenCalledOnce();\n  },\n};\n```\n\n### Contenido obligatorio\n\n<div className=\"af-doc-checklist\">\n  <div><strong>Canónica</strong>Una historia `Default` o equivalente que explique el uso normal.</div>\n  <div><strong>Estados</strong>Loading, empty, error, disabled, readonly y variantes relevantes.</div>\n  <div><strong>Controles</strong><code>argTypes</code> tipados para la API que una persona debe explorar.</div>\n  <div><strong>Interacción</strong><code>play</code> para teclado, selección, eventos y flujos importantes.</div>\n  <div><strong>API</strong>Descripción, imports públicos y límites de responsabilidad.</div>\n  <div><strong>Theming</strong>Tokens públicos relevantes; nunca una lista de colores privados.</div>\n  <div><strong>MCP</strong><code>parameters.argfit</code> completo para búsqueda, recomendaciones y ejemplos verificables.</div>\n</div>\n\nUsa las categorías `Components`, `Data`, `Feedback`, `Patterns` o `Experimental`. Un componente\nestable no debe permanecer en `Experimental`. Para documentación editorial con tabs, toma\n`af-date-picker.docs.mdx` como referencia.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"validate\">\n\n## Probar y validar\n\nDurante el desarrollo ejecuta Storybook directamente desde source; no hace falta precompilar\nlas librerías:\n\n```bash\npnpm storybook\n```\n\nAntes de abrir o actualizar un PR:\n\n```bash\npnpm guard:architecture\npnpm guard:storybook\npnpm build-storybook\npnpm test-storybook\npnpm test-storybook:a11y\npnpm test-storybook:visual\npnpm guard:mcp-catalog\npnpm mcp:test\n```\n\n`guard:storybook` impide introducir un componente adaptativo sin historia y también rechaza\nhistorias sin `autodocs` ni MDX. Las excepciones históricas viven en una allowlist explícita;\nno se añaden componentes nuevos a esa lista.\n\n`guard:mcp-catalog` comprueba que el catálogo derivado coincide con Storybook, Compodoc,\nexports y tokens. No edites `tools/mcp/argfit-catalog.json` manualmente: actualiza la historia\no el contrato público y ejecuta `pnpm generate:mcp-catalog`.\n\n### Matriz de aceptación\n\n<table className=\"af-doc-table\">\n  <thead><tr><th>Matriz</th><th>Qué revisar</th></tr></thead>\n  <tbody>\n    <tr><td>Desktop / Dark</td><td>Densidad, teclado, overlays, contraste y foco.</td></tr>\n    <tr><td>Desktop / Light</td><td>Tokens, bordes, elevación y ausencia de colores hardcoded.</td></tr>\n    <tr><td>Mobile / Dark</td><td>Touch targets, scroll, safe areas y renderer correcto.</td></tr>\n    <tr><td>Mobile / Light</td><td>Legibilidad, estados nativos y layout estrecho.</td></tr>\n  </tbody>\n</table>\n\nEl trabajo falla si hay canvas vacío, error de consola, request fallido, token requerido ausente,\nviolación axe seria/crítica o diferencia visual no revisada.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"deploy\">\n\n## Desplegar cambios\n\n### Preview de documentación\n\n1. Sube una rama y abre un PR.\n2. El job **Storybook quality gate** ejecuta coverage, build, smoke, axe y capturas de la matriz.\n3. Revisa el artifact `storybook` de GitHub Actions cuando haya una diferencia visual.\n4. Vercel usa `pnpm build:portal`; el catálogo estático se publica bajo `/storybook/` y la\n   integración de Vercel genera la preview del PR.\n5. Prueba navegación directa a una página Docs y a una Story antes de aprobar.\n\n```bash\npnpm build:portal\n```\n\nLa documentación de componentes se edita sólo en Storybook aunque el portal Angular histórico\nsiga disponible en `/`. No copies el mismo contenido a ambos sitios.\n\n### Publicación de paquetes npm\n\nPublicar Storybook y publicar `@argfit-ui/*` son procesos distintos. Un cambio de componente\npuede desplegar su preview sin publicar una versión npm. Para una release estable, actualiza\nversiones y changelog, ejecuta el gate completo y usa el workflow protegido:\n\n```bash\npnpm release:production:check\n```\n\nDespués se crea el tag estable correspondiente y `.github/workflows/publish-production.yml`\npublica los cinco paquetes con `latest`. No ejecutes `npm publish` manualmente desde una rama.\n\n  </section>\n\n  <section className=\"af-doc-tabs__panel\" data-tab=\"ai\">\n\n## Protocolo para agentes de IA\n\nUn agente debe seguir este orden y reportar evidencia concreta:\n\n1. Leer esta guía, `docs/architecture.md` y los archivos del componente más cercano por función.\n2. Inspeccionar cambios sin confirmar y preservar trabajo ajeno.\n3. Diseñar la API pública antes de elegir Ionic o markup interno.\n4. Implementar las capas mínimas necesarias sin mover lógica de negocio a la librería.\n5. Añadir exports, specs, historia, Docs y estados en el mismo cambio.\n6. Verificar visualmente la misma instancia de Storybook en las cuatro matrices.\n7. Ejecutar guards y pruebas proporcionales; no declarar éxito sólo porque TypeScript compila.\n8. Consultar `get_component` y ejecutar `validate_usage` mediante el MCP cuando esté disponible.\n9. Entregar archivos cambiados, comandos ejecutados y cualquier deuda restante.\n\n### Prohibido\n\n- Crear un componente público sin historia o sin Docs.\n- Crear una historia sin el bloque tipado <code>parameters.argfit</code>.\n- Añadir la nueva carpeta a la allowlist de Storybook.\n- Documentar el componente en `projects/argfit-ui-docs`.\n- Exponer tipos de PrimeNG/Ionic en la API adaptativa.\n- Introducir colores, spacing o tipografía de producto fuera de los tokens `--af-*`.\n- Incorporar OAuth, routing, permisos, fetching o máquinas de estado de una aplicación.\n- Abrir otro servidor de Storybook si el puerto `6006` ya está en uso.\n\n### Definición de terminado\n\n<div className=\"af-doc-checklist\">\n  <div><strong>01 · API</strong>Vendor-neutral, estable y exportada.</div>\n  <div><strong>02 · Renderers</strong>Desktop y mobile correctos, o decisión explícita de renderer compartido.</div>\n  <div><strong>03 · Unit tests</strong>Contrato, accesibilidad, eventos y proyección cubiertos.</div>\n  <div><strong>04 · Stories</strong>Historia canónica, estados y controles tipados.</div>\n  <div><strong>05 · Docs</strong><code>autodocs</code> o MDX con import, uso, API y theming.</div>\n  <div><strong>06 · Matriz</strong>Desktop/mobile × dark/light revisado.</div>\n  <div><strong>07 · Gates</strong>Guard, build, smoke, axe y visual sin fallos.</div>\n  <div><strong>08 · Preview</strong>Navegación directa bajo <code>/storybook/</code>.</div>\n</div>\n\n  </section>\n</div>\n"
     }
   ]
 }

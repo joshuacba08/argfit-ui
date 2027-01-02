@@ -1,6 +1,8 @@
 .af-calendar-day-timeline {
-  background: var(--af-card-bg);
-  border: 1px solid var(--af-card-border);
+  background: var(--af-calendar-surface);
+  border: 1px solid var(--af-calendar-grid-line);
+  box-sizing: border-box;
+  container-type: inline-size;
   border-radius: var(--af-radius-lg);
   color: var(--af-text-main);
   display: flex;
@@ -41,12 +43,13 @@
 }
 
 .af-calendar-day-timeline__heading {
-  font-family: var(--af-font-display);
-  font-size: var(--af-text-xs);
-  font-weight: var(--af-font-weight-bold);
-  letter-spacing: var(--af-tracking-wide);
-  margin: 0 auto 0 0;
-  text-transform: uppercase;
+  font-family: var(--af-font-body);
+  font-size: var(--af-text-sm);
+  font-weight: var(--af-font-weight-semibold);
+  line-height: var(--af-leading-snug);
+  margin: 0;
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
 }
 
 .af-calendar-day-timeline__date {
@@ -55,8 +58,19 @@
   font-size: var(--af-text-xs);
 }
 
+@container (width < 22rem) {
+  .af-calendar-day-timeline__head,
+  .af-calendar-day-timeline__summary {
+    flex-wrap: wrap;
+  }
+
+  .af-calendar-day-timeline__tick:nth-child(even) span {
+    display: none;
+  }
+}
+
 .af-calendar-day-timeline__band {
-  background: var(--af-surface-2);
+  background: var(--af-calendar-surface-elevated);
   border-radius: var(--af-radius-md);
   height: 74px;
   overflow: hidden;
@@ -66,16 +80,20 @@
 .af-calendar-day-timeline__tick {
   border-left: 1px solid var(--af-calendar-grid-line);
   bottom: 22px;
+  pointer-events: none;
   position: absolute;
+  right: 0;
   top: 0;
 }
 
 .af-calendar-day-timeline__tick span {
   bottom: -19px;
+  white-space: nowrap;
   color: var(--af-text-soft);
   font-family: var(--af-font-mono);
   font-size: var(--af-text-xs);
-  left: 3px;
+  // La última hora se desplaza hacia dentro si queda menos de una etiqueta.
+  left: min(3px, 100% - 5ch - 3px);
   position: absolute;
 }
 

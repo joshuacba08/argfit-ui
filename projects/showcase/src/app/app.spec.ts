@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ARGFIT_DARK_THEME, AfPlatformService, AfThemeService, AfToastService, provideArgfitUi } from '@argfit-ui/core';
-import { providePrimeNG } from 'primeng/config';
 
 import { App } from './app';
 
@@ -10,7 +9,6 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideArgfitUi({ platform: 'desktop', theme: ARGFIT_DARK_THEME }),
-        providePrimeNG(),
       ],
     }).compileComponents();
   });

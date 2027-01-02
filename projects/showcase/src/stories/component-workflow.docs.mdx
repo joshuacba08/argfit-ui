@@ -49,7 +49,7 @@ conserva navegación, permisos, datos, OAuth, temporizadores y estados de negoci
     <tr><td><code>core</code></td><td>Tipos, tokens, tema y servicios compartidos.</td><td>PrimeNG, Ionic o renderers.</td></tr>
     <tr><td><code>primitives</code></td><td>Piezas estructurales y accesibles sin vendor.</td><td>Componentes adaptativos o wrappers de vendor.</td></tr>
     <tr><td><code>chart-runtime</code></td><td>Motor ECharts compartido y cargado bajo demanda por los renderers.</td><td>Componentes Angular públicos, PrimeNG, Ionic o lógica de producto.</td></tr>
-    <tr><td><code>desktop</code></td><td>Renderer productivo y denso; PrimeNG es interno.</td><td>API pública acoplada a PrimeNG.</td></tr>
+    <tr><td><code>desktop</code></td><td>Renderer productivo y denso, sobre elementos nativos y Angular CDK.</td><td>PrimeNG u otra librería de componentes.</td></tr>
     <tr><td><code>mobile</code></td><td>Renderer táctil, safe areas e Ionic interno.</td><td>API pública acoplada a Ionic.</td></tr>
     <tr><td><code>adaptive</code></td><td>Contrato público y selección de renderer.</td><td>Lógica de producto o duplicación visual.</td></tr>
     <tr><td><code>Storybook</code></td><td>Contrato ejecutable, estados, API y guía de uso.</td><td>Demos ficticias sin valor documental.</td></tr>
@@ -281,7 +281,7 @@ Un agente debe seguir este orden y reportar evidencia concreta:
 
 1. Leer esta guía, `docs/architecture.md` y los archivos del componente más cercano por función.
 2. Inspeccionar cambios sin confirmar y preservar trabajo ajeno.
-3. Diseñar la API pública antes de elegir PrimeNG, Ionic o markup interno.
+3. Diseñar la API pública antes de elegir Ionic o markup interno.
 4. Implementar las capas mínimas necesarias sin mover lógica de negocio a la librería.
 5. Añadir exports, specs, historia, Docs y estados en el mismo cambio.
 6. Verificar visualmente la misma instancia de Storybook en las cuatro matrices.

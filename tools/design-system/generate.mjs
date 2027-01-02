@@ -13,7 +13,7 @@ const workspaceRoot = fileURLToPath(new URL('../..', import.meta.url));
 const outputRoot = resolve(workspaceRoot, 'dist/design-system');
 const project = join(outputRoot, 'project');
 const catalog = JSON.parse(readFileSync(resolve(workspaceRoot, 'tools/mcp/argfit-catalog.json'), 'utf8'));
-const fontsRoot = resolve(workspaceRoot, 'projects/argfit-ui-docs/public/fonts');
+const fontsRoot = resolve(workspaceRoot, 'projects/argfit-ui-core/fonts');
 const BACKSLASH = String.fromCharCode(92);
 const cell = (text) => text.replaceAll('|', `${BACKSLASH}|`).replaceAll('\n', ' ');
 
@@ -71,16 +71,17 @@ const contrast = (foreground, background, theme) => {
   return (high + 0.05) / (low + 0.05);
 };
 const ratio = (value) => `${value.toFixed(1).replace('.', ',')}:1`;
+const themes = [{ id: 'dark', name: 'Oscuro' }, { id: 'light', name: 'Claro' }, { id: 'graphite', name: 'Grafito' }];
 const lowest = (foreground, backgrounds) =>
-  Math.min(...['dark', 'light'].flatMap((theme) => backgrounds.map((background) => contrast(foreground, background, theme))));
+  Math.min(...themes.flatMap(({ id }) => backgrounds.map((background) => contrast(foreground, background, id))));
 const READING_GROUNDS = ['af-bg-main', 'af-bg-surface', 'af-bg-elevated'];
 const textNote = (role, name) =>
-  `${role} Sobre \`bg-main\`, \`bg-surface\` y \`bg-elevated\`: ${ratio(lowest(name, READING_GROUNDS))} como mínimo en los dos temas.`;
+  `${role} El contraste mínimo sobre \`bg-main\`, \`bg-surface\` y \`bg-elevated\` es ${ratio(lowest(name, READING_GROUNDS))} en los tres temas.`;
 const asTextNote = (name) => {
-  const dark = contrast(name, 'af-bg-surface', 'dark');
-  const light = contrast(name, 'af-bg-surface', 'light');
-  if (Math.min(dark, light) >= 4.5) return `Como texto sobre \`bg-surface\`: ${ratio(dark)} en oscuro, ${ratio(light)} en claro.`;
-  return `Como texto sobre \`bg-surface\` da ${ratio(dark)} en oscuro y ${ratio(light)} en claro: donde no llega a 4,5:1 úsalo como relleno, borde o icono, con el texto en \`text-main\`.`;
+  const results = themes.map(theme => `${ratio(contrast(name, 'af-bg-surface', theme.id))} en ${theme.name}`);
+  const note = `Como texto sobre \`bg-surface\` da ${results.join(', ')}.`;
+  return lowest(name, ['af-bg-surface']) >= 4.5 ? note
+    : note + ' Por debajo de 4,5:1 úsalo como relleno, borde o icono con texto en `text-main`.';
 };
 
 const STATUS = { success: 'correcto', warning: 'advertencia', danger: 'error o acción destructiva', info: 'información' };
@@ -116,7 +117,7 @@ const ROLES = {
   'af-primary-hover': 'Relleno de la acción principal al pasar el puntero.',
   'af-primary-active': 'Relleno de la acción principal al presionarla.',
   'af-primary-soft': 'Fondo tenue de lo seleccionado o resaltado.',
-  'af-primary-contrast': `Texto e iconos sobre un relleno \`primary\` (${ratio(contrast('af-primary-contrast', 'af-primary', 'dark'))}).`,
+  'af-primary-contrast': `Texto e iconos sobre un relleno \`primary\` con contraste mínimo de ${ratio(lowest('af-primary-contrast', ['af-primary']))}.`,
   'af-accent': `Segundo color de la marca, para datos y eventos destacados; no para acciones. ${asTextNote('af-accent')}`,
   'af-accent-hover': 'Relleno de acento al pasar el puntero.',
   'af-accent-soft': 'Fondo tenue de acento.',
@@ -127,7 +128,7 @@ const ROLES = {
   'af-border': 'Separadores y contornos por defecto.',
   'af-border-soft': 'Separadores tenues dentro de una superficie: filas, secciones.',
   'af-border-strong': 'Contornos que tienen que verse: campos, casillas, tarjetas sobre la página.',
-  'af-border-focus': `Borde del control con foco: ${ratio(contrast('af-border-focus', 'af-bg-surface', 'dark'))} en oscuro y ${ratio(contrast('af-border-focus', 'af-bg-surface', 'light'))} en claro sobre \`bg-surface\`.`,
+  'af-border-focus': `El borde de foco alcanza un contraste mínimo de ${ratio(lowest('af-border-focus', ['af-bg-surface']))} sobre \`bg-surface\`.`,
   'af-input-bg': 'Fondo de los campos de texto.',
   'af-input-border': 'Contorno de los campos de texto.',
   'af-card-bg': 'Fondo de Card.',
@@ -188,12 +189,12 @@ const entry = (token, value) => {
   return { name, value, usage: usage(name) };
 };
 const perTheme = (token) =>
-  token.values.dark === token.values.light ? token.values.dark : { dark: token.values.dark, light: token.values.light };
+  themes.every(({ id }) => token.values[id] === token.values.dark) ? token.values.dark : token.values;
 const matching = (pattern) => catalog.tokens.filter((token) => pattern.test(token.name));
 const family = (pattern) => matching(pattern).map((token) => entry(token, token.values.dark));
 
 const colors = catalog.tokens
-  .filter((token) => isColor(token.values.dark) && isColor(token.values.light))
+  .filter((token) => themes.every(({ id }) => isColor(token.values[id])))
   .map((token) => entry(token, perTheme(token)));
 const shadows = matching(/shadow/)
   .filter((token) => !placed.has(token.name))
@@ -211,7 +212,7 @@ const style = (name, size, fontWeight, lineHeight, use, extra = {}) => ({
 const system = {
       name: 'ArgFit UI',
       version: 1,
-      color: { themes: [{ id: 'dark', name: 'Oscuro' }, { id: 'light', name: 'Claro' }], tokens: colors },
+      color: { themes, tokens: colors },
       type: {
         fonts: FONTS.map(({ family: name, file, weight }) => ({ family: name, file: `fonts/${file}`, weight })),
         families: { display: value('--af-font-display'), body: value('--af-font-body'), mono: value('--af-font-mono') },
@@ -286,6 +287,9 @@ ${themeBlock('dark')}
 [data-theme="light"] {
 ${themeBlock('light')}
 }
+[data-theme="graphite"] {
+${themeBlock('graphite')}
+}
 :root {
 ${plain.map((token) => `  --${token.name}: ${token.value};`).join('\n')}
 ${Object.entries(system.type.families).map(([key, stack]) => `  --font-${key}: ${stack};`).join('\n')}
@@ -312,6 +316,9 @@ ${declarations('dark', rest)}
 }
 [data-theme='light'] {
 ${declarations('light', rest.filter((token) => token.values.light !== token.values.dark))}
+}
+[data-theme='graphite'] {
+${declarations('graphite', rest.filter((token) => token.values.graphite !== token.values.dark))}
 }
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -444,7 +451,7 @@ await bundleComponents(join(project, 'components/bundle.js'), catalog);
 // ---- brand book, cover and index.
 const categories = [...new Set(catalog.components.map((component) => component.category))].sort();
 const pair = (foreground, background) =>
-  `| \`${foreground}\` sobre \`${background}\` | ${ratio(contrast(`af-${foreground}`, `af-${background}`, 'dark'))} | ${ratio(contrast(`af-${foreground}`, `af-${background}`, 'light'))} |`;
+  `| \`${foreground}\` sobre \`${background}\` | ${themes.map(({ id }) => ratio(contrast(`af-${foreground}`, `af-${background}`, id))).join(' | ')} |`;
 write(
   'README.md',
   `ArgFit UI es el sistema de los productos de rendimiento deportivo de ArgFit: tableros en el escritorio y teléfonos en la cancha. Cada componente tiene una versión de escritorio y otra móvil, y elige sola según el ancho.
@@ -461,7 +468,7 @@ write(
 
 ## Temas
 
-- Oscuro es el tema principal; claro está completo. El tema lo decide la página con \`data-theme="dark"\` o \`"light"\` en \`<html>\`, y los componentes en vivo lo siguen.
+- En esta exportación se puede elegir \`dark\`, \`light\` o \`graphite\` mediante \`data-theme\` en \`<html>\`. Oscuro es el tema inicial.
 - Todo color sale de un token \`--af-*\`; nunca un hexadecimal suelto.
 
 ## Color
@@ -477,8 +484,8 @@ write(
 
 Contraste medido (WCAG 2):
 
-| Par | Oscuro | Claro |
-| --- | --- | --- |
+| Par | Oscuro | Claro | Grafito |
+| --- | --- | --- | --- |
 ${[
   ['text-main', 'bg-main'],
   ['text-main', 'bg-surface'],

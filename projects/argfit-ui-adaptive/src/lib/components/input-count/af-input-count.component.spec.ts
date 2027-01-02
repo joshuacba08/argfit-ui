@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -8,6 +8,7 @@ import { AfInputCountComponent } from './af-input-count.component';
 
 @Component({
   imports: [ReactiveFormsModule, AfInputCountComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-input-count
       label="Edad"

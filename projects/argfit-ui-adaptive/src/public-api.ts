@@ -48,7 +48,13 @@ export {
 } from './lib/components/button/af-button.component';
 export {
     AF_CALENDAR_TEMPLATE_DIRECTIVES,
+    AfCalendarBarDirective,
+    AfCalendarCellDirective,
+    AfCalendarPanelDirective,
+    AfCalendarResourceDirective,
     AfCalendarDayHeaderDirective,
+    AfCalendarEditorFieldsDirective,
+    type AfCalendarEditorFieldsContext,
     AfCalendarEventDirective
 } from './lib/components/calendar/af-calendar-event.directive';
 export {
@@ -58,6 +64,12 @@ export {
     AfCalendarFooterDirective,
     AfCalendarToolbarDirective
 } from './lib/components/calendar/af-calendar-slots.directive';
+export {
+    provideAfCalendarTimeline
+} from './lib/components/calendar/af-calendar-timeline.component';
+export {
+    provideAfCalendarExchange
+} from './lib/components/calendar/af-calendar-exchange.component';
 export {
     AfCalendarComponent as AfCalendar, AfCalendarComponent
 } from './lib/components/calendar/af-calendar.component';

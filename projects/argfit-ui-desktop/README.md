@@ -1,16 +1,15 @@
 # @argfit-ui/desktop
 
-Desktop renderer package for ArgFit UI `2.8.0`.
+Desktop renderer package for ArgFit UI `3.0.0`.
 
-This package contains desktop-oriented implementations backed by PrimeNG internally while keeping ArgFit public APIs vendor-independent. Application consumers should normally import components from `@argfit-ui/adaptive` instead of this renderer package.
-
-This package participates in the current `2.8.0` production contract.
+This package contains desktop-oriented implementations built on native elements and the Angular CDK while keeping ArgFit public APIs vendor-independent. Application consumers should normally import components from `@argfit-ui/adaptive` instead of this renderer package.
 
 ## Install
 
+Use the [Angular 22 quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md) for installation and the [v3 migration guide](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/migration-2-to-3.md) to upgrade.
+
 ```bash
-pnpm add @argfit-ui/core@2.8.0 @argfit-ui/primitives@2.8.0 @argfit-ui/chart-runtime@2.8.0 @argfit-ui/desktop@2.8.0
-pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 primeng@^21.1.8 echarts@^6.1.0
+pnpm add @angular/cdk@^22.3.0 @angular/forms@^22.3.0 echarts@^6.1.0
 ```
 
 ## Usage
@@ -30,7 +29,7 @@ import { AfButton, AfCard, AfInput } from '@argfit-ui/adaptive';
 - [Quickstart](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/quickstart.md)
 - [Public API](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/public-api.md)
 - [Components](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/components.md)
-- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-2.8.0.md)
+- [Release notes](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/release-notes-3.0.0.md)
 - [Migration beta/Beta+ to 1.0](https://github.com/joshuacba08/argfit-ui/blob/main/docs/productive/migration-beta-to-1-0.md)
 
 ## Build

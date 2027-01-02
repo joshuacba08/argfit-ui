@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Exo+2:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
-
 html,
 body {
   min-height: 100%;
@@ -29,6 +27,10 @@ body.sb-show-main,
 
 .sbdocs :is(h1, h2, h3, h4) {
   font-family: var(--af-font-display, 'Exo 2', system-ui, sans-serif);
+}
+
+.af-storybook-environment :where(code, pre, kbd, samp) {
+  font-family: var(--af-font-mono);
 }
 
 .sbdocs code:not(pre code) {
@@ -242,6 +244,10 @@ body.sb-show-main,
   padding-block: var(--af-space-6);
 }
 
+.af-foundations .af-auth-story__eyebrow {
+  color: var(--af-text-muted);
+}
+
 .af-foundations h1,
 .af-foundations h2,
 .af-foundations__display {
@@ -294,6 +300,8 @@ body.sb-show-main,
 }
 
 .af-doc-tabs:has(.af-doc-tabs__input[value='features']:checked) .af-doc-tabs__panel[data-tab='features'],
+.af-doc-tabs:has(.af-doc-tabs__input[value='views']:checked) .af-doc-tabs__panel[data-tab='views'],
+.af-doc-tabs:has(.af-doc-tabs__input[value='interaction']:checked) .af-doc-tabs__panel[data-tab='interaction'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='use']:checked) .af-doc-tabs__panel[data-tab='use'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='api']:checked) .af-doc-tabs__panel[data-tab='api'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='composition']:checked) .af-doc-tabs__panel[data-tab='composition'],
@@ -314,6 +322,8 @@ body.sb-show-main,
 }
 
 .af-doc-tabs:has(.af-doc-tabs__input[value='features']:checked) .af-doc-tabs__tab[data-tab='features'],
+.af-doc-tabs:has(.af-doc-tabs__input[value='views']:checked) .af-doc-tabs__tab[data-tab='views'],
+.af-doc-tabs:has(.af-doc-tabs__input[value='interaction']:checked) .af-doc-tabs__tab[data-tab='interaction'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='use']:checked) .af-doc-tabs__tab[data-tab='use'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='api']:checked) .af-doc-tabs__tab[data-tab='api'],
 .af-doc-tabs:has(.af-doc-tabs__input[value='composition']:checked) .af-doc-tabs__tab[data-tab='composition'],
@@ -336,6 +346,8 @@ body.sb-show-main,
 }
 
 .af-doc-tabs__input[value='features']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='features'],
+.af-doc-tabs__input[value='views']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='views'],
+.af-doc-tabs__input[value='interaction']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='interaction'],
 .af-doc-tabs__input[value='use']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='use'],
 .af-doc-tabs__input[value='api']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='api'],
 .af-doc-tabs__input[value='composition']:focus-visible ~ .af-doc-tabs__list .af-doc-tabs__tab[data-tab='composition'],
@@ -439,6 +451,20 @@ body.sb-show-main,
   padding: var(--af-space-4);
 }
 
+.af-foundations__grid .af-foundations__sample {
+  display: grid;
+  align-content: center;
+  gap: var(--af-space-2);
+  background: var(--af-card-bg);
+  border-color: var(--af-card-border);
+  min-height: 0;
+  padding: var(--af-space-5);
+}
+
+.af-foundations__sample:first-child { border-radius: var(--af-radius-sm); }
+.af-foundations__sample:nth-child(2) { border-radius: var(--af-radius-md); }
+.af-foundations__sample span { color: var(--af-text-muted); }
+
 .af-foundations__grid [data-token='--af-bg-main'] {
   background: var(--af-bg-main);
 }
@@ -457,19 +483,19 @@ body.sb-show-main,
 }
 .af-foundations__grid [data-token='--af-accent'] {
   background: var(--af-accent);
-  color: var(--af-text-inverse);
+  color: var(--af-primary-contrast);
 }
 .af-foundations__grid [data-token='--af-success'] {
   background: var(--af-success);
-  color: var(--af-text-inverse);
+  color: var(--af-primary-contrast);
 }
 .af-foundations__grid [data-token='--af-warning'] {
   background: var(--af-warning);
-  color: var(--af-text-inverse);
+  color: var(--af-primary-contrast);
 }
 .af-foundations__grid [data-token='--af-danger'] {
   background: var(--af-danger);
-  color: white;
+  color: var(--af-primary-contrast);
 }
 
 .af-foundations__display {

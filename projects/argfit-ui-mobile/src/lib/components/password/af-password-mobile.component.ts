@@ -3,21 +3,18 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
-    CUSTOM_ELEMENTS_SCHEMA,
     input,
     output,
     signal,
     ViewEncapsulation,
 } from '@angular/core';
-import { IonInput } from '@ionic/angular/standalone';
+import { IonInput, IonInputPasswordToggle } from '@ionic/angular';
 
 import type { AfInputSize, AfInputTone } from '@argfit-ui/core';
 
 interface AfIonPasswordInputDetail {
   readonly value?: string | null;
 }
-
-const AF_IONIC_PASSWORD_ELEMENTS = [IonInput] as const;
 
 let nextAfMobilePasswordId = 0;
 
@@ -27,7 +24,7 @@ let nextAfMobilePasswordId = 0;
   styleUrl: './af-password-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [IonInput, IonInputPasswordToggle],
   host: {
     class: 'af-password-mobile',
     '[attr.data-size]': 'size()',
@@ -39,10 +36,6 @@ let nextAfMobilePasswordId = 0;
 })
 export class AfPasswordMobileComponent {
   private readonly defaultInputId = `af-password-mobile-${++nextAfMobilePasswordId}`;
-
-  constructor() {
-    void AF_IONIC_PASSWORD_ELEMENTS;
-  }
 
   readonly value = input<string>('');
   readonly label = input<string | undefined>(undefined);

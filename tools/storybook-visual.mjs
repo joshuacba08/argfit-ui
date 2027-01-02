@@ -12,8 +12,17 @@ const buildRoot = resolve(workspaceRoot, 'dist', 'storybook', 'showcase');
 const screenshotRoot = resolve(workspaceRoot, '.tmp', 'storybook-visual');
 const mode = process.argv.find((argument) => argument.startsWith('--')) ?? '--smoke';
 const calendarOverflowStory = 'data-calendar--horarios-con-excedente';
+const calendarBookingStory = 'data-calendar--local-booking';
+const calendarHoldStory = 'data-calendar--remote-booking';
 const narrowChartStory = 'data-chart--segmentos-angostos';
+// These stories own a layout argument independent of the theme's layout settings.
+const layoutStories = new Map([
+  ['data-dataview--default', 'grid'],
+  ['components-forms-radiogroup--default', 'inline'],
+  ['components-forms-radiogroup--stacked', 'stacked'],
+]);
 const canonicalStoryIds = [
+  ...layoutStories.keys(),
   'components-actions-button--primary',
   'components-surfaces-card--default',
   'components-surfaces-panel--default',
@@ -52,24 +61,52 @@ const canonicalStoryIds = [
   'data-chart-card--menu-de-opciones',
   'data-datatable--default',
   'data-calendar--default',
+  'data-calendar--exchange',
+  'data-calendar--exchange-review',
+  'data-calendar--resource-timeline',
+  'data-calendar--resource-columns',
+  'data-calendar--timeline',
+  'data-calendar--series',
+  'data-calendar--international',
+  'data-calendar--year',
+  'data-calendar--simultaneous',
+  'data-calendar--scoped-templates',
   calendarOverflowStory,
+  calendarBookingStory,
+  calendarHoldStory,
+  'data-calendar--general-events',
+  'data-calendar--office-booking',
   'data-calendareventdetail--default',
   'data-calendareventeditor--default',
   'data-calendarupcoming--default',
+  'data-calendarnextsession--countdown',
   'data-calendarminimonth--default',
   'data-calendarweekload--default',
   'patterns-calendar-dashboard--dashboard',
   'patterns-authentication-unifiedaccess--access',
 ];
-const tabbedDocsIds = ['components-overlays-commandpalette--docs'];
+const tabbedDocsIds = ['components-overlays-commandpalette--docs', 'data-calendar--docs'];
 const requestedStory = process.env['STORYBOOK_STORY'];
-const storyIds = requestedStory
-  ? tabbedDocsIds.includes(requestedStory) ? [] : [requestedStory]
-  : canonicalStoryIds;
+// --calendar recorre también las historias que no forman parte de la muestra global.
+const calendarAudit = mode === '--calendar' || mode === '--calendar-widgets';
+const calendarStories = mode === '--calendar-widgets'
+  ? /^data-calendar(nextsession|upcoming|weekload|daytimeline|stripagenda|minimonth)--/
+  : /^data-calendar--/;
+if (!existsSync(resolve(buildRoot, 'index.html'))) {
+  throw new Error('Storybook build not found. Run pnpm build-storybook first.');
+}
+const storyIds = calendarAudit
+  ? Object.values(JSON.parse(await readFile(resolve(buildRoot, 'index.json'), 'utf8')).entries)
+      .filter(entry => entry.type === 'story' && calendarStories.test(entry.id))
+      .map(entry => entry.id)
+  : requestedStory
+    ? tabbedDocsIds.includes(requestedStory) ? [] : [requestedStory]
+    : canonicalStoryIds;
 const docsIds = requestedStory
   ? tabbedDocsIds.includes(requestedStory) ? [requestedStory] : []
   : tabbedDocsIds;
 const criticalA11yStories = new Set([
+  ...layoutStories.keys(),
   'components-actions-button--primary',
   'components-forms-input--primary',
   'components-forms-select--searchable',
@@ -85,26 +122,38 @@ const criticalA11yStories = new Set([
   'data-chart-card--menu-de-opciones',
   'patterns-authentication-unifiedaccess--access',
   'data-calendar--default',
+  'data-calendar--exchange',
+  'data-calendar--exchange-review',
+  'data-calendar--resource-timeline',
+  'data-calendar--resource-columns',
+  'data-calendar--timeline',
+  'data-calendar--series',
+  'data-calendar--international',
+  'data-calendar--year',
+  'data-calendar--simultaneous',
+  'data-calendar--scoped-templates',
   calendarOverflowStory,
+  calendarBookingStory,
+  calendarHoldStory,
   'data-calendareventeditor--default',
+  'data-calendarnextsession--countdown',
 ]);
 const matrices = [
   { platform: 'desktop', theme: 'dark', width: 1280, height: 800 },
   { platform: 'desktop', theme: 'light', width: 1280, height: 800 },
+  { platform: 'desktop', theme: 'graphite', width: 1280, height: 800 },
   { platform: 'mobile', theme: 'dark', width: 390, height: 844 },
   { platform: 'mobile', theme: 'light', width: 390, height: 844 },
+  { platform: 'mobile', theme: 'graphite', width: 390, height: 844 },
 ];
 const failures = [];
 
-if (!['--smoke', '--a11y', '--visual'].includes(mode)) {
-  throw new Error('Unknown mode ' + mode + '. Use --smoke, --a11y or --visual.');
+if (calendarAudit && !storyIds.length) throw new Error('Missing Calendar stories.');
+if (!calendarAudit && !['--smoke', '--a11y', '--visual'].includes(mode)) {
+  throw new Error('Unknown mode ' + mode + '. Use --smoke, --a11y, --visual, --calendar or --calendar-widgets.');
 }
 
-if (!existsSync(resolve(buildRoot, 'index.html'))) {
-  throw new Error('Storybook build not found. Run pnpm build-storybook first.');
-}
-
-if (mode === '--visual') {
+if (mode === '--visual' || calendarAudit) {
   await mkdir(screenshotRoot, { recursive: true });
 }
 
@@ -112,7 +161,17 @@ const server = await startStaticServer();
 const browser = await chromium.launch({ headless: true });
 
 try {
+  if (process.env.STORYBOOK_CALENDAR_BENCHMARK === '1') {
+    const { measureCalendarTimeline } = await import('./calendar-timeline-benchmark.mjs');
+    await measureCalendarTimeline(browser,server.url,screenshotRoot);
+  }
   for (const storyId of storyIds) {
+    if (calendarAudit) {
+      const previous = failures.length;
+      await Promise.all(matrices.map(matrix => validateStory(browser, server.url, storyId, matrix)));
+      console.log(storyId, failures.length - previous, 'issues');
+      continue;
+    }
     for (const matrix of matrices) {
       if (mode === '--a11y' && !criticalA11yStories.has(storyId)) {
         continue;
@@ -153,7 +212,7 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
   const label = storyId + ' [' + matrix.platform + '/' + matrix.theme + ']';
   const context = await browserInstance.newContext({
     viewport: { width: matrix.width, height: matrix.height },
-    colorScheme: matrix.theme,
+    colorScheme: matrix.theme === 'light' ? 'light' : 'dark',
   });
   const page = await context.newPage();
   const consoleErrors = [];
@@ -182,14 +241,16 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         };
       });
     }
-    const globals = 'theme:' + matrix.theme + ';platform:' + matrix.platform;
+    const checkLayout = mode === '--smoke' && layoutStories.has(storyId);
+    const globals = 'theme:' + matrix.theme + ';platform:' + matrix.platform +
+      (checkLayout ? ';spacing:compact;radius:rounded;borders:strong' : '');
     const url =
       baseUrl +
       '/iframe.html?id=' +
       storyId +
       '&viewMode=story&globals=' +
       encodeURIComponent(globals);
-    const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 });
+    const response = await page.goto(url, { waitUntil: calendarAudit ? 'domcontentloaded' : 'networkidle', timeout: 30_000 });
 
     if (!response?.ok()) {
       failures.push(label + ': HTTP ' + (response?.status() ?? 'unknown') + '.');
@@ -219,7 +280,8 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         document.querySelector('[role="dialog"]') ?? root?.firstElementChild ?? root;
       const bounds = visibleSurface?.getBoundingClientRect();
       return {
-        theme: document.documentElement.dataset['theme'],
+        theme: document.documentElement.dataset['afTheme'],
+        scheme: document.documentElement.dataset['theme'],
         platform: document.documentElement.dataset['afPlatform'],
         backgroundToken: getComputedStyle(document.documentElement)
           .getPropertyValue('--af-bg-main')
@@ -230,10 +292,13 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       };
     });
 
-    if (state.theme !== matrix.theme) {
+    if (state.scheme !== (matrix.theme === 'light' ? 'light' : 'dark')) {
+      failures.push(label + ': incorrect colour scheme ' + state.scheme);
+    }
+    if (state.theme !== 'argfit-' + matrix.theme) {
       failures.push(
         label +
-          ': expected data-theme=' +
+          ': expected data-af-theme=argfit-' +
           matrix.theme +
           ', received ' +
           (state.theme ?? 'none') +
@@ -250,11 +315,32 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
           '.',
       );
     }
+    if (checkLayout) {
+      const { afSpacing, afRadius, afBorders } = await page.evaluate(() => document.documentElement.dataset);
+      if (afSpacing !== 'compact' || afRadius !== 'rounded' || afBorders !== 'strong') {
+        failures.push(label + ': story layout masked the global appearance settings.');
+      }
+      // Ionic radio groups always stack on mobile and have no layout input.
+      if (matrix.platform === 'desktop' || storyId === 'data-dataview--default') {
+        const layout = await page.locator('af-data-view [data-layout], af-radio-group [data-layout]')
+          .first().getAttribute('data-layout', { timeout: 5000 });
+        if (layout !== layoutStories.get(storyId)) {
+          failures.push(label + ': unexpected component layout ' + layout);
+        }
+      }
+    }
     if (!state.backgroundToken) {
       failures.push(label + ': --af-bg-main is missing.');
     }
     if (state.childCount === 0 || state.width < 1 || state.height < 1) {
       failures.push(label + ': Storybook canvas is empty.');
+    }
+
+    if (calendarAudit) {
+      await page.evaluate(() => document.fonts.ready);
+      if (await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
+        failures.push(label + ': Storybook interaction failed.');
+      }
     }
 
     if (mode === '--smoke' && storyId === narrowChartStory) {
@@ -265,13 +351,229 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       }
     }
 
+    if (storyId === 'data-calendar--default') {
+      const aligned = await page.locator('af-calendar').evaluate((calendar) => {
+        const ticks = calendar.querySelectorAll('[class$="__axis-cell"]');
+        const rows = calendar.querySelectorAll('[class$="__hour"]');
+        return ticks.length > 1 && Array.from(ticks).every((tick, i) =>
+          rows[i] && Math.abs(tick.getBoundingClientRect().top - rows[i].getBoundingClientRect().top) < 1,
+        );
+      });
+      if (!aligned) failures.push(label + ': hourly lines do not match the time axis.');
+    }
+
+    if (storyId === 'data-calendar--exchange' && mode === '--smoke') {
+      page.setDefaultTimeout(7_000);
+      const buttons = page.locator('[data-slot=exchange] af-button');
+      const dialog = page.getByRole('dialog');
+      const confirm = dialog.locator('footer af-button').last();
+      await buttons.nth(1).click();
+      const download = page.waitForEvent('download');
+      await confirm.click();
+      const file = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+      if (file.version !== 1 || !file.events.length) throw new Error('Missing Calendar export.');
+      await buttons.first().click();
+      const upload = (data) => dialog.locator('input[type=file]').setInputFiles({
+        name: 'sesiones.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
+      });
+      await upload(file);
+      await dialog.getByText(/Duplicados omitidos/).waitFor();
+      if (await confirm.locator('button').first().isEnabled())
+        throw new Error('Duplicate-only import should not be actionable.');
+      await dialog.locator('.file af-button').click();
+      await upload({...file, events: [{...file.events[0], id:'import-1', title:'Sesión importada',
+        start:'15:00', end:'16:00'}]});
+      await dialog.getByText('Sesión importada').waitFor();
+      await confirm.click();
+      await buttons.last().click();
+      await dialog.getByText('8 eventos', {exact:true}).waitFor();
+      if (matrix.platform === 'mobile') {
+        await page.setViewportSize({width:640,height:320});
+        await dialog.evaluate(el => el.getAnimations({subtree:true}).forEach(a => a.finish()));
+        const rect = await confirm.boundingBox();
+        if (!rect || rect.y + rect.height > 320) throw new Error('Print action clipped in landscape.');
+      }
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'hidden'});
+    }
+
+    if (storyId === 'data-calendar--resource-timeline' && mode === '--smoke') {
+      page.setDefaultTimeout(6_000);
+      const timeline = page.locator('[data-slot=timeline]');
+      const fold = timeline.getByRole('button', { name: /Predio norte/ });
+      const card = timeline.locator('[data-slot=event]').filter({ hasText: 'Trabajo táctico' });
+      await fold.click();
+      await card.waitFor({ state: 'detached' });
+      await fold.click();
+      await card.press('Enter');
+      await card.press('ArrowDown');
+      await card.press('Enter');
+      await timeline
+        .locator('[data-slot=event][data-resource=sintetico]')
+        .filter({ hasText: 'Trabajo táctico' })
+        .waitFor();
+      await card.press('F2');
+      await page.getByRole('dialog').waitFor();
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      await timeline.locator('button[data-scale=week]').click();
+      await timeline.locator('button[data-layout=date-first]').click();
+      await timeline.locator('.tick[data-date="2026-08-12"]').first().waitFor();
+      await timeline.locator('button[data-layout=resource-first]').click();
+      if (await timeline.evaluate((el) => el.scrollWidth > el.clientWidth + 2))
+        failures.push(label + ': page overflow.');
+    }
+
+    if (storyId === 'data-calendar--series') {
+      page.setDefaultTimeout(8_000);
+      const card = page.locator('[data-slot="event"]').filter({ hasText: 'Movilidad' });
+      if (mode === '--visual' || calendarAudit) {
+        await page.screenshot({path:resolve(screenshotRoot,storyId + '-grid-' + matrix.platform + '-' + matrix.theme + '.png'),fullPage:true});
+      }
+      await card.click();
+      const detail = page.getByRole('dialog', {name:'Movilidad'});
+      await detail.getByLabel('Alcance de la eliminación').selectOption('this-and-following');
+      await detail.getByRole('button',{name:'Editar'}).click();
+      const editor = page.locator('af-calendar-event-editor');
+      await editor.getByLabel('Alcance del cambio').selectOption('all');
+      await editor.getByRole('status').filter({hasText:'2026-08-13'}).waitFor();
+      const save = editor.getByRole('button',{name:'Guardar'});
+      if (await save.isEnabled()) failures.push(label + ': hidden occurrence conflict not blocked.');
+      if (mode === '--smoke') {
+        await editor.getByLabel('Alcance del cambio').selectOption('this');
+        await save.click();
+        await editor.getByText(/La sala aún no está confirmada/).waitFor();
+        await editor.getByRole('button',{name:'Cancelar'}).click();
+        await page.getByRole('button',{name:'Crear',exact:true}).click();
+        await editor.getByLabel('Repetición').selectOption('FREQ=WEEKLY');
+        await editor.getByRole('button',{name:'Crear',exact:true}).click();
+        await editor.waitFor({state:'hidden'});
+      }
+    }
+
+    if (storyId === 'data-calendar--international' && mode === '--smoke') {
+      page.setDefaultTimeout(8_000);
+      const card = page.locator('[data-slot="event"]').filter({ hasText: 'اللياقة' });
+      const first = await card.boundingBox();
+      await card.press('Enter');
+      await card.press('ArrowLeft');
+      await page.waitForFunction(x => Array.from(document.querySelectorAll('[data-slot="event"]'))
+        .some(el => el.textContent.includes('اللياقة') && el.getBoundingClientRect().left < x),
+        first.x, { timeout: 3000 });
+      const after = await card.boundingBox();
+      if (!first || !after || first.x <= after.x) failures.push(label + ': RTL keyboard moved in the wrong direction.');
+      await card.press('Escape');
+      await card.click();
+      const detail = page.getByRole('dialog',{name:'اللياقة'});
+      await detail.getByText('America/New_York').waitFor();
+      await detail.getByText('Europe/Madrid').waitFor();
+      await page.keyboard.press('Escape');
+      await detail.waitFor({state:'hidden'});
+    }
+
+    if (storyId === 'data-calendar--year' && mode === '--smoke') {
+      page.setDefaultTimeout(8_000);
+      const date = page.locator('[data-slot="year"] button[data-date="2026-08-12"]:enabled');
+      await date.press('ArrowRight');
+      await page.locator('button[data-date="2026-08-13"]:focus').waitFor();
+      await page.keyboard.press('Enter');
+      await page.locator('af-calendar[data-view="day"]').waitFor();
+    }
+
+    if (storyId === 'data-calendar--simultaneous' && mode === '--smoke') {
+      page.setDefaultTimeout(8_000);
+      const selection = page.locator('[data-slot="selection"] button').first();
+      if (matrix.platform === 'mobile') {
+        const group = page.locator('button[data-slot="overlap"][data-count="3"]');
+        await selection.click();
+        await group.click();
+        const list = page.locator('[data-slot="overlap-list"]');
+        await list.getByText('Rutina de movilidad').click();
+        await list.getByText('Control médico').click();
+        await list.locator('button[aria-pressed=true]').nth(1).waitFor();
+        await page.keyboard.press('Escape');
+        await group.and(page.locator(':focus')).waitFor();
+        await selection.click();
+        await group.click();
+        await list.getByText('Entrenamiento de fuerza').click();
+        await page.getByRole('dialog', { name: 'Entrenamiento de fuerza', exact: true }).waitFor();
+      } else {
+        const card = page.locator('[data-slot="event"]').filter({ hasText: 'Rutina de movilidad' });
+        await card.focus();
+        await page.locator('[data-slot="preview"]').waitFor();
+        await card.click({ modifiers: ['Control'] });
+        await card.and(page.locator('[data-selected="true"]')).waitFor();
+        await card.press('Shift+F10');
+        const actions = page.locator('[data-slot="actions"]');
+        await actions.waitFor();
+        const aligned = await actions.evaluate((el) => {
+          const panel = el.getBoundingClientRect();
+          const host = el.closest('af-calendar').getBoundingClientRect();
+          return panel.left >= host.left && panel.right <= host.right &&
+            panel.top >= host.top && panel.bottom <= host.bottom;
+        });
+        if (!aligned) failures.push(label + ': actions overflow the calendar.');
+        await page.keyboard.press('Escape');
+        await card.and(page.locator(':focus')).waitFor();
+      }
+    }
+
+    if (storyId === calendarBookingStory || storyId === calendarHoldStory) {
+      page.setDefaultTimeout(8_000);
+      await page.getByRole('button', { name: 'Crear', exact: true }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('combobox', { name: /Inicio/i }).selectOption('10:00');
+      await dialog.getByRole('combobox', { name: /Duración/i }).selectOption('60');
+      await dialog.getByText('Pulsómetros', { exact: true }).click();
+      const units = dialog.getByRole('spinbutton');
+      await units.fill('6');
+      await dialog.getByText(/Faltan 2 de 6/).waitFor();
+      await units.focus();
+      const singleRing = await units.evaluate((input) => {
+        const inner = getComputedStyle(input);
+        const frame = getComputedStyle(input.parentElement);
+        return input.matches(':focus') && inner.outlineStyle === 'none' &&
+          inner.boxShadow === 'none' && frame.boxShadow !== 'none';
+      });
+      if (!singleRing) failures.push(label + ': quantity focus must appear only on the AfInput frame.');
+      const submit = dialog.getByRole('button', { name: 'Crear', exact: true });
+      if (await submit.isEnabled()) failures.push(label + ': insufficient capacity did not block submit.');
+      if (mode === '--smoke' || storyId === calendarHoldStory) {
+        await units.fill('4');
+        if (storyId === calendarHoldStory && mode === '--smoke') {
+          await submit.click();
+          await dialog.getByText(/Otro equipo acaba de reservar/).waitFor();
+          await dialog.getByRole('button', { name: 'Retener' }).click();
+          await dialog.getByRole('timer').waitFor();
+        }
+        if (mode === '--smoke') {
+          await submit.click();
+          await dialog.waitFor({ state: 'hidden' });
+        }
+      }
+      if (mode === '--visual' || calendarAudit) {
+        if (storyId === calendarHoldStory) {
+          await dialog.getByRole('button', { name: 'Retener' }).waitFor();
+        }
+        // Espera a que el navegador notifique el cambio de altura del panel de disponibilidad.
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        const visible = await units.evaluate((input) => {
+          const field = input.parentElement.getBoundingClientRect();
+          const body = input.closest('.af-calendar-event-editor__body').getBoundingClientRect();
+          return field.top >= body.top && field.bottom <= body.bottom;
+        });
+        if (!visible) failures.push(label + ': the availability panel clips the quantity field.');
+      }
+    }
+
     if (mode === '--smoke' && storyId === calendarOverflowStory) {
       // Keyboard-generated clicks on native disclosures require trusted browser events.
       const allDay = page.locator('summary').filter({ hasText: '+12 más' });
       const hiddenEvent = page.getByRole('button', { name: /Actividad 15/ });
       await allDay.press('Enter', { timeout: 8_000 });
       await hiddenEvent.waitFor({ state: 'visible', timeout: 8_000 });
-      await allDay.press('Space');
+      await hiddenEvent.press('Escape');
+      await allDay.and(page.locator(':focus')).waitFor({ timeout: 8_000 });
       await hiddenEvent.waitFor({ state: 'hidden', timeout: 8_000 });
       const outside = page.locator('summary').filter({ hasText: 'Después de las 22:00 (1)' });
       await outside.press('Enter', { timeout: 8_000 });
@@ -286,7 +588,7 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         .waitFor({ state: 'visible', timeout: 8_000 });
     }
 
-    if (mode === '--a11y') {
+    if (mode === '--a11y' || calendarAudit) {
       const axeTarget = (await page.locator('[role="dialog"]').count())
         ? '[role="dialog"]'
         : (await page.locator('#docs-root').count()) ? '#docs-root' : '#storybook-root';
@@ -311,7 +613,7 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       );
     }
 
-    if (mode === '--visual') {
+    if (mode === '--visual' || calendarAudit) {
       await page.screenshot({
         path: resolve(
           screenshotRoot,
@@ -319,6 +621,45 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
         ),
         fullPage: true,
       });
+      if (storyId === 'data-calendar--simultaneous' && matrix.platform === 'mobile') {
+        await page.locator('[data-slot="overlap"]').click({ timeout: 8_000 });
+        await page.locator('[data-slot="overlap-list"]').waitFor({ timeout: 8_000 });
+        await page.screenshot({
+          path: resolve(screenshotRoot, storyId + '-list-mobile-' + matrix.theme + '.png'),
+          fullPage: true,
+        });
+      }
+    }
+
+    if (calendarAudit && matrix.platform === 'mobile') {
+      if (storyId === calendarHoldStory) {
+        // Simula el espacio que queda sobre el teclado virtual.
+        await page.setViewportSize({ width: matrix.width, height: 480 });
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        const visible = await page.getByRole('spinbutton').evaluate(input => {
+          const box = input.parentElement.getBoundingClientRect();
+          const body = input.closest('.af-calendar-event-editor__body').getBoundingClientRect();
+          const sheet = input.closest('[role=dialog]').getBoundingClientRect();
+          return sheet.bottom <= innerHeight + 1 && box.top >= body.top && box.bottom <= body.bottom;
+        });
+        if (!visible) failures.push(label + ': booking sheet is clipped at 480px height.');
+      }
+      await page.setViewportSize({ width: 320, height: 680 });
+      const issues = await page.evaluate(() => {
+        const problems = [];
+        if (document.documentElement.scrollWidth > innerWidth) problems.push('page overflow');
+        for (const el of document.querySelectorAll(
+          'af-calendar, .af-calendar-mobile__views, .af-calendar-mobile__top, .af-calendar-mobile__picker, ' +
+          '.af-calendar-mobile__strip, .af-calendar-mobile__body, [role=dialog], af-calendar-timeline, [data-slot=selection]',
+        )) {
+          if (el.scrollWidth > el.clientWidth + 2) problems.push(el.className + ' overflow');
+        }
+        for (const bar of document.querySelectorAll('.af-calendar-mobile__views')) {
+          if (!bar.querySelector('[aria-pressed=true]')) problems.push('missing active view');
+        }
+        return problems;
+      });
+      for (const issue of issues) failures.push(label + ' at 320px: ' + issue);
     }
 
     consoleErrors.forEach((error) => failures.push(label + ': console error — ' + error));

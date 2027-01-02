@@ -40,27 +40,9 @@ import {
 } from '@argfit-ui/core';
 import { AfIconComponent, AfLiveRegionComponent } from '@argfit-ui/primitives';
 
+import { AfAnchoredPanel } from '../../overlay/af-anchored-panel';
+
 let nextAfDesktopAutocompleteId = 0;
-
-/** Separación entre el campo y el desplegable, y margen contra el borde de la ventana. */
-const PANEL_GAP = 4;
-const VIEWPORT_MARGIN = 8;
-const PANEL_MAX_HEIGHT = 320;
-const PANEL_MIN_COMFORTABLE_HEIGHT = 200;
-
-type AfPopoverElement = HTMLElement & {
-  showPopover?: () => void;
-  hidePopover?: () => void;
-};
-
-function isPopoverOpen(element: HTMLElement): boolean {
-  try {
-    return element.matches(':popover-open');
-  } catch {
-    // Motores sin el pseudo-selector (jsdom, navegadores viejos) rechazan la consulta.
-    return false;
-  }
-}
 
 /**
  * Combobox de escritorio: se escribe directamente sobre el campo y el desplegable se
@@ -93,7 +75,14 @@ export class AfAutocompleteDesktopComponent implements OnDestroy {
   private readonly defaultId = `af-autocomplete-desktop-${++nextAfDesktopAutocompleteId}`;
   private readonly pageGuard = new AfAutocompletePageGuard();
   private readonly scheduler = new AfAutocompleteSearchScheduler((query) => this.searchChange.emit(query));
-  private detachViewportListeners: (() => void) | null = null;
+  private readonly overlay = new AfAnchoredPanel({
+    view: this.document.defaultView,
+    anchor: () => this.controlRef().nativeElement,
+    panel: () => this.panelRef()?.nativeElement,
+    gap: 4,
+    maxHeight: 320,
+    fit: 200,
+  });
 
   readonly label = input<string | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
@@ -135,7 +124,7 @@ export class AfAutocompleteDesktopComponent implements OnDestroy {
 
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly controlRef = viewChild.required<ElementRef<HTMLElement>>('control');
-  private readonly panelRef = viewChild<ElementRef<AfPopoverElement>>('panel');
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly listRef = viewChild<ElementRef<HTMLElement>>('list');
 
   protected readonly open = signal(false);
@@ -225,16 +214,10 @@ export class AfAutocompleteDesktopComponent implements OnDestroy {
     // El panel vive en la capa superior mientras está abierto y sigue al campo.
     effect(() => {
       if (!this.open()) {
-        untracked(() => this.detachViewport());
+        untracked(() => this.overlay.hide());
         return;
       }
-      afterNextRender(
-        () => {
-          this.showPanel();
-          this.attachViewport();
-        },
-        { injector: this.injector },
-      );
+      afterNextRender(() => this.overlay.show(), { injector: this.injector });
     });
 
     // Una lista que entra completa no tiene scroll: se pide la página siguiente sin esperar uno.
@@ -268,7 +251,7 @@ export class AfAutocompleteDesktopComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.scheduler.cancel();
-    this.detachViewport();
+    this.overlay.hide();
   }
 
   protected optionId(index: number): string {
@@ -420,7 +403,7 @@ export class AfAutocompleteDesktopComponent implements OnDestroy {
     this.scheduler.cancel();
     this.activeIndex.set(-1);
     this.open.set(false);
-    this.hidePanel();
+    this.overlay.hide();
   }
 
   private openPanel(): void {
@@ -478,73 +461,5 @@ export class AfAutocompleteDesktopComponent implements OnDestroy {
     if (this.pageGuard.claim(query, offset)) {
       this.loadMore.emit({ query, offset });
     }
-  }
-
-  private showPanel(): void {
-    const panel = this.panelRef()?.nativeElement;
-    if (!panel || typeof panel.showPopover !== 'function') {
-      return;
-    }
-    if (!isPopoverOpen(panel)) {
-      panel.showPopover();
-    }
-    this.positionPanel();
-  }
-
-  private hidePanel(): void {
-    const panel = this.panelRef()?.nativeElement;
-    if (panel && typeof panel.hidePopover === 'function' && isPopoverOpen(panel)) {
-      panel.hidePopover();
-    }
-  }
-
-  private positionPanel(): void {
-    const panel = this.panelRef()?.nativeElement;
-    const view = this.document.defaultView;
-    if (!panel || !view || typeof panel.showPopover !== 'function') {
-      return;
-    }
-    const rect = this.controlRef().nativeElement.getBoundingClientRect();
-    const spaceBelow = view.innerHeight - rect.bottom - PANEL_GAP - VIEWPORT_MARGIN;
-    const spaceAbove = rect.top - PANEL_GAP - VIEWPORT_MARGIN;
-    const placeAbove = spaceBelow < PANEL_MIN_COMFORTABLE_HEIGHT && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(120, Math.min(PANEL_MAX_HEIGHT, placeAbove ? spaceAbove : spaceBelow));
-
-    panel.style.left = `${rect.left}px`;
-    panel.style.width = `${rect.width}px`;
-    panel.style.maxHeight = `${maxHeight}px`;
-    if (placeAbove) {
-      panel.style.top = 'auto';
-      panel.style.bottom = `${view.innerHeight - rect.top + PANEL_GAP}px`;
-    } else {
-      panel.style.bottom = 'auto';
-      panel.style.top = `${rect.bottom + PANEL_GAP}px`;
-    }
-    panel.dataset['placement'] = placeAbove ? 'top' : 'bottom';
-  }
-
-  private attachViewport(): void {
-    const view = this.document.defaultView;
-    if (!view || this.detachViewportListeners) {
-      return;
-    }
-    const reposition = (event: Event) => {
-      // El scroll de la propia lista no mueve el campo.
-      if (event.target instanceof Node && this.panelRef()?.nativeElement.contains(event.target)) {
-        return;
-      }
-      this.positionPanel();
-    };
-    view.addEventListener('scroll', reposition, { capture: true, passive: true });
-    view.addEventListener('resize', reposition, { passive: true });
-    this.detachViewportListeners = () => {
-      view.removeEventListener('scroll', reposition, { capture: true });
-      view.removeEventListener('resize', reposition);
-    };
-  }
-
-  private detachViewport(): void {
-    this.detachViewportListeners?.();
-    this.detachViewportListeners = null;
   }
 }

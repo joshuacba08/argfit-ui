@@ -30,7 +30,7 @@ pnpm add @argfit-ui/adaptive@0.2.0-beta.x
 Install the external peers required by the current Beta+ contract:
 
 ```bash
-pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 @ionic/angular@^8.8.7 @lucide/angular@^1.16.0 echarts@^6.1.0 primeng@^21.1.8
+pnpm add @angular/cdk@^21.2.0 @angular/forms@^21.2.0 @ionic/angular@^8.8.7 @lucide/angular@^1.16.0 echarts@^6.1.0
 ```
 
 Until the Beta+ publish channel opens, validate the current slices from this repository:

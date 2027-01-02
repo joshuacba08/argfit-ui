@@ -1,4 +1,11 @@
-import { Component, computed, input, OnDestroy, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  OnDestroy,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import type { AfAutocompleteLoadMoreEvent, AfAutocompleteOption } from '@argfit-ui/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
@@ -28,18 +35,27 @@ const NAMES = [
   'Salto al cajón',
 ];
 const TYPES = ['Fuerza', 'Potencia', 'Resistencia', 'Movilidad'];
-const MUSCLES = ['Cuádriceps · glúteos', 'Isquios · glúteos', 'Pecho · tríceps', 'Espalda · bíceps', 'Core'];
+const MUSCLES = [
+  'Cuádriceps · glúteos',
+  'Isquios · glúteos',
+  'Pecho · tríceps',
+  'Espalda · bíceps',
+  'Core',
+];
 
 /** Catálogo de 180 ejercicios que simula el servidor de la aplicación. */
-const CATALOG: readonly AfAutocompleteOption<ExerciseData>[] = Array.from({ length: 180 }, (_, index) => {
-  const name = NAMES[index % NAMES.length];
-  const variant = Math.floor(index / NAMES.length);
-  return {
-    value: `exercise-${index + 1}`,
-    label: variant === 0 ? name : `${name} ${variant + 1}`,
-    data: { typeLabel: TYPES[index % TYPES.length], muscles: MUSCLES[index % MUSCLES.length] },
-  };
-});
+const CATALOG: readonly AfAutocompleteOption<ExerciseData>[] = Array.from(
+  { length: 180 },
+  (_, index) => {
+    const name = NAMES[index % NAMES.length];
+    const variant = Math.floor(index / NAMES.length);
+    return {
+      value: `exercise-${index + 1}`,
+      label: variant === 0 ? name : `${name} ${variant + 1}`,
+      data: { typeLabel: TYPES[index % TYPES.length], muscles: MUSCLES[index % MUSCLES.length] },
+    };
+  },
+);
 
 const LOCAL_OPTIONS: readonly AfAutocompleteOption<ExerciseData>[] = CATALOG.slice(0, NAMES.length);
 const PAGE_SIZE = 20;
@@ -51,7 +67,12 @@ const PAGE_SIZE = 20;
  */
 @Component({
   selector: 'af-autocomplete-story-host',
-  imports: [AfAutocompleteComponent, AfBadgeComponent, AfButtonComponent, ...AF_AUTOCOMPLETE_SLOT_DIRECTIVES],
+  imports: [
+    AfAutocompleteComponent,
+    AfBadgeComponent,
+    AfButtonComponent,
+    ...AF_AUTOCOMPLETE_SLOT_DIRECTIVES,
+  ],
   template: `
     <div class="af-story-autocomplete-frame">
       <af-autocomplete
@@ -92,6 +113,7 @@ const PAGE_SIZE = 20;
       </p>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .af-story-autocomplete-frame {
       max-width: 34rem;
@@ -216,6 +238,7 @@ class AfAutocompleteStoryHostComponent implements OnDestroy {
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .af-story-autocomplete-frame {
       max-width: 34rem;
@@ -242,7 +265,11 @@ class AfAutocompleteSlotsStoryComponent {
 const meta: Meta<AfAutocompleteComponent> = {
   title: 'Components/Forms/Autocomplete',
   component: AfAutocompleteComponent,
-  decorators: [moduleMetadata({ imports: [AfAutocompleteStoryHostComponent, AfAutocompleteSlotsStoryComponent] })],
+  decorators: [
+    moduleMetadata({
+      imports: [AfAutocompleteStoryHostComponent, AfAutocompleteSlotsStoryComponent],
+    }),
+  ],
   parameters: {
     argfit: {
       category: 'Forms',
@@ -258,7 +285,13 @@ const meta: Meta<AfAutocompleteComponent> = {
         'free-form text without a selected ID (use AfInput)',
       ],
       platforms: ['desktop', 'mobile'],
-      tokens: ['--af-input-bg', '--af-input-border', '--af-bg-elevated', '--af-primary', '--af-border-focus'],
+      tokens: [
+        '--af-input-bg',
+        '--af-input-border',
+        '--af-bg-elevated',
+        '--af-primary',
+        '--af-border-focus',
+      ],
       related: ['AfSelect', 'AfMultiSelect', 'AfInput', 'AfBadge'],
     },
     docs: {
@@ -381,7 +414,9 @@ export const RemoteInfiniteScroll: Story = {
       return;
     }
     await userEvent.click(combobox);
-    await waitFor(() => expect(canvas.getByText(/de 180 resultados cargados/)).toBeVisible(), { timeout: 3000 });
+    await waitFor(() => expect(canvas.getByText(/de 180 resultados cargados/)).toBeVisible(), {
+      timeout: 3000,
+    });
   },
 };
 
@@ -404,7 +439,13 @@ export const Loading: Story = {
 };
 
 export const MinSearchLength: Story = {
-  args: { ...Default.args, options: [], searchMode: 'remote', minSearchLength: 3, hint: 'La búsqueda empieza con 3 letras.' },
+  args: {
+    ...Default.args,
+    options: [],
+    searchMode: 'remote',
+    minSearchLength: 3,
+    hint: 'La búsqueda empieza con 3 letras.',
+  },
 };
 
 export const QuickCreate: Story = {

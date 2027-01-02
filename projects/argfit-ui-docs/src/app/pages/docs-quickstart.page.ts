@@ -6,6 +6,7 @@ import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { version as VERSION } from '../../../../../package.json';
 import {
+  ANGULAR_LABEL,
   PRODUCTIVE_COMPONENT_DOCS,
   PRODUCTIVE_VALIDATION_COMMANDS,
 } from '../docs-data';
@@ -14,18 +15,18 @@ import { DocsCodeBlockComponent } from '../shared/code-block.component';
 type PackageManager = 'pnpm' | 'npm' | 'yarn';
 
 const REQUIREMENTS: ReadonlyArray<{ readonly label: string; readonly value: string }> = [
-  { label: 'Angular', value: '21.x standalone' },
-  { label: 'TypeScript', value: '5.9.x' },
-  { label: 'Node.js', value: '22.x / 24.x' },
+  { label: 'Angular', value: '22.3.x standalone' },
+  { label: 'TypeScript', value: '6.0.x' },
+  { label: 'Node.js', value: '22.22.3+ / 24.15+ / 26.x' },
   { label: 'Package manager', value: 'pnpm 10.x (or npm/yarn)' },
+  { label: 'Ionic Angular', value: '9.1.2+ (v9)' },
   { label: 'Rendering', value: 'Browser SPA / PWA' },
   { label: 'Theming', value: 'Token-first (Dark & Light)' },
 ];
 
 const BOOTSTRAP_CODE = [
   "import { ApplicationConfig } from '@angular/core';",
-  "import { provideIonicAngular } from '@ionic/angular/standalone';",
-  "import { providePrimeNG } from 'primeng/config';",
+  "import { provideIonicAngular } from '@ionic/angular';",
   "import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';",
   '',
   'export const appConfig: ApplicationConfig = {',
@@ -35,7 +36,6 @@ const BOOTSTRAP_CODE = [
   "      platform: 'auto',",
   '    }),',
   '    provideIonicAngular(),',
-  '    providePrimeNG(),',
   '  ],',
   '};',
 ].join('\n');
@@ -140,11 +140,10 @@ const QUICKSTART_TOC = [
         <header class="docs-qs-header">
           <div class="docs-qs-header__title-row">
             <h1>Quickstart</h1>
-            <span class="docs-qs-version">v{{ version }} &middot; Angular 21</span>
+            <span class="docs-qs-version">{{ angularLabel }} &middot; npm release</span>
           </div>
           <p class="docs-qs-header__lead">
-            Set up an Angular 21 standalone application with ArgFit UI in five minutes.
-            Keep imports adaptive-first and run the production gate before shipping.
+            Use {{ angularLabel }} and Ionic 9. For an existing application, read the <a routerLink="/docs/migration-2-to-3">v3 migration guide</a>.
           </p>
           <div class="docs-qs-actions">
             <a routerLink="/components" class="docs-qs-btn docs-qs-btn--primary">
@@ -180,7 +179,7 @@ const QUICKSTART_TOC = [
                 </div>
               </div>
               <p>
-                Keep every <code>&#64;argfit-ui/*</code> package aligned to the same version (<code>{{ version }}</code>) so adaptive bridges and core types stay in sync.
+                Run both commands in your Angular app. Keep the six UI packages on the same version.
               </p>
               <docs-code-block
                 [code]="installCommands()"
@@ -324,7 +323,7 @@ const QUICKSTART_TOC = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocsQuickstartPageComponent {
-  protected readonly version = VERSION;
+  protected readonly angularLabel = ANGULAR_LABEL;
   protected readonly componentCount = PRODUCTIVE_COMPONENT_DOCS.length;
   protected readonly requirements = REQUIREMENTS;
   protected readonly bootstrapCode = BOOTSTRAP_CODE;
@@ -339,9 +338,11 @@ export class DocsQuickstartPageComponent {
   protected readonly installCommands = computed(() => {
     const pm = this.packageManager();
     const verb = pm === 'npm' ? 'npm install' : `${pm} add`;
+    const packages = ['core', 'primitives', 'chart-runtime', 'desktop', 'mobile', 'adaptive']
+      .map((name) => `@argfit-ui/${name}@${VERSION}`);
     return [
-      `${verb} @argfit-ui/core@${VERSION} @argfit-ui/primitives@${VERSION} @argfit-ui/adaptive@${VERSION}`,
-      `${verb} @argfit-ui/desktop@${VERSION} @argfit-ui/mobile@${VERSION} @argfit-ui/chart-runtime@${VERSION}`,
+      `${verb} @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@^6.1.0`,
+      `${verb} ${packages.join(' ')}`,
     ].join('\n');
   });
 

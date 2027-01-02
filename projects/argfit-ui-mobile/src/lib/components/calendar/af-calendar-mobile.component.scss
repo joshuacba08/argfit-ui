@@ -3,6 +3,13 @@
 
 .af-calendar-mobile {
   background: var(--af-calendar-surface);
+  border: 1px solid var(--af-calendar-grid-line);
+  border-radius: var(--af-radius-lg);
+  box-sizing: border-box;
+  container-type: inline-size;
+  min-width: 0;
+  font-family: var(--af-font-body);
+  font-variant-numeric: tabular-nums;
   color: var(--af-text-main);
   display: flex;
   flex-direction: column;
@@ -46,35 +53,55 @@
   align-items: center;
   display: flex;
   gap: var(--af-space-2);
-  padding: var(--af-space-3) var(--af-space-4) var(--af-space-2);
+  padding: var(--af-space-2) var(--af-space-3);
+  flex-wrap: wrap;
 }
 
 .af-calendar-mobile__month {
-  font-family: var(--af-font-display);
-  font-size: var(--af-text-xl);
+  font-family: var(--af-font-body);
+  font-size: var(--af-text-lg);
+  overflow-wrap: anywhere;
   font-weight: var(--af-font-weight-bold);
   letter-spacing: var(--af-tracking-tight);
-  margin: 0 auto 0 0;
-  text-transform: uppercase;
+  margin: 0;
+  margin-inline-end: auto;
+  bdi {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--af-text-muted);
+    font-size: var(--af-text-xs);
+    font-weight: var(--af-font-weight-semibold);
+    letter-spacing: normal;
+  }
+}
+
+.af-calendar-mobile__nav {
+  display: flex;
+  align-items: center;
 }
 
 .af-calendar-mobile__button {
   align-items: center;
   background: transparent;
-  border: 1px solid var(--af-border-strong);
-  border-radius: var(--af-radius-pill);
-  color: var(--af-text-muted);
+  font: inherit;
+  justify-content: center;
+  min-width: 44px;
+  border: 0;
+  border-radius: var(--af-radius-md);
+  color: var(--af-text-main);
   cursor: pointer;
   display: inline-flex;
   gap: var(--af-space-1_5);
   min-height: 44px;
-  padding: 0 var(--af-space-4);
+  padding: 0 var(--af-space-1);
+  &:last-child { background: var(--af-calendar-surface-elevated); }
+  &:active { background: var(--af-calendar-selection-bg); }
 }
 
 .af-calendar-mobile__link {
   background: none;
   border: 0;
-  color: var(--af-primary);
+  color: inherit;
   cursor: pointer;
   min-height: 44px;
   text-decoration: underline;
@@ -82,12 +109,12 @@
 
 // ── Strip de días ─────────────────────────────────────────────────────
 .af-calendar-mobile__strip {
-  border-bottom: 1px solid var(--af-border);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
   display: grid;
   gap: var(--af-space-1);
   grid-template-columns: repeat(7, minmax(0, 1fr));
   padding: 0 var(--af-space-2) var(--af-space-2);
-  touch-action: pan-x;
+  touch-action: manipulation;
 }
 
 .af-calendar-mobile__day {
@@ -102,19 +129,18 @@
   gap: var(--af-space-1);
   justify-content: center;
   min-height: 56px;
-  padding: var(--af-space-2) 0;
+  padding: var(--af-space-1) 0;
+  &:disabled { opacity: .5; cursor: default; }
 }
 
 .af-calendar-mobile__dow {
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
-  letter-spacing: var(--af-tracking-wide);
-  text-transform: uppercase;
 }
 
 .af-calendar-mobile__dnum {
   color: var(--af-text-muted);
-  font-family: var(--af-font-display);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-base);
   font-weight: var(--af-font-weight-bold);
 }
@@ -123,19 +149,19 @@
 // clara queda en 3.18:1 y no pasa AA.
 .af-calendar-mobile__day--today .af-calendar-mobile__dnum {
   background: var(--af-primary);
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-md);
   color: var(--af-primary-contrast);
   padding: 0 var(--af-space-2);
 }
 
 .af-calendar-mobile__day[aria-pressed='true'] {
-  background: var(--af-primary);
+  background: var(--af-calendar-selection-bg);
   border-color: var(--af-primary);
 }
 
 .af-calendar-mobile__day[aria-pressed='true'] .af-calendar-mobile__dnum,
 .af-calendar-mobile__day[aria-pressed='true'] .af-calendar-mobile__dow {
-  color: var(--af-primary-contrast);
+  color: var(--af-text-main);
 }
 
 // El día seleccionado ya es una píldora primaria: la de «hoy» adentro sobra.
@@ -155,37 +181,44 @@
 }
 
 .af-calendar-mobile__day[aria-pressed='true'] .af-calendar-mobile__mark--on {
-  background: var(--af-primary-contrast);
+  background: var(--af-primary);
 }
 
 // ── Selector de vista ─────────────────────────────────────────────────
 .af-calendar-mobile__views {
-  background: var(--af-surface-2);
-  border: 1px solid var(--af-border);
-  border-radius: var(--af-radius-pill);
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  background: var(--af-calendar-surface-elevated);
+  border: 1px solid var(--af-calendar-grid-line);
+  border-radius: var(--af-radius-md);
   display: flex;
-  gap: 2px;
-  margin: var(--af-space-3) var(--af-space-3) 0;
-  padding: 2px;
+  gap: var(--af-space-0_5);
+  margin: var(--af-space-2);
+  padding: var(--af-space-0_5);
 }
 
 .af-calendar-mobile__views button {
+  font-family: inherit;
+  font-size: var(--af-text-sm);
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-sm);
   color: var(--af-text-muted);
   cursor: pointer;
   display: inline-flex;
   flex: 1;
   gap: var(--af-space-1_5);
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .af-calendar-mobile__views button[aria-pressed='true'] {
-  background: var(--af-primary);
-  color: var(--af-primary-contrast);
+  background: var(--af-calendar-surface);
+  box-shadow: var(--af-shadow-sm);
+  color: var(--af-text-main);
+  font-weight: var(--af-font-weight-semibold);
 }
 
 // ── Banners y estados ─────────────────────────────────────────────────
@@ -200,7 +233,7 @@
 
 .af-calendar-mobile__banner--offline {
   background: color-mix(in srgb, var(--af-warning) 12%, transparent);
-  color: var(--af-warning-light);
+  color: var(--af-text-main);
 }
 
 .af-calendar-mobile__banner--partial {
@@ -210,7 +243,7 @@
 
 .af-calendar-mobile__banner--error {
   background: var(--af-danger-soft);
-  color: var(--af-danger-light);
+  color: var(--af-text-main);
 }
 
 .af-calendar-mobile__state {
@@ -230,7 +263,7 @@
 }
 
 .af-calendar-mobile__skeleton {
-  background: var(--af-surface-2);
+  background: var(--af-calendar-surface-elevated);
   border-radius: var(--af-radius-md);
   display: block;
   height: 64px;
@@ -249,12 +282,10 @@
 
 .af-calendar-mobile__agenda-title {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-regular);
-  letter-spacing: var(--af-tracking-wide);
   margin: 0 0 var(--af-space-2);
-  text-transform: uppercase;
 }
 
 .af-calendar-mobile__agenda {
@@ -268,31 +299,31 @@
 
 .af-calendar-mobile__row {
   align-items: center;
-  background: var(--af-surface-2);
+  background: var(--af-event-bg);
   border: 0;
-  border-left: 3px solid var(--af-event-accent);
+  border-inline-start: 3px solid var(--af-event-accent);
   border-radius: var(--af-radius-md);
   color: var(--af-text-main);
   cursor: pointer;
   display: grid;
   gap: var(--af-space-3);
-  grid-template-columns: 52px auto minmax(0, 1fr);
+  grid-template-columns: var(--af-calendar-axis-width, 52px) auto minmax(0, 1fr);
   min-height: 64px;
   padding: var(--af-space-3);
-  text-align: left;
+  text-align: start;
   width: 100%;
 }
 
 .af-calendar-mobile__row-time {
-  color: var(--af-text-soft);
+  color: var(--af-text-muted);
   display: flex;
   flex-direction: column;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
 }
 
 .af-calendar-mobile__row-end {
-  color: var(--af-text-disabled);
+  color: var(--af-text-muted);
 }
 
 .af-calendar-mobile__row-icon {
@@ -324,7 +355,7 @@
 
 .af-calendar-mobile__row-subtitle,
 .af-calendar-mobile__row-meta {
-  color: var(--af-text-soft);
+  color: var(--af-text-muted);
   font-size: var(--af-text-xs);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -333,34 +364,32 @@
 
 .af-calendar-mobile__flag {
   border: 1px solid currentcolor;
-  border-radius: var(--af-radius-pill);
-  font-family: var(--af-font-mono);
-  letter-spacing: var(--af-tracking-wide);
-  margin-left: var(--af-space-1_5);
+  border-radius: var(--af-radius-md);
+  font-family: var(--af-font-body);
+  margin-inline-start: var(--af-space-1_5);
   padding: 0 var(--af-space-1_5);
-  text-transform: uppercase;
 }
 
 // ── Grilla táctil ─────────────────────────────────────────────────────
 .af-calendar-mobile__grid-head,
 .af-calendar-mobile__grid {
   display: grid;
-  grid-template-columns: 52px repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
+  grid-template-columns: var(--af-calendar-axis-width, 52px) repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
 }
 
 .af-calendar-mobile__grid-head {
-  border-bottom: 1px solid var(--af-border);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
 }
 
 .af-calendar-mobile__allday {
-  background: var(--af-surface-2);
-  border-bottom: 1px solid var(--af-border);
+  background: var(--af-calendar-surface-elevated);
+  border-bottom: 1px solid var(--af-calendar-grid-line);
   display: grid;
-  grid-template-columns: 52px repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
+  grid-template-columns: var(--af-calendar-axis-width, 52px) repeat(var(--af-calendar-days, 1), minmax(0, 1fr));
 }
 
 .af-calendar-mobile__allday-lane {
-  border-left: 1px solid var(--af-calendar-grid-line);
+  border-inline-start: 1px solid var(--af-calendar-grid-line);
   display: flex;
   flex-direction: column;
   gap: var(--af-space-1);
@@ -370,10 +399,11 @@
 
 .af-calendar-mobile__allday-event {
   align-items: center;
-  background: var(--af-calendar-event-bg);
-  border: 1px solid var(--af-calendar-event-border);
+  background: var(--af-event-bg);
+  border: 0;
+  border-inline-start: 3px solid var(--af-event-accent);
   border-radius: var(--af-radius-sm);
-  color: var(--af-text);
+  color: var(--af-text-main);
   display: flex;
   font: inherit;
   gap: var(--af-space-1);
@@ -390,7 +420,7 @@
 
 .af-calendar-mobile__dayhead {
   align-items: center;
-  border-left: 1px solid var(--af-calendar-grid-line);
+  border-inline-start: 1px solid var(--af-calendar-grid-line);
   display: flex;
   gap: var(--af-space-1_5);
   justify-content: center;
@@ -399,9 +429,14 @@
 
 .af-calendar-mobile__dayhead--today .af-calendar-mobile__dnum {
   background: var(--af-primary);
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-md);
   color: var(--af-primary-contrast);
   padding: 0 var(--af-space-2);
+}
+
+.af-calendar-mobile__scroll:focus-visible {
+  outline: 2px solid var(--af-primary);
+  outline-offset: -2px;
 }
 
 .af-calendar-mobile__scroll {
@@ -414,7 +449,7 @@
 }
 
 .af-calendar-mobile__axis {
-  border-right: 1px solid var(--af-calendar-grid-line);
+  min-width: 0;
 }
 
 .af-calendar-mobile__axis-cell {
@@ -424,10 +459,10 @@
 
 .af-calendar-mobile__axis-cell span {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   position: absolute;
-  right: var(--af-space-1_5);
+  inset-inline-end: var(--af-space-1_5);
   top: -7px;
 }
 
@@ -437,11 +472,15 @@
 }
 
 .af-calendar-mobile__axis-label {
-  display: block;
+  align-self: center;
+  color: var(--af-text-muted);
+  font-size: var(--af-text-xs);
+  padding-inline: var(--af-space-1);
+  text-align: end;
 }
 
 .af-calendar-mobile__col {
-  border-left: 1px solid var(--af-calendar-grid-line);
+  border-inline-start: 1px solid var(--af-calendar-grid-line);
   position: relative;
 }
 
@@ -450,15 +489,17 @@
 }
 
 .af-calendar-mobile__hour {
+  box-sizing: border-box;
   border-bottom: 1px solid var(--af-calendar-grid-line);
   height: calc(var(--af-calendar-slot, 44px) * 2);
 }
 
 .af-calendar-mobile__event {
   background: var(--af-event-bg);
-  border: 1px solid var(--af-event-border);
-  border-left: 3px solid var(--af-event-accent);
-  border-radius: var(--af-radius-sm);
+  border: 1px solid transparent;
+  border-inline-start: 3px solid var(--af-event-accent);
+  border-radius: var(--af-radius-md);
+  container-type: inline-size;
   color: var(--af-text-main);
   cursor: pointer;
   display: flex;
@@ -466,8 +507,12 @@
   overflow: hidden;
   padding: var(--af-space-1) var(--af-space-1_5);
   position: absolute;
-  text-align: left;
+  text-align: start;
   z-index: 2;
+}
+
+.af-calendar-mobile__event:has(.af-calendar-mobile__handle--start) {
+  padding-top: var(--af-space-3);
 }
 
 .af-calendar-mobile__event--tiny {
@@ -558,7 +603,7 @@
   justify-content: center;
   position: absolute;
   // Zona del pulgar: abajo a la derecha, alcanzable con una mano.
-  right: var(--af-space-4);
+  inset-inline-end: var(--af-space-4);
   width: 56px;
   z-index: 12;
 }
@@ -566,12 +611,28 @@
 // El fondo del bloque está teñido por el token de evento: `--af-text-soft` no
 // llega a 4.5:1 sobre esos tintes.
 .af-calendar-mobile__event-meta {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
   align-items: center;
   color: var(--af-text-muted);
   display: flex;
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   gap: var(--af-space-1);
+}
+
+@container (width < 7rem) {
+  .af-calendar-mobile__event-meta > af-icon:first-child {
+    display: none;
+  }
+}
+
+@container (width < 2rem) {
+  .af-calendar-mobile__event-meta {
+    display: none;
+  }
 }
 
 .af-calendar-mobile__event-meta af-icon {
@@ -579,6 +640,8 @@
 }
 
 .af-calendar-mobile__event-title {
+  order: -1;
+  min-width: 0;
   font-size: var(--af-text-xs);
   font-weight: var(--af-font-weight-semibold);
   overflow: hidden;
@@ -600,7 +663,7 @@
   border-radius: 50%;
   content: '';
   height: 8px;
-  left: -4px;
+  inset-inline-start: -4px;
   position: absolute;
   top: -5px;
   width: 8px;
@@ -644,7 +707,7 @@
 }
 
 .af-calendar-mobile__footer {
-  border-top: 1px solid var(--af-border);
+  border-top: 1px solid var(--af-calendar-grid-line);
   padding: var(--af-space-3) var(--af-space-4);
   padding-bottom: max(var(--af-space-3), env(safe-area-inset-bottom));
 }
@@ -704,7 +767,7 @@
 
 .af-calendar-mobile__event-continuation {
   color: var(--af-text-main);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   line-height: var(--af-leading-tight);
   white-space: normal;
 }
@@ -734,19 +797,127 @@
 // Un borde redondeado contra el límite del rango leería como el final de la
 // ocurrencia, que es lo contrario de lo que pasa.
 .af-calendar-mobile__allday-bar--before {
-  border-bottom-left-radius: 0;
-  border-left-width: 0;
-  border-top-left-radius: 0;
-  margin-left: 0;
+  border-end-start-radius: 0;
+  border-inline-start-width: 0;
+  border-start-start-radius: 0;
+  margin-inline-start: 0;
 }
 
 .af-calendar-mobile__allday-bar--after {
-  border-bottom-right-radius: 0;
-  border-right-width: 0;
-  border-top-right-radius: 0;
-  margin-right: 0;
+  border-end-end-radius: 0;
+  border-inline-end-width: 0;
+  border-start-end-radius: 0;
+  margin-inline-end: 0;
 }
 
 .af-calendar-mobile__allday-bar--dragging {
   opacity: 0.65;
+}
+// El resaltado nativo puede quedar por encima del panel que abre el toque.
+.af-calendar-mobile button:is([data-slot='event'], [data-slot='overlap']) {
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    opacity: 0.8;
+  }
+}
+.af-calendar-mobile [data-slot='event'][data-selected='true'] {
+  background-color: var(--af-calendar-selection-bg);
+  outline: 2px solid var(--af-primary);
+  outline-offset: -2px;
+}
+
+.af-calendar-mobile__picker {
+  display: flex;
+  align-items: center;
+  gap: var(--af-space-2);
+  padding: var(--af-space-2);
+  --af-bg-elevated: var(--af-calendar-surface-elevated);
+  --af-border: var(--af-calendar-grid-line);
+
+  af-select { flex: 1; min-width: 0; }
+}
+
+.af-calendar-mobile__allday--idle {
+  grid-template-rows: auto;
+  .af-calendar-mobile__allday-lane { min-height: 0; }
+  .af-calendar-mobile__axis-label { padding-block: var(--af-space-1); }
+}
+
+.af-calendar-mobile__views button { min-width: 0; overflow-wrap: anywhere; }
+.af-calendar-mobile__views:has(button:nth-child(4)) af-icon { display: none; }
+
+@container (width < 340px) {
+  .af-calendar-mobile__month { font-size: var(--af-text-base); }
+  .af-calendar-mobile__top { gap: var(--af-space-1); padding-inline: var(--af-space-2); }
+  .af-calendar-mobile__views button { padding-inline: var(--af-space-1); font-size: var(--af-text-xs); }
+  .af-calendar-mobile__views af-icon { display: none; }
+  .af-calendar-mobile__strip { gap: 0; padding-inline: 0; }
+  .af-calendar-mobile__row { gap: var(--af-space-2); padding: var(--af-space-2); }
+}
+
+.af-calendar-mobile__body [data-slot='month'] {
+  --af-button-height-sm: 44px;
+  border-bottom: 1px solid var(--af-calendar-grid-line);
+  margin-block-end: var(--af-space-3);
+  .af-calendar-mini-month__month { display: none; }
+  .af-calendar-mini-month { padding: 0 0 var(--af-space-2); }
+}
+
+.af-calendar-mobile__cluster {
+  position: absolute;
+  inset-inline: var(--af-space-0_5);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--af-space-1);
+  cursor: pointer;
+  overflow: hidden;
+  background: var(--af-calendar-surface-elevated);
+  border: 1px solid var(--af-calendar-grid-line);
+  border-inline-start: var(--af-space-1) solid var(--af-event-accent);
+  border-radius: var(--af-radius-md);
+  color: var(--af-text-main);
+  font: inherit;
+  font-size: var(--af-text-xs);
+  padding: var(--af-space-1_5);
+  text-align: start;
+  touch-action: pan-y;
+
+  strong {
+    display: flex;
+    align-items: center;
+    gap: var(--af-space-1_5);
+    font-size: var(--af-text-sm);
+  }
+
+  span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  span[data-color]::before {
+    content: '';
+    display: inline-block;
+    width: var(--af-space-1_5);
+    height: var(--af-space-1_5);
+    margin-inline-end: var(--af-space-1);
+    background: var(--af-event-accent);
+    border-radius: var(--af-radius-pill);
+  }
+}
+
+.af-calendar-mobile__fab--inline {
+  position: static;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--af-radius-lg);
+  box-shadow: none;
+}
+
+.af-calendar-mobile__event-meta > af-icon { flex: 0 0 auto; }
+@container (width < 5rem) {
+  .af-calendar-mobile__event-meta > af-icon { display: none; }
 }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -8,13 +8,8 @@ import { AfInputComponent } from './af-input.component';
 
 @Component({
   imports: [AfInputComponent, ReactiveFormsModule],
-  template: `
-    <af-input
-      label="Nombre"
-      placeholder="Maria"
-      [formControl]="control"
-    />
-  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ` <af-input label="Nombre" placeholder="Maria" [formControl]="control" /> `,
 })
 class AfInputCvaHostComponent {
   readonly control = new FormControl<string>('Maria', { nonNullable: true });

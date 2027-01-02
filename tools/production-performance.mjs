@@ -24,18 +24,17 @@ const budgets = {
   initialTotal: 2_254_000,
   mainBundle: 2_185_000,
   stylesBundle: 41_000,
-  // 2.8 ships AfAutocomplete's shared logic, facade and both renderers.
-  // See docs/productive/quality-gates.md for Linux and Windows measurements.
-  tarballTotal: 1_480_000,
+  // 3.0 adds local fonts, Calendar PRO and an expanded MCP catalog.
+  // See docs/productive/quality-gates.md for measurements.
+  tarballTotal: 1_881_000,
   tarballs: {
-    'argfit-ui-core': 205_000,
+    'argfit-ui-core': 542_000,
     'argfit-ui-chart-runtime': 75_000,
     'argfit-ui-primitives': 34_500,
-    'argfit-ui-adaptive': 267_000,
+    'argfit-ui-adaptive': 349_000,
     'argfit-ui-desktop': 429_000,
     'argfit-ui-mobile': 376_000,
-    // 2.5 ships the changelog and searchable release history (86,125 B measured).
-    'argfit-ui-mcp': 90_500,
+    'argfit-ui-mcp': 98_000,
   },
 };
 

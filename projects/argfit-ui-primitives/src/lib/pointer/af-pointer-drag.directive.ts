@@ -214,13 +214,23 @@ export class AfPointerDragDirective {
     this.reset();
   }
 
+  private capturedBy?: Element;
+
   private capture(event: PointerEvent): void {
     this.clearLongPress();
-    this.host.nativeElement.setPointerCapture?.(event.pointerId);
+    // El navegador dirige el clic al elemento que capturó el puntero. Conservar
+    // el destino original hasta superar el umbral mantiene operables los hijos.
+    this.capturedBy = event.target instanceof Element ? event.target : this.host.nativeElement;
+    this.capturedBy.setPointerCapture?.(event.pointerId);
   }
 
   private emitStart(event: PointerEvent): void {
     if (!this.session) return;
+    // Durante un arrastre el hijo puede desaparecer al cambiar de columna.
+    if (this.capturedBy !== this.host.nativeElement) {
+      this.capturedBy = this.host.nativeElement;
+      this.capturedBy.setPointerCapture?.(event.pointerId);
+    }
     this.session.started = true;
     this.runInAngular(() => {
       this.dragging.set(true);
@@ -298,8 +308,9 @@ export class AfPointerDragDirective {
     this.runInAngular(() => this.dragging.set(false));
     // Liberar una captura que no se tomó lanza: puede no haberse tomado nunca
     // si el long-press se descartó antes de armarse.
-    const element = this.host.nativeElement;
-    if (pointerId !== undefined && element.hasPointerCapture?.(pointerId)) {
+    const element = this.capturedBy;
+    this.capturedBy = undefined;
+    if (pointerId !== undefined && element?.hasPointerCapture?.(pointerId)) {
       element.releasePointerCapture(pointerId);
     }
   }

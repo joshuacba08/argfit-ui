@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -13,6 +13,7 @@ const RPE_MARKS: readonly AfSliderMark[] = [
 
 @Component({
   imports: [AfSliderComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-slider
       label="RPE objetivo"
@@ -38,6 +39,7 @@ class HostComponent {
 
 @Component({
   imports: [AfSliderComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-slider label="Carga" [min]="0" [max]="100" [formControl]="control" />`,
 })
 class FormHostComponent {

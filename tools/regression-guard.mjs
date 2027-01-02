@@ -125,23 +125,25 @@ expectIncludes('projects/argfit-ui-mobile/src/public-api.ts', [
 ]);
 
 expectIncludes('projects/argfit-ui-desktop/src/lib/components/password/af-password-desktop.component.ts', [
-  "import { PasswordDirective } from 'primeng/password';",
+  'afPasswordStrength',
   'readonly revealLabel = input',
   'readonly hideLabel = input',
   'protected readonly passwordVisible = signal(false)',
 ]);
 expectIncludes('projects/argfit-ui-mobile/src/lib/components/password/af-password-mobile.component.ts', [
-  "import { IonInput } from '@ionic/angular/standalone';",
-  'AF_IONIC_PASSWORD_ELEMENTS',
-  'CUSTOM_ELEMENTS_SCHEMA',
+  "import { IonInput, IonInputPasswordToggle } from '@ionic/angular';",
+  'imports: [IonInput, IonInputPasswordToggle]',
   'protected readonly passwordVisible = signal(false)',
   'toggleVisibility()',
 ]);
 expectIncludes('projects/argfit-ui-mobile/src/lib/components/password/af-password-mobile.component.html', [
   'ion-input-password-toggle',
+  '[type]="inputType()"',
+]);
+// Ionic supplies both SVGs by default. Icon names require a separate app-level registry.
+expectNotIncludes('projects/argfit-ui-mobile/src/lib/components/password/af-password-mobile.component.html', [
   'showIcon="eye"',
   'hideIcon="eye-off"',
-  '[type]="inputType()"',
 ]);
 expectIncludes('projects/argfit-ui-adaptive/src/lib/components/password/af-password.component.ts', [
   'ControlValueAccessor',
@@ -243,9 +245,8 @@ expectIncludes('projects/argfit-ui-mobile/src/lib/components/select/af-select-mo
 ]);
 
 expectIncludes('projects/argfit-ui-desktop/src/lib/components/select/af-select-desktop.component.scss', [
-  "[data-pc-section='label']",
-  "[data-pc-section='dropdown']",
-  "[data-pc-section='option']",
+  '.af-select-desktop__value[data-placeholder]',
+  '.af-select-desktop__option[data-active]',
   'margin-inline-start: auto;',
 ]);
 
@@ -360,16 +361,16 @@ expectIncludes('docs/productive/semver-policy.md', [
 expectIncludes('docs/productive/quality-gates.md', [
   'Productive Quality Gates',
   'pnpm release:production:check',
-  'The 2.8.0 thresholds',
+  'The 3.0.0 thresholds',
   '2.254 MB',
-  '1,480 kB',
-  '205 kB',
+  '1,881 kB',
+  '542 kB',
   '75 kB',
   '34.5 kB',
-  '267 kB',
+  '349 kB',
   '429 kB',
   '376 kB',
-  '90.5 kB',
+  '98 kB',
   'Production tarball total',
 ]);
 
@@ -632,7 +633,7 @@ expectIncludes('.github/workflows/ci.yml', [
 expectIncludes('.github/workflows/publish-production.yml', [
   'name: Publish Production',
   'workflow_dispatch:',
-  "- 'v2.*.*'",
+  "- 'v3.*.*'",
   'NPM_TOKEN',
   'NODE_AUTH_TOKEN',
   'pnpm release:production:check',

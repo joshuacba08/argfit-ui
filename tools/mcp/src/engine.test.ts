@@ -1,12 +1,60 @@
 import { describe, expect, it } from 'vitest';
 
 import { findComponent } from './catalog.js';
-import { generateUsage, recommendComponents, searchComponents, validateUsage } from './engine.js';
+import { generateUsage, getTokens, recommendComponents, searchComponents, validateUsage } from './engine.js';
 import { loadCatalog } from './catalog.js';
 
 const catalog = loadCatalog();
 
 describe('ArgFit catalog engine', () => {
+  it('resolves Graphite overrides and shared tokens for every family', () => {
+    const tokens = getTokens(catalog, { theme: 'graphite' });
+    expect(tokens.every(token => !!token.value)).toBe(true);
+    expect(tokens.find(token => token.name === '--af-bg-surface')?.value).toBe('#191B20');
+    expect(tokens.find(token => token.name === '--af-primary')?.value).toBe('#B5F34A');
+    expect(tokens.find(token => token.name === '--af-danger')?.value).toBe('#FF3D71');
+  });
+
+  it('validates optional Calendar exchange and controlled imports', () => {
+    expect(validateUsage(catalog, `<af-calendar timeZone="UTC" [events]="sessions" [resources]="rooms"
+      [exchange]="exchange" [exchangeMetaKeys]="keys" (importRequest)="review($event)" />`)).toEqual([]);
+  });
+
+  it('validates Timeline with a controlled resource hierarchy', () => {
+    expect(validateUsage(catalog, `<af-calendar view="resource-timeline" timelineScale="week" resourceLayout="date-first"
+      timeZone="Europe/Madrid" [resources]="rooms" [events]="sessions" [selectedResourceId]="room"
+      [collapsedResourceIds]="folded" (resourceAssignRequest)="review($event)"
+      (timelineScaleChange)="changeScale($event)" (selectedResourceIdChange)="select($event)" />`)).toEqual([]);
+  });
+
+  it('validates the optional series engine and localized calendar display', () => {
+    expect(validateUsage(catalog, `<af-calendar [events]="sessions" [recurrence]="expand"
+      [display]="preferences()" [firstDay]="6" timeZone="Europe/Madrid"
+      (eventDelete)="remove($event)" (eventSave)="save($event)" />`)).toEqual([]);
+  });
+
+  it('validates Calendar annual navigation, selection and scoped templates', () => {
+    const snippet = `<af-calendar view="year" [events]="items()" [timeZone]="zone()"
+      [multiSelect]="true" [selectedEvents]="selection()" (selectedEventsChange)="update($event)"
+      (dateSelect)="openDay($event)">
+      <ng-template afCalendarCell afCalendarFor="year" let-date>{{ date }}</ng-template>
+      <ng-template afCalendarEvent afCalendarFor="month" let-event>{{ event.title }}</ng-template>
+    </af-calendar>`;
+    expect(validateUsage(catalog, snippet)).toEqual([]);
+  });
+
+  it('accepts optional Calendar reservations and typed activity fields', () => {
+    const snippet = `<af-calendar [events]="events()" [resources]="resources()" [timeZone]="zone()"
+      [booking]="options()" [availability]="supply()" [bookingState]="state()"
+      (availabilityRequest)="lookup($event)" (bookingRequest)="book($event)"
+      (editorRequest)="inspect($event)" (eventSave)="save($event)">
+      <ng-template afCalendarEditorFields="gym" let-draft let-setField="setField">
+        <af-input label="Rutina" (valueChange)="setField('routine',$event)" />
+      </ng-template>
+    </af-calendar>`;
+    expect(validateUsage(catalog, snippet)).toEqual([]);
+  });
+
   it('indexes the complete documented adaptive API', () => {
     expect(catalog.components).toHaveLength(73);
     expect(catalog.components.filter((component) => component.status === 'legacy-undocumented')).toHaveLength(0);

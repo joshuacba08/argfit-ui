@@ -1,20 +1,29 @@
+import { signal, computed } from '@angular/core';
 import {
   applicationConfig,
   moduleMetadata,
   type Meta,
   type StoryObj,
 } from '@storybook/angular-vite';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import {
-  provideAfCalendarEventTypes,
-  provideAfCalendarRequestId,
+  provideAfCalendarEventTypes, AF_CALENDAR_DEFAULT_LABELS, afCalendarExpandRecurrence,
+  afCalendarAddDays, type AfCalendarResource,
+  type AfCalendarAvailability,
+  type AfCalendarAvailabilityRequest,
+  type AfCalendarBookingRequest,
+  type AfCalendarBookingState, type AfCalendarImportReview,
+  type AfCalendarEventSaveIntent,
   type AfCalendarEvent,
   type AfCalendarEventTypeDefinition,
   type AfCalendarMutationRequest,
 } from '@argfit-ui/core';
 
+import { provideAfCalendarTimeline } from './af-calendar-timeline.component';
+import { provideAfCalendarExchange } from './af-calendar-exchange.component';
 import { AfCalendarComponent } from './af-calendar.component';
+import { AfInputComponent } from '../input/af-input.component';
 import { AF_CALENDAR_TEMPLATE_DIRECTIVES } from './af-calendar-event.directive';
 import { AF_CALENDAR_SLOT_DIRECTIVES } from './af-calendar-slots.directive';
 
@@ -234,14 +243,14 @@ const meta: Meta<AfCalendarComponent> = {
   component: AfCalendarComponent,
   decorators: [
     moduleMetadata({
-      imports: [...AF_CALENDAR_SLOT_DIRECTIVES, ...AF_CALENDAR_TEMPLATE_DIRECTIVES],
+      imports: [
+        AfInputComponent,
+        ...AF_CALENDAR_SLOT_DIRECTIVES,
+        ...AF_CALENDAR_TEMPLATE_DIRECTIVES,
+      ],
     }),
     applicationConfig({
-      providers: [
-        provideAfCalendarEventTypes(EVENT_TYPES),
-        // Id estable: la historia no debe cambiar de payload entre corridas.
-        provideAfCalendarRequestId(() => 'req_story'),
-      ],
+      providers: [provideAfCalendarEventTypes(EVENT_TYPES), provideAfCalendarTimeline(), provideAfCalendarExchange()],
     }),
   ],
   parameters: {
@@ -249,12 +258,15 @@ const meta: Meta<AfCalendarComponent> = {
       category: 'Data',
       importName: 'AfCalendar',
       useWhen: [
+        'revisar archivos JSON, CSV e iCalendar o imprimir un intervalo con filtros',
+        'organizar grupos de recursos y comparar disponibilidad en una línea temporal virtualizada',
         'mostrar sesiones planificadas sobre una grilla temporal',
+        'crear rutinas y entrenamientos con o sin reserva de recursos, capacidad y retención temporal',
         'alternar entre día, semana, mes y agenda sobre el mismo conjunto de datos',
       ],
       avoidWhen: [
         'elegir una única fecha civil: usar AfDatePicker',
-        'expandir reglas de recurrencia o persistir cambios: eso es de la aplicación',
+        'persistir series o confirmar reservas fuera del rango cargado',
       ],
       platforms: ['desktop', 'mobile'],
       tokens: [
@@ -273,16 +285,21 @@ const meta: Meta<AfCalendarComponent> = {
       description: {
         component:
           'Calendario adaptativo: grilla temporal, mes y agenda sobre un mismo modelo de ' +
-          'ocurrencias. Recibe eventos ya resueltos y emite intenciones tipadas; no hace HTTP, ' +
-          'no persiste, no expande series y nunca infiere la zona horaria del navegador.',
+          'ocurrencias. Recibe eventos resueltos o un motor de series opcional. La aplicación ' +
+          'gestiona la persistencia y las confirmaciones de reserva e importación.',
       },
     },
   },
   argTypes: {
+    exchange: {control:'boolean', description:'Activa archivos e impresión con provideAfCalendarExchange().'},
+    exchangeMetaKeys: {control:'object',description:'Campos de meta permitidos en JSON.'},
+    importRequest: {action:'importRequest',description:'Propuesta revisada, pendiente de confirmación de la aplicación.'},
+    timelineScale: {control:'select',options:['day','week','month','year']},
+    resourceLayout: {control:'select',options:['rows','date-first','resource-first']},
     view: {
       control: 'select',
-      options: ['day', 'three-day', 'week', 'work-week', 'month', 'agenda'],
-      description: 'Vista activa. El móvil resuelve semana como rango de tres días.',
+      options: ['day', 'three-day', 'week', 'work-week', 'month', 'year', 'agenda', 'resources','timeline','resource-timeline'],
+      description: 'Vista activa. En móvil, semana y recursos muestran tres días visibles. Mes incluye la agenda del día.',
     },
     density: {
       control: 'select',
@@ -295,7 +312,10 @@ const meta: Meta<AfCalendarComponent> = {
       description: 'Primer día de la semana. 0 es domingo.',
     },
     minTime: { control: 'text', description: 'Primer minuto visible de la grilla.' },
-    allDayMaxRows: { control: { type: 'number', min: 0, step: 1 }, description: 'Eventos de día completo visibles antes de expandir el excedente.' },
+    allDayMaxRows: {
+      control: { type: 'number', min: 0, step: 1 },
+      description: 'Eventos de día completo visibles antes de expandir el excedente.',
+    },
     maxTime: { control: 'text', description: 'Último minuto visible, exclusivo.' },
     height: { control: 'text' },
     nowIndicator: { control: 'boolean' },
@@ -368,10 +388,12 @@ const meta: Meta<AfCalendarComponent> = {
     template: `<div class="af-story-surface">
       <af-calendar
         [events]="events"
+        [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
         [views]="views"
         [anchorDate]="anchorDate"
         [timeZone]="timeZone"
+        [timelineScale]="timelineScale" [resourceLayout]="resourceLayout" [resources]="resources" [display]="display"
         [density]="density"
         [firstDay]="firstDay"
         [hiddenDays]="hiddenDays"
@@ -383,6 +405,9 @@ const meta: Meta<AfCalendarComponent> = {
         [editable]="editable"
         [timedAllDayConversion]="timedAllDayConversion"
         [selectable]="selectable"
+        [multiSelect]="multiSelect"
+        (selectedEventsChange)="selectedEventsChange($event)"
+        (dateSelect)="dateSelect($event)"
         [createDurationMinutes]="createDurationMinutes"
         [monthCellHeightPx]="monthCellHeightPx"
         [edgeNavigation]="edgeNavigation"
@@ -417,6 +442,7 @@ export default meta;
 type Story = StoryObj<AfCalendarComponent>;
 
 const DEFAULT_ARGS = {
+  exchange: false, exchangeMetaKeys: [], resources: [], display:undefined, timelineScale:'week' as const, resourceLayout:'rows' as const,
   events: EVENTS,
   view: 'week' as const,
   views: ['day', 'three-day', 'week', 'work-week', 'month', 'agenda'] as const,
@@ -433,6 +459,9 @@ const DEFAULT_ARGS = {
   editable: false,
   timedAllDayConversion: false,
   selectable: false,
+  multiSelect: false,
+  selectedEventsChange: fn(),
+  dateSelect: fn(),
   createDurationMinutes: 60,
   monthCellHeightPx: 104,
   edgeNavigation: true,
@@ -495,6 +524,274 @@ export const Default: Story = {
   args: DEFAULT_ARGS,
 };
 
+const facilities: readonly AfCalendarResource[] = [
+  { id: 'campus', title: 'Predio norte' },
+  {
+    id: 'campo',
+    title: 'Cancha 1',
+    subtitle: 'Césped natural',
+    parentId: 'campus',
+    colorToken: 'training',
+  },
+  {
+    id: 'sintetico',
+    title: 'Cancha 2',
+    subtitle: 'Sintético',
+    parentId: 'campus',
+    colorToken: 'match',
+  },
+  {
+    id: 'sala',
+    title: 'Gimnasio',
+    subtitle: '24 plazas',
+    capacity: 24,
+    parentId: 'campus',
+    colorToken: 'gym',
+  },
+  { id: 'staff', title: 'Equipo técnico' },
+  {
+    id: 'entrenadora',
+    title: 'Sofía Ruiz',
+    subtitle: 'Preparación física',
+    parentId: 'staff',
+    colorToken: 'video',
+  },
+  {
+    id: 'medico',
+    title: 'Diego Paz',
+    subtitle: 'Kinesiología',
+    parentId: 'staff',
+    colorToken: 'medical',
+  },
+  { id: 'video', title: 'Sala de video', subtitle: 'Planta alta', colorToken: 'video' },
+];
+
+const schedule = [
+  event('field', 2, '07:30', '09:00', 'Trabajo táctico', 'Plantel superior', 'training', {
+    resourceId: 'campo',
+    type: 'training',
+  }),
+  event('speed', 2, '10:00', '11:30', 'Velocidad', 'Sub 17', 'gym', { resourceId: 'campo' }),
+  event('game', 2, '08:30', '10:00', 'Amistoso', 'Juveniles', 'match', { resourceId: 'sintetico' }),
+  event('strength', 2, '09:00', '10:30', 'Fuerza', '12 atletas', 'gym', {
+    type: 'gym',
+    assignments: [
+      { resourceId: 'sala', quantity: 12 },
+      { resourceId: 'entrenadora', quantity: 1 },
+    ],
+  }),
+  event('return', 2, '07:15', '08:15', 'Movilidad', 'Grupo B', 'video', {
+    resourceId: 'entrenadora',
+  }),
+  event('health', 2, '08:00', '09:30', 'Recuperación', 'Grupo A', 'medical', {
+    resourceId: 'medico',
+  }),
+  event('lab', 2, '10:00', '11:15', 'Análisis del rival', 'Cuerpo técnico', 'video', {
+    resourceId: 'video',
+  }),
+  ...[0, 1, 3, 4, 5, 6].flatMap((day) => [
+    event('team-' + day, day, '08:00', '09:30', 'Entrenamiento', 'Grupo A', 'training', {
+      resourceId: 'campo',
+    }),
+    event('group-' + day, day, '10:00', '11:30', 'Técnica', 'Grupo B', 'video', {
+      resourceId: 'sintetico',
+    }),
+    event('gym-' + day, day, '09:00', '10:30', 'Circuito', 'Sub 17', 'gym', { resourceId: 'sala' }),
+  ]),
+  event('camp', 3, '00:00', '24:00', 'Concentración', 'Fin de semana', 'match', {
+    kind: 'all-day',
+    endDate: WEEK[6],
+    resourceId: 'entrenadora',
+  }),
+];
+
+export const Playground: Story = {
+  args: {
+    ...DEFAULT_ARGS,
+    views: ['day', 'week', 'agenda', 'timeline', 'resource-timeline'],
+    events: schedule,
+    resources: facilities,
+  },
+};
+
+export const Exchange: Story = {
+  name: 'Archivos e impresión',
+  args: {
+    ...DEFAULT_ARGS,
+    view: 'resource-timeline',
+    views: ['resource-timeline', 'agenda', 'week'],
+    timelineScale: 'day',
+    exchange: true, exchangeMetaKeys: ['load', 'location'],
+    height: '660px',
+  },
+  render: (args) => {
+    const items = signal<readonly AfCalendarEvent[]>(schedule);
+    const rooms = signal<readonly AfCalendarResource[]>(facilities);
+    function accept(review: AfCalendarImportReview) {
+      if (review.conflicts.length || review.errors.length) return;
+      rooms.update(old => [...old,...review.resources]);
+      items.update(old => [...old,...review.events]);
+    }
+    return {
+      props: { ...args, items, rooms, accept },
+      template: `<div class="af-story-surface">
+        <af-calendar [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys" (importRequest)="accept($event)"
+          [events]="items()" [resources]="rooms()" [anchorDate]="anchorDate" [timeZone]="timeZone"
+          [view]="view" [views]="views" [timelineScale]="timelineScale" [height]="height"
+          [partial]="partial" [offline]="offline" [loading]="loading" [error]="error" />
+      </div>`,
+    };
+  },
+};
+
+export const ExchangeReview: Story = {
+  ...Exchange,
+  name: 'Archivos · Revisar antes de descargar',
+  play: async ({canvas,canvasElement}) => {
+    const trigger = await waitFor(() => {
+      const el = canvasElement.querySelector<HTMLElement>('[data-action="export"] :is(button, ion-button)');
+      if (!el) throw new Error('Falta la acción Exportar');
+      return el;
+    });
+    await userEvent.click(trigger);
+    const csv = await canvas.findByRole('radio',{name:'CSV'});
+    await userEvent.click(csv);
+    await expect(csv).toHaveAttribute('aria-checked','true');
+    await waitFor(() => expect(canvas.getByText(/Sin recursos, asignaciones/)).toBeVisible());
+  },
+};
+
+export const ResourceTimeline: Story = {
+  name: 'Timeline · Recursos y grupos',
+  args: {
+    ...DEFAULT_ARGS,
+    view: 'resource-timeline',
+    views: ['resource-timeline', 'timeline', 'day'],
+    timelineScale: 'day',
+    resourceLayout: 'rows',
+    height: '760px',
+    editable: true,
+    selectable: true,
+    createButton: true,
+  },
+  render: (args) => {
+    const sessions = signal<readonly AfCalendarEvent[]>(schedule);
+    function apply(request: AfCalendarMutationRequest) {
+      sessions.update((items) =>
+        acceptCalendarMutation(items, request).map((e) =>
+          e.id !== request.eventId
+            ? e
+            : {
+                ...e,
+                resourceId: e.assignments
+                  ? undefined
+                  : (request.proposedResourceIds?.[0] ?? e.resourceId),
+                assignments: e.assignments?.map((a, i) => ({
+                  ...a,
+                  resourceId: request.proposedResourceIds?.[i] ?? a.resourceId,
+                })),
+              },
+        ),
+      );
+    }
+    return {
+      props: { ...args, facilities, sessions, apply },
+      template: `<div class="af-story-surface"><af-calendar [view]="view" [views]="views" [height]="height"
+        [timelineScale]="timelineScale" [resourceLayout]="resourceLayout" [anchorDate]="anchorDate" [timeZone]="timeZone"
+        [events]="sessions()" [resources]="facilities" [editable]="editable" [selectable]="selectable"
+        [createButton]="createButton" [multiSelect]="multiSelect" [loading]="loading" [empty]="empty"
+        [error]="error" [partial]="partial" [offline]="offline" (retry)="retry()"
+        (eventMoveRequest)="apply($event)" (resourceAssignRequest)="apply($event)"
+        (eventSave)="eventSave($event)" (eventDelete)="eventDelete($event)" /></div>`,
+    };
+  },
+};
+
+export const TimelineInteraction: Story = {
+  ...ResourceTimeline,
+  name: 'Timeline · Teclado y reasignación',
+  play: async ({ canvas }) => {
+    const group = await canvas.findByRole('button', { name: /Predio norte/ });
+    await userEvent.click(group);
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(group);
+    const card = await canvas.findByRole('button', { name: /Trabajo táctico/ });
+    card.focus();
+    await userEvent.keyboard('{Enter}{ArrowDown}{Enter}');
+    await expect(await canvas.findByRole('button', { name: /Trabajo táctico/ })).toHaveAttribute(
+      'data-resource',
+      'sintetico',
+    );
+  },
+};
+
+export const Timeline: Story = {
+  name: 'Timeline · Plan semanal',
+  args: {
+    ...DEFAULT_ARGS,
+    view: 'timeline',
+    views: ['timeline', 'agenda'],
+    timelineScale: 'week',
+    editable: true,
+    events: schedule,
+  },
+};
+
+export const ResourceColumns: Story = {
+  ...ResourceTimeline,
+  name: 'Columnas · Fecha y recurso',
+  args: { ...ResourceTimeline.args, timelineScale: 'week', resourceLayout: 'date-first' },
+};
+
+function largeSchedule(count: number, rtl = false): Story {
+  // 50 sesiones por recurso. Las primeras 200 filas no cambian al aumentar el volumen.
+  return {
+    args: {
+      ...DEFAULT_ARGS,
+      resourceAssignRequest: fn(),
+      view: 'resource-timeline',
+      views: ['resource-timeline'],
+      timelineScale: 'year',
+      editable: true,
+      height: '680px',
+      display: { direction: rtl ? 'rtl' : 'ltr' },
+    },
+    render: (args) => {
+      const resources = Array.from({ length: count }, (_, i) => ({
+        id: 'r' + i,
+        title: 'Cancha ' + (i + 1),
+      }));
+      const days = Array.from({ length: 365 }, (_, i) => afCalendarAddDays('2026-01-01', i));
+      const events = resources.flatMap((r, i) =>
+        Array.from({ length: 50 }, (_, j) =>
+          event(
+            r.id + '-' + j,
+            2,
+            '09:00',
+            '10:30',
+            'Sesión ' + (i + 1),
+            'Grupo ' + j,
+            j % 2 ? 'training' : 'video',
+            { resourceId: r.id, date: days[(223 + j * 7) % 365] },
+          ),
+        ),
+      );
+      return {
+        props: { ...args, testFields: resources, testEvents: events },
+        template: `<div class="af-story-surface">
+    <af-calendar [view]="view" [views]="views" [anchorDate]="anchorDate" [timeZone]="timeZone" [display]="display"
+      [timelineScale]="timelineScale" [resourceLayout]="resourceLayout" [height]="height" [editable]="editable"
+      [events]="testEvents" [resources]="testFields" (eventMoveRequest)="eventMoveRequest($event)"
+      (resourceAssignRequest)="resourceAssignRequest($event)" /></div>`,
+      };
+    },
+  };
+}
+
+export const TimelineScale200 = largeSchedule(200);
+export const TimelineScale400 = largeSchedule(400);
+export const TimelineRtl = largeSchedule(200, true);
+
 export const Day: Story = {
   name: 'Día',
   args: { ...DEFAULT_ARGS, view: 'day' },
@@ -507,17 +804,45 @@ export const HorariosConExcedente: Story = {
     maxTime: '22:00',
     eventActivate: fn(),
     events: [
-      { id: 'overnight', date: ANCHOR, title: 'Sesión nocturna', kind: 'timed', start: '23:45', end: '01:45', colorToken: 'training' },
-      { id: 'extended', date: ANCHOR, title: 'Jornada extendida', kind: 'timed', start: '00:00', end: '23:59', colorToken: 'video' },
-      ...Array.from({ length: 15 }, (_, index): AfCalendarEvent => ({
-        id: `all-day-${index + 1}`, date: ANCHOR, title: `Actividad ${index + 1}`,
-        kind: 'all-day', start: '00:00', end: '24:00', colorToken: 'neutral',
-        ...(index === 0 ? { date: WEEK[1], endDate: WEEK[3] } : {}),
-      })),
+      {
+        id: 'overnight',
+        date: ANCHOR,
+        title: 'Sesión nocturna',
+        kind: 'timed',
+        start: '23:45',
+        end: '01:45',
+        colorToken: 'training',
+      },
+      {
+        id: 'extended',
+        date: ANCHOR,
+        title: 'Jornada extendida',
+        kind: 'timed',
+        start: '00:00',
+        end: '23:59',
+        colorToken: 'video',
+      },
+      ...Array.from(
+        { length: 15 },
+        (_, index): AfCalendarEvent => ({
+          id: `all-day-${index + 1}`,
+          date: ANCHOR,
+          title: `Actividad ${index + 1}`,
+          kind: 'all-day',
+          start: '00:00',
+          end: '24:00',
+          colorToken: 'neutral',
+          ...(index === 0 ? { date: WEEK[1], endDate: WEEK[3] } : {}),
+        }),
+      ),
     ],
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: /Jornada extendida.*00:00.*23:59.*Empieza antes.*Termina después/ })).toBeVisible();
+    await expect(
+      canvas.getByRole('button', {
+        name: /Jornada extendida.*00:00.*23:59.*Empieza antes.*Termina después/,
+      }),
+    ).toBeVisible();
     const excess = canvas.getByText('+12 más', { exact: true });
     await expect(excess).toBeVisible();
     await expect(canvas.getByRole('button', { name: /^Actividad 1\b/ })).toBeVisible();
@@ -555,6 +880,7 @@ export const Densities: Story = {
         <af-calendar
           [events]="events"
           view="three-day"
+          [views]="['day', 'three-day', 'agenda']"
           [anchorDate]="anchorDate"
           [timeZone]="timeZone"
           [density]="density"
@@ -723,6 +1049,128 @@ export const Offline: Story = {
   args: { ...DEFAULT_ARGS, offline: true, partial: true, height: '520px' },
 };
 
+const SERIES: readonly AfCalendarEvent[] = [
+  event('strength',0,'08:00','09:15','Fuerza','Sala norte','gym',{
+    type:'gym', assignments:[{resourceId:'room',quantity:1}],
+    recurrence:{rrule:'FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=18',
+      rDates:['2026-08-13'], exDates:['2026-08-14'],
+      exceptions:{'2026-08-12':{title:'Movilidad',start:'09:00',end:'10:15'}}},
+  }),
+  event('squad',0,'11:00','12:30','Técnica','Cancha 2','training',{
+    type:'training',recurrence:{rrule:'FREQ=DAILY;INTERVAL=2;COUNT=9'},
+  }),
+  event('match',4,'08:30','10:00','Amistoso','Visitante','match'),
+  event('video',3,'10:30','11:30','Análisis','Sala de video','video'),
+  event('medical',1,'09:00','10:00','Evaluación','Consultorio','medical'),
+];
+
+export const Series: Story = {
+  name:'Repetición y reservas por sesión',
+  args:{ ...DEFAULT_ARGS, events:SERIES, editable:true, createButton:true,
+    views:['day','week','month','agenda'],height:'720px' },
+  render:args=>{
+    const state = signal<AfCalendarBookingState|undefined>(undefined);
+    return {
+      props:{...args,expand:afCalendarExpandRecurrence, state,
+        rooms:[{id:'room',title:'Sala norte'}],
+        supply:{mode:'local',timeZone:TIME_ZONE,events:SERIES,start:'2026-08-01T00:00',end:'2026-10-01T00:00',
+          blocks:[{resourceId:'room',start:'2026-08-13T09:00',end:'2026-08-13T10:00'}]},
+        review:(request:AfCalendarBookingRequest) => state.set({
+          requestId:request.requestId,status:'rejected',
+          message:'Simulación · La sala aún no está confirmada. Elige otra hora.',
+        }),
+      },
+      template:`<div class="af-story-surface">
+        <af-calendar [events]="events" [anchorDate]="anchorDate" [timeZone]="timeZone"
+          [view]="view" [views]="views" [height]="height" [minTime]="minTime" [maxTime]="maxTime"
+          [recurrence]="expand" [editable]="editable" [createButton]="createButton"
+          [resources]="rooms" [availability]="supply" [booking]="{mode:'local'}"
+          [bookingState]="state()" (bookingRequest)="review($event)"
+          (eventSave)="eventSave($event)" (eventDelete)="eventDelete($event)" />
+      </div>`,
+    };
+  },
+};
+
+export const International: Story = {
+  name:'Calendario islámico · RTL y 12 horas',
+  args:{...DEFAULT_ARGS,view:'three-day', views:['day','three-day','agenda','year'],
+    editable:true, height:'700px', anchorDate:'2026-03-08', timeZone:'America/New_York',
+    events:[
+      event('weekly',0,'03:00','04:30','تدريب','الملعب','training',{
+        date:'2026-03-08', recurrence:{rrule:'FREQ=DAILY;COUNT=8'}}),
+      event('video',1,'03:00','04:00','تحليل','الفريق','video',{date:'2026-03-09',timeZone:'America/Chicago'}),
+      event('gym',0,'05:30','06:30','اللياقة','الصالة','gym',{date:'2026-03-08'}),
+      event('health',0,'05:00','06:00','متابعة','العيادة','medical',{date:'2026-03-10'}),
+    ]},
+  render:args=>({
+    props:{...args,expand:afCalendarExpandRecurrence,
+      displayOptions:{locale:'ar-EG',calendar:'islamic-civil',numberingSystem:'arab',direction:'rtl',hour12:true,timeZone:'Europe/Madrid'},
+      translations:{...AF_CALENDAR_DEFAULT_LABELS,today:'اليوم',previous:'السابق',next:'التالي',allDay:'طوال اليوم',
+        simultaneous:'أنشطة متزامنة',viewLabels:{...AF_CALENDAR_DEFAULT_LABELS.viewLabels,day:'يوم','three-day':'٣ أيام',agenda:'جدول',year:'سنة'}},
+    },
+    template:`<div class="af-story-surface">
+      <af-calendar [events]="events" [anchorDate]="anchorDate" [timeZone]="timeZone"
+        [view]="view" [views]="views" [height]="height" [minTime]="minTime" [maxTime]="maxTime"
+        [recurrence]="expand" [display]="displayOptions" [labels]="translations" [firstDay]="6"
+        [editable]="editable" (eventMoveRequest)="eventMoveRequest($event)" />
+    </div>`,
+  }),
+};
+
+export const Year: Story = {
+  name: 'Año y detalle por fecha',
+  args: {
+    ...DEFAULT_ARGS, view: 'year', views: ['day', 'week', 'month', 'year', 'agenda'],
+    height: '760px',
+    events: [
+      ...SPANNING,
+      ...Array.from({ length: 12 }, (_, index) =>
+        event('check-' + index, 0, '09:00', '10:00', 'Control mensual', 'Plantel', 'medical', {
+          date: '2026-' + String(index + 1).padStart(2, '0') + '-12',
+        })),
+    ],
+  },
+};
+
+export const Simultaneous: Story = {
+  name: 'Eventos simultáneos y selección',
+  args: {
+    ...DEFAULT_ARGS, view: 'three-day', views: ['day', 'three-day', 'agenda'],
+    editable: true, selectable: true, multiSelect: true, height: '690px',
+    events: [
+      event('a', 2, '08:00', '10:30', 'Entrenamiento de fuerza', 'Gimnasio', 'gym'),
+      event('b', 2, '08:00', '09:00', 'Rutina de movilidad', 'Sala 2', 'training'),
+      event('c', 2, '09:00', '10:00', 'Control médico', 'Consultorio', 'medical', { state: 'readonly' }),
+      event('d', 3, '09:00', '10:30', 'Técnica', 'Cancha 1', 'training'),
+      event('e', 4, '08:00', '09:00', 'Video', 'Sala 3', 'video'),
+      event('f', 2, '11:00', '12:00', 'Recuperación', 'Piscina', 'medical'),
+      event('g', 4, '11:00', '12:30', 'Amistoso', 'Visitante', 'match'),
+    ],
+  },
+};
+
+export const ScopedTemplates: Story = {
+  name: 'Tarjetas por vista',
+  args: { ...DEFAULT_ARGS, events: SPANNING },
+  render: (args) => ({
+    props: args,
+    template: `<af-calendar [events]="events" [anchorDate]="anchorDate" [timeZone]="timeZone"
+      [view]="view" [views]="views" [height]="height" [minTime]="minTime" [maxTime]="maxTime">
+      <ng-template afCalendarEvent let-item>{{ item.title }}</ng-template>
+      <ng-template afCalendarEvent afCalendarFor="month" let-item>
+        <strong>{{ item.title }}</strong>
+      </ng-template>
+      <ng-template afCalendarEvent afCalendarFor="week" let-item let-compact="compact">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <strong>{{ item.title }}</strong>
+          @if (!compact) { <small style="display:block">{{ item.subtitle }}</small> }
+        </span>
+      </ng-template>
+    </af-calendar>`,
+  }),
+};
+
 export const CustomTemplates: Story = {
   name: 'Toolbar y evento propios',
   args: { ...DEFAULT_ARGS, view: 'three-day' },
@@ -731,7 +1179,9 @@ export const CustomTemplates: Story = {
     template: `<div class="af-story-surface">
       <af-calendar
         [events]="events"
+        [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
+          [views]="views"
         [anchorDate]="anchorDate"
         [timeZone]="timeZone"
         [height]="height"
@@ -742,7 +1192,7 @@ export const CustomTemplates: Story = {
       >
         <div afCalendarToolbar style="display:flex;align-items:center;gap:12px;padding:12px 16px">
           <strong>Microciclo 7</strong>
-          <span style="color:var(--af-text-soft);font-size:var(--af-text-xs)">
+          <span style="color:var(--af-text-muted);font-size:var(--af-text-xs)">
             Toolbar provista por la aplicación
           </span>
         </div>
@@ -750,7 +1200,7 @@ export const CustomTemplates: Story = {
         <ng-template afCalendarEvent let-event let-compact="compact">
           <span style="font-size:var(--af-text-xs);font-weight:600">{{ event.title }}</span>
           @if (!compact) {
-            <span style="font-size:var(--af-text-xs);color:var(--af-text-soft)">
+            <span style="font-size:var(--af-text-xs);color:var(--af-text-muted)">
               {{ event.subtitle }}
             </span>
           }
@@ -784,6 +1234,7 @@ export const Editable: Story = {
     template: `<div class="af-story-surface">
       <af-calendar
         [events]="events"
+        [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
         [views]="views"
         [anchorDate]="anchorDate"
@@ -896,6 +1347,7 @@ export const Resources: Story = {
     template: `<div class="af-story-surface">
       <af-calendar
         [events]="events"
+        [exchange]="exchange" [exchangeMetaKeys]="exchangeMetaKeys"
         [view]="view"
         [views]="views"
         [anchorDate]="anchorDate"
@@ -915,9 +1367,228 @@ export const Resources: Story = {
   }),
 };
 
+/** Aplicación de ejemplo. Cada historia controla sus datos y confirma una única operación. */
+function bookingExample(mode: 'ordinary' | 'local' | 'remote' | 'office'): Story {
+  const office = mode === 'office';
+  const ordinary = mode === 'ordinary';
+  const remote = mode === 'remote';
+  return {
+    args: { ...DEFAULT_ARGS, editable: true, selectable: true, createButton: true },
+    render: () => {
+      let next = 0;
+      const types: readonly AfCalendarEventTypeDefinition[] = office
+        ? [
+            {
+              id: 'meeting',
+              label: 'Reunión',
+              icon: 'calendar',
+              colorToken: 'neutral',
+              defaultDurationMinutes: 30,
+              fields: [{ key: 'topic', label: 'Orden del día', kind: 'textarea' }],
+            },
+          ]
+        : EVENT_TYPES;
+      const resources = ordinary
+        ? []
+        : office
+          ? [{ id: 'room', title: 'Sala de reuniones' }]
+          : [
+              RESOURCES[1],
+              { id: 'coach', title: 'Entrenadora', subtitle: 'Lucía Torres' },
+              { id: 'bands', title: 'Pulsómetros', subtitle: '10 unidades', capacity: 10 },
+            ];
+      const events = signal<readonly AfCalendarEvent[]>(
+        ordinary
+          ? [
+              event('routine', 2, '08:00', '09:00', 'Rutina de fuerza', 'Grupo A', 'gym', {
+                type: 'gym',
+                meta: { routine: 'Piernas y core' },
+              }),
+              event(
+                'field',
+                2,
+                '10:00',
+                '11:30',
+                'Entrenamiento táctico',
+                'Plantel completo',
+                'training',
+                { type: 'training' },
+              ),
+            ]
+          : office
+            ? [
+                event(
+                  'meeting',
+                  2,
+                  '11:00',
+                  '11:30',
+                  'Revisión de entregas',
+                  'Equipo de diseño',
+                  'neutral',
+                  { type: 'meeting', resourceId: 'room' },
+                ),
+              ]
+            : [
+                event('field', 2, '08:00', '09:00', 'Técnica individual', 'Cancha 2', 'training', {
+                  type: 'training',
+                  assignments: [
+                    { resourceId: 'r2', quantity: 1 },
+                    { resourceId: 'coach', quantity: 1 },
+                  ],
+                }),
+                event(
+                  'gym',
+                  2,
+                  '10:30',
+                  '11:00',
+                  'Entrenamiento de fuerza',
+                  '6 pulsómetros',
+                  'gym',
+                  { type: 'training', assignments: [{ resourceId: 'bands', quantity: 6 }] },
+                ),
+              ],
+      );
+      const state = signal<AfCalendarBookingState | undefined>(undefined);
+      const response = signal<AfCalendarAvailability | undefined>(undefined);
+      const options = ordinary
+        ? undefined
+        : {
+            mode: remote ? 'remote' : 'local',
+            holds: remote,
+            types: [office ? 'meeting' : 'training'],
+          };
+      const supply = computed(() =>
+        remote
+          ? response()
+          : {
+              mode: 'local',
+              timeZone: TIME_ZONE,
+              events: events(),
+              start: WEEK[0] + 'T00:00',
+              end: '2026-08-17T00:00',
+              blocks: office
+                ? []
+                : [{ resourceId: 'coach', start: ANCHOR + 'T12:00', end: ANCHOR + 'T13:00' }],
+            },
+      );
+      function save({ draft, eventId }: AfCalendarEventSaveIntent) {
+        const existing = events().find((item) => item.id === eventId);
+        const updated: AfCalendarEvent = {
+          ...existing,
+          id: eventId ?? 'new-' + ++next,
+          date: draft.date,
+          kind: draft.kind,
+          start: draft.start,
+          end: draft.end,
+          endDate: draft.endDate,
+          title: draft.title,
+          resourceId: draft.resourceId,
+          assignments: draft.assignments,
+          meta: draft.values,
+          type: draft.typeId,
+          colorToken: types.find((t) => t.id === draft.typeId)?.colorToken ?? 'neutral',
+        };
+        events.update((list) => [...list.filter((item) => item.id !== eventId), updated]);
+      }
+      function remove(id: string) {
+        events.update((list) => list.filter((item) => item.id !== id));
+      }
+      let rejectOnce = remote;
+      function book(request: AfCalendarBookingRequest) {
+        const { requestId, action } = request;
+        if (action === 'release') state.set({ requestId, status: 'released' });
+        else if (action === 'hold')
+          state.set({
+            requestId,
+            status: 'held',
+            holdId: 'demo-' + requestId,
+            expiresAt: Date.now() + 60000,
+          });
+        else if (rejectOnce && !request.holdId && action !== 'cancel') {
+          rejectOnce = false;
+          state.set({
+            requestId,
+            status: 'rejected',
+            message: 'Otro equipo acaba de reservar. Revisa la selección y vuelve a intentarlo.',
+          });
+        } else {
+          if (action === 'cancel') remove(request.eventId!);
+          else save(request);
+          state.set({ requestId, status: 'confirmed' });
+        }
+      }
+      function lookup(query: AfCalendarAvailabilityRequest) {
+        response.set({
+          mode: 'remote',
+          requestId: query.requestId,
+          slots: query.assignments.map(({ resourceId }) => ({
+            start: query.start,
+            end: query.end,
+            resourceId,
+            free: resourceId === 'bands' ? 4 : 1,
+          })),
+        });
+      }
+      return {
+        props: {
+          events,
+          resources,
+          types,
+          options,
+          state,
+          supply,
+          save,
+          book,
+          lookup,
+          remove,
+          anchor: ANCHOR,
+          bookingTimeZone: TIME_ZONE,
+          initial: ordinary || office ? 'day' : 'resources',
+          views: ordinary ? ['day', 'week', 'agenda'] : ['resources', 'day', 'week', 'agenda'],
+        },
+        template: `<div class="af-story-surface">
+          <af-calendar [timeZone]="bookingTimeZone" [anchorDate]="anchor" [view]="initial" [views]="views"
+            [events]="events()" [eventTypes]="types" [resources]="resources" [booking]="options"
+            [editable]="true" [createButton]="true" [selectable]="true" [nowIndicator]="false"
+            [availability]="supply()" [bookingState]="state()" (availabilityRequest)="lookup($event)"
+            (bookingRequest)="book($event)" (eventSave)="save($event)" (eventDelete)="remove($event.eventId)"
+            height="680px">
+            <ng-template afCalendarEditorFields="gym" let-draft let-setField="setField">
+              <af-input label="Rutina" [value]="'' + (draft.values['routine'] ?? '')"
+                (valueChange)="setField('routine',$event)" />
+              <af-input label="Atletas" type="number" [value]="'' + (draft.values['athletes'] ?? '')"
+                (valueChange)="setField('athletes',+$event)" />
+            </ng-template>
+          </af-calendar>
+        </div>`,
+      };
+    },
+  };
+}
+
+export const GeneralEvents: Story = {
+  ...bookingExample('ordinary'),
+  name: 'Actividades · Rutinas y entrenamientos',
+};
+export const LocalBooking: Story = {
+  ...bookingExample('local'),
+  name: 'Reservas · Capacidad local',
+};
+export const RemoteBooking: Story = {
+  ...bookingExample('remote'),
+  name: 'Reservas · Retención y conflicto remoto',
+};
+export const OfficeBooking: Story = {
+  ...bookingExample('office'),
+  name: 'Reservas · Sala de reuniones',
+};
+
+// Rango compartido en escritorio y móvil para editar y desplazar la misma actividad.
+const interactionEvents = [event('e2', 2, '09:30', '11:00', 'Entrenamiento de campo', 'Cancha 1', 'training')];
+
 export const EventDetail: Story = {
   name: 'Detalle del evento',
-  args: { ...DEFAULT_ARGS, editable: true },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Entrenamiento de campo/ }));
 
@@ -929,7 +1600,7 @@ export const EventDetail: Story = {
 
 export const EventEditor: Story = {
   name: 'Detalle y editor',
-  args: { ...DEFAULT_ARGS, editable: true },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true },
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Entrenamiento de campo/ }));
     await userEvent.click(await canvas.findByRole('button', { name: /Editar/ }));
@@ -946,7 +1617,7 @@ export const EventEditor: Story = {
 
 export const CreateFromToolbar: Story = {
   name: 'Crear desde la toolbar',
-  args: { ...DEFAULT_ARGS, editable: true, selectable: true, createButton: true },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true, selectable: true, createButton: true },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /^Crear$/ }));
 
@@ -957,7 +1628,7 @@ export const CreateFromToolbar: Story = {
 
 export const KeyboardMove: Story = {
   name: 'Mover sin arrastrar',
-  args: { ...DEFAULT_ARGS, editable: true, overlays: false },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true, overlays: false },
   play: async ({ args, canvas }) => {
     const block = canvas.getByRole('button', { name: /Entrenamiento de campo/ });
     block.focus();
@@ -975,13 +1646,13 @@ export const KeyboardMove: Story = {
       }),
     );
     // El foco no se pierde tras la mutación.
-    await expect(document.activeElement).toBe(block);
+    await waitFor(() => expect(canvas.getByRole('button', { name: /Entrenamiento de campo/ })).toHaveFocus());
   },
 };
 
 export const KeyboardMoveCancelled: Story = {
   name: 'Escape revierte',
-  args: { ...DEFAULT_ARGS, editable: true, overlays: false },
+  args: { ...DEFAULT_ARGS, events: interactionEvents, editable: true, overlays: false },
   play: async ({ args, canvas }) => {
     canvas.getByRole('button', { name: /Entrenamiento de campo/ }).focus();
     await userEvent.keyboard('{Enter}{ArrowDown}{Escape}');
@@ -1000,7 +1671,7 @@ export const RecurrenceScope: Story = {
     ...DEFAULT_ARGS,
     editable: true,
     overlays: false,
-    events: EVENTS.map((item) =>
+    events: interactionEvents.map((item) =>
       item.id === 'e2'
         ? { ...item, seriesId: 'serie-microciclo', occurrenceId: 'serie-microciclo-12' }
         : item,
@@ -1020,12 +1691,15 @@ export const RecurrenceScope: Story = {
 
 export const KeyboardNavigation: Story = {
   name: 'Navegación por teclado',
-  args: DEFAULT_ARGS,
-  play: async ({ args, canvas }) => {
+  args: { ...DEFAULT_ARGS, views: ['week', 'day', 'month'] },
+  play: async ({ args, canvas, canvasElement }) => {
+    const mobile = !!canvasElement.querySelector('af-calendar-mobile');
     await userEvent.click(canvas.getByRole('button', { name: 'Siguiente' }));
-    await expect(args.anchorDateChange).toHaveBeenCalledWith('2026-08-19');
+    await expect(args.anchorDateChange).toHaveBeenCalledWith(mobile ? '2026-08-15' : '2026-08-19');
     await expect(args.visibleRangeChange).toHaveBeenCalledWith(
-      expect.objectContaining({ start: '2026-08-17', end: '2026-08-24' }),
+      expect.objectContaining(mobile
+        ? { start: '2026-08-15', end: '2026-08-18' }
+        : { start: '2026-08-17', end: '2026-08-24' }),
     );
 
     await userEvent.click(canvas.getByRole('button', { name: /Mes/ }));

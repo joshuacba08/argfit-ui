@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfInlineMessageDesktopComponent } from './af-inline-message-desktop.component';
 
 @Component({
   imports: [AfInlineMessageDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-inline-message-desktop
       severity="success"

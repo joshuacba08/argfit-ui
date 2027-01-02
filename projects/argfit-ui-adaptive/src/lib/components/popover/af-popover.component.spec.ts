@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi } from '@argfit-ui/core';
@@ -10,6 +10,7 @@ import {
 
 @Component({
   imports: [AfPopoverComponent, AfPopoverTriggerDirective, AfPopoverContentDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-popover [open]="true" title="Details" placement="right" (openChange)="changed = $event">
       <ng-template afPopoverTrigger>

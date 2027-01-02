@@ -5,6 +5,7 @@
    ───────────────────────────────────────────────────────────────── */
 
 .af-card-mobile {
+  box-sizing: border-box;
   background: var(--af-card-bg, var(--af-bg-elevated));
   border: 1px solid var(--af-card-border, var(--af-border-soft));
   border-radius: var(--af-radius-lg);

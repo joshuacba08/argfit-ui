@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 
 import type { AfFormOption } from '@argfit-ui/core';
 
@@ -20,13 +20,34 @@ import { AfToggleMobileComponent } from '../toggle/af-toggle-mobile.component';
     AfRadioGroupMobileComponent,
     AfSegmentedControlMobileComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <af-select-mobile label="Periodo" [options]="periodOptions" [value]="period" (valueChange)="period = $event" />
-    <af-textarea-mobile label="Notas" error="Campo requerido" [value]="notes" (valueChange)="notes = $event" />
+    <af-select-mobile
+      label="Periodo"
+      [options]="periodOptions"
+      [value]="period"
+      (valueChange)="period = $event"
+    />
+    <af-textarea-mobile
+      label="Notas"
+      error="Campo requerido"
+      [value]="notes"
+      (valueChange)="notes = $event"
+    />
     <af-toggle-mobile label="Audio feedback" [checked]="audio" (checkedChange)="audio = $event" />
     <af-checkbox-mobile label="PDF" [checked]="pdf" (checkedChange)="pdf = $event" />
-    <af-radio-group-mobile label="Lateralidad" [options]="lateralityOptions" [value]="laterality" (valueChange)="laterality = $event" />
-    <af-segmented-control-mobile label="Test" [options]="testOptions" [value]="testType" (valueChange)="testType = $event" />
+    <af-radio-group-mobile
+      label="Lateralidad"
+      [options]="lateralityOptions"
+      [value]="laterality"
+      (valueChange)="laterality = $event"
+    />
+    <af-segmented-control-mobile
+      label="Test"
+      [options]="testOptions"
+      [value]="testType"
+      (valueChange)="testType = $event"
+    />
   `,
 })
 class MobileFormControlsHostComponent {
@@ -62,10 +83,15 @@ describe('mobile form controls', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    const select = root.querySelector('af-select-mobile ion-select') as HTMLElement & { label?: string; value?: string };
+    const select = root.querySelector('af-select-mobile ion-select') as HTMLElement & {
+      label?: string;
+      value?: string;
+    };
     expect(select).not.toBeNull();
     expect(root.querySelectorAll('af-select-mobile ion-select-option').length).toBe(2);
-    expect(root.querySelector('af-textarea-mobile[data-state="error"]')?.textContent).toContain('Campo requerido');
+    expect(root.querySelector('af-textarea-mobile[data-state="error"]')?.textContent).toContain(
+      'Campo requerido',
+    );
     expect(root.querySelector('af-toggle-mobile')?.textContent).toContain('Audio feedback');
     expect(root.querySelector('af-checkbox-mobile')?.textContent).toContain('PDF');
     expect(root.querySelector('af-radio-group-mobile')?.textContent).toContain('Lateralidad');

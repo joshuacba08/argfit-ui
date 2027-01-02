@@ -1,6 +1,8 @@
 .af-calendar-strip-agenda {
-  background: var(--af-card-bg);
-  border: 1px solid var(--af-card-border);
+  background: var(--af-calendar-surface);
+  border: 1px solid var(--af-calendar-grid-line);
+  box-sizing: border-box;
+  container-type: inline-size;
   border-radius: var(--af-radius-lg);
   color: var(--af-text-main);
   display: flex;
@@ -43,19 +45,20 @@
 }
 
 .af-calendar-strip-agenda__heading {
-  font-family: var(--af-font-display);
-  font-size: var(--af-text-xs);
-  font-weight: var(--af-font-weight-bold);
-  letter-spacing: var(--af-tracking-wide);
-  margin: 0 auto 0 0;
-  text-transform: uppercase;
+  font-family: var(--af-font-body);
+  font-size: var(--af-text-sm);
+  font-weight: var(--af-font-weight-semibold);
+  line-height: var(--af-leading-snug);
+  margin: 0;
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
 }
 
 .af-calendar-strip-agenda__link {
   align-items: center;
   background: none;
   border: 0;
-  color: var(--af-primary);
+  color: color-mix(in srgb, var(--af-primary) 55%, var(--af-text-main));
   cursor: pointer;
   display: inline-flex;
   gap: var(--af-space-1);
@@ -99,12 +102,12 @@
 }
 
 .af-calendar-strip-agenda__day--today .af-calendar-strip-agenda__dnum {
-  color: var(--af-primary);
+  color: color-mix(in srgb, var(--af-primary) 55%, var(--af-text-main));
 }
 
 .af-calendar-strip-agenda__day[aria-pressed='true'] {
   background: var(--af-primary);
-  border-color: var(--af-primary);
+  border-color: color-mix(in srgb, var(--af-primary) 55%, var(--af-text-main));
 }
 
 .af-calendar-strip-agenda__day[aria-pressed='true'] .af-calendar-strip-agenda__dnum,
@@ -152,7 +155,7 @@
 
 .af-calendar-strip-agenda__item {
   align-items: center;
-  background: var(--af-surface-2);
+  background: var(--af-calendar-surface-elevated);
   border: 0;
   border-left: 3px solid var(--af-event-accent);
   border-radius: var(--af-radius-md);
@@ -165,6 +168,21 @@
   padding: var(--af-space-2);
   text-align: left;
   width: 100%;
+}
+
+@container (width < 22rem) {
+  .af-calendar-strip-agenda__item {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: var(--af-space-2);
+  }
+
+  .af-calendar-strip-agenda__item .af-calendar-strip-agenda__icon { display: none; }
+
+  .af-calendar-strip-agenda__item .af-calendar-strip-agenda__title,
+  .af-calendar-strip-agenda__item .af-calendar-strip-agenda__subtitle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .af-calendar-strip-agenda__item:hover {
@@ -180,7 +198,7 @@
 }
 
 .af-calendar-strip-agenda__end {
-  color: var(--af-text-disabled);
+  color: var(--af-text-muted);
 }
 
 .af-calendar-strip-agenda__icon {

@@ -899,7 +899,7 @@
       "selector": "af-button",
       "package": "@argfit-ui/adaptive",
       "category": "Actions",
-      "description": "Primary action control with adaptive desktop and mobile renderers.",
+      "description": "Adaptive action button. Press anywhere to start a ripple at the pointer, or use Enter or Space for a centered ripple. Keyboard focus stays visible. Reduced motion keeps immediate feedback without scaling or ripples. Disabled and loading buttons ignore presses.",
       "docsUrl": "/storybook/?path=/docs/components-actions-button--docs",
       "template": "<af-button\n  [variant]=\"variant\"\n  [size]=\"size\"\n  [type]=\"type\"\n  [disabled]=\"disabled\"\n  [loading]=\"loading\"\n  [fullWidth]=\"fullWidth\"\n  [icon]=\"icon\"\n  [iconPosition]=\"iconPosition\"\n  [ariaLabel]=\"ariaLabel\"\n  (pressed)=\"pressed($event)\"\n>Click Me</af-button>",
       "directives": [],
@@ -1019,19 +1019,58 @@
       "selector": "af-calendar",
       "package": "@argfit-ui/adaptive",
       "category": "Data",
-      "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Recibe las ocurrencias visibles y emite intenciones tipadas: no hace HTTP, no\npersiste, no expande series y no convierte zonas horarias. La aplicación es\nla fuente de verdad; el componente decide cómo se ve, no qué pasa.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
+      "description": "<p>Calendario adaptativo de ArgFit UI.</p>\n<p>Proyecta eventos y series en la zona visible. La aplicación conserva las fuentes\ny persiste las intenciones de edición o reserva.</p>\n<p>La vista y la fecha ancla son estado de trabajo: arrancan del input y se\nmueven con la toolbar, pero cada movimiento se anuncia con <code>viewChange</code>,\n<code>anchorDateChange</code> y <code>visibleRangeChange</code> para que el consumidor recargue su\nventana de datos.</p>\n",
       "docsUrl": "/storybook/?path=/docs/data-calendar--docs",
-      "template": "<af-calendar\n  [events]=\"events\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>",
+      "template": "<af-calendar\n  [events]=\"events\"\n  [exchange]=\"exchange\" [exchangeMetaKeys]=\"exchangeMetaKeys\"\n  [view]=\"view\"\n  [views]=\"views\"\n  [anchorDate]=\"anchorDate\"\n  [timeZone]=\"timeZone\"\n  [timelineScale]=\"timelineScale\" [resourceLayout]=\"resourceLayout\" [resources]=\"resources\" [display]=\"display\"\n  [density]=\"density\"\n  [firstDay]=\"firstDay\"\n  [hiddenDays]=\"hiddenDays\"\n  [minTime]=\"minTime\"\n  [allDayMaxRows]=\"allDayMaxRows\"\n  [maxTime]=\"maxTime\"\n  [nowIndicator]=\"nowIndicator\"\n  [showToolbar]=\"showToolbar\"\n  [editable]=\"editable\"\n  [timedAllDayConversion]=\"timedAllDayConversion\"\n  [selectable]=\"selectable\"\n  [multiSelect]=\"multiSelect\"\n  (selectedEventsChange)=\"selectedEventsChange($event)\"\n  (dateSelect)=\"dateSelect($event)\"\n  [createDurationMinutes]=\"createDurationMinutes\"\n  [monthCellHeightPx]=\"monthCellHeightPx\"\n  [edgeNavigation]=\"edgeNavigation\"\n  [createButton]=\"createButton\"\n  [overlays]=\"overlays\"\n  [height]=\"height\"\n  [loading]=\"loading\"\n  [partial]=\"partial\"\n  [offline]=\"offline\"\n  [empty]=\"empty\"\n  [error]=\"error\"\n  [ariaLabel]=\"ariaLabel\"\n  (visibleRangeChange)=\"visibleRangeChange($event)\"\n  (viewChange)=\"viewChange($event)\"\n  (anchorDateChange)=\"anchorDateChange($event)\"\n  (eventActivate)=\"eventActivate($event)\"\n  (eventMoveRequest)=\"eventMoveRequest($event)\"\n  (eventResizeRequest)=\"eventResizeRequest($event)\"\n  (rangeCreateRequest)=\"rangeCreateRequest($event)\"\n  (recurrenceScopeRequest)=\"recurrenceScopeRequest($event)\"\n  (interactionCancel)=\"interactionCancel($event)\"\n  (mutationUndoRequest)=\"mutationUndoRequest($event)\"\n  (eventSave)=\"eventSave($event)\"\n  (eventDelete)=\"eventDelete($event)\"\n  (retry)=\"retry()\"\n/>",
       "directives": [
         {
           "name": "AfCalendarEventDirective",
           "selector": "ng-template[afCalendarEvent]",
-          "inputs": []
+          "inputs": [
+            "afCalendarFor"
+          ]
         },
         {
           "name": "AfCalendarDayHeaderDirective",
           "selector": "ng-template[afCalendarDayHeader]",
-          "inputs": []
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarCellDirective",
+          "selector": "ng-template[afCalendarCell]",
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarResourceDirective",
+          "selector": "ng-template[afCalendarResource]",
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarPanelDirective",
+          "selector": "ng-template[afCalendarPanel]",
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarBarDirective",
+          "selector": "ng-template[afCalendarBar]",
+          "inputs": [
+            "afCalendarFor"
+          ]
+        },
+        {
+          "name": "AfCalendarEditorFieldsDirective",
+          "selector": "ng-template[afCalendarEditorFields]",
+          "inputs": [
+            "afCalendarEditorFields"
+          ]
         },
         {
           "name": "AfCalendarToolbarDirective",
@@ -1078,7 +1117,7 @@
           "type": "string | undefined",
           "required": false,
           "defaultValue": "undefined",
-          "description": "<p><code>YYYY-MM-DD</code>. Sin valor, hoy en la zona del dispositivo.</p>\n",
+          "description": "<p><code>YYYY-MM-DD</code>. Sin valor, hoy en la zona visible.</p>\n",
           "deprecated": false,
           "values": []
         },
@@ -1096,6 +1135,42 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "availability",
+          "type": "AfCalendarAvailability",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "booking",
+          "type": "AfCalendarBookingOptions",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "bookingState",
+          "type": "AfCalendarBookingState",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "collapsedResourceIds",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]",
           "description": "",
           "deprecated": false,
           "values": []
@@ -1130,6 +1205,15 @@
             "comfortable",
             "touch"
           ]
+        },
+        {
+          "name": "display",
+          "type": "AfCalendarDisplay",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
         },
         {
           "name": "edgeNavigation",
@@ -1181,6 +1265,24 @@
           "type": "readonly AfCalendarEventTypeDefinition[] | undefined",
           "required": false,
           "defaultValue": "undefined",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "exchange",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "<p>Herramientas opcionales de archivo e impresión.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "exchangeMetaKeys",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": "[]",
           "description": "",
           "deprecated": false,
           "values": []
@@ -1285,6 +1387,15 @@
           "values": []
         },
         {
+          "name": "multiSelect",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
           "name": "mutationTimeoutMs",
           "type": "unknown",
           "required": false,
@@ -1330,6 +1441,15 @@
           "values": []
         },
         {
+          "name": "recurrence",
+          "type": "AfCalendarRecurrenceEngine",
+          "required": false,
+          "defaultValue": null,
+          "description": "<p>Motor opcional. Las ocurrencias que proporciona la aplicación se respetan.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
           "name": "resizeEndEnabled",
           "type": "boolean",
           "required": false,
@@ -1346,6 +1466,19 @@
           "description": "",
           "deprecated": false,
           "values": []
+        },
+        {
+          "name": "resourceLayout",
+          "type": "AfCalendarResourceLayout",
+          "required": false,
+          "defaultValue": "'rows'",
+          "description": "",
+          "deprecated": false,
+          "values": [
+            "rows",
+            "date-first",
+            "resource-first"
+          ]
         },
         {
           "name": "resources",
@@ -1366,6 +1499,24 @@
           "values": []
         },
         {
+          "name": "selectedEvents",
+          "type": "readonly AfCalendarEvent[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "selectedResourceId",
+          "type": "string",
+          "required": false,
+          "defaultValue": "''",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
           "name": "showToolbar",
           "type": "boolean",
           "required": false,
@@ -1382,6 +1533,20 @@
           "description": "",
           "deprecated": false,
           "values": []
+        },
+        {
+          "name": "timelineScale",
+          "type": "AfCalendarTimelineScale",
+          "required": false,
+          "defaultValue": "'week'",
+          "description": "",
+          "deprecated": false,
+          "values": [
+            "day",
+            "week",
+            "month",
+            "year"
+          ]
         },
         {
           "name": "timeZone",
@@ -1405,8 +1570,11 @@
             "week",
             "work-week",
             "month",
+            "year",
             "agenda",
-            "resources"
+            "resources",
+            "timeline",
+            "resource-timeline"
           ]
         },
         {
@@ -1429,8 +1597,48 @@
           "deprecated": false
         },
         {
+          "name": "availabilityRequest",
+          "type": "AfCalendarAvailabilityRequest",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "bookingRequest",
+          "type": "AfCalendarBookingRequest",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "collapsedResourceIdsChange",
+          "type": "readonly string[]",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
           "name": "createPressed",
           "type": "void",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "dateSelect",
+          "type": "string",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "editorRequest",
+          "type": "{    mode: 'create' | 'edit' | 'interaction';    draft: AfCalendarEventDraft;    event?: AfCalendarEvent;  }",
           "required": false,
           "defaultValue": null,
           "description": "",
@@ -1477,6 +1685,14 @@
           "deprecated": false
         },
         {
+          "name": "importRequest",
+          "type": "AfCalendarImportReview",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
           "name": "interactionCancel",
           "type": "AfCalendarInteractionCancel",
           "required": false,
@@ -1517,8 +1733,40 @@
           "deprecated": false
         },
         {
+          "name": "resourceLayoutChange",
+          "type": "AfCalendarResourceLayout",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
           "name": "retry",
           "type": "void",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "selectedEventsChange",
+          "type": "readonly AfCalendarEvent[]",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "selectedResourceIdChange",
+          "type": "string",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "timelineScaleChange",
+          "type": "AfCalendarTimelineScale",
           "required": false,
           "defaultValue": null,
           "description": "",
@@ -1703,6 +1951,15 @@
           "values": []
         },
         {
+          "name": "scopeDelete",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
           "name": "showClose",
           "type": "boolean",
           "required": false,
@@ -1768,6 +2025,24 @@
           "values": []
         },
         {
+          "name": "availabilityResult",
+          "type": "AfCalendarAvailabilityResult | null",
+          "required": false,
+          "defaultValue": "null",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "booking",
+          "type": "AfCalendarBookingOptions",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
           "name": "busy",
           "type": "boolean",
           "required": false,
@@ -1782,6 +2057,15 @@
           "required": false,
           "defaultValue": "null",
           "description": "<p>Borrador inicial. <code>null</code> arranca un evento nuevo con los valores por defecto.</p>\n",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "editorFields",
+          "type": "readonly AfCalendarEditorFieldsDirective[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "",
           "deprecated": false,
           "values": []
         },
@@ -1808,6 +2092,15 @@
           "type": "readonly AfCalendarEventTypeDefinition[] | undefined",
           "required": false,
           "defaultValue": "undefined",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "holdSeconds",
+          "type": "number | null",
+          "required": false,
+          "defaultValue": "null",
           "description": "",
           "deprecated": false,
           "values": []
@@ -1847,6 +2140,15 @@
           "type": "readonly AfCalendarRecurrenceScope[]",
           "required": false,
           "defaultValue": "[]",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "repeatEnabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
           "description": "<p>Alcances ofrecidos al guardar una ocurrencia de serie. Vacío: no es serie.</p>\n",
           "deprecated": false,
           "values": []
@@ -1914,8 +2216,32 @@
           "deprecated": false
         },
         {
+          "name": "holdRequest",
+          "type": "AfCalendarEventSaveIntent",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "retryAvailability",
+          "type": "void",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
           "name": "save",
           "type": "AfCalendarEventSaveIntent",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false
+        },
+        {
+          "name": "scopeChange",
+          "type": "AfCalendarRecurrenceScope",
           "required": false,
           "defaultValue": null,
           "description": "",
@@ -1944,6 +2270,24 @@
           "values": []
         },
         {
+          "name": "cellTemplate",
+          "type": "TemplateRef<AfCalendarCellContext>",
+          "required": false,
+          "defaultValue": null,
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "embedded",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
           "name": "events",
           "type": "readonly AfCalendarEvent[]",
           "required": false,
@@ -1966,6 +2310,15 @@
           "type": "string",
           "required": false,
           "defaultValue": "'Planificación'",
+          "description": "",
+          "deprecated": false,
+          "values": []
+        },
+        {
+          "name": "hiddenDays",
+          "type": "readonly AfCalendarWeekday[]",
+          "required": false,
+          "defaultValue": "[]",
           "description": "",
           "deprecated": false,
           "values": []
@@ -8222,7 +8575,7 @@
       "category": "Forms",
       "description": "Grupo accesible de opciones mutuamente excluyentes.",
       "docsUrl": "/storybook/?path=/docs/components-forms-radiogroup--docs",
-      "template": "<af-radio-group [label]=\"label\" [options]=\"options\" [value]=\"value\" [layout]=\"layout\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />",
+      "template": "<af-radio-group [label]=\"label\" [options]=\"options\" [value]=\"value\" [layout]=\"layout\" [hint]=\"hint\" [disabled]=\"disabled\" [required]=\"required\" (valueChange)=\"valueChange($event)\" />",
       "directives": [],
       "inputs": [
         {

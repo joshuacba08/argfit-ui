@@ -13,6 +13,7 @@ import type { AfIconName } from '@argfit-ui/core';
 import { AfIconComponent } from '@argfit-ui/primitives';
 
 import { DocsCodeBlockComponent } from '../../shared/code-block.component';
+import { ThemePickerComponent } from '../../shared/theme-picker.component';
 
 type DeviceMode = 'ios' | 'android' | 'tablet';
 type PhoneTab = 'returns' | 'activity' | 'balance';
@@ -82,9 +83,9 @@ const MOBILE_ACTIVITY = [
 ] as const;
 
 const MOBILE_ALLOCATION = [
-  { label: 'USD Cash', pct: 44, amount: '$1,051.20', color: '#00D4FF' },
-  { label: 'Equities', pct: 34, amount: '$812.28', color: '#00C853' },
-  { label: 'Digital Assets', pct: 22, amount: '$525.60', color: '#FFB300' },
+  { label: 'USD Cash', pct: 44, amount: '$1,051.20', color: 'var(--af-chart-accent)' },
+  { label: 'Equities', pct: 34, amount: '$812.28', color: 'var(--af-chart-success)' },
+  { label: 'Digital Assets', pct: 22, amount: '$525.60', color: 'var(--af-chart-warning)' },
 ] as const;
 
 const PLAYGROUND_TABS: readonly { readonly id: PlaygroundTab; readonly label: string }[] = [
@@ -233,6 +234,7 @@ const DAY_AGENDA: Readonly<Record<number, readonly { readonly time: string; read
     AfProgress,
     AfToggle,
     DocsCodeBlockComponent,
+    ThemePickerComponent,
   ],
   styleUrl: './landing-adaptive-pwa-showcase.component.scss',
   template: `
@@ -247,7 +249,7 @@ const DAY_AGENDA: Readonly<Record<number, readonly { readonly time: string; read
           <p class="pwa-lead">
             Write one Angular template with <code>&#64;argfit-ui/adaptive</code>. Switch between
             <strong>iOS</strong>, <strong>Android Material</strong>, and <strong>Tablet split-view</strong> below to
-            see how ArgFit&rsquo;s dark-first tokens, navigation, and layouts adapt automatically.
+            see how ArgFit&rsquo;s theme tokens, navigation, and layouts adapt automatically.
           </p>
 
           <!-- Platform + Theme Switcher -->
@@ -298,17 +300,7 @@ const DAY_AGENDA: Readonly<Record<number, readonly { readonly time: string; read
 
             <span class="pwa-controls__sep" aria-hidden="true"></span>
 
-            <button
-              type="button"
-              class="pwa-theme-switch"
-              [class.is-dark]="previewDark()"
-              [attr.aria-pressed]="previewDark()"
-              aria-label="Toggle device preview theme"
-              (click)="previewDark.set(!previewDark())"
-            >
-              <span class="pwa-theme-switch__thumb" aria-hidden="true"></span>
-              <span class="pwa-theme-switch__label">{{ previewDark() ? 'Dark' : 'Light' }}</span>
-            </button>
+            <app-theme-picker />
           </div>
 
           <a routerLink="/pwa" class="pwa-guide-link">
@@ -317,11 +309,7 @@ const DAY_AGENDA: Readonly<Record<number, readonly { readonly time: string; read
         </div>
 
         <!-- Stage: Interactive Mobile Phone OR Tablet Split-View PWA -->
-        <div
-          class="pwa-device-stage"
-          [attr.data-mode]="deviceMode()"
-          [class.is-light]="!previewDark()"
-        >
+        <div class="pwa-device-stage" [attr.data-mode]="deviceMode()">
           @if (deviceMode() === 'tablet') {
             <!-- TABLET SPLIT-VIEW PWA FRAME -->
             <div class="tablet-frame" aria-label="Interactive Tablet PWA split-view demo">
@@ -633,21 +621,13 @@ const DAY_AGENDA: Readonly<Record<number, readonly { readonly time: string; read
               <button type="button" [class.is-active]="deviceMode() === 'android'" (click)="deviceMode.set('android')">Android</button>
               <button type="button" [class.is-active]="deviceMode() === 'tablet'" (click)="deviceMode.set('tablet')">Tablet</button>
             </div>
-            <button
-              type="button"
-              class="pwa-live-device__theme"
-              (click)="previewDark.set(!previewDark())"
-              [attr.aria-label]="previewDark() ? 'Switch preview to light' : 'Switch preview to dark'"
-            >
-              {{ previewDark() ? 'Dark' : 'Light' }}
-            </button>
+            <app-theme-picker />
           </div>
 
           <div
             class="phone-frame phone-frame--playground"
             [class.phone-frame--tablet]="deviceMode() === 'tablet'"
             [attr.data-os]="deviceMode()"
-            [class.is-light]="!previewDark()"
           >
             <div class="phone-status">
               <span>9:41</span>
@@ -699,14 +679,16 @@ const DAY_AGENDA: Readonly<Record<number, readonly { readonly time: string; read
                   description="Tap below to test the adaptive ArgFit drawer."
                 />
 
+                @let sheetLabel = deviceMode() === 'tablet' ? 'Open Side Drawer' : 'Open Action Sheet';
                 <af-button
                   variant="primary"
                   size="sm"
                   icon="share-2"
+                  [ariaLabel]="sheetLabel"
                   [fullWidth]="true"
                   (pressed)="sheetOpen.set(true)"
                 >
-                  {{ deviceMode() === 'tablet' ? 'Open Side Drawer' : 'Open Action Sheet' }}
+                  {{ sheetLabel }}
                 </af-button>
 
                 @if (lastAction()) {
@@ -887,7 +869,6 @@ const DAY_AGENDA: Readonly<Record<number, readonly { readonly time: string; read
 })
 export class LandingAdaptivePwaShowcaseComponent {
   protected readonly deviceMode = signal<DeviceMode>('tablet');
-  protected readonly previewDark = signal(true);
   protected readonly phoneTab = signal<PhoneTab>('returns');
   protected readonly tabletNav = signal<TabletNav>('overview');
   protected readonly activeRange = signal<RangeKey>('6M');

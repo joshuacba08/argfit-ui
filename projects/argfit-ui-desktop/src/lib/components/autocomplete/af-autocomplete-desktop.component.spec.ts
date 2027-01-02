@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +14,7 @@ const EXERCISES: readonly AfAutocompleteOption<{ type: string }>[] = [
 
 @Component({
   imports: [AfAutocompleteDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-autocomplete-desktop
       label="Ejercicio"
@@ -35,7 +36,9 @@ const EXERCISES: readonly AfAutocompleteOption<{ type: string }>[] = [
       (createRequest)="creates.push($event)"
     />
     <ng-template #optionTemplate let-option let-selected="selected">
-      <span class="custom-option">{{ option.label }} · {{ option.data?.type }}{{ selected ? ' ✓' : '' }}</span>
+      <span class="custom-option"
+        >{{ option.label }} · {{ option.data?.type }}{{ selected ? ' ✓' : '' }}</span
+      >
     </ng-template>
   `,
 })
@@ -233,7 +236,11 @@ describe('AfAutocompleteDesktopComponent', () => {
     ]);
 
     host.hasMore.set(false);
-    host.options.set([...EXERCISES, { value: 'row', label: 'Remo con barra' }, { value: 'pull', label: 'Dominadas' }]);
+    host.options.set([
+      ...EXERCISES,
+      { value: 'row', label: 'Remo con barra' },
+      { value: 'pull', label: 'Dominadas' },
+    ]);
     fixture.detectChanges();
     list.dispatchEvent(new Event('scroll'));
     expect(host.pages).toHaveLength(2);
@@ -272,7 +279,13 @@ describe('AfAutocompleteDesktopComponent', () => {
       h.value.set('run');
     });
     focus();
-    const rendered = Array.from(root.querySelectorAll('.custom-option')).map((node) => node.textContent?.trim());
-    expect(rendered).toEqual(['Sentadilla búlgara · Fuerza', 'Press banca · Fuerza', 'Carrera continua · Resistencia ✓']);
+    const rendered = Array.from(root.querySelectorAll('.custom-option')).map((node) =>
+      node.textContent?.trim(),
+    );
+    expect(rendered).toEqual([
+      'Sentadilla búlgara · Fuerza',
+      'Press banca · Fuerza',
+      'Carrera continua · Resistencia ✓',
+    ]);
   });
 });

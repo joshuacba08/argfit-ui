@@ -1,6 +1,7 @@
 import type { StorybookConfig } from '@storybook/angular-vite';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -9,6 +10,7 @@ const fromWorkspace = (path: string): string => `${workspaceRoot.replaceAll('\\'
 const noticesFile = '3rdpartylicenses.txt';
 
 const config: StorybookConfig = {
+  staticDirs: [{ from: '../../argfit-ui-core/fonts', to: '/fonts' }],
   stories: [
     '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../src/**/*.docs.mdx',
@@ -46,7 +48,7 @@ const config: StorybookConfig = {
           // Vite detects @ionic/core/components, where Ionic does not ship the root license.
           const requireFromIonic = createRequire(require.resolve('@ionic/angular/package.json'));
           const ionicLicense = readFileSync(
-            requireFromIonic.resolve('@ionic/core/LICENSE'),
+            join(dirname(requireFromIonic.resolve('@ionic/core/package.json')), 'LICENSE'),
             'utf8',
           ).trim();
           if (!notices.source.includes(ionicLicense)) {

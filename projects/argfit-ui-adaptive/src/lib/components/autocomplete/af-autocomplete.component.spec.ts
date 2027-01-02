@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -10,6 +10,7 @@ import { AF_AUTOCOMPLETE_SLOT_DIRECTIVES } from './af-autocomplete-slots.directi
 
 @Component({
   imports: [ReactiveFormsModule, AfAutocompleteComponent, ...AF_AUTOCOMPLETE_SLOT_DIRECTIVES],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-autocomplete
       label="Ejercicio"

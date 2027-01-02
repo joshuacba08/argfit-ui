@@ -1,6 +1,6 @@
 # Productive Release Operations
 
-This document defines the release operations policy for the productive `2.x` line.
+This document defines the release operations policy for the productive `3.x` line.
 
 The source manifests and production packages use the same stable version. Production packages publish through the `latest` npm dist-tag.
 
@@ -8,7 +8,7 @@ The source manifests and production packages use the same stable version. Produc
 
 - Integrate finished work into `develop` and remove delivery branches once merged.
 - Open the stable release pull request from `develop` to `main`. Tag the verified release commit on `main` and synchronize `develop` with it.
-- Production tags use annotated semver tags without prerelease identifiers, such as `v2.2.0` or `v2.2.1`.
+- Production tags use annotated semver tags without prerelease identifiers, such as `v3.0.0` or `v3.0.1`.
 - Alpha, beta and Beta+ tags stay on their dedicated prerelease workflows and must not use the production publish workflow.
 
 ## Required Release Gate
@@ -29,7 +29,7 @@ Production npm publishing is performed by `.github/workflows/publish-production.
 
 The workflow:
 
-- runs on manual dispatch and on `v2.*.*` tag pushes
+- runs on manual dispatch and on `v3.*.*` tag pushes
 - checks out the exact release tag
 - rejects prerelease tags
 - runs `pnpm release:production:check`
@@ -46,7 +46,7 @@ The production workflow must not be dispatched from an arbitrary commit. It publ
 
 ## Patch Release Procedure
 
-Patch releases (`2.0.x`) are for compatible fixes as defined in [semver policy](./semver-policy.md).
+Patch releases (`3.0.x`) are for compatible fixes as defined in [semver policy](./semver-policy.md).
 
 Use this procedure for a production patch:
 
@@ -57,7 +57,7 @@ Use this procedure for a production patch:
 5. Update `CHANGELOG.md` with the patch entry before tagging.
 6. Run `pnpm release:production:check` locally.
 7. Open and merge the release pull request after CI is green.
-8. Create the annotated tag, for example `git tag -a v2.1.1 -m "ArgFit UI 2.1.1"`.
+8. Create the annotated tag, for example `git tag -a v3.0.1 -m "ArgFit UI 3.0.1"`.
 9. Push the tag and let `.github/workflows/publish-production.yml` publish the packages.
 10. Verify npm shows all seven `@argfit-ui/*` packages on the `latest` dist-tag for the patch version.
 

@@ -1,13 +1,14 @@
 # ArgFit UI
 
-![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Ionic](https://img.shields.io/badge/Ionic-9-3880FF?logo=ionic&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-10.28-F69220?logo=pnpm&logoColor=white)
-![Status](https://img.shields.io/badge/status-2.8.0-2599D5)
+![Status](https://img.shields.io/badge/status-3.0.0-2599D5)
 
 ArgFit UI is an adaptive Angular UI platform for enterprise applications, dashboards, SaaS products, and mobile-first workflows.
 
-It provides a semantic, vendor-independent public API while rendering through specialized engines internally: PrimeNG for desktop experiences, Ionic Angular for mobile experiences, and a lightweight adaptive layer that chooses the right implementation for the current platform.
+It provides a semantic, vendor-independent public API while rendering through specialized engines internally: its own renderers on native elements and the Angular CDK for desktop experiences, Ionic Angular for mobile experiences, and a lightweight adaptive layer that chooses the right implementation for the current platform.
 
 ## Why ArgFit UI
 
@@ -21,7 +22,7 @@ Modern product teams often need one design system that works across dense deskto
 
 ## Project Status
 
-ArgFit UI is aligned on the stable `2.8.0` production contract. Publishable packages use exact `2.8.0` internal peers, public npm metadata and the `latest` dist-tag.
+ArgFit UI 3 requires Angular and CDK 22.3, TypeScript 6.0 and Ionic Angular 9.1.2 or later within v9. Use Node 22.22.3+, 24.15+ or 26.x. See the [quickstart](docs/productive/quickstart.md) and [migration guide](docs/productive/migration-2-to-3.md). PrimeNG is no longer required.
 
 The production release gate keeps the broad Beta+ validation substrate for regression confidence, then rebuilds and validates stable production packages under `dist/production-tarballs/`.
 
@@ -46,7 +47,7 @@ showcase
 | Core       | `@argfit-ui/core`       | Tokens, themes, shared types, platform services, configuration     |
 | Primitives | `@argfit-ui/primitives` | Vendor-agnostic accessibility and low-level composition utilities  |
 | Chart runtime | technical peer | Lazy ECharts option builder shared by both renderers |
-| Desktop    | `@argfit-ui/desktop`    | PrimeNG-backed desktop implementations kept behind ArgFit APIs     |
+| Desktop    | `@argfit-ui/desktop`    | Desktop implementations on native elements and the Angular CDK     |
 | Mobile     | `@argfit-ui/mobile`     | Ionic-backed mobile implementations kept behind ArgFit APIs        |
 | Adaptive   | `@argfit-ui/adaptive`   | Public adaptive components that select desktop or mobile rendering |
 
@@ -76,7 +77,7 @@ For the production consumer contract, start with:
 - [Productive enterprise readiness](docs/productive/enterprise-readiness.md)
 - [Migration beta/Beta+ to 1.0](docs/productive/migration-beta-to-1-0.md)
 - [Productive release checklist](docs/productive/release-checklist.md)
-- [Productive release notes](docs/productive/release-notes-2.8.0.md)
+- [Productive release notes](docs/productive/release-notes-3.0.0.md)
 - [Productive release operations](docs/productive/release-operations.md)
 - [Productive support policy](docs/productive/support-policy.md)
 - [Productive quality gates](docs/productive/quality-gates.md)
@@ -357,7 +358,7 @@ ArgFit UI includes a local architecture guard that protects layer boundaries:
 pnpm guard:architecture
 ```
 
-The guard prevents accidental coupling such as importing PrimeNG or Ionic from `core`, `primitives`, or `adaptive`, and helps keep the public API vendor-independent.
+The guard prevents accidental coupling such as importing Ionic from `core`, `primitives`, or `adaptive`, or PrimeNG from any package, and helps keep the public API vendor-independent.
 
 ## Documentation
 
@@ -378,7 +379,7 @@ documentation.
 projects/
   argfit-ui-core/        Shared tokens, themes, services, types, and config
   argfit-ui-primitives/  Accessibility and low-level vendor-agnostic utilities
-  argfit-ui-desktop/     Desktop implementations backed by PrimeNG internally
+  argfit-ui-desktop/     Desktop implementations on native elements and the Angular CDK
   argfit-ui-mobile/      Mobile implementations backed by Ionic internally
   argfit-ui-adaptive/    Public adaptive components and orchestration
   showcase/              Local showcase and integration playground
@@ -401,4 +402,4 @@ ArgFit UI code is expected to follow these constraints:
 
 ## Versioning And Distribution
 
-The workspace and publishable packages are aligned on `2.8.0`. The root workspace remains private. Publishable `@argfit-ui/*` packages, including `@argfit-ui/chart-runtime` and `@argfit-ui/mcp`, are MIT licensed and prepared for public npm distribution with the `latest` dist-tag, while production tarballs remain available for manual verification under `dist/production-tarballs/`.
+The workspace and publishable packages are aligned on `3.0.0`. The root workspace remains private. Publishable `@argfit-ui/*` packages, including `@argfit-ui/chart-runtime` and `@argfit-ui/mcp`, are MIT licensed and prepared for public npm distribution with the `latest` dist-tag, while production tarballs remain available for manual verification under `dist/production-tarballs/`.

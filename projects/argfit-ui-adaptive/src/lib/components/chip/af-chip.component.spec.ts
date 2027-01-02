@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi, type AfIconName } from '@argfit-ui/core';
@@ -6,6 +6,7 @@ import { AfChipComponent } from './af-chip.component';
 
 @Component({
   imports: [AfChipComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-chip
       [icon]="icon"

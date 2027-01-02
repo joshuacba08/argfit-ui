@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfEscapeKeyDirective } from './af-escape-key.directive';
 
 @Component({
   imports: [AfEscapeKeyDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section afEscapeKey (afEscape)="onEscape()">
       <button type="button">child</button>

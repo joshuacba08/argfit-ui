@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfInputDesktopComponent } from './af-input-desktop.component';
 
 @Component({
   imports: [AfInputDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-input-desktop
       label="Nombre completo"

@@ -45,6 +45,15 @@ describe('ArgFit MCP protocol', () => {
     const text = result.content.find((content) => content.type === 'text');
     expect(text?.type === 'text' ? text.text : '').toContain('AfSelect');
 
+    const graphite = await client.callTool({
+      name: 'get_design_tokens',
+      arguments: { theme: 'graphite', query: 'bg-surface' },
+    });
+    expect(graphite.isError).not.toBe(true);
+    expect(JSON.stringify(graphite.content)).toContain('#191B20');
+    const palette = await client.readResource({ uri: 'argfit://tokens/graphite' });
+    expect(JSON.stringify(palette.contents)).toContain('#191B20');
+
     const commandPalette = await client.callTool({
       name: 'get_component',
       arguments: { component: 'AfCommandPalette' },

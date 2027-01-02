@@ -1,7 +1,21 @@
 :host {
+  border-radius: var(--af-radius-md);
   display: inline-flex;
+  position: relative;
   vertical-align: middle;
   width: var(--af-button-content-width, auto);
+}
+
+.af-button-ripple {
+  border-radius: inherit;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.af-button-desktop:disabled + .af-button-ripple {
+  display: none;
 }
 
 :host(.af-button-host-full) {
@@ -34,7 +48,8 @@
   width: var(--af-button-content-width, auto);
 }
 
-.af-button-desktop:focus-visible {
+.af-button-desktop:focus-visible,
+.af-button-desktop.af-keyboard-focused {
   box-shadow: var(--af-focus-ring);
 }
 
@@ -102,6 +117,34 @@
 .af-button-desktop:disabled {
   cursor: not-allowed;
   opacity: 0.56;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.af-button-desktop--primary, .af-button-desktop--danger):hover:not(:disabled, :focus-visible, .af-keyboard-focused) {
+    box-shadow: var(--af-shadow-md);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  // Keep the hit target stationary when a press starts near either edge.
+  .af-button-desktop > :is(af-icon, .af-button-desktop__content) {
+    transition: scale var(--af-duration-normal) var(--af-ease-spring);
+  }
+
+  .af-button-desktop:enabled:is(:active, .af-touch-active) > :is(af-icon, .af-button-desktop__content) {
+    scale: 0.95;
+    transition: scale var(--af-duration-fast) var(--af-ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-button-desktop {
+    transition: none;
+  }
+
+  .af-button-desktop:enabled:is(:active, .af-touch-active) {
+    opacity: 0.8;
+  }
 }
 
 .af-button-desktop__content {

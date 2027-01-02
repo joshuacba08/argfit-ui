@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -13,6 +13,7 @@ import { AfTimePickerComponent } from './af-time-picker.component';
 
 @Component({
   imports: [AfTimePickerComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-time-picker
       label="Hora de inicio"
@@ -34,6 +35,7 @@ class TimePickerHostComponent {
 
 @Component({
   imports: [AfTimePickerComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-time-picker label="Hora" [formControl]="control" />`,
 })
 class TimePickerFormHostComponent {

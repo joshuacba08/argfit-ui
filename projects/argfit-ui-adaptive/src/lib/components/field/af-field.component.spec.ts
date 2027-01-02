@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfFieldComponent } from './af-field.component';
@@ -27,6 +27,7 @@ import {
     AfInputGroupControlDirective,
     AfInputGroupSuffixDirective,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-field label="Sesion" helperText="Campo base" inputId="base-field" labelMode="ifta">
       <input id="base-field" />

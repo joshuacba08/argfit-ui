@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi } from '@argfit-ui/core';
@@ -19,6 +19,7 @@ import { AfCardComponent } from './af-card.component';
     AfCardEyebrowDirective,
     AfCardContentDirective,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-card variant="metric" tone="primary" [interactive]="true" (pressed)="onPressed()">
       <header afCardHeader>

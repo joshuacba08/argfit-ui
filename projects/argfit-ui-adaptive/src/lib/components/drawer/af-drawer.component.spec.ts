@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi } from '@argfit-ui/core';
@@ -6,6 +6,7 @@ import { AfDrawerComponent } from './af-drawer.component';
 
 @Component({
   imports: [AfDrawerComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-drawer
       [open]="true"

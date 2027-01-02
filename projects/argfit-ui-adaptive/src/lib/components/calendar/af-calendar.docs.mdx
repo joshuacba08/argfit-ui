@@ -5,7 +5,7 @@ import * as CalendarStories from './af-calendar.stories';
 
 # Calendar
 
-Grilla temporal adaptativa. Recibe las ocurrencias visibles del rango y emite intenciones tipadas: no hace HTTP, no persiste, no expande series y nunca infiere la zona horaria del navegador. La aplicación es la fuente de verdad; el calendario decide cómo se ve, no qué pasa.
+Calendario adaptativo con eventos individuales, series, recursos y reservas. La aplicación conserva los datos y confirma los cambios.
 
 <div className="af-doc-tabs">
   <input className="af-doc-tabs__input" type="radio" name="calendar-doc-tabs" id="calendar-tab-features" value="features" aria-label="Características" defaultChecked />
@@ -53,13 +53,71 @@ import {
 ```
 
 - Un solo componente adaptativo: la misma API alimenta escritorio y móvil.
-- Motor de layout determinista, sin medir el DOM y sin `ResizeObserver`.
+- Motor de layout determinista. Timeline observa el tamaño del área desplazable para montar únicamente los tramos necesarios.
 - Toolbar, franja de todo el día, eje temporal e indicador de hora actual.
 - Tres densidades con la misma información: 24, 32 y 44 px de slot.
 - Ocho estados de evento, siempre con icono o texto además del color.
 - Ranuras de composición y templates tipados para toolbar, evento y cabecera de día.
 
 <Canvas of={CalendarStories.Default} sourceState="shown" />
+
+### Archivos e impresión
+
+Registra `provideAfCalendarExchange()` y activa `exchange` solo donde haga falta. En móvil las tres acciones abren una hoja con desplazamiento propio. En escritorio se abre un diálogo. Los archivos se procesan localmente.
+
+<Canvas of={CalendarStories.Exchange} sourceState="hidden" />
+
+```ts
+import { Component, signal } from '@angular/core';
+import { AfCalendar, provideAfCalendarExchange, provideAfCalendarTimeline } from '@argfit-ui/adaptive';
+import { afCalendarExpandRecurrence, type AfCalendarImportReview, type AfCalendarEvent,
+  type AfCalendarResource } from '@argfit-ui/core';
+
+@Component({
+  imports: [AfCalendar],
+  providers: [provideAfCalendarTimeline(), provideAfCalendarExchange()],
+  template: `<af-calendar timeZone="America/Argentina/Buenos_Aires"
+    [views]="['week','agenda','resource-timeline']" [events]="events()" [resources]="resources()"
+    [recurrence]="expand" [exchange]="true" [exchangeMetaKeys]="['load','location']"
+    (importRequest)="review($event)" />`,
+})
+export class Schedule {
+  readonly expand = afCalendarExpandRecurrence;
+  readonly events = signal<readonly AfCalendarEvent[]>([]);
+  readonly resources = signal<readonly AfCalendarResource[]>([]);
+  readonly pending = signal<AfCalendarImportReview | null>(null);
+  review(batch: AfCalendarImportReview) {
+    this.pending.set(batch);
+  }
+  // Llamar solo después de validar y confirmar el lote en la aplicación.
+  accept(batch: AfCalendarImportReview) {
+    if (batch !== this.pending() || batch.errors.length || batch.conflicts.length) return;
+    this.events.update(old => [...old, ...batch.events]);
+    this.resources.update(old => [...old, ...batch.resources]);
+    this.pending.set(null);
+  }
+}
+```
+
+**Importar** admite un archivo de hasta 5 MB. La propuesta se recalcula si el anfitrión cambia los datos. La identidad de evento combina `id`, `seriesId` y `occurrenceId`. Para recursos se compara `id`. Las coincidencias se omiten. Un cambio de contenido en la misma identidad, recursos desconocidos o capacidad insuficiente requieren corregir el archivo. Solo se emite `importRequest` al confirmar un lote nuevo sin errores ni conflictos. La revisión comprueba la reserva inicial contra los eventos conocidos. La aplicación valida la serie completa, permisos, bloqueos, retenciones y disponibilidad remota antes de guardar en una transacción.
+
+**Exportar** incluye las fuentes cargadas, también las que quedan fuera de pantalla. Aplica los permisos de lectura y filtra las fuentes antes de pasarlas al calendario. Se excluyen retenciones, versiones y campos privados. El archivo usa fechas civiles y horas de 24 horas independientes de las etiquetas regionales.
+
+- **JSON v1** conserva `version`, `timeZone`, `events` y `resources`, incluida la jerarquía, horarios, asignaciones con cantidad, reglas y excepciones. Autoriza las claves JSON de `meta` con `exchangeMetaKeys` en ambos extremos. La lista inicial está vacía. Evita secretos y referencias internas también en los campos autorizados.
+- **CSV** usa UTF-8, coma, comillas dobles y cabecera fija `id,seriesId,occurrenceId,title,subtitle,date,start,end,kind,endDate,timeZone,type,colorToken,state`. Escapa fórmulas con apóstrofo. Admite ocurrencias resueltas. Omite el catálogo, las asignaciones y los campos propios.
+- **ICS** usa iCalendar 2.0 con VEVENT simples, UID, SUMMARY, DESCRIPTION opcional y DTSTART/DTEND. Usa UTC con segundos en cero o VALUE=DATE con fin exclusivo. La importación asigna color neutro. Omite campos de dominio, asignaciones y recursos. Las horas flotantes, TZID, series, excepciones y duraciones horarias de 24 horas o más requieren otro formato. Usa JSON para trasladar series.
+
+Para una interfaz propia, importa `afCalendarExport(format, data)`, `afCalendarPreviewImport(format, text, data)` y `afCalendarPrintModel(options)` desde `@argfit-ui/core`. Los dos primeros aceptan `json`, `csv` e `ics`. El conjunto incluye `events`, `timeZone` y opcionalmente `resources` y `metaKeys`.
+
+**Imprimir** abre el diálogo del navegador. Elige desde y hasta inclusive, hasta 366 días, y un recurso o grupo. El modelo usa fin exclusivo, la zona de visualización, los días ocultos y las ocurrencias cargadas. Incluye cada actividad una vez, aunque ocupe varias filas. La vista previa muestra hasta diez. Carga el intervalo completo antes de imprimir una agenda remota.
+
+### Migración y ejemplos para asistentes
+
+- Para una agenda sencilla conserva `AfCalendar`, `events` y `timeZone`. Los eventos sin recursos siguen siendo válidos. Para reservas usa `assignments` y controla la confirmación desde el anfitrión. Una asignación individual de cantidad uno admite el campo anterior `resourceId`.
+- Conserva las ocurrencias resueltas o proporciona el motor con `[recurrence]="expand"`. Las vistas de día, semana, mes, año, agenda y recursos comparten selección, edición, plantillas y configuración regional.
+- Si ya utilizas Timeline de la fase 4, registra `provideAfCalendarTimeline()` en la aplicación o el contenedor. Se mantienen las escalas, agrupaciones y solicitudes de reasignación. Deja fuera el proveedor y la extensión de archivos si no se usan.
+- Al generar un ejemplo para un asistente, consulta `AfCalendar` en MCP y valida el fragmento con `validate_usage`. Conserva identificadores estables. El ejemplo anterior deja la aceptación en manos de la aplicación.
+- Ejecuta `pnpm build:libs` y `node tools/calendar-bundles.mjs` para comparar los dos consumidores Angular optimizados. El informe `.tmp/calendar-bundles.json` suma el JavaScript de todos los fragmentos y su gzip. Comprueba que el consumidor mínimo omite los marcadores de Timeline, recurrencia e intercambio.
 
 ### Modelo de datos
 
@@ -82,7 +140,17 @@ const events: AfCalendarEvent[] = [
 
 ### Zona horaria
 
-`timeZone` es obligatoria. El componente no convierte zonas: la usa para rotular y la propaga en el rango visible y en las intenciones, para que la resuelva el consumidor con sus propias reglas. Inferirla del navegador es la forma más rápida de mostrarle a un cuerpo técnico un entrenamiento a la hora equivocada.
+`timeZone` define la zona IANA de origen por defecto. Cada actividad con hora puede indicar su propia `timeZone`. `display.timeZone` define la zona de la cuadrícula, el editor, las consultas y los intervalos emitidos. Al convertir una actividad se conserva `sourceTimeZone`. Los días completos mantienen sus fechas civiles. Las repeticiones se calculan en la hora local de la fuente antes de proyectarlas.
+
+```html
+<af-calendar [events]="sessions" timeZone="America/New_York" [firstDay]="6"
+  [display]="{ timeZone: 'Europe/Madrid', locale: 'ar-EG', calendar: 'islamic-civil',
+               numberingSystem: 'arab', hour12: true, direction: 'rtl' }" />
+```
+
+`locale`, `calendar` y `numberingSystem` usan Intl para presentar etiquetas. La estructura de los meses y la persistencia siguen usando fechas gregorianas. Configura `hour12` para elegir entre 12 y 24 horas. `direction` orienta también las flechas y gestos. Las traducciones de las acciones se proporcionan mediante `labels`. El formato regional no traduce los textos de la aplicación. Una hora ambigua se proyecta con el primer instante y una hora de origen inexistente genera un error al convertirla. La disponibilidad local exige horas inequívocas.
+
+<Canvas of={CalendarStories.International} sourceState="hidden" />
 
 ### Composición
 
@@ -107,11 +175,77 @@ La semana laboral no es otro motor: es la vista `week` con `hiddenDays`. Cambia 
 <Canvas of={CalendarStories.ThreeDay} sourceState="hidden" />
 <Canvas of={CalendarStories.WorkWeek} sourceState="hidden" />
 
+### Timeline
+
+Registra `provideAfCalendarTimeline()` desde `@argfit-ui/adaptive` en `providers` del contenedor, como en el ejemplo de Archivos e impresión.
+
+Usa `timeline` para ver las actividades en una línea de tiempo común. El modo `resource-timeline` reparte las mismas ocurrencias entre personas, espacios o equipamiento. En ambos casos `timelineScale` admite `day`, `week` (predeterminado), `month` y `year`. El mes abarca únicamente sus fechas civiles. El rango que emite `visibleRangeChange` mantiene el fin exclusivo.
+
+<Canvas of={CalendarStories.Timeline} sourceState="hidden" />
+
+```html
+<af-calendar view="resource-timeline" [views]="['resource-timeline', 'timeline', 'week']"
+  [(anchorDate)]="date" timeZone="America/Argentina/Buenos_Aires"
+  [events]="activities()" [resources]="resources"
+  [(timelineScale)]="scale" [(resourceLayout)]="layout"
+  [(selectedResourceId)]="selection" [(collapsedResourceIds)]="folded"
+  [editable]="true" [selectable]="true"
+  (resourceAssignRequest)="review($event)" (eventMoveRequest)="review($event)" />
+```
+
+```ts
+import { signal } from '@angular/core';
+import type { AfCalendarResource, AfCalendarTimelineScale, AfCalendarResourceLayout } from '@argfit-ui/core';
+
+readonly date = signal('2026-08-12');
+readonly scale = signal<AfCalendarTimelineScale>('day');
+readonly layout = signal<AfCalendarResourceLayout>('rows');
+readonly selection = signal('');
+readonly folded = signal<readonly string[]>([]);
+readonly resources: readonly AfCalendarResource[] = [
+  { id: 'north', title: 'Predio norte' },
+  { id: 'field', parentId: 'north', title: 'Cancha 1' },
+  { id: 'gym', parentId: 'north', title: 'Gimnasio', capacity: 24 },
+];
+```
+
+<Canvas of={CalendarStories.ResourceTimeline} sourceState="hidden" />
+
+- **Filas** (`rows`) mantiene el tiempo horizontal. En Día, el eje muestra las 24 horas y se desplaza inicialmente a `minTime`. En Semana, Mes y Año, cada columna es una fecha. Las actividades del mismo día ocupan carriles separados y conservan sus horas. Una barra de varios días respeta el fin exclusivo.
+- **Grupos**. Cada `parentId` apunta a otro recurso. Se admiten varios niveles y se conserva el orden de los hermanos. Solo se reservan hojas. Las cabeceras plegables cuentan ocurrencias distintas por grupo, aunque ocupen varias hojas. Las marcas horizontales indican actividad, no capacidad libre. El árbol necesita identificadores únicos, sin ciclos ni padres ausentes.
+- **Selector**. Un grupo muestra su subárbol, una hoja aísla ese recurso y la cadena vacía restablece el conjunto. La selección conserva la fecha. El control de búsqueda abre una hoja en móvil. Los eventos sin recurso conocido quedan en «Sin asignar» cuando se muestra el conjunto completo.
+- **Columnas**. `date-first` compara recursos dentro de cada fecha. `resource-first` recorre los días de un mismo recurso antes de pasar al siguiente. Estos modos usan las hojas de la selección independientemente de los grupos plegados en Filas. Desplázate hacia arriba para ver Todo el día. Al tocar un solape se abre la lista de actividades.
+
+<Canvas of={CalendarStories.ResourceColumns} sourceState="hidden" />
+
+**Interacción**. Pulsa una actividad para abrir el detalle y F2 para editarla. Para moverla, usa Enter o Espacio, las flechas y otra vez Enter o Espacio. Escape cancela. En móvil, arrastra desde la marca superior de la tarjeta y desplázate desde el resto. En Día se ajusta a 15 minutos. En las demás escalas por filas se mueve por fecha. En columnas, las flechas verticales cambian la hora y las horizontales recorren las columnas. La duración se cambia en el editor.
+
+Una reasignación reemplaza solo la hoja de origen y conserva el orden de `proposedResourceIds`. Se rechazan destinos duplicados y cabeceras de grupo. Revisa `allowMutation`, el alcance de serie y el flujo de reservas antes de actualizar los datos. Timeline usa una vista previa durante el gesto y vuelve a los datos del consumidor al soltar. La aplicación acepta el cambio proporcionando la colección actualizada. La historia de recursos aplica los movimientos en memoria y expone altas, edición y eliminación como acciones de Storybook.
+
+**Rendimiento**. Se indexan los datos del rango al cambiar entradas. El DOM mantiene el área visible, dos filas de margen por lado, un tramo horizontal adicional por lado y el elemento enfocado. La misma superficie en móvil y escritorio conserva los ejes fijos y respeta RTL. Los atributos `data-slot` incluyen `timeline`, `timeline-scroll`, `timeline-row`, `timeline-tick` y `resource-filter`.
+
+Para reproducir las mediciones, compila Storybook y ejecuta en PowerShell con estas variables de entorno.
+
+```powershell
+$env:STORYBOOK_CALENDAR_BENCHMARK = '1'
+$env:STORYBOOK_STORY = 'data-calendar--resource-timeline'
+try { node tools/storybook-visual.mjs --smoke }
+finally { Remove-Item Env:STORYBOOK_CALENDAR_BENCHMARK, Env:STORYBOOK_STORY }
+```
+
+Las historias Timeline Scale 200 y 400 usan 50 sesiones por recurso. El informe `.tmp/storybook-visual/calendar-timeline.json` registra Chromium, elementos montados y tiempos en ms a 1280 × 800. Las medianas incluyen dos cuadros de estabilización y, para el arrastre, la automatización del puntero. Sirven para comparar ejecuciones en la misma máquina. El escenario repite el desplazamiento en RTL y prueba gestos y rotación en anchos de 320, 390 y 430 px.
+
 ### Mes
 
-Seis filas fijas, días fuera de mes atenuados y overflow explícito. La celda nunca crece: cuando hay más actividades de las que entran, se indica con `+N más` en lugar de ocultarlas en silencio.
+El mes ocupa las semanas necesarias y atenúa los días de los meses vecinos. Pulsa `+N más` para ver las actividades ocultas. Escape pliega la lista y devuelve el foco al botón.
 
 <Canvas of={CalendarStories.Month} sourceState="hidden" />
+
+### Año
+
+Incluye `'year'` en `views` para ofrecer doce meses con marcas de actividad. Las flechas recorren fechas habilitadas y Enter abre el día. Si Día está fuera de las vistas ofrecidas, se usa Mes, Agenda o la lista de esa fecha. El rango anual incluye el 29 de febrero cuando corresponde y termina al empezar el año siguiente.
+
+<Canvas of={CalendarStories.Year} sourceState="hidden" />
 
 ### Agenda
 
@@ -121,7 +255,17 @@ Lista agrupada por día, pensada como vista principal en móvil y como alternati
 
 ### Móvil
 
-Móvil no es una semana de escritorio comprimida. El renderer móvil resuelve `week`, `work-week` y `resources` como rango de tres días, y `month` como agenda; para un mes en pantalla angosta está `AfCalendarMiniMonth`. Además fuerza densidad `touch`: 24 o 32 px de slot dejarían los bloques por debajo del target táctil mínimo de 44 px.
+En móvil, Semana, Semana laboral, Tres días y Recursos muestran tres días visibles. Las flechas avanzan o retroceden un bloque completo y omiten los días ocultos. Semana laboral también salta el fin de semana. La vista elegida se conserva en `visibleRangeChange`. En Recursos, el selector permite cambiar de recurso aunque las reservas estén desactivadas. Timeline mantiene la escala elegida.
+
+Mes combina el calendario de fechas y la agenda del día seleccionado. Al elegir otra fecha, la lista se actualiza sin abandonar el mes. En Agenda se carga la semana de la tira de fechas, incluidos los días anteriores a la selección.
+
+La barra usa un selector con búsqueda cuando hay más de cuatro vistas o se comparte espacio con la selección múltiple. Las grillas usan densidad `touch` para facilitar la interacción táctil.
+
+En tres días, los eventos que comparten espacio se agrupan en una tarjeta con contador. Día admite dos columnas legibles. Si coinciden más actividades o falta espacio para pulsarlas, toca el contador para consultar todos los horarios, seleccionar actividades o abrir una para editarla. Dos turnos consecutivos conservan sus tarjetas si cada uno tiene espacio táctil suficiente.
+
+<Canvas of={CalendarStories.Simultaneous} sourceState="hidden" />
+
+Para revisar todas las historias de Calendar, ejecuta `pnpm build-storybook` y luego `node tools/storybook-visual.mjs --calendar`. El recorrido comprueba accesibilidad con axe y guarda las capturas de escritorio y móvil en ambos temas en `.tmp/storybook-visual`.
 
 ### Densidad
 
@@ -131,7 +275,53 @@ Móvil no es una semana de escritorio comprimida. El renderer móvil resuelve `w
 
   <section className="af-doc-tabs__panel" data-tab="interaction">
 
+## Eventos y reservas opcionales
+
+Un mismo calendario permite crear una rutina sin reservar nada y organizar un entrenamiento con instalaciones y material. Selecciona una franja o usa el botón de creación. La aplicación configura los tipos mediante `eventTypes` o `provideAfCalendarEventTypes`.
+
+<Canvas of={CalendarStories.GeneralEvents} />
+
+El ejemplo proyecta campos solo para Rutina. Importa `AfCalendarEditorFieldsDirective` desde `@argfit-ui/adaptive` y usa `setField` para actualizar el borrador sin disparar el guardado. La aplicación también puede insertar su propio componente de edición en esta plantilla.
+
+```html
+<ng-template afCalendarEditorFields="gym" let-draft let-setField="setField">
+  <af-input label="Rutina" [value]="'' + (draft.values['routine'] ?? '')"
+    (valueChange)="setField('routine', $event)" />
+</ng-template>
+```
+
+### Disponibilidad local
+
+Prueba el miércoles 12 de agosto de 2026 de 10:00 a 11:00. Añade la cancha, la entrenadora y seis pulsómetros. De 10:30 a 11:00 quedan cuatro. Reduce la cantidad a cuatro y confirma. Verás la actividad en los tres recursos y una sola vez en la agenda. La entrenadora tiene un bloqueo de 12:00 a 13:00. La cobertura de esta demo se limita a la semana inicial.
+
+<Canvas of={CalendarStories.LocalBooking} />
+
+### Confirmación remota
+
+La historia simula una aplicación que responde con saldos de hasta cuatro pulsómetros. El primer guardado sin retención devuelve un conflicto. El borrador sigue abierto. Retener aparta los recursos durante un minuto simulado. Cancelar libera la retención. La aplicación debe garantizar la exclusión entre usuarios y el vencimiento aunque se cierre la página.
+
+<Canvas of={CalendarStories.RemoteBooking} />
+
+### En otro producto
+
+El registro de tipos puede describir una reunión con orden del día y sala opcional.
+
+<Canvas of={CalendarStories.OfficeBooking} />
+
+### Contrato de reservas
+
+- Activa `booking` con `mode` local o remoto, `holds` opcional, `types` para restringir tipos y `stepMinutes` para el selector de hora. Sin reservas se conserva el guardado habitual. El tipo deportivo de una rutina se define en la aplicación.
+- Cada recurso tiene capacidad uno por defecto. Usa `capacity` para cantidades compartidas y `businessHours` con `days` (domingo 0), `start` y `end` para horarios locales. Los eventos llevan `assignments`, una lista de pares `resourceId` y `quantity`. Para una unidad también se admite el campo anterior `resourceId`. Si envías ambas representaciones, deben identificar el mismo recurso y una sola unidad. Una discrepancia impide confirmar la reserva.
+- En modo local, entrega a `availability` el rango completo, zona, eventos, bloqueos y retenciones vigentes. Todos los intervalos usan fecha y hora civil `YYYY-MM-DDTHH:mm` y fin exclusivo. Si falta cobertura o la hora es ambigua, comprueba la selección con la aplicación.
+- En modo remoto, responde a `availabilityRequest` con el mismo `requestId` y tramos `slots` sin huecos ni solapamientos. El saldo `free` ya excluye el consumo propio al editar. Se descartan las respuestas anteriores. Cada solicitud necesita un identificador único.
+- `bookingRequest` identifica la acción, el borrador y su selección. Devuelve en `bookingState` el identificador y el estado. Para `held`, incluye `holdId` y `expiresAt` en milisegundos Unix. Actualiza los eventos y responde `confirmed` tras guardar o cancelar. Ante `rejected`, `expired` o `error`, incluye el mensaje para el usuario. Mantén `pending` hasta conocer el resultado de una operación incierta.
+- `editorRequest` proporciona modo, borrador y evento de origen. Con `overlays=false` la aplicación hospeda el editor y controla el guardado. No persistas al seleccionar una franja. En el editor integrado usa `eventSave` para eventos ordinarios y `bookingRequest` para reservas.
+
 ## Interacción
+
+Activa `multiSelect` para marcar varias actividades con Seleccionar, Ctrl o Cmd + clic, o Ctrl + Espacio en un bloque horario. El contador se conserva al cambiar de vista. `[(selectedEvents)]` sincroniza la selección con la aplicación. Cada ocurrencia se identifica por `id`, `seriesId` y `occurrenceId`, aunque aparezca en varios días o recursos. `dateSelect` comunica una fecha civil al pulsar su cabecera o número. `selectable` controla la creación de intervalos por separado.
+
+En escritorio, enfoca una tarjeta o pasa el puntero para ver su resumen. Abre las acciones con el botón secundario o Mayús + F10. Las actividades canceladas o de solo lectura conservan el detalle. Escape cierra el menú o la lista de coincidencias y devuelve el foco al control de origen. Con `[overlays]="false"` la aplicación recibe la activación y presenta su propio detalle.
 
 Con `editable` los bloques se arrastran entre horas y días, y los handles de inicio y fin cambian la duración. `timedAllDayConversion` habilita el cruce entre la grilla horaria y la franja de día completo. Con `selectable` se dibuja un rango sobre una franja vacía para crear.
 
@@ -160,7 +350,50 @@ Reglas que el componente garantiza:
 
 ### Series recurrentes
 
-Si la ocurrencia tiene `seriesId`, el calendario **no** emite la mutación: emite `recurrenceScopeRequest` con los alcances posibles y espera que la aplicación resuelva cuál aplicar. El componente nunca expande ni divide series.
+Elige entre recibir ocurrencias externas con `seriesId` y `occurrenceId`, o importar el motor opcional de `@argfit-ui/core`. El componente acepta ambas fuentes. Una ocurrencia explícita prevalece sobre la generada con la misma identidad.
+
+```ts
+import { afCalendarExpandRecurrence, type AfCalendarEvent } from '@argfit-ui/core';
+
+readonly expand = afCalendarExpandRecurrence;
+readonly sessions: readonly AfCalendarEvent[] = [{
+  id: 'fuerza', title: 'Fuerza', kind: 'timed', colorToken: 'gym',
+  date: '2026-08-10', start: '08:00', end: '09:00',
+  timeZone: 'America/Argentina/Buenos_Aires',
+  recurrence: {
+    rrule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=18',
+    rDates: ['2026-08-13'],
+    exDates: ['2026-08-14'],
+    exceptions: { '2026-08-12': { title: 'Movilidad', start: '09:00', end: '10:15' } },
+  },
+}];
+```
+
+```html
+<af-calendar [events]="sessions" [recurrence]="expand" anchorDate="2026-08-12"
+  timeZone="America/Argentina/Buenos_Aires" [editable]="true" [createButton]="true"
+  (eventSave)="save($event)" (eventDelete)="remove($event)" />
+```
+
+<Canvas of={CalendarStories.Series} sourceState="hidden" />
+
+Abre Movilidad, pulsa Editar y elige Toda la serie. El jueves 13 hay un bloqueo. Vuelve a Solo esta ocurrencia para comprobar la respuesta simulada de la aplicación.
+
+#### Reglas compatibles
+
+- `FREQ` admite `DAILY`, `WEEKLY`, `MONTHLY` y `YEARLY`. El prefijo `RRULE:` es opcional. `INTERVAL` es un entero positivo.
+- `COUNT` cuenta las repeticiones desde el inicio, antes de las exclusiones. Como alternativa, `UNTIL` admite una fecha civil inclusiva `YYYYMMDD` o `YYYY-MM-DD`.
+- `BYDAY` se admite en reglas semanales con códigos de dos letras de `MO` a `SU`, incluyendo el día de inicio. Las semanas de la regla comienzan el lunes. El primer día de la interfaz se configura con `firstDay`. Los días inexistentes del mes se omiten.
+- `rDates` añade fechas sin duplicarlas. `exDates` excluye fechas. `exceptions` aplica cambios por fecha original o cancela con `null`. Una sustitución explícita prevalece sobre una exclusión. Para otras reglas entrega las ocurrencias ya calculadas. Una regla incompatible produce un error visible.
+- La identidad generada usa el `id` de la fuente, su `seriesId` o el mismo `id`, y la fecha original como `occurrenceId`. Una excepción reprogramada conserva esa clave. La aplicación carga las fuentes y excepciones que pueden entrar en la ventana, incluso desde otra zona o semana.
+
+#### Ediciones y reservas
+
+El editor y la eliminación admiten `this`, `this-and-following` y `all`. Persiste una excepción, divide la serie o modifica la fuente según el alcance. Al mover o redimensionar, el motor y los paneles integrados ofrecen la elección antes de emitir el cambio. Con paneles externos o sin motor, resuelve `recurrenceScopeRequest` en la aplicación.
+
+Con recursos, cada sesión propuesta en el rango se comprueba por separado. En modo local suministra la cobertura en la zona visible. En remoto, si llega `visibleOccurrences`, responde al `requestId` del lote con `slots: []` y una entrada en `occurrences` por cada identificador de consulta, cada una con su saldo. La aplicación debe considerar las sesiones del lote entre sí. Una respuesta incompleta deja la reserva pendiente. La retención temporal se ofrece para una sesión individual.
+
+**El rango consultado no garantiza la serie completa.** Si `bookingRequest.requiresSeriesValidation` es verdadero, comprueba toda la operación, las excepciones, los cambios estacionales y los recursos fuera de la ventana antes de confirmar. El servidor conserva la decisión final.
 
 <Canvas of={CalendarStories.RecurrenceScope} sourceState="hidden" />
 
@@ -287,6 +520,11 @@ expansión usa `labels.moreTemplate`.
     'views',
     'anchorDate',
     'timeZone',
+    'display',
+    'recurrence',
+    'exchange',
+    'exchangeMetaKeys',
+    'importRequest',
     'density',
     'firstDay',
     'hiddenDays',
@@ -306,10 +544,28 @@ expansión usa `labels.moreTemplate`.
     'allowMutation',
     'mutationTimeoutMs',
     'selectable',
+    'multiSelect',
+    'selectedEvents',
+    'selectedEventsChange',
+    'dateSelect',
     'createButton',
     'overlays',
     'eventTypes',
     'resources',
+    'timelineScale',
+    'timelineScaleChange',
+    'resourceLayout',
+    'resourceLayoutChange',
+    'selectedResourceId',
+    'selectedResourceIdChange',
+    'collapsedResourceIds',
+    'collapsedResourceIdsChange',
+    'booking',
+    'availability',
+    'bookingState',
+    'bookingRequest',
+    'availabilityRequest',
+    'editorRequest',
     'labels',
     'height',
     'loading',
@@ -339,11 +595,11 @@ expansión usa `labels.moreTemplate`.
 
 ### Límite de responsabilidad
 
-Es de la aplicación, no del componente:
+La aplicación se encarga de las siguientes operaciones.
 
 - Cargar el rango que anuncia `visibleRangeChange`.
-- Expandir series recurrentes: el calendario recibe ocurrencias ya resueltas, con `seriesId` y `occurrenceId`.
-- Resolver zonas horarias, permisos y reglas de disponibilidad.
+- Persistir las reglas, sus excepciones y las decisiones sobre el alcance.
+- Validar permisos, disponibilidad fuera del rango y reglas de negocio antes de confirmar.
 - Persistir cualquier cambio.
 
 ### Ranuras y templates
@@ -356,6 +612,35 @@ Es de la aplicación, no del componente:
 | `afCalendarFooter`    | ranura          | el pie del calendario             |
 | `afCalendarEvent`     | template tipado | el contenido del bloque de evento |
 | `afCalendarDayHeader` | template tipado | la cabecera de columna de día     |
+| `afCalendarCell` | template tipado | el número en Mes y Año |
+| `afCalendarResource` | template tipado | el recurso |
+| `afCalendarBar` | template tipado | la navegación |
+| `afCalendarPanel` | template tipado | el contenido del detalle |
+
+Importa `AF_CALENDAR_TEMPLATE_DIRECTIVES` y usa `afCalendarFor` para especializar una plantilla en una vista. Se usa la primera coincidencia de esa vista, luego la global y finalmente la presentación integrada. Mantén el contenido de celdas y tarjetas libre de botones anidados.
+
+```html
+<af-calendar [events]="events()" [timeZone]="zone" [views]="['month', 'week']">
+  <ng-template afCalendarEvent let-item>{{ item.title }}</ng-template>
+  <ng-template afCalendarEvent afCalendarFor="week" let-item>
+    <strong>{{ item.title }}</strong>
+    <small>{{ item.subtitle }}</small>
+  </ng-template>
+</af-calendar>
+```
+
+<Canvas of={CalendarStories.ScopedTemplates} sourceState="shown" />
+
+| Contexto | Valor implícito | Otros valores |
+| --- | --- | --- |
+| Evento | actividad | `event`, `compact`, `selected`, `durationMinutes` |
+| Cabecera | fecha civil | `date`, `isToday`, `isWeekend`, `eventCount` |
+| Celda | fecha civil | datos de cabecera, `events`, `outside` |
+| Recurso | recurso | `date` |
+| Barra | rango visible | `navigate(-1 o 1)`, `today()`, `changeView(view)` |
+| Panel | actividad | `close()`, `edit` opcional según permisos |
+
+El host expone `data-platform` y `data-view`. Las tarjetas usan `data-slot="event"`, `data-selected`, `data-color` y `data-state`. Los bloques horarios incluyen `data-dragging`. Para pruebas y estilos, usa también `data-slot` con `year`, `cell` y su `data-date`, `selection`, `overlap` y su `data-count`, `overlap-list`, `preview`, `actions` o `panel`.
 
   </section>
 
@@ -363,7 +648,12 @@ Es de la aplicación, no del componente:
 
 ## Theming
 
-El calendario consume únicamente tokens públicos `--af-*`. Los propios del componente son:
+Calendar y sus widgets heredan el tema activo de ArgFit UI. En la barra de Storybook,
+alterna entre **Dark**, **Light** y **Graphite** para comparar la misma vista.
+La grilla usa el azul marino de las tarjetas en `argfit-dark` y gris grafito en
+`argfit-graphite`. En ambos temas oscuros las cabeceras usan `--af-surface-2`.
+En `argfit-light` la grilla es blanca y las cabeceras usan el fondo de la página.
+Para personalizar una instancia, redefine estos tokens en su contenedor.
 
 | Token                                   | Uso                                 |
 | --------------------------------------- | ----------------------------------- |
@@ -386,8 +676,8 @@ Los colores de evento son tokens semánticos: el consumidor pasa `colorToken`, n
 
 ## Playground
 
-<Canvas of={CalendarStories.Default} sourceState="hidden" />
-<Controls of={CalendarStories.Default} />
+<Canvas of={CalendarStories.Playground} sourceState="hidden" />
+<Controls of={CalendarStories.Playground} />
 
   </section>
 </div>

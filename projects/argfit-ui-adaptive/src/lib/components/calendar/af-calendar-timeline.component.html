@@ -1,0 +1,295 @@
+@if (showToolbar()) {
+  <header>
+    <div class="title">
+      <strong [title]="range().title">{{ heading() }}</strong>
+      <small [title]="range().timeZone">{{ mobile() ? city() : range().timeZone }}</small>
+    </div>
+    <div class="nav">
+      <button type="button" (click)="navigate.emit(-1)" [attr.aria-label]="labels().previous">
+        <af-icon [name]="rtl() ? 'chevron-right' : 'chevron-left'" size="sm" />
+      </button>
+      <button type="button" (click)="today.emit()">{{ labels().today }}</button>
+      <button type="button" (click)="navigate.emit(1)" [attr.aria-label]="labels().next">
+        <af-icon [name]="rtl() ? 'chevron-left' : 'chevron-right'" size="sm" />
+      </button>
+      @if (createButton()) {
+        <af-button icon="plus" [ariaLabel]="labels().create" (pressed)="create.emit()" />
+      }
+    </div>
+    <div class="segments scale" role="group" [attr.aria-label]="copy().scale">
+      @for (s of scales; track s) {
+        <button
+          type="button"
+          [attr.data-scale]="s"
+          [attr.aria-pressed]="scale() === s"
+          (click)="scaleChange.emit(s)"
+        >
+          {{ labels().viewLabels[s] ?? 'Año' }}
+        </button>
+      }
+    </div>
+    @if (viewOptions().length > 1) {
+      <af-select
+        class="view"
+        [searchable]="mobile()"
+        [placeholder]="ariaLabel()"
+        [options]="viewOptions()"
+        [value]="range().view"
+        (valueChange)="chooseView($event)"
+      />
+    }
+  </header>
+  @if (grouped()) {
+    <div class="filter">
+      <af-select
+        data-slot="resource-filter"
+        [searchable]="true"
+        [placeholder]="copy().all"
+        [searchPlaceholder]="copy().filter"
+        [options]="resources()"
+        [value]="selected()"
+        (valueChange)="chooseResource($event)"
+      />
+      <div class="segments layouts" role="group" [attr.aria-label]="copy().layout">
+        @for (modeId of layouts; track modeId) {
+          <button
+            type="button"
+            [attr.data-layout]="modeId"
+            [attr.aria-label]="copy()[modeId]"
+            [title]="copy()[modeId]"
+            [attr.aria-pressed]="mode() === modeId"
+            (click)="layoutChange.emit(modeId)"
+          >
+            <af-icon
+              [name]="
+                modeId === 'rows' ? 'list' : modeId === 'date-first' ? 'calendar-days' : 'columns-3'
+              "
+              size="sm"
+            />
+            <span>{{ copy()[modeId] }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+  <ng-container *ngTemplateOutlet="tools() ?? null" />
+}
+@if (offline() || partial()) {
+  <div class="notice" role="status">
+    {{ offline() ? labels().offline : labels().partial }}
+    <button type="button" (click)="retry.emit()">{{ labels().retry }}</button>
+  </div>
+}
+@if (error()) {
+  <div class="notice" role="alert">
+    {{ error() }}<ng-container *ngTemplateOutlet="errorTemplate() ?? null" />
+    <af-button variant="secondary" (pressed)="retry.emit()">{{ labels().retry }}</af-button>
+  </div>
+} @else if (loading()) {
+  <div role="status" class="notice">{{ labels().loading }}</div>
+} @else if (
+  empty() || !countX() || !lanes().length || (!grouped() && !lanes()[0].count && !selectable())
+) {
+  <div role="status" class="notice">
+    {{ labels().noEvents }}<ng-container *ngTemplateOutlet="emptyTemplate() ?? null" />
+  </div>
+} @else {
+  <div
+    #viewport
+    class="viewport"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="ariaLabel()"
+    data-slot="timeline-scroll"
+    (scroll)="onScroll(viewport)"
+    [style.--rail.px]="rail()"
+    [style.--pitch.px]="pitch()"
+    [style.--unit.px]="unit()"
+    [style.--head.px]="head"
+  >
+    <div
+      class="board"
+      [class.rtl]="rtl()"
+      [style.width.px]="width()"
+      [style.height.px]="depth()"
+      (click)="slot($event)"
+    >
+      <div class="axis">
+        @if (rail()) {
+          <div class="corner">
+            @if (columns()) {
+              <af-icon name="clock" size="sm" />
+            } @else {
+              {{ labels().viewLabels.resources }}
+            }
+          </div>
+        }
+        @for (tick of ticks(); track tick.index) {
+          <button
+            type="button"
+            class="tick"
+            data-slot="timeline-tick"
+            [style.inset-inline-start.px]="rail() + tick.index * unit()"
+            [class.current]="tick.date === range().anchorDate && !hourly()"
+            [attr.data-date]="tick.date"
+            [attr.aria-label]="
+              hourly()
+                ? tick.title
+                : longDate(tick.date, labels()) + ' ' + (tick.lane?.node?.resource?.title ?? '')
+            "
+            (focus)="pinTick(tick.index)"
+            (blur)="focus.set(null)"
+            (click)="dateSelect.emit(tick.date)"
+          >
+            <strong>{{ tick.title }}</strong>
+            @if (tick.subtitle) {
+              <small>{{ tick.subtitle }}</small>
+            }
+          </button>
+        }
+      </div>
+      @for (entry of visibleRows(); track entry.index) {
+        @let node = entry.row?.lane?.node;
+        <div
+          class="lane"
+          data-slot="timeline-row"
+          [attr.data-resource]="node?.resource?.id"
+          [class.group]="node?.group"
+          [style.--level]="node?.depth ?? 0"
+          [style.top.px]="head + entry.index * pitch()"
+        >
+          @if (columns()) {
+            <div class="name clock">{{ entry.label }}</div>
+          } @else if (grouped()) {
+            @if (node && node.group) {
+              <div class="summary" aria-hidden="true">
+                @for (tick of ticks(); track tick.index) {
+                  @let hits = entry.row.lane.activity?.get(tick.index);
+                  @if (hits) {
+                    <span
+                      [style.inset-inline-start.px]="rail() + tick.index * unit() + 4"
+                      [style.width.px]="unit() - 8"
+                      [style.opacity]="hits > 1 ? 0.65 : 0.32"
+                    ></span>
+                  }
+                }
+              </div>
+              <button
+                class="name branch"
+                type="button"
+                [attr.aria-expanded]="!collapsed().includes(node.resource.id)"
+                (focus)="pinRow(entry.index)"
+                (blur)="focus.set(null)"
+                (click)="fold(node.resource.id)"
+              >
+                <af-icon
+                  size="xs"
+                  [name]="
+                    collapsed().includes(node.resource.id)
+                      ? rtl()
+                        ? 'chevron-left'
+                        : 'chevron-right'
+                      : 'chevron-down'
+                  "
+                />
+                <span
+                  ><strong>{{ node.resource.title }}</strong
+                  ><small>{{ entry.row.lane.count }} {{ copy().activities }}</small></span
+                >
+              </button>
+            } @else {
+              <div class="name leaf" [attr.data-color]="node?.resource?.colorToken ?? 'neutral'">
+                @if (entry.row.track && entry.index !== visibleRows()[0].index) {
+                  <span class="continuation" [attr.aria-label]="node?.resource?.title">↳</span>
+                } @else if (node && resourceTemplate(); as template) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      template;
+                      context: { $implicit: node.resource, date: range().anchorDate }
+                    "
+                  />
+                } @else {
+                  <span>
+                    <strong>{{ node?.resource?.title ?? copy().unassigned }}</strong>
+                    @if (node?.resource?.subtitle) {
+                      <small>{{ node?.resource?.subtitle }}</small>
+                    }
+                  </span>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+      @for (block of blocks(); track block.key) {
+        @let e = block.item.event;
+        @let moving = preview()?.block?.key === block.key;
+        @let clipped = clippedStart(block);
+        @let marked = selection().has(block.item.key);
+        <button
+          type="button"
+          class="card"
+          [attr.data-slot]="block.group ? 'overlap' : 'event'"
+          [attr.data-event-key]="block.group ? null : block.item.key"
+          [attr.data-resource]="block.source"
+          [attr.data-color]="e.colorToken"
+          [attr.data-state]="e.state ?? 'normal'"
+          [attr.data-selected]="marked"
+          [attr.aria-pressed]="multiSelect() && !block.group ? marked : null"
+          [attr.data-dragging]="moving"
+          [attr.aria-grabbed]="moving || null"
+          [attr.aria-label]="
+            block.group ? block.group.length + ' ' + copy().activities : describe(e, labels())
+          "
+          [style.inset-inline-start.px]="rail() + block.x + clipped + (moving ? preview()!.dx : 0)"
+          [style.top.px]="head + block.y + (moving ? preview()!.dy : 0)"
+          [style.width.px]="block.w - 6 - clipped"
+          [style.height.px]="block.h - 8"
+          (focus)="pin(block)"
+          (blur)="release(block)"
+          (keydown)="key(block, $event)"
+          (click)="click(block, $event)"
+          (pointerdown)="suppress = false"
+          afPointerDrag
+          [afPointerDragDisabled]="!movable(block)"
+          [afPointerDragLongPress]="0"
+          (dragStart)="start(block)"
+          (dragMove)="move($event)"
+          (dragEnd)="finish($event)"
+          (dragCancel)="cancel($event.cancelReason === 'escape' ? 'escape' : 'pointer-cancel')"
+        >
+          @if (block.group; as groupItems) {
+            <strong>{{ groupItems.length }} {{ copy().activities }}</strong
+            ><small>{{ e.title }}</small>
+          } @else if (eventTemplate(); as template) {
+            <ng-container
+              *ngTemplateOutlet="
+                template;
+                context: {
+                  $implicit: e,
+                  event: e,
+                  compact: block.w < 120,
+                  selected: marked,
+                  durationMinutes: duration(e),
+                }
+              "
+            />
+          } @else {
+            <strong>{{ e.title }}</strong
+            ><small>{{ time(e) }}</small>
+          }
+          @if (e.state && e.state !== 'normal') {
+            <span class="status">{{ labels().stateLabels[e.state] }}</span>
+          }
+          @if (mobile() && movable(block)) {
+            <span class="grip" aria-hidden="true"></span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+}
+@if (message()) {
+  <div class="notice" role="status">{{ message() }}</div>
+}
+<ng-container *ngTemplateOutlet="footer() ?? null" />

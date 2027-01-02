@@ -1,3 +1,4 @@
+import { afCalendarDateLabel } from './af-calendar-format';
 import type { AfCalendarLabels, AfCalendarWeekday } from '../types/calendar.types';
 
 /**
@@ -113,7 +114,7 @@ export function afCalendarDiffDays(a: string, b: string): number {
 export function afCalendarLongDate(date: string, labels: AfCalendarLabels): string {
   const { month, day } = toParts(date);
   const weekday = labels.weekdaysShort[afCalendarDayOfWeek(date)];
-  return `${weekday} ${day} de ${labels.months[month - 1].toLowerCase()}`;
+  return afCalendarDateLabel(date,labels,'long',`${weekday} ${day} de ${labels.months[month - 1].toLowerCase()}`);
 }
 
 export function afCalendarIsWeekend(date: string): boolean {

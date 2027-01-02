@@ -12,7 +12,7 @@ ArgFit UI is an adaptive Angular UI platform designed to support:
 
 The system provides a unified API while internally rendering:
 
-- PrimeNG for desktop
+- ArgFit renderers on native elements and the Angular CDK for desktop
 - Ionic for mobile
 
 ---
@@ -155,7 +155,7 @@ Ionic, primitives or adaptive components. Applications do not import it directly
 
 # 3. argfit-ui-desktop
 
-The desktop layer provides desktop-oriented implementations using PrimeNG internally.
+The desktop layer provides desktop-oriented implementations built on native elements and the Angular CDK.
 
 Responsibilities:
 
@@ -166,7 +166,8 @@ Responsibilities:
 - Sidebar navigation
 - Desktop forms
 
-PrimeNG is considered an internal rendering engine.
+It MUST NOT depend on PrimeNG or another UI component library: their release and
+license terms would decide which Angular versions ArgFit UI can support.
 
 Public APIs MUST remain vendor-independent.
 
@@ -235,7 +236,7 @@ Example:
 
 Internally:
 
-- Desktop → PrimeNG implementation
+- Desktop → ArgFit implementation
 - Mobile → Ionic implementation
 
 ---
@@ -283,7 +284,7 @@ APP --> ADAPTIVE
 ADAPTIVE --> DESKTOP
 ADAPTIVE --> MOBILE
 
-DESKTOP --> PRIMENG[PrimeNG]
+DESKTOP --> CDK[Angular CDK]
 MOBILE --> IONIC[Ionic]
 ```
 
@@ -463,7 +464,7 @@ The first implemented component slice is:
 AfButton
   core: shared button types, tokens, theme service, platform service
   primitives: shared vendor-agnostic helpers such as AfVisuallyHiddenComponent
-  desktop: PrimeNG directive used internally with ArgFit styling
+  desktop: native button with ArgFit styling
   mobile: Ionic standalone button used internally with ArgFit styling
   adaptive: public af-button API that delegates by platform
 ```

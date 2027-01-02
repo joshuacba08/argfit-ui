@@ -24,7 +24,7 @@ const meta: Meta<AfCalendarNextSessionComponent> = {
         'mostrar una métrica sin componente temporal: usar AfMetricCard',
       ],
       platforms: ['desktop', 'mobile'],
-      tokens: ['--af-border-strong', '--af-primary', '--af-event-match-accent', '--af-event-match-bg'],
+      tokens: ['--af-calendar-surface', '--af-calendar-grid-line', '--af-primary', '--af-event-match-accent', '--af-event-match-bg'],
       related: ['AfCalendar', 'AfCalendarUpcoming', 'AfMetricCard'],
     },
     docs: {
@@ -80,6 +80,11 @@ export const Default: Story = { args: DEFAULT_ARGS };
 export const Countdown: Story = {
   name: 'Cuenta regresiva',
   args: { ...DEFAULT_ARGS, now: '2026-08-12T09:15' },
+};
+
+export const SingleAction: Story = {
+  name: 'Una acción',
+  args: { ...DEFAULT_ARGS, secondaryActionLabel: undefined },
 };
 
 export const Loading: Story = { name: 'Carga', args: { ...DEFAULT_ARGS, loading: true } };

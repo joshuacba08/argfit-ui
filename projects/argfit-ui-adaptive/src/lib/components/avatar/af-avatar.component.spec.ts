@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi, type AfIconName } from '@argfit-ui/core';
@@ -6,6 +6,7 @@ import { AfAvatarComponent } from './af-avatar.component';
 
 @Component({
   imports: [AfAvatarComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-avatar
       [label]="label"

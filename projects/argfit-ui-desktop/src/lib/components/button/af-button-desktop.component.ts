@@ -6,7 +6,6 @@ import {
   input,
   output,
 } from '@angular/core';
-import { ButtonDirective } from 'primeng/button';
 
 import {
   AfThemeService,
@@ -16,11 +15,13 @@ import {
   type AfButtonVariant,
   type AfIconName,
 } from '@argfit-ui/core';
-import { AfIconComponent } from '@argfit-ui/primitives';
+import { AfButtonFeedbackDirective, AfIconComponent } from '@argfit-ui/primitives';
+
+import { AF_DESKTOP_BASE_STYLES } from '../../providers/af-desktop-base-styles';
 
 @Component({
   selector: 'af-button-desktop',
-  imports: [ButtonDirective, AfIconComponent],
+  imports: [AfButtonFeedbackDirective, AfIconComponent],
   templateUrl: './af-button-desktop.component.html',
   styleUrl: './af-button-desktop.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,10 +44,11 @@ export class AfButtonDesktopComponent {
 
   constructor() {
     inject(AfThemeService);
+    inject(AF_DESKTOP_BASE_STYLES);
   }
 
   protected onClick(event: MouseEvent): void {
-    if (this.loading()) {
+    if (this.disabled() || this.loading()) {
       event.preventDefault();
       event.stopPropagation();
       return;

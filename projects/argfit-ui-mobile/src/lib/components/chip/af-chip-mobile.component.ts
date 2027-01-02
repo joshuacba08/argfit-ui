@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -9,6 +8,7 @@ import {
   output,
   ViewEncapsulation,
 } from '@angular/core';
+import { IonChip } from '@ionic/angular';
 
 import {
   AfThemeService,
@@ -21,12 +21,11 @@ import { AfIconComponent } from '@argfit-ui/primitives';
 
 @Component({
   selector: 'af-chip-mobile',
-  imports: [AfIconComponent],
+  imports: [AfIconComponent, IonChip],
   templateUrl: './af-chip-mobile.component.html',
   styleUrl: './af-chip-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: {
     class: 'af-chip-mobile',
     '[class]': 'hostClasses()',

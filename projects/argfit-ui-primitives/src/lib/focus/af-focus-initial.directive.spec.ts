@@ -1,10 +1,11 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfFocusInitialDirective } from './af-focus-initial.directive';
 
 @Component({
   imports: [AfFocusInitialDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div>
       <button type="button">other</button>

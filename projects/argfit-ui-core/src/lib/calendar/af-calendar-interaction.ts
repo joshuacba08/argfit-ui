@@ -1,3 +1,4 @@
+import { afCalendarClock } from './af-calendar-format';
 import type { AfCalendarInteractionOrigin } from '../types/calendar-mutation.types';
 import type { AfCalendarLabels } from '../types/calendar.types';
 
@@ -25,6 +26,7 @@ export interface AfCalendarInteractionState {
   readonly mode: AfCalendarInteractionMode;
   readonly origin: AfCalendarInteractionOrigin;
   /** `null` mientras se dibuja un rango nuevo: todavía no hay evento. */
+  readonly eventKey?: string;
   readonly eventId: string | null;
   readonly date: string;
   readonly startMinutes: number;
@@ -54,6 +56,7 @@ export interface AfCalendarInteractionState {
 export interface AfCalendarInteractionSource {
   readonly mode: AfCalendarInteractionMode;
   readonly origin: AfCalendarInteractionOrigin;
+  readonly eventKey?: string;
   readonly eventId?: string;
   readonly date: string;
   readonly startMinutes: number;
@@ -93,6 +96,7 @@ export function afCalendarBeginInteraction(
     mode: source.mode,
     origin: source.origin,
     eventId: source.eventId ?? null,
+    eventKey: source.eventKey,
     date: source.date,
     startMinutes: source.startMinutes,
     endMinutes: source.endMinutes,
@@ -304,8 +308,10 @@ export interface AfCalendarKeyboardDelta {
 export function afCalendarKeyboardDelta(
   key: string,
   shiftKey = false,
+  rtl = false,
 ): AfCalendarKeyboardDelta | null {
   const step = shiftKey ? 60 : AF_CALENDAR_SNAP_MINUTES;
+  if (rtl) key = key === 'ArrowLeft' ? 'ArrowRight' : key === 'ArrowRight' ? 'ArrowLeft' : key;
   switch (key) {
     case 'ArrowUp':
       return { minutes: -step, columns: 0 };
@@ -401,6 +407,6 @@ export function afCalendarInteractionAnnouncement(
   return labels.moveAnnouncement
     .replace('{title}', title)
     .replace('{day}', afCalendarLongDate(state.date, labels))
-    .replace('{start}', afCalendarToHhMm(state.startMinutes))
-    .replace('{end}', afCalendarToHhMm(state.endMinutes));
+    .replace('{start}', afCalendarClock(afCalendarToHhMm(state.startMinutes), labels))
+    .replace('{end}', afCalendarClock(afCalendarToHhMm(state.endMinutes), labels));
 }

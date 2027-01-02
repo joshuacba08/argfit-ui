@@ -2,7 +2,7 @@ import {
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
-    computed,
+    computed, linkedSignal,
     inject,
     input,
     output,
@@ -12,7 +12,7 @@ import {
 import {
     AF_CALENDAR_DEFAULT_LABELS,
     AF_CALENDAR_EVENT_TYPES,
-    afCalendarDurationLabel,
+    afCalendarDurationLabel, afCalendarClock, type AfCalendarRecurrenceScope,
     afCalendarLongDate,
     afCalendarToMinutes,
     AfPlatformService,
@@ -81,6 +81,10 @@ export class AfCalendarEventDetailComponent {
   readonly eventTypes = input<readonly AfCalendarEventTypeDefinition[] | undefined>(undefined);
   readonly labels = input<AfCalendarLabels>(AF_CALENDAR_DEFAULT_LABELS);
   readonly canEdit = input(false, { transform: booleanAttribute });
+  readonly scopeDelete = input(false, {transform:booleanAttribute});
+  protected readonly deleteScope = linkedSignal<AfCalendarEvent,AfCalendarRecurrenceScope>({
+    source:this.event, computation:()=>'this',
+  });
   readonly canDelete = input(false, { transform: booleanAttribute });
   readonly canDuplicate = input(false, { transform: booleanAttribute });
   readonly showClose = input(true, { transform: booleanAttribute });
@@ -115,8 +119,9 @@ export class AfCalendarEventDetailComponent {
   protected readonly timeLabel = computed(() => {
     const event = this.event();
     if (event.kind === 'all-day') return this.labels().allDay;
-    const minutes = afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start);
-    return `${event.start} – ${event.end} · ${afCalendarDurationLabel(minutes)}`;
+    const delta = afCalendarToMinutes(event.end) - afCalendarToMinutes(event.start);
+    const minutes = delta < 0 ? delta + 1440 : delta;
+    return `${afCalendarClock(event.start,this.labels())} – ${afCalendarClock(event.end,this.labels())} · ${afCalendarDurationLabel(minutes)}`;
   });
 
   protected readonly stateLabel = computed(() => {
@@ -157,6 +162,7 @@ export class AfCalendarEventDetailComponent {
   protected onDelete(): void {
     const event = this.event();
     this.deleteRequest.emit({
+      ...(this.scopeDelete() && event.seriesId ? {recurrenceScope:this.deleteScope()} : {}),
       eventId: event.id,
       occurrenceId: event.occurrenceId,
       seriesId: event.seriesId,

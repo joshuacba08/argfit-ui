@@ -6,50 +6,112 @@
         <span class="af-time-picker-desktop__required" aria-hidden="true">*</span>
       }
     </label>
-  } @else {
-    <span [id]="panelLabelId()" hidden>Elegir hora</span>
   }
 
-  <div class="af-time-picker-desktop__control">
-    <p-datepicker
-      afPickerOverlayEscape
-      #picker
-      class="af-time-picker-desktop__picker"
-      [inputId]="resolvedInputId()"
-      [ngModel]="valueAsDate()"
-      [ngModelOptions]="{ standalone: true }"
-      [name]="name() ?? ''"
-      [placeholder]="placeholder() ?? 'HH:mm'"
-      [ariaLabelledBy]="ariaLabelledBy()"
-      [ariaLabel]="ariaLabel()"
-      [attr.aria-describedby]="describedBy()"
-      [attr.aria-invalid]="errorText() ? 'true' : null"
-      [attr.aria-required]="required() ? 'true' : null"
-      [required]="required()"
-      [disabled]="disabled()"
-      [invalid]="!!errorText()"
-      [size]="pickerSize()"
-      [timeOnly]="true"
-      hourFormat="24"
-      [stepMinute]="minuteStep()"
-      [showIcon]="!readonly()"
-      iconDisplay="input"
-      [showOnFocus]="!readonly()"
-      [readonlyInput]="true"
-      [showButtonBar]="false"
-      [showClear]="!required() && !readonly()"
-      [fluid]="true"
-      inputStyleClass="af-time-picker-desktop__input"
-      [pt]="{ panel: { 'aria-labelledby': panelLabelId() } }"
-      panelStyleClass="af-time-picker-desktop__overlay"
-      [appendTo]="'body'"
-      [unstyled]="true"
-      (onShow)="onOverlayShow($event, picker)"
-      (onClose)="onOverlayClose()"
-      (ngModelChange)="onModelChange($event)"
-      (focus)="onFocus()"
-      (blur)="onBlur()"
-    />
+  <div
+    class="af-time-picker-desktop__control"
+    (focusin)="onFocusIn($event)"
+    (focusout)="onFocusOut($event)"
+  >
+    <div #anchor class="af-time-picker-desktop__picker">
+      <input
+        #field
+        class="af-time-picker-desktop__input"
+        type="text"
+        role="combobox"
+        aria-autocomplete="none"
+        aria-haspopup="dialog"
+        autocomplete="off"
+        readonly
+        [id]="resolvedInputId()"
+        [attr.name]="name() || null"
+        [value]="displayValue()"
+        [disabled]="disabled()"
+        [attr.placeholder]="placeholder() ?? 'HH:mm'"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-describedby]="describedBy()"
+        [attr.aria-controls]="open() ? panelId() : null"
+        [attr.aria-expanded]="open() ? 'true' : 'false'"
+        [attr.aria-invalid]="errorText() ? 'true' : null"
+        [attr.aria-readonly]="readonly() ? 'true' : null"
+        [attr.aria-required]="required() ? 'true' : null"
+        (click)="openPanel()"
+        (keydown)="onFieldKeydown($event)"
+      />
+      @if (clearable()) {
+        <button
+          type="button"
+          class="af-time-picker-desktop__clear"
+          tabindex="-1"
+          [attr.aria-label]="texts.clearValue"
+          (mousedown)="keepFocus($event)"
+          (click)="clear()"
+        >
+          <af-icon name="x" size="sm" decorative />
+        </button>
+      }
+      @if (!readonly()) {
+        <span class="af-time-picker-desktop__icon" (mousedown)="toggle($event)">
+          <af-icon name="clock" size="sm" decorative />
+        </span>
+      }
+    </div>
+
+    @if (open()) {
+      <div
+        #panel
+        class="af-time-picker-desktop__overlay"
+        popover="manual"
+        role="dialog"
+        aria-modal="true"
+        [id]="panelId()"
+        [attr.aria-labelledby]="label() ? labelId() : null"
+        [attr.aria-label]="label() ? null : 'Elegir hora'"
+        (mousedown)="keepFocus($event)"
+        (keydown.escape)="onEscape($event)"
+        (keydown.tab)="onPanelTab($any($event))"
+        (keydown.shift.tab)="onPanelTab($any($event))"
+      >
+        <div class="af-time-picker-desktop__time">
+          @for (item of units; track item.unit) {
+            @if (!$first) {
+              <span class="af-time-picker-desktop__separator" aria-hidden="true">:</span>
+            }
+            <div
+              class="af-time-picker-desktop__unit"
+              [attr.data-unit]="item.unit"
+              (keydown)="onUnitKeydown($event, item.unit)"
+            >
+              <button
+                type="button"
+                class="af-time-picker-desktop__step"
+                [attr.aria-label]="item.next"
+                (pointerdown)="onPressStart($event, item.unit, 1)"
+                (pointerup)="onPressEnd()"
+                (pointerleave)="onPressEnd()"
+                (pointercancel)="onPressEnd()"
+                (click)="onPress($event, item.unit, 1)"
+              >
+                <af-icon name="chevron-up" size="md" decorative />
+              </button>
+              <span class="af-time-picker-desktop__digits" aria-live="polite">{{ digits(item.unit) }}</span>
+              <button
+                type="button"
+                class="af-time-picker-desktop__step"
+                [attr.aria-label]="item.previous"
+                (pointerdown)="onPressStart($event, item.unit, -1)"
+                (pointerup)="onPressEnd()"
+                (pointerleave)="onPressEnd()"
+                (pointercancel)="onPressEnd()"
+                (click)="onPress($event, item.unit, -1)"
+              >
+                <af-icon name="chevron-down" size="md" decorative />
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
   </div>
 
   @if (errorText(); as error) {

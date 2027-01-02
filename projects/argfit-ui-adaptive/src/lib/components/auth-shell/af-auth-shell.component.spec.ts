@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';
@@ -18,6 +18,7 @@ import { AfAuthShellComponent } from './af-auth-shell.component';
     AfAuthShellBrandDirective,
     AfAuthShellFooterDirective,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-auth-shell ariaLabel="Acceso de prueba">
       <strong afAuthShellBrand>ArgFit</strong>
@@ -36,6 +37,7 @@ class AuthShellHostComponent {}
     AfAuthShellBrandDirective,
     AfAuthShellFooterDirective,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-auth-shell variant="centered" ariaLabel="Acceso móvil">
       <div afAuthShellBackground>Fondo</div>

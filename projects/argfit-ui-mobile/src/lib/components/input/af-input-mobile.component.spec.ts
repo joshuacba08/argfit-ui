@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfInputMobileComponent } from './af-input-mobile.component';
 
 @Component({
   imports: [AfInputMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-input-mobile
       label="Peso"
@@ -47,11 +48,7 @@ describe('AfInputMobileComponent', () => {
     @Component({
       imports: [AfInputMobileComponent],
       template: `
-        <af-input-mobile
-          label="Nombre"
-          [value]="value"
-          (focusChange)="focused = $event"
-        />
+        <af-input-mobile label="Nombre" [value]="value" (focusChange)="focused = $event" />
       `,
     })
     class FocusHost {
@@ -79,12 +76,7 @@ describe('AfInputMobileComponent', () => {
     @Component({
       imports: [AfInputMobileComponent],
       template: `
-        <af-input-mobile
-          label="Email"
-          error="Email invalido"
-          [disabled]="true"
-          [required]="true"
-        />
+        <af-input-mobile label="Email" error="Email invalido" [disabled]="true" [required]="true" />
       `,
     })
     class ErrorHost {}

@@ -4,7 +4,7 @@ This repository contains an adaptive Angular UI platform.
 
 The system supports:
 
-- Desktop rendering using PrimeNG internally
+- Desktop rendering with ArgFit components on the Angular CDK
 - Mobile rendering using Ionic internally
 - Unified adaptive APIs
 - Token-driven theming
@@ -16,12 +16,12 @@ The system supports:
 
 Use:
 
-- Angular 21+
+- Angular 22.3
 - Standalone components
 - Signals
 - inject()
 - TailwindCSS
-- PrimeNG
+- Angular CDK
 - Ionic Angular
 
 ---
@@ -99,11 +99,9 @@ inside primitives.
 
 ## desktop
 
-Contains desktop-oriented implementations using PrimeNG internally.
+Contains desktop-oriented implementations built on native elements and the Angular CDK.
 
-PrimeNG should remain an internal implementation detail.
-
-Do NOT expose PrimeNG APIs publicly.
+Do NOT depend on PrimeNG or another UI component library.
 
 ---
 
@@ -216,7 +214,7 @@ Example:
 
 Internally:
 
-- Desktop → PrimeNG implementation
+- Desktop → ArgFit implementation
 - Mobile → Ionic implementation
 
 Consumers should not care about rendering engines.

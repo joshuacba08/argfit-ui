@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi } from '@argfit-ui/core';
@@ -6,6 +6,7 @@ import { AfBadgeComponent } from './af-badge.component';
 
 @Component({
   imports: [AfBadgeComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-badge tone="success" variant="solid" size="md" shape="rounded" icon="bluetooth" dot>
       Connected

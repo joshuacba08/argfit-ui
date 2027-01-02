@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { AfBreadcrumbItem, AfNavigationItem } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfPageShellDesktopComponent } from './af-page-shell-desktop.component';
 
 @Component({
   imports: [AfPageShellDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-page-shell-desktop
       title="Dashboard"

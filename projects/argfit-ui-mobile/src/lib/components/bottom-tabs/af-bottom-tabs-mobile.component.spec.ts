@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { AfNavigationItem } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfBottomTabsMobileComponent } from './af-bottom-tabs-mobile.component';
 
 @Component({
   imports: [AfBottomTabsMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-bottom-tabs-mobile [tabs]="tabs" activeTab="home" (tabSelected)="selected = $event" />
   `,

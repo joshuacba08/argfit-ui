@@ -309,21 +309,20 @@ Huge adaptive component with all logic inside
 
 ---
 
-# PrimeNG Conventions
+# Desktop Renderer Conventions
 
-PrimeNG is an internal implementation detail.
+Desktop components are built on native elements and the Angular CDK.
 
 DO:
 
-- Wrap PrimeNG internally
-- Adapt APIs
-- Apply ArgFit styling
+- Start from the native element that already has the semantics
+- Reuse the shared overlay in `projects/argfit-ui-desktop/src/lib/overlay`
+- Apply ArgFit styling through tokens
 
 DO NOT:
 
-- Expose PrimeNG APIs publicly
-- Leak PrimeNG types
-- Couple consumers to PrimeNG
+- Add PrimeNG or another UI component library
+- Expose renderer types publicly
 
 ---
 

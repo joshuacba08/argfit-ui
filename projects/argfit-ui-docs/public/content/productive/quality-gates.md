@@ -32,16 +32,25 @@ These budgets are enforced by `pnpm measure:production-performance:dist`.
 | Showcase initial asset total | `2.254 MB` raw |
 | Showcase main bundle | `2.185 MB` raw |
 | Showcase styles bundle | `41 kB` raw |
-| Production tarball total | `1,480 kB` |
-| `@argfit-ui/core` tarball | `205 kB` |
+| Production tarball total | `1,881 kB` |
+| `@argfit-ui/core` tarball | `542 kB` |
 | `@argfit-ui/chart-runtime` tarball | `75 kB` |
 | `@argfit-ui/primitives` tarball | `34.5 kB` |
-| `@argfit-ui/adaptive` tarball | `267 kB` |
+| `@argfit-ui/adaptive` tarball | `349 kB` |
 | `@argfit-ui/desktop` tarball | `429 kB` |
 | `@argfit-ui/mobile` tarball | `376 kB` |
-| `@argfit-ui/mcp` tarball | `90.5 kB` |
+| `@argfit-ui/mcp` tarball | `98 kB` |
 
 ## Exceptions
+
+The 3.0.0 thresholds use measured Windows production archives with about
+5% headroom where 2.8 was exceeded. Core measured 516,063 bytes, including
+the shared Calendar contracts and nine Latin WOFF2 files (296,300 bytes
+before packing). The fonts are loaded only by importing the optional CSS.
+Adaptive measured 332,137 bytes with Calendar PRO views and interactions.
+MCP measured 93,045 bytes with the updated catalog and release history.
+All seven archives totaled 1,791,249 bytes. The initial showcase and other
+individual package budgets are unchanged.
 
 The 2.8.0 thresholds account for AfAutocomplete and its source maps. Core
 ships the shared search, pagination and keyboard logic, adaptive ships the

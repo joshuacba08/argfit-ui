@@ -30,7 +30,7 @@ const meta: Meta<AfRadioGroupComponent> = {
   },
   render: (args) => ({
     props: args,
-    template: `<af-radio-group [label]="label" [options]="options" [value]="value" [layout]="layout" [disabled]="disabled" [required]="required" (valueChange)="valueChange($event)" />`,
+    template: `<af-radio-group [label]="label" [options]="options" [value]="value" [layout]="layout" [hint]="hint" [disabled]="disabled" [required]="required" (valueChange)="valueChange($event)" />`,
   }),
 };
 
@@ -48,5 +48,5 @@ export const Default: Story = {
 };
 
 export const Stacked: Story = {
-  args: { layout: 'stacked', hint: 'Selecciona la opción registrada en la ficha.' },
+  args: { ...Default.args, layout: 'stacked', hint: 'Selecciona la opción registrada en la ficha.' },
 };

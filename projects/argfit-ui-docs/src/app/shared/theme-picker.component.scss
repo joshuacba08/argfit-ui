@@ -1,0 +1,195 @@
+:host { display: inline-flex; flex: none; }
+
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--af-space-2);
+  padding-inline: var(--af-space-2);
+  min-height: 36px;
+  color: var(--af-text-main);
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border-strong);
+  border-radius: var(--af-radius-md);
+  font: var(--af-font-weight-medium) var(--af-text-sm) var(--af-font-body);
+  cursor: pointer;
+}
+
+.picker:hover {
+  background: var(--af-bg-interactive);
+}
+
+.type-mark {
+  font: 650 0.92rem var(--af-font-display);
+  padding-inline-start: var(--af-space-2);
+  border-inline-start: 1px solid var(--af-border-strong);
+}
+
+:host:has([aria-expanded]:focus-visible) .picker { box-shadow: var(--af-focus-ring); }
+
+.swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 1px solid var(--af-text-soft);
+  background: linear-gradient(135deg, var(--sample-base, var(--af-bg-main)) 50%, var(--sample-raised, var(--af-surface-3)) 50%);
+}
+
+.choices {
+  --af-primary-hover: var(--af-text-main);
+  --af-button-padding-x-md: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--af-space-2);
+  inline-size: min(17rem, 100vw - 4.25rem);
+  max-inline-size: 100%;
+  // Account for the portal header and the popover chrome at relaxed spacing.
+  max-block-size: calc(100dvh - 12rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--af-space-1);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--af-space-3);
+}
+
+.choices af-segmented-control {
+  min-width: 0;
+  --af-text-sm: var(--af-text-xs);
+}
+
+.choices ::ng-deep [role='radiogroup'] {
+  width: 100%;
+}
+
+.choices ::ng-deep [role='radio'] {
+  padding-inline: var(--af-space-0_5);
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: var(--af-space-3);
+  font-size: var(--af-text-sm);
+}
+
+.session af-icon {
+  box-sizing: content-box;
+  background: var(--af-primary-soft);
+  color: var(--portal-accent-ink);
+  padding: var(--af-space-2);
+  border-radius: var(--af-radius-md);
+}
+
+.session small {
+  display: block;
+  margin-top: var(--af-space-1);
+  font-family: var(--af-font-mono);
+  color: var(--af-text-muted);
+}
+
+.caption {
+  font-size: var(--af-text-xs);
+  font-weight: var(--af-font-weight-semibold);
+  color: var(--af-text-soft);
+}
+
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--af-space-1);
+  margin-bottom: var(--af-space-2);
+}
+
+.option {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  border-radius: var(--af-radius-md);
+}
+
+.palettes .option {
+  --af-button-height-md: 44px;
+  --af-button-height-lg: 44px;
+  box-shadow: inset 0 0 0 1px var(--af-border);
+}
+
+.option.selected {
+  background: var(--af-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--portal-accent-ink);
+}
+
+.palette, .specimen {
+  position: absolute;
+  pointer-events: none;
+}
+
+.palette {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--af-space-1);
+  font-size: 0.78rem;
+  font-weight: var(--af-font-weight-medium);
+}
+
+.palettes .swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.palettes .selected .swatch {
+  outline: 2px solid var(--portal-accent-ink, var(--af-primary));
+  outline-offset: 1px;
+}
+
+.fonts {
+  display: grid;
+  gap: var(--af-space-1);
+  --af-button-height-md: 3.625rem;
+  --af-button-height-lg: 3.625rem;
+}
+
+.specimen {
+  inset: 0 var(--af-space-2);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2.6rem 1fr 1rem;
+  gap: var(--af-space-1);
+  font-size: var(--af-text-sm);
+  color: var(--af-text-main);
+}
+
+.letters { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.05em; }
+.specimen small { display: block; color: var(--af-text-muted); font-size: 0.74rem; }
+.selected .letters, .specimen af-icon { color: var(--portal-accent-ink); }
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sr-only { @include visually-hidden; }
+
+@media (max-width: 1080px) {
+  .name { @include visually-hidden; }
+  .picker { min-height: 44px; gap: var(--af-space-1); }
+  .type-mark { border: 0; padding: 0; }
+}
+
+@media (max-width: 767px) {
+  .choices {
+    inline-size: 100%;
+    max-block-size: calc(100dvh - 10rem);
+  }
+}
+
+@media (max-width: 359px) {
+  .picker .swatch { display: none; }
+}

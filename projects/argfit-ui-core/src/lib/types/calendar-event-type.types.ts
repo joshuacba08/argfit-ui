@@ -50,6 +50,11 @@ export type AfCalendarFieldValue = string | number | boolean | readonly string[]
 
 /** Evento propuesto por el editor, antes de que la aplicación lo acepte. */
 export interface AfCalendarEventDraft {
+  readonly timeZone?: string;
+  readonly sourceTimeZone?: string;
+  readonly recurrence?: import('./calendar.types').AfCalendarRecurrence;
+  readonly endDate?: string;
+  readonly assignments?: readonly import('./calendar-booking.types').AfCalendarAssignment[];
   readonly typeId: string;
   readonly title: string;
   readonly date: string;

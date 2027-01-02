@@ -23,6 +23,7 @@ const tokenFiles = [
   resolve(workspaceRoot, 'projects/argfit-ui-core/src/lib/themes/base-tokens.ts'),
   resolve(workspaceRoot, 'projects/argfit-ui-core/src/lib/themes/argfit-dark.theme.ts'),
   resolve(workspaceRoot, 'projects/argfit-ui-core/src/lib/themes/argfit-light.theme.ts'),
+  resolve(workspaceRoot, 'projects/argfit-ui-core/src/lib/themes/argfit-graphite.theme.ts'),
 ];
 const tokenNamesPath = resolve(
   workspaceRoot,
@@ -527,9 +528,9 @@ function readPublicExports(path) {
 }
 
 function readTokens() {
-  const byTheme = { base: {}, dark: {}, light: {} };
+  const byTheme = { base: {}, dark: {}, light: {}, graphite: {} };
   for (const path of tokenFiles) {
-    const theme = basename(path).includes('dark') ? 'dark' : basename(path).includes('light') ? 'light' : 'base';
+    const theme = basename(path).match(/^argfit-(\w+)\.theme\.ts$/)?.[1] ?? 'base';
     const sourceFile = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
     walkNodes(sourceFile, (node) => {
       if (!ts.isPropertyAssignment(node)) return;
@@ -546,6 +547,7 @@ function readTokens() {
     values: {
       dark: byTheme.dark[name] ?? byTheme.base[name] ?? null,
       light: byTheme.light[name] ?? byTheme.base[name] ?? null,
+      graphite: byTheme.graphite[name] ?? byTheme.base[name] ?? null,
     },
   }));
 }

@@ -1,48 +1,53 @@
 # Productive Quickstart
 
-This guide describes the consumer posture for the stable `2.8.0` ArgFit UI contract.
-
-The repository validates stable `2.8.0` package metadata, production tarballs and chart chunk boundaries through the production release gate.
+ArgFit UI 3 uses Angular 22.3 and Ionic Angular 9. See the [migration guide](./migration-2-to-3.md) before upgrading an existing app.
 
 ## Requirements
 
 | Requirement | Productive target |
 | --- | --- |
-| Angular | `21.x` standalone app |
-| TypeScript | `5.9.x` |
-| Node | `22.x` recommended; local validation also runs on Node `24.x` |
+| Angular | `22.3.x` standalone app |
+| TypeScript | `6.0.x` |
+| Node | `^22.22.3`, `^24.15.0` or `^26.0.0` |
+| Ionic Angular | `^9.1.2` |
 | Package manager | pnpm `10.x` |
 | Rendering | Browser application; SSR remains outside the current productive scope |
 
-## Recommended Package Posture
-
-The recommended application-facing path remains `@argfit-ui/adaptive`.
-
-Keep every ArgFit package aligned to the exact same release:
+## Install from npm
 
 ```bash
-pnpm add @argfit-ui/core@2.8.0
-pnpm add @argfit-ui/primitives@2.8.0
-pnpm add @argfit-ui/desktop@2.8.0 @argfit-ui/mobile@2.8.0
-pnpm add @argfit-ui/adaptive@2.8.0 @argfit-ui/chart-runtime@2.8.0
+pnpm add @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@^6.1.0
+pnpm add @argfit-ui/core@3.0.0 @argfit-ui/primitives@3.0.0 @argfit-ui/chart-runtime@3.0.0 @argfit-ui/desktop@3.0.0 @argfit-ui/mobile@3.0.0 @argfit-ui/adaptive@3.0.0
 ```
 
-For local validation, run the productive contract directly from this repository:
+Import `@argfit-ui/core/fonts.css` once in your global CSS to host the supplied Latin fonts locally.
+
+## Install from source
+
+In the ArgFit UI repository at tag `v3.0.0`, build the packages with pnpm 10.28.2.
 
 ```bash
-pnpm install
-pnpm build:all
-pnpm release:production:check
+pnpm install --frozen-lockfile
+pnpm pack:production
+```
+
+Copy the six UI archives from `dist/production-tarballs/` into `vendor/` in your Angular 22.3 app. The MCP archive is separate. Install the archives together so every internal peer resolves to the same build.
+
+```bash
+pnpm add @angular/cdk@22.3 @ionic/angular@9.1.2 @lucide/angular@1.98.0 @ng-icons/core@33 echarts@^6.1.0
+pnpm add ./vendor/argfit-ui-core-3.0.0.tgz ./vendor/argfit-ui-primitives-3.0.0.tgz ./vendor/argfit-ui-chart-runtime-3.0.0.tgz ./vendor/argfit-ui-desktop-3.0.0.tgz ./vendor/argfit-ui-mobile-3.0.0.tgz ./vendor/argfit-ui-adaptive-3.0.0.tgz
 ```
 
 ## Bootstrap The Runtime
 
 ```ts
 import { ApplicationConfig } from '@angular/core';
+import { provideIonicAngular } from '@ionic/angular';
 import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideIonicAngular(),
     provideArgfitUi({
       theme: ARGFIT_DARK_THEME,
       platform: 'auto',
@@ -95,7 +100,7 @@ import { AfChart } from '@argfit-ui/adaptive/chart';
       </header>
 
       <div afCardContent>
-        <af-inline-message severity="info" title="2.8.0 stable">
+        <af-inline-message severity="info" title="Ready">
           Adaptive components remain the preferred app-facing path.
         </af-inline-message>
 
@@ -132,5 +137,5 @@ Use the broader gate before tagging or opening a final release workflow. `pnpm b
 - [Productive theming](./theming.md)
 - [Migration beta/Beta+ to 1.0](./migration-beta-to-1-0.md)
 - [Migration 1.x to 2.0](./migration-1-to-2.md)
-- [Productive release notes](./release-notes-2.8.0.md)
+- [Productive release notes](./release-notes-3.0.0.md)
 - [Productive quality gates](./quality-gates.md)

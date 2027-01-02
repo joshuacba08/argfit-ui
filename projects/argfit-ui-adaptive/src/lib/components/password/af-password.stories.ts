@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { AfPasswordComponent } from './af-password.component';
 
@@ -46,6 +46,26 @@ export const Default: Story = {
     feedback: true,
     value: '',
     valueChange: fn(),
+  },
+};
+
+/** `feedback` muestra la fortaleza mientras el campo tiene foco. Es una guía de escritorio, no una política. */
+export const StrengthFeedback: Story = {
+  args: { ...Default.args, hint: 'Combina mayúsculas, números y símbolos.', valueChange: fn() },
+  play: async ({ canvasElement, globals }) => {
+    if (globals['platform'] === 'mobile') return;
+
+    const input = within(canvasElement).getByLabelText('Contraseña');
+    const strength = () =>
+      canvasElement.querySelector('.af-password-desktop__strength')?.getAttribute('data-strength');
+
+    await userEvent.type(input, 'abc');
+    await expect(strength()).toBe('weak');
+    await userEvent.type(input, 'defgh12');
+    await expect(strength()).toBe('medium');
+    await userEvent.type(input, '#A');
+    await expect(strength()).toBe('strong');
+    await expect(within(canvasElement).getByRole('status')).toHaveTextContent('Fuerte');
   },
 };
 

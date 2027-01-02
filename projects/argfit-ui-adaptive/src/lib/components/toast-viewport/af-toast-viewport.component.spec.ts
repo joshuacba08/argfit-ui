@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfToastService, provideArgfitUi, type AfToastActionEvent } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfToastViewportComponent } from './af-toast-viewport.component';
 
 @Component({
   imports: [AfToastViewportComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<af-toast-viewport (actionInvoked)="received = $event" />`,
 })
 class ActionHostComponent {

@@ -34,7 +34,7 @@ The `2.2.0` product rules are:
 - `@argfit-ui/chart-runtime` is an installed technical peer and not an application API
 - `@argfit-ui/core` remains vendor-agnostic and owns the shared runtime contract
 - `@argfit-ui/primitives` remains vendor-agnostic and low-level
-- desktop remains PrimeNG-first internally
+- desktop renders with ArgFit code on native elements and the Angular CDK
 - mobile remains Ionic-first internally
 - renderer packages stay public, but they are an intentional opt-in path rather than the recommended default
 

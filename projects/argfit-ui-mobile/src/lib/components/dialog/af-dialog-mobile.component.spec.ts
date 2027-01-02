@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfDialogMobileComponent } from './af-dialog-mobile.component';
 
 @Component({
   imports: [AfDialogMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-dialog-mobile
       [open]="open()"

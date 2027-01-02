@@ -6,15 +6,20 @@ import {
 } from '@storybook/angular-vite';
 import type { Decorator, Preview } from '@storybook/angular-vite';
 import { setCompodocJson } from '@storybook/addon-docs/angular';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import {
   ARGFIT_DARK_THEME,
-  ARGFIT_LIGHT_THEME,
+  ARGFIT_LAYOUT_OPTIONS,
+  ARGFIT_THEMES,
+  ARGFIT_TYPOGRAPHIES,
   AfPlatformService,
   AfThemeService,
   provideArgfitUi,
+  resolveThemeLayout,
   type AfPlatformPreference,
   type AfThemeDefinition,
+  type AfThemeLayout,
+  type AfTypographyPreset,
 } from '@argfit-ui/core';
 import docJson from '../documentation.json';
 import './preview.css';
@@ -49,6 +54,9 @@ class AfStorybookEnvironmentComponent {
   private readonly platformService = inject(AfPlatformService);
 
   readonly theme = input.required<AfThemeDefinition>();
+  readonly typography = input<AfTypographyPreset>('original');
+  // Decorator props share the template scope with story args such as DataView.layout.
+  readonly argfitLayout = input<AfThemeLayout>(resolveThemeLayout());
   readonly platform = input.required<AfPlatformPreference>();
 
   constructor() {
@@ -57,7 +65,7 @@ class AfStorybookEnvironmentComponent {
       // Storybook resolves its props; skip that pass instead of applying `undefined`.
       const theme = this.theme();
       if (!theme) return;
-      this.themeService.applyTheme(theme);
+      this.themeService.applyTheme(theme, this.typography(), this.argfitLayout());
       this.platformService.setPreference(this.platform() ?? 'desktop');
     });
   }
@@ -66,7 +74,9 @@ class AfStorybookEnvironmentComponent {
 const withArgfitEnvironment: Decorator = componentWrapperDecorator(
   AfStorybookEnvironmentComponent,
   (context) => {
-    const theme = context.globals['theme'] === 'light' ? ARGFIT_LIGHT_THEME : ARGFIT_DARK_THEME;
+    const key = context.globals['theme'];
+    const theme = key === 'light' || key === 'graphite' ? ARGFIT_THEMES[key] : ARGFIT_DARK_THEME;
+    const typography = ARGFIT_TYPOGRAPHIES.find(option => option.id === context.globals['typography'])?.id ?? 'original';
     const platform = (context.globals['platform'] ?? 'desktop') as AfPlatformPreference;
 
     context.parameters['viewport'] = {
@@ -74,9 +84,21 @@ const withArgfitEnvironment: Decorator = componentWrapperDecorator(
       defaultViewport: platform === 'mobile' ? 'mobile' : 'desktop',
     };
 
-    return { theme, platform };
+    return { theme, platform, typography, argfitLayout: resolveThemeLayout(context.globals) };
   },
 );
+
+function layoutMenu(key: keyof AfThemeLayout, description: string, icon: string) {
+  return {
+    description,
+    defaultValue: 'normal',
+    toolbar: {
+      icon,
+      title: description,
+      items: ARGFIT_LAYOUT_OPTIONS[key].map(({ value, label }) => ({ value, title: label })),
+    },
+  };
+}
 
 const preview: Preview = {
   decorators: [
@@ -98,10 +120,25 @@ const preview: Preview = {
         items: [
           { value: 'dark', title: 'Dark' },
           { value: 'light', title: 'Light' },
+          { value: 'graphite', title: 'Graphite' },
         ],
         dynamicTitle: true,
       },
     },
+    typography: {
+      description: 'Typography',
+      defaultValue: 'original',
+      toolbar: {
+        icon: 'paragraph',
+        items: ARGFIT_TYPOGRAPHIES.map(({ id, label, display, body }) => ({
+          value: id, title: label, right: `${display} / ${body}`,
+        })),
+        dynamicTitle: true,
+      },
+    },
+    spacing: layoutMenu('spacing', 'Spacing', 'expand'),
+    radius: layoutMenu('radius', 'Corners', 'box'),
+    borders: layoutMenu('borders', 'Borders', 'outline'),
     platform: {
       description: 'Adaptive renderer',
       defaultValue: 'desktop',

@@ -1,6 +1,7 @@
 <div class="af-select-desktop__field">
   @if (label(); as labelText) {
-    <label class="af-select-desktop__label" [attr.for]="resolvedSelectId()" [id]="labelId()">
+    <!-- El campo no es un control nativo: `for` no le daría el foco. -->
+    <label class="af-select-desktop__label" [id]="labelId()" (click)="focusTrigger()">
       {{ labelText }}
       @if (required()) {
         <span class="af-select-desktop__required" aria-hidden="true">*</span>
@@ -8,45 +9,120 @@
     </label>
   }
 
-  <div class="af-select-desktop__control">
-    <p-select
+  <div
+    class="af-select-desktop__control"
+    (focusin)="onFocusIn()"
+    (focusout)="onFocusOut($event)"
+  >
+    <div
+      #trigger
       class="af-select-desktop__select"
-      [inputId]="resolvedSelectId()"
-      [ngModel]="value()"
-      [ngModelOptions]="{ standalone: true }"
-      [options]="selectOptions()"
-      optionLabel="label"
-      optionValue="value"
-      optionDisabled="disabled"
-      [placeholder]="placeholder() ?? undefined"
-      [disabled]="disabled()"
-      [loading]="loading()"
-      [filter]="searchable()"
-      filterBy="label"
-      [filterPlaceholder]="searchPlaceholder()"
-      [emptyFilterMessage]="searchEmptyText()"
-      [appendTo]="'body'"
-      panelStyleClass="af-select-desktop__overlay"
-      [ariaLabelledBy]="ariaLabelledBy()"
-      [unstyled]="true"
-      [pt]="selectPt()"
-      (onChange)="onChange($event)"
-      (onFocus)="onFocus()"
-      (onBlur)="onBlur()"
-      (onFilter)="onFilter($event)"
-      (onShow)="onShow()"
-      (onHide)="onHide()"
+      role="combobox"
+      aria-haspopup="listbox"
+      [id]="resolvedSelectId()"
+      [attr.tabindex]="disabled() ? null : 0"
+      [attr.aria-labelledby]="label() ? labelId() : null"
+      [attr.aria-label]="ariaLabel()"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-expanded]="open() ? 'true' : 'false'"
+      [attr.aria-controls]="hasListbox() ? listboxId() : null"
+      [attr.aria-activedescendant]="searchable() ? null : activeDescendant()"
+      [attr.aria-busy]="loading() ? 'true' : null"
+      [attr.aria-disabled]="disabled() ? 'true' : null"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-required]="required() ? 'true' : null"
+      (click)="toggle()"
+      (keydown)="onTriggerKeydown($event)"
     >
-      <ng-template #footer>
+      <span class="af-select-desktop__value" [attr.data-placeholder]="selection() ? null : ''">{{
+        displayText()
+      }}</span>
+      @if (loading()) {
+        <span class="af-select-desktop__spinner" aria-hidden="true"></span>
+      } @else {
+        <span class="af-select-desktop__chevron" aria-hidden="true"></span>
+      }
+    </div>
+
+    @if (open()) {
+      <div
+        #panel
+        class="af-select-desktop__overlay"
+        popover="manual"
+        (mousedown)="keepFocus($event)"
+      >
+        @if (searchable()) {
+          <div class="af-select-desktop__search">
+            <input
+              #search
+              class="af-select-desktop__search-input"
+              type="text"
+              role="searchbox"
+              autocomplete="off"
+              spellcheck="false"
+              [value]="query()"
+              [attr.placeholder]="searchPlaceholder()"
+              [attr.aria-label]="searchPlaceholder()"
+              [attr.aria-controls]="hasListbox() ? listboxId() : null"
+              [attr.aria-activedescendant]="activeDescendant()"
+              (input)="onSearchInput($event)"
+              (keydown)="onSearchKeydown($event)"
+            />
+            <af-icon
+              class="af-select-desktop__search-icon"
+              name="search"
+              size="md"
+              tone="muted"
+              decorative
+            />
+          </div>
+        }
+
+        @if (hasListbox()) {
+          <div
+            #list
+            class="af-select-desktop__list"
+            role="listbox"
+            [id]="listboxId()"
+            [attr.aria-labelledby]="label() ? labelId() : null"
+            [attr.aria-label]="ariaLabel()"
+            [attr.aria-busy]="loading() || loadingMore() ? 'true' : null"
+            (scroll)="onListScroll($event)"
+          >
+            @for (option of visibleOptions(); track option.value; let index = $index) {
+              <div
+                class="af-select-desktop__option"
+                role="option"
+                [id]="optionId(index)"
+                [attr.aria-selected]="isSelected(option) ? 'true' : 'false'"
+                [attr.aria-disabled]="option.disabled ? 'true' : null"
+                [attr.data-active]="activeIndex() === index ? '' : null"
+                (mouseenter)="setActive(index)"
+                (click)="chooseOption(option)"
+              >
+                {{ option.label }}
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="af-select-desktop__empty">
+            {{ loading() ? 'Cargando opciones…' : searchEmptyText() }}
+          </p>
+        }
+
         @if (loadingMore()) {
           <div class="af-select-desktop__loading-more">
             <span class="af-select-desktop__spinner" aria-hidden="true"></span>
             <span>Cargando más opciones…</span>
           </div>
         }
-      </ng-template>
-    </p-select>
+      </div>
+    }
   </div>
+
+  @if (searchable()) {
+    <af-live-region [message]="announcement()" />
+  }
 
   @if (error(); as errorText) {
     <p class="af-select-desktop__message af-select-desktop__message--error" [id]="errorId()">

@@ -1,18 +1,20 @@
 # ArgFit UI
 
-> Adaptive Angular UI framework for product surfaces.
+> Adaptive Angular 22 UI framework for product surfaces.
+
+ArgFit UI 3.0.0 uses Angular 22.3, TypeScript 6.0 and Ionic Angular 9 without PrimeNG. Applications on Angular 21 should remain on 2.8.0 until migrated.
 
 Canonical documentation domain: https://argfit-ui.oroyajs.com
 
-ArgFit UI provides an application-facing adaptive component API for Angular. Application code should prefer `@argfit-ui/adaptive`; desktop and mobile renderer packages remain intentional opt-in paths. PrimeNG and Ionic are renderer internals, not the default consumer contract.
+ArgFit UI provides an application-facing adaptive component API for Angular. Application code should prefer `@argfit-ui/adaptive`; desktop and mobile renderer packages remain intentional opt-in paths. Ionic is a mobile renderer internal, not the default consumer contract.
 
 ## LLM Endpoints
 
 - [LLMs.txt](https://argfit-ui.oroyajs.com/llms): Human-readable page describing AI-oriented documentation endpoints.
 - [Compact text index](https://argfit-ui.oroyajs.com/llms.txt): This concise navigation and context file.
 - [Full text context](https://argfit-ui.oroyajs.com/llms-full.txt): Expanded package, usage and component catalog context.
-- [PrimeNG-style compact alias](https://argfit-ui.oroyajs.com/llms/llms.txt): Alias for tools that resolve endpoint paths relative to `/llms`.
-- [PrimeNG-style full alias](https://argfit-ui.oroyajs.com/llms/llms-full.txt): Alias for tools that resolve endpoint paths relative to `/llms`.
+- [Compact alias](https://argfit-ui.oroyajs.com/llms/llms.txt): Alias for tools that resolve endpoint paths relative to `/llms`.
+- [Full alias](https://argfit-ui.oroyajs.com/llms/llms-full.txt): Alias for tools that resolve endpoint paths relative to `/llms`.
 
 ## Documentation
 
@@ -36,19 +38,18 @@ ArgFit UI provides an application-facing adaptive component API for Angular. App
 
 ## Install
 
-```bash
-pnpm add @argfit-ui/core @argfit-ui/primitives @argfit-ui/adaptive
-pnpm add @argfit-ui/desktop @argfit-ui/mobile
-```
+Install all six UI packages at 3.0.0 as described in the [quickstart](https://argfit-ui.oroyajs.com/quickstart).
 
 ## Bootstrap
 
 ```ts
 import { ApplicationConfig } from '@angular/core';
+import { provideIonicAngular } from '@ionic/angular';
 import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideIonicAngular(),
     provideArgfitUi({ theme: ARGFIT_DARK_THEME, platform: 'auto' }),
   ],
 };
@@ -58,7 +59,7 @@ export const appConfig: ApplicationConfig = {
 
 - Prefer `@argfit-ui/adaptive` for application UI code.
 - Keep all `@argfit-ui/*` package versions aligned.
-- Do not ask consumers to import PrimeNG or Ionic for normal ArgFit UI usage.
+- Use adaptive components for UI and provideIonicAngular() for mobile bootstrap.
 - Use `provideArgfitUi` from `@argfit-ui/core` to wire theme, platform and toast runtime.
 - For PWAs, combine ArgFit adaptive shells with Angular service worker, manifest metadata and app-owned device transport services.
 - Use component detail pages for exact selectors, inputs, outputs, slot directives and examples.

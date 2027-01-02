@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideArgfitUi, type AfImageCroppedEvent } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfImageCropperComponent } from './af-image-cropper.component';
 
 @Component({
   imports: [AfImageCropperComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-image-cropper
       [src]="src()"

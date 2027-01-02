@@ -10,6 +10,8 @@ import {
     AfAuthShellBrandDirective,
     AfAuthShellFooterDirective,
     AfCalendar,
+    AfCalendarNextSession,
+    AfCalendarEventDetail,
     AfCard,
     AfCardContentDirective,
     AfCardEyebrowDirective,
@@ -250,7 +252,7 @@ const SAMPLE_TREE_NODES = [
     description: 'Adaptive runtime',
     badge: { label: 'core', tone: 'primary' },
     children: [
-      { id: 'desktop', label: 'Desktop', title: 'Dense renderer', description: 'PrimeNG internal' },
+      { id: 'desktop', label: 'Desktop', title: 'Dense renderer', description: 'ArgFit renderer' },
       { id: 'mobile', label: 'Mobile', title: 'Touch renderer', description: 'Ionic internal' },
     ],
   },
@@ -520,7 +522,7 @@ const PREVIEW_ORGANIZATION_CHART_NODES = [
         id: 'desktop',
         label: 'Desktop',
         title: 'Dense renderer',
-        description: 'PrimeNG internal',
+        description: 'ArgFit renderer',
         meta: '2 maintainers',
         avatarLabel: 'DS',
       },
@@ -661,7 +663,7 @@ const PREVIEW_TREE_TABLE_NODES: readonly AfTreeTableNode[] = [
     id: 'platform',
     data: { surface: 'Platform Core', status: 'Stable', owner: 'Architecture' },
     children: [
-      { id: 'desktop', data: { surface: 'Desktop Renderer', status: 'Ready', owner: 'PrimeNG Bridge' } },
+      { id: 'desktop', data: { surface: 'Desktop Renderer', status: 'Ready', owner: 'ArgFit Desktop' } },
       { id: 'mobile', data: { surface: 'Mobile Renderer', status: 'Ready', owner: 'Ionic Bridge' } },
     ],
   },
@@ -702,6 +704,8 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
     AfAuthShellAsideDirective,
     AfAuthShellFooterDirective,
     AfCalendar,
+    AfCalendarNextSession,
+    AfCalendarEventDetail,
     AfChart,
     AfChartCard,
     AfChatMessage,
@@ -1931,6 +1935,28 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
                   }
                 </div>
               </div>
+            } @else if (component.name === 'AfCalendarNextSession') {
+              <div class="docs-live-lab__actual">
+                <div class="docs-next-session" (click)="$event.stopPropagation()">
+                  @if (sessionDetail(); as activity) {
+                    <af-calendar-event-detail [event]="activity" (closed)="sessionDetail.set(null)" />
+                  } @else {
+                    <af-calendar-next-session
+                      [events]="sessionEvents"
+                      [timeZone]="previewCalendarTimeZone"
+                      [now]="sessionNow"
+                      [loading]="booleanValue('loading')"
+                      actionLabel="Ver sesión"
+                      [secondaryActionLabel]="sessionReminder() ? 'Quitar aviso' : 'Recordarme'"
+                      (eventActivate)="sessionDetail.set($event)"
+                      (secondaryActionPressed)="sessionReminder.set(!sessionReminder())"
+                    />
+                    @if (sessionReminder() && !booleanValue('loading')) {
+                      <p class="docs-next-session__status" role="status">Recordatorio de prueba activado</p>
+                    }
+                  }
+                </div>
+              </div>
             } @else if (component.name === 'AfCalendar') {
               <div class="docs-live-lab__actual docs-live-lab__actual--composition">
                 <div class="docs-calendar-demo" (click)="$event.stopPropagation()">
@@ -2224,6 +2250,14 @@ export class DocsComponentPreviewComponent {
   protected readonly previewChartCardCategories = PREVIEW_CHART_CARTESIAN_CATEGORIES;
   protected readonly previewChartCardSeries = PREVIEW_CHART_CARTESIAN_SERIES;
   protected readonly previewCalendarEvents = PREVIEW_CALENDAR_EVENTS;
+  protected readonly sessionNow = PREVIEW_CALENDAR_NOW;
+  protected readonly sessionEvents: readonly AfCalendarEvent[] = [{
+    ...PREVIEW_CALENDAR_EVENTS[1],
+    title: 'Entrenamiento técnico',
+    subtitle: 'Cancha 1 · Primer equipo',
+  }];
+  protected readonly sessionDetail = signal<AfCalendarEvent | null>(null);
+  protected readonly sessionReminder = signal(false);
   protected readonly previewCalendarTimeZone = PREVIEW_CALENDAR_TIME_ZONE;
   protected readonly treeTableExpandedIds = signal<AfTreeTableExpandedIds>(['platform', 'modules']);
   protected readonly treeTableSelectedIds = signal<AfTreeTableSelectedIds>(['desktop']);
@@ -2242,6 +2276,8 @@ export class DocsComponentPreviewComponent {
     this.selectedValues.set({});
     this.selectedBooleans.set({});
     this.calendarViewOverride.set(null);
+    this.sessionDetail.set(null);
+    this.sessionReminder.set(false);
     this.chartCardTableVisible.set(false);
     this.eventLog.set(['Ready']);
     this.heroControlsOpen.set(this.initialControlsOpen());

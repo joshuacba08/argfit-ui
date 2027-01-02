@@ -65,12 +65,8 @@
   background: var(--af-bg-surface);
 }
 
-.af-time-picker-desktop__picker,
-.af-time-picker-desktop__picker.p-datepicker {
+.af-time-picker-desktop__picker {
   align-items: center;
-  background: transparent;
-  border: 0;
-  color: inherit;
   display: flex;
   flex: 1 1 auto;
   min-height: 38px;
@@ -78,8 +74,7 @@
   width: 100%;
 }
 
-.af-time-picker-desktop__input,
-.af-time-picker-desktop__picker :is(.p-datepicker-input, [data-pc-section='pcinputtext'] input) {
+.af-time-picker-desktop__input {
   appearance: none;
   background: transparent;
   border: 0;
@@ -97,92 +92,100 @@
   width: 100%;
 }
 
-.af-time-picker-desktop__input::placeholder,
-.af-time-picker-desktop__picker :is(.p-datepicker-input, [data-pc-section='pcinputtext'] input)::placeholder {
+.af-time-picker-desktop__input::placeholder {
   color: var(--af-text-soft, var(--af-text-muted));
 }
 
-.af-time-picker-desktop__picker :is(.p-datepicker-dropdown, [data-pc-section='dropdown']) {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: var(--af-text-soft, var(--af-text-muted));
-  cursor: pointer;
-  display: flex;
-  flex: 0 0 auto;
-  justify-content: center;
-  margin-inline-end: var(--af-space-3);
-  margin-inline-start: auto;
-  min-height: inherit;
-  padding-inline: var(--af-space-2);
-  width: calc(var(--af-space-8) + var(--af-space-3));
+.af-time-picker-desktop__input:disabled {
+  cursor: not-allowed;
 }
 
-.af-time-picker-desktop__picker :is([data-pc-section='inputiconcontainer']) {
+.af-time-picker-desktop__clear,
+.af-time-picker-desktop__icon {
   align-items: center;
-  color: var(--af-text-soft, var(--af-text-muted));
   display: inline-flex;
   flex: 0 0 auto;
   justify-content: center;
+}
+
+.af-time-picker-desktop__clear {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--af-text-main);
+  cursor: pointer;
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0;
+}
+
+.af-time-picker-desktop__icon {
+  color: var(--af-text-soft, var(--af-text-muted));
   margin-inline-end: var(--af-space-3);
-  margin-inline-start: auto;
 }
 
-.af-time-picker-desktop__picker :is(.p-datepicker-dropdown, [data-pc-section='dropdown']):focus-visible {
-  box-shadow: none;
-  outline: none;
-}
-
-.af-time-picker-desktop__picker :is(.p-datepicker-input-icon, [data-pc-section='inputicon']) {
-  color: currentColor;
-}
-
-.af-time-picker-desktop[data-size='sm'] .af-time-picker-desktop__picker,
-.af-time-picker-desktop[data-size='sm'] .af-time-picker-desktop__picker.p-datepicker {
+.af-time-picker-desktop[data-size='sm'] .af-time-picker-desktop__picker {
   min-height: 32px;
 }
 
-.af-time-picker-desktop[data-size='sm'] .af-time-picker-desktop__input,
-.af-time-picker-desktop[data-size='sm'] .af-time-picker-desktop__picker :is(.p-datepicker-input, [data-pc-section='pcinputtext'] input) {
+.af-time-picker-desktop[data-size='sm'] .af-time-picker-desktop__input {
   height: 32px;
 }
 
-.af-time-picker-desktop[data-size='lg'] .af-time-picker-desktop__picker,
-.af-time-picker-desktop[data-size='lg'] .af-time-picker-desktop__picker.p-datepicker {
+.af-time-picker-desktop[data-size='lg'] .af-time-picker-desktop__picker {
   min-height: 44px;
 }
 
-.af-time-picker-desktop[data-size='lg'] .af-time-picker-desktop__input,
-.af-time-picker-desktop[data-size='lg'] .af-time-picker-desktop__picker :is(.p-datepicker-input, [data-pc-section='pcinputtext'] input) {
+.af-time-picker-desktop[data-size='lg'] .af-time-picker-desktop__input {
   font-size: var(--af-text-base);
   height: 44px;
 }
+
+/* Con soporte de `popover` va en la capa superior con la posición que calcula el
+   componente; sin soporte, queda absoluto debajo del campo. */
 
 .af-time-picker-desktop__overlay {
   background: color-mix(in srgb, var(--af-bg-elevated) 94%, var(--af-bg-main));
   border: 1px solid var(--af-border-strong, var(--af-border));
   border-radius: var(--af-radius-lg);
   box-shadow: var(--af-shadow-lg);
+  box-sizing: border-box;
   color: var(--af-text-main);
   font-family: var(--af-font-body);
-  margin-top: var(--af-space-2);
-  overflow: hidden;
+  inset: calc(100% + var(--af-space-2)) auto auto 0;
+  margin: 0;
+  overflow: hidden auto;
   padding: var(--af-space-2);
+  position: absolute;
+  width: 100%;
+  z-index: var(--af-z-dropdown, 1000);
 }
 
-.af-time-picker-desktop__overlay [data-pc-section='timepicker'] {
+.af-time-picker-desktop__overlay:popover-open {
+  inset: auto;
+  position: fixed;
+}
+
+@supports selector(:popover-open) {
+  .af-time-picker-desktop__overlay:not(:popover-open) {
+    display: none;
+  }
+}
+
+.af-time-picker-desktop__time {
   align-items: center;
   display: flex;
   gap: var(--af-space-3);
   justify-content: center;
 }
 
-.af-time-picker-desktop__overlay :is([data-pc-section='hourpicker'], [data-pc-section='minutepicker']) {
+.af-time-picker-desktop__unit {
   display: grid;
   justify-items: center;
 }
 
-.af-time-picker-desktop__overlay :is([data-pc-section='hour'], [data-pc-section='minute'], [data-pc-section='separator']) {
+.af-time-picker-desktop__digits,
+.af-time-picker-desktop__separator {
   color: var(--af-text-main);
   font-family: var(--af-font-display);
   font-size: var(--af-text-2xl);
@@ -192,12 +195,13 @@
   text-align: center;
 }
 
-.af-time-picker-desktop__overlay :is([data-pc-section='hour'], [data-pc-section='minute']) {
+.af-time-picker-desktop__digits {
   min-width: 2ch;
 }
 
-.af-time-picker-desktop__overlay [data-pc-section='timepicker'] button {
+.af-time-picker-desktop__step {
   align-items: center;
+  appearance: none;
   background: transparent;
   border: 0;
   border-radius: var(--af-radius-md);
@@ -208,19 +212,16 @@
   min-height: 40px;
   min-width: 32px;
   padding: 0;
+  touch-action: manipulation;
 }
 
-.af-time-picker-desktop__overlay [data-pc-section='timepicker'] button:hover {
+.af-time-picker-desktop__step:hover {
   background: var(--af-bg-interactive);
 }
 
-.af-time-picker-desktop__overlay [data-pc-section='timepicker'] button:focus-visible {
+.af-time-picker-desktop__step:focus-visible {
   box-shadow: var(--af-focus-ring);
   outline: none;
-}
-
-.af-time-picker-desktop__overlay [data-pc-section='buttonbar'] {
-  display: none;
 }
 
 .af-time-picker-desktop__message {

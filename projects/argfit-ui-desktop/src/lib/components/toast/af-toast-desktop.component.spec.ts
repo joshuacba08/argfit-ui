@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { AfToast } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfToastDesktopComponent } from './af-toast-desktop.component';
 
 @Component({
   imports: [AfToastDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-toast-desktop
       [toast]="toast"

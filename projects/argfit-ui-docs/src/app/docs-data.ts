@@ -1,6 +1,8 @@
-import type { Type } from '@angular/core';
+import { VERSION, type Type } from '@angular/core';
 import * as ArgfitAdaptive from '@argfit-ui/adaptive';
 import COMPONENT_CATALOG from './generated/component-catalog.json';
+
+export const ANGULAR_LABEL = `Angular ${VERSION.major}`;
 
 export type DocsRoutePath = '/overview' | '/quickstart' | '/pwa' | '/llms' | '/components' | '/api' | '/guides' | '/release' | '/search';
 export type DocsSearchKind = 'component' | 'package' | 'guide' | 'release' | 'page';
@@ -239,7 +241,7 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
     sourcePath: 'docs/productive/quickstart.md',
     summary: 'Bootstrap, package posture and the local validation flow for the productive contract.',
     badge: 'start',
-    bullets: ['Angular 21 standalone app', 'Adaptive-first imports', 'release:production:check as the real gate'],
+    bullets: [`${ANGULAR_LABEL} standalone app`, 'Adaptive-first imports', 'release:production:check as the real gate'],
   },
   {
     title: 'PWA applications',
@@ -255,7 +257,7 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
     sourcePath: 'projects/argfit-ui-docs/public/llms.txt',
     summary: 'Machine-readable entry points for AI agents to understand ArgFit UI documentation and component contracts.',
     badge: 'ai',
-    bullets: ['Canonical domain argfit-ui.oroyajs.com', 'Concise and full text indexes', 'Root and PrimeNG-style endpoint aliases'],
+    bullets: ['Canonical domain argfit-ui.oroyajs.com', 'Concise and full text indexes', 'Root and /llms/ endpoint aliases'],
   },
   {
     title: 'Components',
@@ -284,10 +286,10 @@ export const PRODUCTIVE_ENTRY_POINTS: readonly ProductiveEntryPoint[] = [
   {
     title: 'Release',
     route: '/release',
-    sourcePath: 'docs/productive/release-notes-2.8.0.md',
-    summary: 'Adaptive autocomplete for local and remote catalogs on desktop and mobile.',
+    sourcePath: 'docs/productive/release-notes-3.0.0.md',
+    summary: 'Calendar PRO, configurable appearance and Angular 22.3 with Ionic 9.',
     badge: 'ship',
-    bullets: ['Remote search with debounce', 'Infinite scroll', 'Quick create'],
+    bullets: ['Calendar PRO', 'Graphite and typography', 'Angular 22 migration'],
   },
 ];
 
@@ -397,7 +399,7 @@ export const PRODUCTIVE_PACKAGE_GUIDES: readonly ProductivePackageGuide[] = [
     route: '/api/desktop',
     importPath: '@argfit-ui/desktop',
     purpose: 'Renderer-specific desktop surfaces for intentional integration paths, not the default application contract.',
-    highlights: ['PrimeNG remains internal', 'Opt-in path only', 'Useful for infrastructure-specific examples', 'Secondary to adaptive imports'],
+    highlights: ['No UI vendor dependency', 'Opt-in path only', 'Useful for infrastructure-specific examples', 'Secondary to adaptive imports'],
     sourcePath: 'docs/productive/api-reference.md',
     example: [
       "import '@argfit-ui/desktop';",
@@ -454,6 +456,12 @@ export const PRODUCTIVE_GUIDE_CARDS: readonly ProductiveGuideCard[] = [
     bullets: ['No vendor pivot', 'Experimental public category disappears', 'Version alignment remains mandatory'],
   }),
   guideCard({
+    title: 'Migration 2.x to 3.0',
+    sourcePath: 'docs/productive/migration-2-to-3.md',
+    summary: 'Upgrade Angular and Ionic and review desktop styling after removing PrimeNG.',
+    bullets: ['Angular 22.3', 'Ionic Angular 9', 'Native desktop controls'],
+  }),
+  guideCard({
     title: 'Migration 1.x to 2.0',
     sourcePath: 'docs/productive/migration-1-to-2.md',
     summary: 'Move AfChart imports to the lazy-friendly secondary entry point.',
@@ -481,7 +489,7 @@ export const PRODUCTIVE_GUIDE_CARDS: readonly ProductiveGuideCard[] = [
     title: 'Support policy',
     sourcePath: 'docs/productive/support-policy.md',
     summary: 'Support window, security, dependency update and deprecation rules for the productive line.',
-    bullets: ['2.x support window', 'Security and dependency updates', 'Deprecation process'],
+    bullets: ['Support window', 'Security and dependency updates', 'Deprecation process'],
   }),
 ];
 
@@ -519,7 +527,12 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
   releaseAsset({
     title: 'Support policy',
     sourcePath: 'docs/productive/support-policy.md',
-    summary: 'Support window, security maintenance, dependency update and deprecation process for 2.x.',
+    summary: 'Support window, security maintenance, dependency update and deprecation process.',
+  }),
+  releaseAsset({
+    title: 'Release notes for 3.0.0',
+    sourcePath: 'docs/productive/release-notes-3.0.0.md',
+    summary: 'Calendar PRO, new theme controls and Angular 22 without PrimeNG.',
   }),
   releaseAsset({
     title: 'Release notes for 2.8.0',
@@ -554,7 +567,8 @@ export const PRODUCTIVE_RELEASE_ASSETS: readonly ProductiveReleaseAsset[] = [
 ];
 
 export const PRODUCTIVE_QUICKSTART_STEPS: readonly string[] = [
-  'Bootstrap the runtime with provideArgfitUi from @argfit-ui/core.',
+  `Install the six matching UI packages from npm in your ${ANGULAR_LABEL} app.`,
+  'Bootstrap the runtime with provideArgfitUi and provideIonicAngular.',
   'Keep application imports adaptive-first and use @argfit-ui/adaptive/chart for AfChart.',
   'Validate the contract locally with pnpm build:docs and pnpm release:production:check.',
 ];
@@ -568,10 +582,12 @@ export const PRODUCTIVE_VALIDATION_COMMANDS: readonly string[] = [
 
 export const PRODUCTIVE_BOOTSTRAP_EXAMPLE = [
   "import { ApplicationConfig } from '@angular/core';",
+  "import { provideIonicAngular } from '@ionic/angular';",
   "import { ARGFIT_DARK_THEME, provideArgfitUi } from '@argfit-ui/core';",
   '',
   'export const appConfig: ApplicationConfig = {',
   '  providers: [',
+  '    provideIonicAngular(),',
   '    provideArgfitUi({ theme: ARGFIT_DARK_THEME, platform: \'auto\' }),',
   '  ],',
   '};',

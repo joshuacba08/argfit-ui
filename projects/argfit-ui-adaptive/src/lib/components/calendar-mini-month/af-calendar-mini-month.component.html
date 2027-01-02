@@ -1,3 +1,4 @@
+@if (!embedded()) {
 <header class="af-calendar-mini-month__head">
   <h3 class="af-calendar-mini-month__heading">{{ heading() }}</h3>
   <button
@@ -17,6 +18,7 @@
     <af-icon name="chevron-right" size="xs" />
   </button>
 </header>
+}
 
 <p class="af-calendar-mini-month__month">{{ monthTitle() }}</p>
 
@@ -29,14 +31,20 @@
     <button
       type="button"
       class="af-calendar-mini-month__day"
+      data-slot="cell"
+      [attr.data-date]="day.date"
+      [disabled]="day.hidden || (embedded() && day.isOutside)"
+      [attr.tabindex]="embedded() ? (day.isSelected ? 0 : -1) : null"
       [class.af-calendar-mini-month__day--outside]="day.isOutside"
       [class.af-calendar-mini-month__day--range]="day.isInRange"
       [class.af-calendar-mini-month__day--today]="day.isToday"
       [attr.aria-pressed]="day.isSelected"
-      [attr.aria-label]="day.ariaLabel"
+      [attr.aria-label]="day.ariaLabel + (embedded() && day.hasEvents ? ' · ' + day.context.eventCount + (day.context.eventCount === 1 ? ' actividad' : ' actividades') : '')"
       (click)="dateSelect.emit(day.date)"
     >
-      {{ day.dayNumber }}
+      @if (cellTemplate(); as cell) {
+        <ng-container *ngTemplateOutlet="cell; context: day.context" />
+      } @else { {{ day.dayNumber }} }
       @if (day.hasEvents) {
         <span class="af-calendar-mini-month__mark" aria-hidden="true"></span>
       }

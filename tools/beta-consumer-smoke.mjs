@@ -31,8 +31,6 @@ const runtimeDependencies = [
   '@lucide/angular',
   'echarts',
   'postcss',
-  'primeicons',
-  'primeng',
   'rxjs',
   'tailwindcss',
   'tslib',
@@ -572,9 +570,20 @@ function createAppTemplateSource() {
 `;
 }
 
-function assertChartRuntimeIsLazy() {
-  const statsPath = resolve(smokeDirectory, 'dist', 'beta-consumer', 'stats.json');
+function readConsumerStats() {
+  const statsPath = resolve(smokeDirectory, 'dist', 'beta-consumer', 'browser-stats.json');
   const stats = JSON.parse(readFileSync(statsPath, 'utf8'));
+  const primeInputs = Object.keys(stats.inputs).filter((path) =>
+    /node_modules\/(?:primeng|primeicons|@primeuix)\//.test(path.replaceAll('\\', '/')),
+  );
+  if (primeInputs.length) {
+    throw new Error(`PrimeNG dependencies found in consumer build:\n${primeInputs.join('\n')}`);
+  }
+  return stats;
+}
+
+function assertChartRuntimeIsLazy() {
+  const stats = readConsumerStats();
   const mainOutput = Object.entries(stats.outputs).find(([, output]) =>
     output.entryPoint?.endsWith('src/main.ts'),
   );
@@ -620,8 +629,7 @@ function assertChartRuntimeIsLazy() {
 }
 
 function assertNoChartRuntime() {
-  const statsPath = resolve(smokeDirectory, 'dist', 'beta-consumer', 'stats.json');
-  const stats = JSON.parse(readFileSync(statsPath, 'utf8'));
+  const stats = readConsumerStats();
   const runtimeInputs = Object.values(stats.outputs).flatMap((output) =>
     Object.keys(output.inputs ?? {}).filter((input) =>
       /(?:argfit-ui-chart-runtime|node_modules[\\/].*?(?:echarts|zrender))/.test(input),

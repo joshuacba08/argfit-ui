@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { AfNavigationItem } from '@argfit-ui/core';
@@ -7,6 +7,7 @@ import { AfPageShellMobileComponent } from './af-page-shell-mobile.component';
 
 @Component({
   imports: [AfPageShellMobileComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-page-shell-mobile
       title="Inicio"

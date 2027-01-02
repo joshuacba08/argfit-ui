@@ -4,10 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideArgfitUi } from '@argfit-ui/core';
 
 import {
-    AfAnalyticsCardActionsDirective,
-    AfAnalyticsCardFooterDirective,
-    AfAnalyticsCardLegendDirective,
-    AfAnalyticsCardMetricsDirective,
+  AfAnalyticsCardActionsDirective,
+  AfAnalyticsCardFooterDirective,
+  AfAnalyticsCardLegendDirective,
+  AfAnalyticsCardMetricsDirective,
 } from './af-analytics-card-slots.directive';
 import { AfAnalyticsCardComponent } from './af-analytics-card.component';
 
@@ -39,9 +39,14 @@ class AdaptiveAnalyticsCardHostComponent {}
  */
 @Component({
   imports: [AfAnalyticsCardComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div style="display: grid; grid-template-columns: 1fr 1fr">
-      <af-analytics-card title="Comparación de atletas" subtitle="Perfil radar completo" [fill]="fill()">
+      <af-analytics-card
+        title="Comparación de atletas"
+        subtitle="Perfil radar completo"
+        [fill]="fill()"
+      >
         <div class="content-slot">Radar proyectado con leyenda extensa</div>
       </af-analytics-card>
       <af-analytics-card title="Resumen" [fill]="fill()">
@@ -119,7 +124,9 @@ describe('AfAnalyticsCardComponent — contrato de altura', () => {
 
   it('deja que la superficie mida lo que mide el host', async () => {
     const fixture = await setupFill();
-    const hosts = fixture.nativeElement.querySelectorAll('af-analytics-card') as NodeListOf<HTMLElement>;
+    const hosts = fixture.nativeElement.querySelectorAll(
+      'af-analytics-card',
+    ) as NodeListOf<HTMLElement>;
 
     expect(hosts).toHaveLength(2);
 

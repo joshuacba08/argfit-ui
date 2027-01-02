@@ -1,25 +1,15 @@
 // Detalle de evento. Superficie plana: quien la hospeda pone el overlay.
 
 .af-calendar-event-detail {
-  background: var(--af-bg-elevated);
-  border: 1px solid var(--af-border);
+  background: var(--af-calendar-surface);
+  font-family: var(--af-font-body);
+  border: 1px solid var(--af-calendar-grid-line);
   border-radius: var(--af-radius-lg);
   color: var(--af-text-main);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   position: relative;
-}
-
-// La barra superior repite el color del tipo: identifica la actividad de un
-// vistazo sin depender del color para el contenido.
-.af-calendar-event-detail::before {
-  background: var(--af-event-accent, var(--af-primary));
-  content: '';
-  height: 4px;
-  inset-inline: 0;
-  position: absolute;
-  top: 0;
 }
 
 .af-calendar-event-detail[data-color='training'] {
@@ -56,7 +46,7 @@
 
 .af-calendar-event-detail__icon {
   align-items: center;
-  background: var(--af-event-bg, var(--af-surface-2));
+  background: var(--af-event-bg, var(--af-calendar-surface-elevated));
   border-radius: 50%;
   color: var(--af-event-accent, var(--af-primary));
   display: inline-flex;
@@ -73,15 +63,14 @@
 
 .af-calendar-event-detail__type {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   letter-spacing: var(--af-tracking-wider);
   margin: 0;
-  text-transform: uppercase;
 }
 
 .af-calendar-event-detail__title {
-  font-family: var(--af-font-display);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xl);
   font-weight: var(--af-font-weight-bold);
   letter-spacing: var(--af-tracking-tight);
@@ -121,12 +110,12 @@
 
 .af-calendar-event-detail__line span span {
   color: var(--af-text-muted);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
 }
 
 .af-calendar-event-detail__line--state {
-  color: var(--af-warning);
+  color: color-mix(in srgb, var(--af-warning) 40%, var(--af-text-main));
 }
 
 .af-calendar-event-detail__fields {
@@ -146,10 +135,9 @@
 
 .af-calendar-event-detail__field dt {
   color: var(--af-text-soft);
-  font-family: var(--af-font-mono);
+  font-family: var(--af-font-body);
   font-size: var(--af-text-xs);
   letter-spacing: var(--af-tracking-wide);
-  text-transform: uppercase;
 }
 
 .af-calendar-event-detail__field dd {
@@ -160,8 +148,8 @@
 
 .af-calendar-event-detail__foot {
   align-items: center;
-  background: var(--af-surface-1);
-  border-top: 1px solid var(--af-border);
+  background: var(--af-calendar-surface);
+  border-top: 1px solid var(--af-calendar-grid-line);
   display: flex;
   flex-wrap: wrap;
   gap: var(--af-space-2);
@@ -172,7 +160,7 @@
   align-items: center;
   background: transparent;
   border: 1px solid var(--af-border-strong);
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-md);
   color: var(--af-text-muted);
   cursor: pointer;
   display: inline-flex;
@@ -199,13 +187,13 @@
 }
 
 .af-calendar-event-detail__button--end {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .af-calendar-event-detail__icon-button {
   background: transparent;
   border: 1px solid var(--af-border-strong);
-  border-radius: var(--af-radius-pill);
+  border-radius: var(--af-radius-md);
   color: var(--af-text-muted);
   cursor: pointer;
   flex: none;
@@ -235,3 +223,22 @@
   outline: 2px solid var(--af-border-focus);
   outline-offset: 1px;
 }
+
+.af-calendar-event-detail__scope {
+  display: grid;
+  gap: var(--af-space-1);
+  font-size: var(--af-text-xs);
+  color: var(--af-text-muted);
+  select {
+    background: var(--af-calendar-surface-elevated);
+    color: var(--af-text-main);
+    font: inherit;
+    font-size: var(--af-text-sm);
+    border: 1px solid var(--af-calendar-grid-line);
+    padding-inline: var(--af-space-2);
+    border-radius: var(--af-radius-md);
+    min-height: 44px;
+    min-width: 0;
+  }
+}
+.af-calendar-event-detail__line bdi { overflow-wrap: anywhere; }

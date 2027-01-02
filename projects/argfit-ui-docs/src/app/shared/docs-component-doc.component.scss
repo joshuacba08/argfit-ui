@@ -11,6 +11,7 @@
 
 .docs-pm-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.25rem;
   min-width: 0;
 }
@@ -54,6 +55,18 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.docs-pm-header,
+.docs-pm-section__desc,
+.docs-pm-example__desc {
+  overflow-wrap: anywhere;
+}
+
+.docs-pm-header h1,
+.docs-pm-section h2,
+.docs-pm-example__head h3 {
+  font-family: var(--af-font-body);
 }
 
 .docs-pm-header h1 {
@@ -635,6 +648,12 @@
 }
 
 @media (max-width: 640px) {
+  .docs-pm-content .docs-pm-header h1 {
+    font-size: clamp(1.25rem, 6.3vw, 1.75rem);
+  }
+
+  .docs-pm-demo-card__stage { padding: var(--af-space-2); }
+
   .docs-pm-pager {
     grid-template-columns: 1fr;
   }

@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AfCardDesktopComponent } from './af-card-desktop.component';
 
 @Component({
   imports: [AfCardDesktopComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <af-card-desktop
       variant="metric"
