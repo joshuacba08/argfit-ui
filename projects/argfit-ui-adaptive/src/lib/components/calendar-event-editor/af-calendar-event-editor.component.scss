@@ -89,6 +89,12 @@
   flex-shrink: 0;
   line-height: var(--af-leading-snug);
 
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--af-duration-normal) var(--af-motion-ease);
+    &[data-pending] > af-icon { animation: af-availability-spin 1s linear infinite; }
+    > af-icon { transition: color var(--af-duration-fast) var(--af-motion-ease); }
+  }
+
   > af-icon {
     color: var(--af-event-accent, var(--af-primary));
   }
@@ -540,3 +546,7 @@
 
 .af-calendar-event-editor__zone span { margin-inline-start: auto; }
 .af-calendar-event-editor__availability { overflow-wrap: anywhere; }
+
+@keyframes af-availability-spin {
+  to { transform: rotate(1turn); }
+}

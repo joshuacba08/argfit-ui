@@ -10,8 +10,6 @@ import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import {
   provideAfCalendarEventTypes, AF_CALENDAR_DEFAULT_LABELS, afCalendarExpandRecurrence,
   afCalendarAddDays, type AfCalendarResource,
-  type AfCalendarAvailability,
-  type AfCalendarAvailabilityRequest,
   type AfCalendarBookingRequest,
   type AfCalendarBookingState, type AfCalendarImportReview,
   type AfCalendarEventSaveIntent,
@@ -22,6 +20,7 @@ import {
 
 import { provideAfCalendarTimeline } from './af-calendar-timeline.component';
 import { provideAfCalendarExchange } from './af-calendar-exchange.component';
+import { CalendarAvailabilityExample } from './af-calendar-availability.example';
 import { AfCalendarComponent } from './af-calendar.component';
 import { AfInputComponent } from '../input/af-input.component';
 import { AF_CALENDAR_TEMPLATE_DIRECTIVES } from './af-calendar-event.directive';
@@ -245,6 +244,7 @@ const meta: Meta<AfCalendarComponent> = {
     moduleMetadata({
       imports: [
         AfInputComponent,
+        CalendarAvailabilityExample,
         ...AF_CALENDAR_SLOT_DIRECTIVES,
         ...AF_CALENDAR_TEMPLATE_DIRECTIVES,
       ],
@@ -258,6 +258,7 @@ const meta: Meta<AfCalendarComponent> = {
       category: 'Data',
       importName: 'AfCalendar',
       useWhen: [
+        'consultar disponibilidad remota cancelable con availabilityQuery y Angular resource',
         'revisar archivos JSON, CSV e iCalendar o imprimir un intervalo con filtros',
         'organizar grupos de recursos y comparar disponibilidad en una línea temporal virtualizada',
         'mostrar sesiones planificadas sobre una grilla temporal',
@@ -1449,7 +1450,6 @@ function bookingExample(mode: 'ordinary' | 'local' | 'remote' | 'office'): Story
               ],
       );
       const state = signal<AfCalendarBookingState | undefined>(undefined);
-      const response = signal<AfCalendarAvailability | undefined>(undefined);
       const options = ordinary
         ? undefined
         : {
@@ -1459,7 +1459,7 @@ function bookingExample(mode: 'ordinary' | 'local' | 'remote' | 'office'): Story
           };
       const supply = computed(() =>
         remote
-          ? response()
+          ? undefined
           : {
               mode: 'local',
               timeZone: TIME_ZONE,
@@ -1517,18 +1517,6 @@ function bookingExample(mode: 'ordinary' | 'local' | 'remote' | 'office'): Story
           state.set({ requestId, status: 'confirmed' });
         }
       }
-      function lookup(query: AfCalendarAvailabilityRequest) {
-        response.set({
-          mode: 'remote',
-          requestId: query.requestId,
-          slots: query.assignments.map(({ resourceId }) => ({
-            start: query.start,
-            end: query.end,
-            resourceId,
-            free: resourceId === 'bands' ? 4 : 1,
-          })),
-        });
-      }
       return {
         props: {
           events,
@@ -1539,7 +1527,7 @@ function bookingExample(mode: 'ordinary' | 'local' | 'remote' | 'office'): Story
           supply,
           save,
           book,
-          lookup,
+          remote,
           remove,
           anchor: ANCHOR,
           bookingTimeZone: TIME_ZONE,
@@ -1550,7 +1538,8 @@ function bookingExample(mode: 'ordinary' | 'local' | 'remote' | 'office'): Story
           <af-calendar [timeZone]="bookingTimeZone" [anchorDate]="anchor" [view]="initial" [views]="views"
             [events]="events()" [eventTypes]="types" [resources]="resources" [booking]="options"
             [editable]="true" [createButton]="true" [selectable]="true" [nowIndicator]="false"
-            [availability]="supply()" [bookingState]="state()" (availabilityRequest)="lookup($event)"
+            demoAvailability #reads="demoAvailability" [availability]="remote ? reads.availability() : supply()"
+            [bookingState]="state()"
             (bookingRequest)="book($event)" (eventSave)="save($event)" (eventDelete)="remove($event.eventId)"
             height="680px">
             <ng-template afCalendarEditorFields="gym" let-draft let-setField="setField">

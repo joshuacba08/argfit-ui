@@ -61,15 +61,10 @@ export class CalendarBookingSession {
   constructor(private readonly host: BookingHost) {
     effect(() => {
       const query = this.query();
+      const remote = this.remoteQuery();
       const hold = untracked(this.hold);
       if (hold && hold.request.selection !== query) untracked(() => this.release());
-      if (
-        query?.assignments.length &&
-        this.host.options()?.mode === 'remote' &&
-        query.assignments.every((item) => Number.isSafeInteger(item.quantity) && item.quantity > 0)
-      ) {
-        untracked(() => this.host.query(query));
-      }
+      if (remote) untracked(() => this.host.query(remote));
     });
     effect(() => {
       const state = this.host.state();
@@ -153,6 +148,15 @@ export class CalendarBookingSession {
         requestId: requestId + '-' + i,
       })),
     };
+  });
+
+  readonly remoteQuery = computed(() => {
+    if (this.host.options()?.mode !== 'remote') return undefined;
+    const query = this.query();
+    return query?.assignments.length &&
+      query.assignments.every(item => Number.isSafeInteger(item.quantity) && item.quantity > 0)
+      ? query
+      : undefined;
   });
 
   readonly result = computed(() => {

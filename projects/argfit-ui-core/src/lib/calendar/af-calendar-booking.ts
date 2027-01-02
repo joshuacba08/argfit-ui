@@ -155,6 +155,7 @@ export function afCalendarCheckAvailability(
   if (!data) return unknown;
   if (data.mode === 'remote') {
     if (data.requestId !== query.requestId) return unknown;
+    if (data.pending) return { status: 'unknown', pending: true, message: 'Consultando disponibilidad…' };
     if (data.error) return { ...unknown, message: data.error };
   } else {
     if (query.timeZone !== data.timeZone || !validWindow(data) || !contains(data, query))

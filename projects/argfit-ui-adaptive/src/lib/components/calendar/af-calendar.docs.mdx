@@ -298,7 +298,37 @@ Prueba el miércoles 12 de agosto de 2026 de 10:00 a 11:00. Añade la cancha, la
 
 ### Confirmación remota
 
-La historia simula una aplicación que responde con saldos de hasta cuatro pulsómetros. El primer guardado sin retención devuelve un conflicto. El borrador sigue abierto. Retener aparta los recursos durante un minuto simulado. Cancelar libera la retención. La aplicación debe garantizar la exclusión entre usuarios y el vencimiento aunque se cierre la página.
+La historia devuelve hasta cuatro pulsómetros libres. Elige **Entrenadora** para simular un primer fallo de lectura y pulsa **Reintentar**. El primer guardado sin retención devuelve un conflicto y conserva el borrador. **Retener** aparta los recursos durante un minuto simulado. **Cancelar** libera la retención. La aplicación garantiza la exclusión entre usuarios y el vencimiento aunque se cierre la página.
+
+### Leer disponibilidad con Signals
+
+La señal pública de solo lectura `availabilityQuery` refleja la misma selección que `availabilityRequest`. Elige una de las dos vías para evitar peticiones duplicadas. En modo local, al quitar el último recurso o cerrar el editor, la señal devuelve `undefined` y Angular cancela la lectura. Cambiar título o notas conserva la consulta.
+
+```ts
+import { computed, resource, viewChild } from '@angular/core';
+import { AfCalendar } from '@argfit-ui/adaptive';
+import type { AfCalendarRemoteAvailability } from '@argfit-ui/core';
+
+// En el componente que contiene <af-calendar [availability]="availability()" />.
+readonly calendar = viewChild(AfCalendar);
+readonly selection = computed(() => this.calendar()?.availabilityQuery());
+readonly read = resource({
+  params: this.selection,
+  loader: ({ params, abortSignal }) => this.api.availability(params, abortSignal),
+});
+readonly availability = computed<AfCalendarRemoteAvailability | undefined>(() => {
+  const query = this.selection();
+  if (query && this.read.isLoading()) {
+    return { mode: 'remote', requestId: query.requestId, slots: [], pending: true };
+  }
+  if (query && this.read.error()) {
+    return { mode: 'remote', requestId: query.requestId, slots: [], error: 'Consulta fallida' };
+  }
+  return this.read.status() === 'resolved' ? this.read.value() : undefined;
+});
+```
+
+La respuesta debe conservar el `requestId` de su petición. Con `pending: true` el editor espera la respuesta y oculta el reintento. Un saldo vacío o incompleto deja la disponibilidad sin confirmar. Mantén `bookingRequest` como comando explícito, incluso si la lectura se cancela. La consulta de disponibilidad nunca reserva, retiene ni libera.
 
 <Canvas of={CalendarStories.RemoteBooking} />
 

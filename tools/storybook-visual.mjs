@@ -13,6 +13,8 @@ const screenshotRoot = resolve(workspaceRoot, '.tmp', 'storybook-visual');
 const mode = process.argv.find((argument) => argument.startsWith('--')) ?? '--smoke';
 const calendarOverflowStory = 'data-calendar--horarios-con-excedente';
 const calendarBookingStory = 'data-calendar--local-booking';
+const suggestionsStory = 'components-forms-autocomplete--remote-infinite-scroll';
+const tablePagesStory = 'data-datatable--reactive-pagination';
 const calendarHoldStory = 'data-calendar--remote-booking';
 const narrowChartStory = 'data-chart--segmentos-angostos';
 // These stories own a layout argument independent of the theme's layout settings.
@@ -25,6 +27,8 @@ const canonicalStoryIds = [
   ...layoutStories.keys(),
   'components-foundation-icon--built-in-gallery',
   'components-foundation-icon--external-collections',
+  suggestionsStory,
+  tablePagesStory,
   'components-forms-input--forms',
   'components-forms-iconfield--clear',
   'components-surfaces-accordion--keyboard',
@@ -114,6 +118,8 @@ const criticalA11yStories = new Set([
   ...layoutStories.keys(),
   'components-foundation-icon--built-in-gallery',
   'components-foundation-icon--external-collections',
+  suggestionsStory,
+  tablePagesStory,
   'components-forms-input--forms',
   'components-forms-iconfield--clear',
   'components-surfaces-accordion--keyboard',
@@ -218,6 +224,56 @@ console.log(
     (mode === '--smoke' ? '; ' + docsIds.length + ' tabbed docs pages.' : '.'),
 );
 
+async function validateReads(page, storyId) {
+  page.setDefaultTimeout(8000);
+  if (storyId === tablePagesStory) {
+    const filter = page.getByRole('textbox', { name: 'Buscar atleta' });
+    await filter.fill('error');
+    await page.getByText('No se pudo cargar el plantel.').waitFor();
+    await page.getByRole('button', { name: 'Reintentar' }).click();
+    await page.getByText('No hay coincidencias').waitFor();
+    await filter.fill('e');
+    await filter.fill('sofia');
+    await page.getByText('Sofía Martínez', { exact: true }).waitFor();
+    await page.getByText('1 atleta', { exact: true }).waitFor();
+    return;
+  }
+  const input = page.getByRole('combobox');
+  const sheet = page.getByRole('dialog');
+  const inputY = await sheet.count() ? (await input.boundingBox()).y : undefined;
+  await page.addStyleTag({ content: ':focus-visible { box-shadow: var(--af-focus-ring); }' });
+  await input.focus();
+  await input.evaluate(async el => {
+    const container = el.parentElement;
+    await Promise.all(container.getAnimations().map(animation => animation.finished));
+    if (getComputedStyle(el).boxShadow !== 'none' || getComputedStyle(container).boxShadow === 'none') {
+      throw new Error('Autocomplete must have one focus ring around the search field.');
+    }
+  });
+  await input.press('PageDown');
+  await page.locator('[role="combobox"][aria-activedescendant]:not([aria-activedescendant$="-option-0"])').waitFor();
+  await input.press('PageUp');
+  await page.locator('[role="combobox"][aria-activedescendant$="-option-0"]').waitFor();
+  if (!await input.evaluate(el => document.activeElement === el)) {
+    throw new Error('Paging through suggestions must move the active option and keep the input focused.');
+  }
+  await page.getByRole('option').last().scrollIntoViewIfNeeded();
+  await page.getByText(/30 de 30 resultados cargados/).waitFor({ state: 'attached' });
+  await input.fill('error');
+  await page.getByText('No se pudo consultar el catálogo.', { exact: true }).first().waitFor();
+  if (inputY !== undefined && Math.abs((await input.boundingBox()).y - inputY) > 1) {
+    throw new Error('The mobile search field moved while loading remote results.');
+  }
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await page.getByText('Sin resultados', { exact: true }).first().waitFor();
+  await input.fill('p');
+  await input.fill('remo');
+  await page.getByText('Remo con barra', { exact: true }).waitFor();
+  if (await page.getByText('Press banca', { exact: true }).count()) {
+    throw new Error('Results from a previous term remained visible.');
+  }
+}
+
 async function validateStory(browserInstance, baseUrl, storyId, matrix) {
   const label = storyId + ' [' + matrix.platform + '/' + matrix.theme + ']';
   const context = await browserInstance.newContext({
@@ -283,6 +339,13 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       const phase = window.__STORYBOOK_PREVIEW__?.currentRender?.phase;
       return phase === 'finished' || phase === 'errored';
     }, undefined, { timeout: 15_000 });
+
+    if (storyId === suggestionsStory || storyId === tablePagesStory) {
+      if (await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
+        throw new Error('Reactive query story failed to load the requested results.');
+      }
+      if (mode === '--smoke') await validateReads(page, storyId);
+    }
 
     if (storyId === 'components-forms-input--forms' &&
         await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
@@ -574,6 +637,14 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       const dialog = page.getByRole('dialog');
       await dialog.getByRole('combobox', { name: /Inicio/i }).selectOption('10:00');
       await dialog.getByRole('combobox', { name: /Duración/i }).selectOption('60');
+      if (mode === '--smoke' && storyId === calendarHoldStory) {
+        const coach = dialog.getByText('Entrenadora', { exact: true });
+        await coach.click();
+        await dialog.getByText(/No se pudo consultar la agenda/).waitFor();
+        await dialog.getByRole('button', { name: 'Reintentar' }).click();
+        await dialog.getByText(/Disponibilidad para todos/).waitFor();
+        await coach.click();
+      }
       await dialog.getByText('Pulsómetros', { exact: true }).click();
       const units = dialog.getByRole('spinbutton');
       await units.fill('6');

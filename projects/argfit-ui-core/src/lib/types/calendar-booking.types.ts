@@ -49,6 +49,8 @@ export interface AfCalendarLocalAvailability extends AfCalendarWindow {
 }
 
 export interface AfCalendarRemoteAvailability {
+  /** While a matching read is in flight, slots cannot authorize a booking. */
+  readonly pending?: boolean;
   readonly occurrences?: readonly AfCalendarRemoteAvailability[];
   readonly mode: 'remote';
   readonly requestId: string;
@@ -63,6 +65,7 @@ export interface AfCalendarRemoteAvailability {
 export type AfCalendarAvailability = AfCalendarLocalAvailability | AfCalendarRemoteAvailability;
 
 export interface AfCalendarAvailabilityResult {
+  readonly pending?: boolean;
   readonly status: 'available' | 'unknown' | 'blocked' | 'invalid';
   readonly message: string;
   readonly resourceId?: string;

@@ -91,7 +91,32 @@ DataTable no comprime una tabla de desktop. En mobile transforma cada fila en un
 <Canvas of={DataTableStories.SortingAndPagination} sourceState="shown" />
 <Canvas of={DataTableStories.ServerPagination} sourceState="shown" />
 
-El componente ordena y pagina el array recibido en `rows`. Si `totalItems` supera las filas recibidas y estas caben en una página, entiende que ya vienen recortadas por el servidor y no las vuelve a cortar (el orden en ese caso solo reacomoda la página: pide los datos ya ordenados). Si la página pedida deja de existir, muestra la última. `sortChange` y `pageChange` notifican la intención, pero no mutan los inputs. Si los datos proceden de una API, la aplicación sigue siendo responsable del fetching, caché, filtros y errores; no ocultes esa lógica dentro de la tabla.
+La tabla ordena y pagina el array recibido en `rows`. Si `totalItems` supera las filas recibidas y estas caben en una página, las trata como una página del servidor. El orden local solo afecta a esas filas. Para ordenar el conjunto completo, solicita los datos ya ordenados. Si la página pedida deja de existir, la tabla muestra la última.
+
+### Consultas cancelables
+
+<Canvas of={DataTableStories.ReactivePagination} sourceState="hidden" />
+
+La aplicación combina búsqueda, orden y página en una señal. Al cambiar el término o el orden, restablece `pageIndex` a cero en la misma escritura. `pageChange` conserva los filtros. Cada cambio invalida la lectura anterior y pasa un nuevo `AbortSignal` al transporte.
+
+```ts
+import { resource, signal } from '@angular/core';
+import type { AfDataTablePageChange, AfDataTableSort } from '@argfit-ui/core';
+
+type Query = AfDataTablePageChange & { term: string; sort?: AfDataTableSort };
+
+// Dentro del consumidor. La API devuelve las filas de una página y el total filtrado.
+readonly query = signal<Query>({ term: '', pageIndex: 0, pageSize: 3 });
+readonly page = resource({
+  params: this.query,
+  loader: ({ params, abortSignal }) => this.api.athletes(params, abortSignal),
+});
+search(term: string) {
+  this.query.update(q => ({ ...q, term, pageIndex: 0 }));
+}
+```
+
+Prueba `error` para ver un fallo simulado y pulsa **Reintentar**. La consulta se repite con los mismos parámetros y muestra un resultado vacío. Escribe `sofia` para recuperar una fila. La historia muestra el total y las filas de la misma respuesta, oculta los anteriores durante la carga y conserva el filtro al actualizar.
 
 ### Celdas y detalle de dominio
 

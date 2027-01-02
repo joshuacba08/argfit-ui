@@ -98,48 +98,28 @@ import type { AfAutocompleteOption, AfAutocompleteLoadMoreEvent } from '@argfit-
 
 ## Datos remotos
 
-El componente no consulta nada: avisa qué buscar y qué página pedir, y la aplicación responde
-con `options`, `loading`, `loadingMore` y `hasMore`.
+La aplicación aporta la lectura. En **Remote Infinite Scroll** escribe `press` y desplázate hasta el final para pasar de 20 a 30 resultados. Cambia a `remo` durante la carga. La primera búsqueda de `error` simula un fallo y permite reintentar.
 
-1. `searchChange` emite el término recortado tras `debounceTime`. Con `minSearchLength` en `0`
-   también se emite `''` al abrir, para cargar la primera página.
-2. Reemplazá `options` con la primera página del nuevo término. Mientras llega, `loading` conserva
-   los resultados anteriores con una barra de progreso; sólo sin resultados previos muestra un
-   skeleton. Así no hay parpadeo entre búsquedas.
-3. `loadMore` trae `{ query, offset }`. Concatená la página siguiente a `options`; el componente no
-   vuelve a pedir el mismo `offset`.
-4. Descartá respuestas fuera de orden. Con RxJS, `switchMap` cancela la búsqueda anterior:
+1. Al abrir, `searchChange` emite el término vacío cuando `minSearchLength` vale cero. Cada término nuevo empieza en la primera página y descarta las opciones anteriores. La historia usa `debounceTime` cero y coloca la espera en la lectura cancelable para invalidar el término anterior desde la primera tecla.
+2. Usa `loading` al buscar. Para ampliar el mismo término, conserva la lista y activa `loadingMore`. Acepta `loadMore` solo si coinciden el término y la cantidad cargada. Al resolver, concatena una sola vez y actualiza `hasMore`.
+3. Crea el recurso en el contexto de inyección del consumidor. Pasa `abortSignal` al transporte. La lectura se cancela al sustituir los parámetros o destruir el anfitrión. Usa `reload()` para reintentar y lee los datos solo si el recurso terminó bien.
 
 ```ts
-private readonly query$ = new Subject<string>();
+import { computed, resource, signal } from '@angular/core';
+import type { AfAutocompleteLoadMoreEvent } from '@argfit-ui/core';
 
-constructor() {
-  this.query$
-    .pipe(
-      tap(() => this.loading.set(true)),
-      switchMap((query) => this.api.searchExercises({ query, offset: 0, limit: 20 })),
-      takeUntilDestroyed(),
-    )
-    .subscribe((page) => {
-      this.options.set(page.items);
-      this.hasMore.set(page.hasMore);
-      this.loading.set(false);
-    });
-}
-
-onSearch(query: string): void {
-  this.query$.next(query);
-}
-
-loadNextPage({ query, offset }: AfAutocompleteLoadMoreEvent): void {
-  this.loadingMore.set(true);
-  this.api.searchExercises({ query, offset, limit: 20 }).subscribe((page) => {
-    this.options.update((current) => [...current, ...page.items]);
-    this.hasMore.set(page.hasMore);
-    this.loadingMore.set(false);
-  });
-}
+// En el componente consumidor, api recibe los parámetros y la señal de cancelación.
+readonly page = signal<AfAutocompleteLoadMoreEvent | undefined>(undefined);
+readonly suggestions = resource({
+  params: this.page,
+  loader: ({ params, abortSignal }) => this.api.searchExercises(params, abortSignal),
+});
+readonly result = computed(() =>
+  this.suggestions.status() === 'resolved' ? this.suggestions.value() : undefined
+);
 ```
+
+El ejemplo completo en `af-autocomplete-pages.example.ts` conserva las opciones previas solo durante la ampliación de la misma consulta. Para una lista local usa `searchMode="local"` y entrega todas las opciones.
 
 Si el valor elegido no está en la página cargada — por ejemplo, al editar un registro —
 pasá la opción resuelta en `selectedOption` para que el campo muestre su nombre.
@@ -160,6 +140,7 @@ Sigue el patrón ARIA *Combobox* con *Listbox*.
     <tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Abre el desplegable y recorre las opciones, sin dar la vuelta.</td></tr>
     <tr><td><kbd>Inicio</kbd> / <kbd>Fin</kbd></td><td>Primera y última opción mientras se recorre la lista; si no, mueven el cursor del texto.</td></tr>
     <tr><td><kbd>Enter</kbd></td><td>Elige la opción activa o activa la creación rápida. Sin resultados, crea con lo escrito.</td></tr>
+    <tr><td><kbd>Av Pág</kbd> / <kbd>Re Pág</kbd></td><td>Avanza o retrocede una pantalla de sugerencias sin quitar el foco del buscador.</td></tr>
     <tr><td><kbd>Escape</kbd></td><td>Cierra el desplegable sin cerrar el modal que lo contiene; una segunda vez descarta lo escrito.</td></tr>
     <tr><td><kbd>Tab</kbd></td><td>Cierra el desplegable y sigue al próximo control sin cambiar la selección.</td></tr>
   </tbody>

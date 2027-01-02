@@ -36,7 +36,7 @@
   min-width: 0;
 }
 
-.af-autocomplete-mobile__control:focus-within {
+.af-autocomplete-mobile__control:has(> .af-autocomplete-mobile__trigger:focus) {
   border-color: var(--af-border-focus, var(--af-primary));
   box-shadow: var(--af-focus-ring);
 }
@@ -80,6 +80,7 @@
 }
 
 .af-autocomplete-mobile__trigger:focus-visible {
+  box-shadow: none;
   outline: none;
 }
 
@@ -137,9 +138,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--af-space-2);
+  // Leave space inside the dialog scrollport for keyboard focus.
+  padding-inline: var(--af-space-1);
   max-height: 70vh;
   max-height: 70dvh;
   min-height: 0;
+}
+
+// Keep the input anchored as the result list, progress indicator and retry action change.
+.af-autocomplete-mobile__sheet[data-search-mode='remote'] {
+  height: 70vh;
+  height: 70dvh;
 }
 
 .af-autocomplete-mobile__search {
@@ -153,11 +162,13 @@
   padding: var(--af-space-1) var(--af-space-1) var(--af-space-1) var(--af-space-3);
 }
 
-.af-autocomplete-mobile__search:focus-within {
+.af-autocomplete-mobile__search:has(> .af-autocomplete-mobile__search-input:focus) {
+  box-shadow: var(--af-focus-ring);
   border-color: var(--af-border-focus, var(--af-primary));
 }
 
-.af-autocomplete-mobile__search-input {
+input.af-autocomplete-mobile__search-input {
+  box-shadow: none;
   appearance: none;
   background: transparent;
   border: 0;
@@ -195,6 +206,11 @@
   background-size: 50% 100%;
   flex: 0 0 auto;
   height: 2px;
+}
+
+.af-autocomplete-mobile__list:focus-visible {
+  outline: 2px solid var(--af-border-focus);
+  outline-offset: -2px;
 }
 
 .af-autocomplete-mobile__list {
@@ -336,6 +352,25 @@
   flex: 0 0 auto;
   height: 16px;
   width: 16px;
+}
+
+@media (forced-colors: active) {
+  .af-autocomplete-mobile__search:has(> .af-autocomplete-mobile__search-input:focus),
+  .af-autocomplete-mobile__control:has(> .af-autocomplete-mobile__trigger:focus) {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .af-autocomplete-mobile__search {
+    transition: border-color var(--af-duration-fast) var(--af-motion-ease),
+      box-shadow var(--af-duration-fast) var(--af-motion-ease);
+  }
+
+  .af-autocomplete-mobile__listbox {
+    transition: opacity var(--af-duration-normal) var(--af-motion-ease);
+    @starting-style { opacity: 0; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

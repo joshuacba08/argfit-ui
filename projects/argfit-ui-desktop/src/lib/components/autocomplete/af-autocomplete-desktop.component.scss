@@ -38,12 +38,9 @@
   min-width: 0;
   padding-inline: var(--af-space-3) var(--af-space-2);
   position: relative;
-  transition:
-    border-color var(--af-duration-fast) var(--af-ease-out),
-    box-shadow var(--af-duration-fast) var(--af-ease-out);
 }
 
-.af-autocomplete-desktop__control:focus-within {
+.af-autocomplete-desktop__control:has(> .af-autocomplete-desktop__input:focus) {
   border-color: var(--af-border-focus, var(--af-primary));
   box-shadow: var(--af-focus-ring, 0 0 0 3px color-mix(in srgb, var(--af-primary) 18%, transparent));
 }
@@ -64,7 +61,7 @@
   border-color: var(--af-danger);
 }
 
-.af-autocomplete-desktop[data-state='error'] .af-autocomplete-desktop__control:focus-within {
+.af-autocomplete-desktop[data-state='error'] .af-autocomplete-desktop__control:has(> .af-autocomplete-desktop__input:focus) {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-danger) 18%, transparent);
 }
 
@@ -78,7 +75,8 @@
   flex: 0 0 auto;
 }
 
-.af-autocomplete-desktop__input {
+input.af-autocomplete-desktop__input {
+  box-shadow: none;
   appearance: none;
   background: transparent;
   border: 0;
@@ -160,6 +158,11 @@
   animation: af-autocomplete-desktop-progress 1s linear infinite;
   flex: 0 0 auto;
   height: 2px;
+}
+
+.af-autocomplete-desktop__list:focus-visible {
+  outline: 2px solid var(--af-border-focus);
+  outline-offset: -2px;
 }
 
 .af-autocomplete-desktop__list {
@@ -314,6 +317,24 @@
 
 .af-autocomplete-desktop__message--error {
   color: var(--af-danger);
+}
+
+@media (forced-colors: active) {
+  .af-autocomplete-desktop__control:has(> .af-autocomplete-desktop__input:focus) {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .af-autocomplete-desktop__control {
+    transition: border-color var(--af-duration-fast) var(--af-motion-ease),
+      box-shadow var(--af-duration-fast) var(--af-motion-ease);
+  }
+
+  .af-autocomplete-desktop__listbox {
+    transition: opacity var(--af-duration-normal) var(--af-motion-ease);
+    @starting-style { opacity: 0; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

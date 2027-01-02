@@ -87,12 +87,16 @@ export function afAutocompleteCreateText(createLabel: string, query: string): st
  * mueve. No da la vuelta y no saltea opciones deshabilitadas, igual que `af-listbox`:
  * se anuncian como tales y saltearlas escondería que existen.
  */
-export function afAutocompleteNextIndex(key: string, current: number, count: number): number | undefined {
+export function afAutocompleteNextIndex(key: string, current: number, count: number, pageSize = 1): number | undefined {
   if (count === 0) {
     return undefined;
   }
 
   switch (key) {
+    case 'PageDown':
+      return Math.min(Math.max(current, -1) + Math.max(1, pageSize), count - 1);
+    case 'PageUp':
+      return Math.max(current - Math.max(1, pageSize), 0);
     case 'ArrowDown':
       return current < 0 ? 0 : Math.min(current + 1, count - 1);
     case 'ArrowUp':

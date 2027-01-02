@@ -59,6 +59,10 @@ describe('af-autocomplete state', () => {
     expect(afAutocompleteNextIndex('ArrowUp', 0, 3)).toBe(0);
     expect(afAutocompleteNextIndex('Home', 2, 3)).toBe(0);
     expect(afAutocompleteNextIndex('End', 0, 3)).toBe(2);
+    expect(afAutocompleteNextIndex('PageDown', -1, 20, 5)).toBe(4);
+    expect(afAutocompleteNextIndex('PageDown', 18, 20, 5)).toBe(19);
+    expect(afAutocompleteNextIndex('PageUp', 14, 20, 5)).toBe(9);
+    expect(afAutocompleteNextIndex('PageUp', 0, 20, 5)).toBe(0);
     expect(afAutocompleteNextIndex('a', 0, 3)).toBeUndefined();
     expect(afAutocompleteNextIndex('ArrowDown', -1, 0)).toBeUndefined();
   });

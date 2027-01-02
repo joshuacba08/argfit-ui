@@ -298,6 +298,8 @@ export class AfAutocompleteMobileComponent implements OnDestroy {
 
   protected onSearchKeydown(event: KeyboardEvent): void {
     switch (event.key) {
+      case 'PageUp':
+      case 'PageDown':
       case 'ArrowDown':
       case 'ArrowUp':
         event.preventDefault();
@@ -354,7 +356,12 @@ export class AfAutocompleteMobileComponent implements OnDestroy {
   }
 
   private moveActive(key: string): void {
-    const next = afAutocompleteNextIndex(key, this.activeIndex(), this.itemCount());
+    const list = this.listRef()?.nativeElement;
+    const row = key === 'PageUp' || key === 'PageDown'
+      ? list?.querySelector<HTMLElement>('[role="option"]')
+      : undefined;
+    const page = list && row?.offsetHeight ? Math.floor(list.clientHeight / row.offsetHeight) : 1;
+    const next = afAutocompleteNextIndex(key, this.activeIndex(), this.itemCount(), page);
     if (next !== undefined) {
       this.activeIndex.set(next);
     }

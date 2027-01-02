@@ -66,7 +66,7 @@
     closeLabel="Cerrar búsqueda"
     (openChange)="onSheetOpenChange($event)"
   >
-    <div class="af-autocomplete-mobile__sheet">
+    <div class="af-autocomplete-mobile__sheet" [attr.data-search-mode]="searchMode()">
       <div class="af-autocomplete-mobile__search">
         @if (loading()) {
           <span class="af-autocomplete-mobile__spinner" aria-hidden="true"></span>
@@ -108,7 +108,9 @@
         <div class="af-autocomplete-mobile__progress" aria-hidden="true"></div>
       }
 
-      <div #list class="af-autocomplete-mobile__list" (scroll)="onListScroll()">
+      <div #list class="af-autocomplete-mobile__list" (scroll)="onListScroll()"
+          role="region" [attr.aria-label]="label() || placeholder() || 'Resultados'"
+          [attr.tabindex]="hasListbox() ? 0 : null">
         @if (belowMinLength()) {
           <p class="af-autocomplete-mobile__notice">{{ minLengthText() }}</p>
         } @else if (showSkeleton()) {

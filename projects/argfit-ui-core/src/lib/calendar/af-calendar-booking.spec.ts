@@ -133,6 +133,10 @@ describe('Disponibilidad de Calendar', () => {
       slots: resources.map((r) => ({ ...query, resourceId: r.id, free: r.capacity ?? 1 })),
     };
     expect(check({ availability: remote }).status).toBe('available');
+    expect(check({ availability: { ...remote, pending: true } })).toMatchObject({
+      status: 'unknown', pending: true,
+    });
+    expect(check({ availability: { ...remote, requestId: 'old', pending: true } }).pending).toBeUndefined();
     expect(check({ availability: { ...remote, requestId: 'old' } }).status).toBe('unknown');
     expect(check({ availability: { ...remote, slots: remote.slots.slice(1) } }).status).toBe(
       'unknown',

@@ -93,7 +93,9 @@ export function seriesSelection(
 export function checkVisibleSeries(check: AfCalendarBookingCheck): AfCalendarAvailabilityResult {
   const { query, availability } = check;
   const slots = query.visibleOccurrences;
-  if (!slots) return afCalendarCheckAvailability(check);
+  if (!slots || (availability?.mode === 'remote' && availability.pending)) {
+    return afCalendarCheckAvailability(check);
+  }
   if (availability?.mode === 'remote' && availability.requestId !== query.requestId)
     return { status: 'unknown', message: 'Comprobando sesiones visibles…' };
   if (availability?.mode === 'remote' && availability.error)

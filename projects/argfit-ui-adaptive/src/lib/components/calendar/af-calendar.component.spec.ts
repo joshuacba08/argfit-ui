@@ -623,6 +623,54 @@ describe('AfCalendarComponent overlays', () => {
     return { fixture, host, bookings, queries, saves, click, select, reply };
   }
 
+  it('exposes only the current remote selection and clears it on deselection or dismissal', async () => {
+    const { fixture, select, click, queries, bookings } = await bookingEditor('remote');
+    const selection = fixture.componentInstance.availabilityQuery;
+    expect(selection()).toBeUndefined();
+    select(0);
+    expect(selection()).toBe(queries[0]);
+    select(1);
+    expect(selection()).toBe(queries[1]);
+    expect(selection()?.assignments).toHaveLength(2);
+    select(0);
+    select(1);
+    expect(selection()).toBeUndefined();
+    select(1);
+    click('Reintentar');
+    expect(selection()).toBe(queries.at(-1));
+    expect(selection()?.requestId).not.toBe(queries.at(-2)?.requestId);
+    click('Cancelar');
+    expect(selection()).toBeUndefined();
+    expect(bookings).toHaveLength(0);
+  });
+
+  it('waits for the current remote balance before enabling retry or confirmation', async () => {
+    const { fixture, select, host, bookings } = await bookingEditor('remote');
+    select(0);
+    const requestId = fixture.componentInstance.availabilityQuery()!.requestId;
+    const balance = { mode: 'remote', requestId, slots: [] };
+    fixture.componentRef.setInput('availability', { ...balance, pending: true });
+    fixture.detectChanges();
+    const editor = host.querySelector('af-calendar-event-editor')!;
+    expect(editor.textContent).toContain('Consultando disponibilidad…');
+    expect(editor.textContent).not.toContain('Reintentar');
+    expect(editor.textContent).not.toContain('Retener');
+    const submit = editor.querySelector<HTMLButtonElement>('button[type=submit]');
+    expect(submit?.disabled).toBe(true);
+    fixture.componentRef.setInput('availability', { ...balance, error: 'Sin conexión' });
+    fixture.detectChanges();
+    expect(editor.textContent).toContain('Sin conexión');
+    expect(editor.textContent).toContain('Reintentar');
+    expect(bookings).toHaveLength(0);
+  });
+
+  it('keeps local reservations independent of the remote reader', async () => {
+    const { fixture, select, queries } = await bookingEditor('local');
+    select(0);
+    expect(fixture.componentInstance.availabilityQuery()).toBeUndefined();
+    expect(queries).toHaveLength(0);
+  });
+
   it('saves ordinary activities without requesting availability', async () => {
     const { click, queries, saves, bookings } = await bookingEditor('remote');
     click('Crear');

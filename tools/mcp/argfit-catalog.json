@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "3.0.0",
-    "gitSha": "0673d4bbd9e0",
-    "generatedAt": "2027-01-02T18:04:01+09:00",
-    "sourceDigest": "4836754fc785d8f11f32ad4e08afbf5eb31efcf8c4938a13f261eacb9d1be2b8",
+    "gitSha": "e047ffd5e7a7",
+    "generatedAt": "2027-01-02T18:41:23+09:00",
+    "sourceDigest": "aee524579b9f950c8c571486d261e8bb373fa5d45c71928255ae57a2d432f3e4",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -478,6 +478,7 @@
         "mobile"
       ],
       "useWhen": [
+        "sugerencias y paginación cancelables con Angular resource",
         "autocomplete combobox that searches a large remote catalog while typing on the field",
         "autocomplete with server-side search and infinite scroll pagination",
         "picking one item with rich option content or quick creation of a missing item"
@@ -1324,6 +1325,7 @@
         "mobile"
       ],
       "useWhen": [
+        "consultar disponibilidad remota cancelable con availabilityQuery y Angular resource",
         "revisar archivos JSON, CSV e iCalendar o imprimir un intervalo con filtros",
         "organizar grupos de recursos y comparar disponibilidad en una línea temporal virtualizada",
         "mostrar sesiones planificadas sobre una grilla temporal",
@@ -5703,6 +5705,7 @@
         "mobile"
       ],
       "useWhen": [
+        "paginar y ordenar resultados remotos con consultas cancelables y Angular resource",
         "comparar registros con las mismas columnas",
         "ordenar, paginar, seleccionar o expandir filas en desktop y mobile"
       ],
@@ -5934,6 +5937,11 @@
           "id": "data-datatable--server-pagination",
           "name": "ServerPagination",
           "url": "/storybook/?path=/story/data-datatable--server-pagination"
+        },
+        {
+          "id": "data-datatable--reactive-pagination",
+          "name": "ReactivePagination",
+          "url": "/storybook/?path=/story/data-datatable--reactive-pagination"
         },
         {
           "id": "data-datatable--custom-content",
@@ -14727,7 +14735,7 @@
     },
     {
       "name": "AfCalendarAvailabilityResult",
-      "declaration": "interface AfCalendarAvailabilityResult {\n  readonly status: 'available' | 'unknown' | 'blocked' | 'invalid';\n  readonly message: string;\n  readonly resourceId?: string;\n  readonly interval?: AfCalendarWindow;\n  readonly missing?: number;\n}"
+      "declaration": "interface AfCalendarAvailabilityResult {\n  readonly pending?: boolean;\n  readonly status: 'available' | 'unknown' | 'blocked' | 'invalid';\n  readonly message: string;\n  readonly resourceId?: string;\n  readonly interval?: AfCalendarWindow;\n  readonly missing?: number;\n}"
     },
     {
       "name": "AfCalendarBookingOptions",
@@ -14871,7 +14879,7 @@
     },
     {
       "name": "AfCalendarRemoteAvailability",
-      "declaration": "interface AfCalendarRemoteAvailability {\n  readonly occurrences?: readonly AfCalendarRemoteAvailability[];\n  readonly mode: 'remote';\n  readonly requestId: string;\n  /** Saldo final, excluida la reserva en edición. No se descuenta otra vez la agenda. */\n  readonly slots: readonly (AfCalendarWindow & {\n    readonly resourceId: string;\n    readonly free: number;\n  })[];\n  readonly error?: string;\n}"
+      "declaration": "interface AfCalendarRemoteAvailability {\n  /** While a matching read is in flight, slots cannot authorize a booking. */\n  readonly pending?: boolean;\n  readonly occurrences?: readonly AfCalendarRemoteAvailability[];\n  readonly mode: 'remote';\n  readonly requestId: string;\n  /** Saldo final, excluida la reserva en edición. No se descuenta otra vez la agenda. */\n  readonly slots: readonly (AfCalendarWindow & {\n    readonly resourceId: string;\n    readonly free: number;\n  })[];\n  readonly error?: string;\n}"
     },
     {
       "name": "AfCalendarResource",

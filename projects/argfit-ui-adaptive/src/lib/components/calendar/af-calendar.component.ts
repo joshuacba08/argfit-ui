@@ -369,6 +369,9 @@ export class AfCalendarComponent {
     complete: () => this.closeOverlays(),
   });
 
+  /** Remote selection for a consumer resource. Undefined closes the read, including on editor dismissal. */
+  readonly availabilityQuery = this.session.remoteQuery;
+
   protected readonly editorFields = contentChildren(AfCalendarEditorFieldsDirective);
   protected readonly surface = new CalendarSurface(this.occurrences, this.selectedEvents,
     this.multiSelect, value => this.selectedEventsChange.emit(value));

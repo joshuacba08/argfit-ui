@@ -9,6 +9,7 @@ import {
   AfDataTableCellDirective,
   AfDataTableExpandedRowDirective,
 } from './af-data-table-cell.directive';
+import { TablePagesExample } from './af-data-table-pages.example';
 import { AfDataTableComponent } from './af-data-table.component';
 import {
   AfDataTableEmptyDirective,
@@ -122,6 +123,7 @@ const meta: Meta<AfDataTableComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        TablePagesExample,
         AfBadgeComponent,
         AfButtonComponent,
         AfDataTableCellDirective,
@@ -136,6 +138,7 @@ const meta: Meta<AfDataTableComponent> = {
       category: 'Data',
       importName: 'AfDataTable',
       useWhen: [
+        'paginar y ordenar resultados remotos con consultas cancelables y Angular resource',
         'comparar registros con las mismas columnas',
         'ordenar, paginar, seleccionar o expandir filas en desktop y mobile',
       ],
@@ -297,6 +300,21 @@ export const ServerPagination: Story = {
     await expect(canvas.getByText(/Emma Fernández/)).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Pagina siguiente' }));
     await expect(args.pageChange).toHaveBeenCalledWith({ pageIndex: 2, pageSize: 3 });
+  },
+};
+
+export const ReactivePagination: Story = {
+  name: 'Paginación y búsqueda cancelables',
+  args: DEFAULT_ARGS,
+  render: () => ({
+    props: { athletes: ROWS, columns: COLUMNS },
+    template: '<af-table-pages-example [columns]="columns" [athletes]="athletes" />',
+  }),
+  play: async ({ canvas }) => {
+    await canvas.findByText('Sofía Martínez', {}, { timeout: 5000 });
+    await userEvent.click(canvas.getByRole('button', { name: 'Pagina siguiente' }));
+    await canvas.findByText('Emma Fernández', {}, { timeout: 5000 });
+    await expect(canvas.queryByText('Sofía Martínez')).toBeNull();
   },
 };
 

@@ -50,7 +50,7 @@
 
 .af-badge-desktop[data-tone='accent'] {
   --af-badge-tone: var(--af-accent);
-  --af-badge-fg: var(--af-accent-hover);
+  --af-badge-fg: color-mix(in srgb, var(--af-accent-hover) 30%, var(--af-text-main));
 }
 
 .af-badge-desktop[data-tone='success'] {

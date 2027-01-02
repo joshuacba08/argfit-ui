@@ -67,7 +67,9 @@
           <div class="af-autocomplete-desktop__progress" aria-hidden="true"></div>
         }
 
-        <div #list class="af-autocomplete-desktop__list" (scroll)="onListScroll()">
+        <div #list class="af-autocomplete-desktop__list" (scroll)="onListScroll()"
+          role="region" [attr.aria-label]="label() || placeholder() || 'Resultados'"
+          [attr.tabindex]="hasListbox() ? 0 : null">
           @if (belowMinLength()) {
             <p class="af-autocomplete-desktop__notice">{{ minLengthText() }}</p>
           } @else if (showSkeleton()) {

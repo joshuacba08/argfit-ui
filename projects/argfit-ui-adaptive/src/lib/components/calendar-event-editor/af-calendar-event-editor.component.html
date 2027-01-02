@@ -274,12 +274,13 @@
   </div>
 
   @if (availabilityResult(); as result) {
-    <div class="af-calendar-event-editor__availability" [attr.data-status]="result.status">
-      <af-icon [name]="busy() ? 'refresh-cw' : result.status === 'available' ? 'check' : result.status === 'unknown' ? 'clock' : 'alert-triangle'" size="sm" />
+    <div class="af-calendar-event-editor__availability" [attr.data-status]="result.status"
+      [attr.data-pending]="result.pending || busy() ? '' : null">
+      <af-icon [name]="busy() || result.pending ? 'refresh-cw' : result.status === 'available' ? 'check' : result.status === 'unknown' ? 'clock' : 'alert-triangle'" size="sm" />
       <span role="status">{{ busy() ? 'Esperando confirmación…' : result.message }}</span>
       @if (holdSeconds() !== null) {
         <strong role="timer" aria-label="Tiempo restante">{{ countdown() }}</strong>
-      } @else if (result.status === 'unknown') {
+      } @else if (result.status === 'unknown' && !result.pending) {
         <af-button variant="secondary" size="sm" [disabled]="busy()" (pressed)="retryAvailability.emit()">Reintentar</af-button>
       } @else if (!repeat() && scope() === 'this' && booking()?.holds && canBook() && assignments().length && result.status === 'available') {
         <af-button variant="secondary" size="sm" [disabled]="busy()" (pressed)="onSubmit(true)">Retener</af-button>

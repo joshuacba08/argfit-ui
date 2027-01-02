@@ -1,15 +1,15 @@
 import {
   Component,
-  computed,
   input,
-  OnDestroy,
   signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import type { AfAutocompleteLoadMoreEvent, AfAutocompleteOption } from '@argfit-ui/core';
+import type { AfAutocompleteOption } from '@argfit-ui/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { waitForResponse } from '../reactive-read.example';
+import { suggestionPages } from './af-autocomplete-pages.example';
 import { AfBadgeComponent } from '../badge/af-badge.component';
 import { AfButtonComponent } from '../button/af-button.component';
 import { AfAutocompleteComponent } from './af-autocomplete.component';
@@ -60,11 +60,7 @@ const CATALOG: readonly AfAutocompleteOption<ExerciseData>[] = Array.from(
 const LOCAL_OPTIONS: readonly AfAutocompleteOption<ExerciseData>[] = CATALOG.slice(0, NAMES.length);
 const PAGE_SIZE = 20;
 
-/**
- * Aplicación de ejemplo: resuelve búsquedas y páginas contra un servidor simulado con
- * latencia variable. Descarta respuestas de búsquedas viejas comparando un número de
- * pedido, que es lo que hace `switchMap` en una aplicación con RxJS.
- */
+/** La espera se cancela al escribir, incluso antes de enviar la siguiente búsqueda. */
 @Component({
   selector: 'af-autocomplete-story-host',
   imports: [
@@ -79,17 +75,19 @@ const PAGE_SIZE = 20;
         [label]="label()"
         [placeholder]="placeholder()"
         searchMode="remote"
-        [debounceTime]="debounceTime()"
-        [options]="options()"
+        [debounceTime]="0"
+        [options]="pages.options()"
         [value]="value()"
         [selectedOption]="selectedOption()"
-        [loading]="loading()"
-        [loadingMore]="loadingMore()"
-        [hasMore]="hasMore()"
-        [allowCreate]="allowCreate()"
+        [loading]="pages.loading()"
+        [loadingMore]="pages.loadingMore()"
+        [hasMore]="pages.hasMore()"
+        [allowCreate]="allowCreate() && !pages.error() && !pages.loading()"
+        [emptyText]="pages.error() ? 'No se pudo consultar el catálogo.' : 'Sin resultados'"
         [createLabel]="createLabel()"
-        (searchChange)="search($event)"
-        (loadMore)="loadNextPage($event)"
+        (searchChange)="created.set(null); pages.search($event)"
+        (keydown.enter)="pages.error() && pages.retry()"
+        (loadMore)="pages.loadNextPage($event)"
         (valueChange)="value.set($event)"
         (optionSelect)="selectedOption.set($event)"
         (createRequest)="created.set($event)"
@@ -103,17 +101,26 @@ const PAGE_SIZE = 20;
             <af-badge tone="accent" variant="soft" size="sm">{{ option.data?.typeLabel }}</af-badge>
           </span>
         </ng-template>
+        @if (pages.error()) {
+          <ng-template afAutocompleteFooter>
+            <af-button variant="secondary" size="sm" icon="refresh-cw" (pressed)="pages.retry()">Reintentar</af-button>
+          </ng-template>
+        }
       </af-autocomplete>
       <p class="af-story-autocomplete-caption" aria-live="polite">
         @if (created() !== null) {
           Pedido de creación: «{{ created() }}»
+        } @else if (pages.error()) {
+          No se pudo cargar la página.
+        } @else if (pages.loading()) {
+          Buscando ejercicios…
         } @else {
-          {{ options().length }} de {{ total() }} resultados cargados
+          {{ pages.options().length }} de {{ pages.total() }} resultados cargados
         }
       </p>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .af-story-autocomplete-frame {
       max-width: 34rem;
@@ -147,7 +154,7 @@ const PAGE_SIZE = 20;
     }
   `,
 })
-class AfAutocompleteStoryHostComponent implements OnDestroy {
+class AfAutocompleteStoryHostComponent {
   readonly label = input('Ejercicio');
   readonly placeholder = input('Buscá por nombre…');
   readonly debounceTime = input(250);
@@ -156,59 +163,19 @@ class AfAutocompleteStoryHostComponent implements OnDestroy {
 
   readonly value = signal('');
   readonly selectedOption = signal<AfAutocompleteOption | null>(null);
-  readonly options = signal<readonly AfAutocompleteOption<ExerciseData>[]>([]);
-  readonly loading = signal(false);
-  readonly loadingMore = signal(false);
   readonly created = signal<string | null>(null);
-  private readonly matches = signal<readonly AfAutocompleteOption<ExerciseData>[]>([]);
-  readonly total = computed(() => this.matches().length);
-  readonly hasMore = computed(() => this.options().length < this.matches().length);
-
-  private requestId = 0;
-  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
-
-  ngOnDestroy(): void {
-    this.timers.forEach((timer) => clearTimeout(timer));
-  }
-
-  search(query: string): void {
-    const request = ++this.requestId;
-    this.loading.set(true);
-    this.created.set(null);
-    // Las búsquedas cortas tardan más: sin descarte, una respuesta vieja pisaría a la nueva.
-    this.respond(query.length < 3 ? 650 : 300, () => {
-      if (request !== this.requestId) {
-        return;
-      }
-      const needle = query.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-      const matches = CATALOG.filter((option) =>
-        option.label.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(needle),
-      );
-      this.matches.set(matches);
-      this.options.set(matches.slice(0, PAGE_SIZE));
-      this.loading.set(false);
-    });
-  }
-
-  loadNextPage(event: AfAutocompleteLoadMoreEvent): void {
-    const request = this.requestId;
-    this.loadingMore.set(true);
-    this.respond(450, () => {
-      if (request !== this.requestId) {
-        return;
-      }
-      this.options.set(this.matches().slice(0, event.offset + PAGE_SIZE));
-      this.loadingMore.set(false);
-    });
-  }
-
-  private respond(delay: number, callback: () => void): void {
-    const timer = setTimeout(() => {
-      this.timers.delete(timer);
-      callback();
-    }, delay);
-    this.timers.add(timer);
-  }
+  private failOnce = true;
+  readonly pages = suggestionPages<ExerciseData>(async ({ query, offset }, signal) => {
+    await waitForResponse(offset ? 450 : this.debounceTime() + (query.length < 3 ? 400 : 90), signal);
+    if (query === 'error' && this.failOnce) {
+      this.failOnce = false;
+      throw new Error('No se pudo cargar la página.');
+    }
+    const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const term = normalize(query);
+    const matches = CATALOG.filter(option => normalize(option.label).includes(term));
+    return { items: matches.slice(offset, offset + PAGE_SIZE), total: matches.length };
+  });
 }
 
 @Component({
@@ -275,6 +242,7 @@ const meta: Meta<AfAutocompleteComponent> = {
       category: 'Forms',
       importName: 'AfAutocomplete',
       useWhen: [
+        'sugerencias y paginación cancelables con Angular resource',
         'autocomplete combobox that searches a large remote catalog while typing on the field',
         'autocomplete with server-side search and infinite scroll pagination',
         'picking one item with rich option content or quick creation of a missing item',
@@ -400,7 +368,7 @@ export const RemoteInfiniteScroll: Story = {
     docs: {
       description: {
         story:
-          'Búsqueda contra un servidor simulado: 180 ejercicios en páginas de 20, latencia variable y descarte de respuestas fuera de orden. Al bajar por la lista se emite `loadMore` una vez por página; la plantilla del ítem muestra un `af-badge` con el tipo y la creación rápida aparece cuando el término no existe.',
+          'Búsqueda contra un servidor simulado: 180 ejercicios en páginas de 20, latencia variable y cancelación mediante resource y AbortSignal. Al bajar por la lista se emite `loadMore` una vez por página; la plantilla del ítem muestra un `af-badge` con el tipo y la creación rápida aparece cuando el término no existe.',
       },
     },
   },
@@ -409,13 +377,15 @@ export const RemoteInfiniteScroll: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const combobox = canvas.queryByRole('combobox');
-    if (!combobox) {
-      return;
-    }
-    await userEvent.click(combobox);
+    const trigger = canvas.queryByRole('combobox') ?? canvas.getByRole('button', { name: /Ejercicio/ });
+    await userEvent.click(trigger);
     await waitFor(() => expect(canvas.getByText(/de 180 resultados cargados/)).toBeVisible(), {
-      timeout: 3000,
+      timeout: 5000,
+    });
+    const input = await canvas.findByRole('combobox');
+    await userEvent.type(input, 'press');
+    await waitFor(() => expect(canvas.getByText(/20 de 30 resultados cargados/)).toBeVisible(), {
+      timeout: 5000,
     });
   },
 };
