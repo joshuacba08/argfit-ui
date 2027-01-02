@@ -14,8 +14,10 @@ export class AfMobileViewportDirective {
       if (!win || !viewport) return;
       let frame = 0;
       const measure = () => {
-        host.style.height = viewport.height + 'px';
-        host.style.width = viewport.width + 'px';
+        // Leave normal rotation to CSS (100dvh / 100vw). Pixel overrides would
+        // otherwise keep the previous orientation until the next animation frame.
+        host.style.height = viewport.height < win.innerHeight - 1 ? viewport.height + 'px' : '';
+        host.style.width = viewport.width < win.innerWidth - 1 ? viewport.width + 'px' : '';
         host.style.top = viewport.offsetTop + 'px';
         host.style.left = viewport.offsetLeft + 'px';
         host.toggleAttribute('data-keyboard', viewport.scale === 1 && win.innerHeight - viewport.height > 100);

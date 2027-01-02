@@ -67,9 +67,14 @@ describe('Mobile sheets', () => {
       expect(backdrop.style.top).toBe('42px');
       expect(backdrop.style.height).toBe(viewport.height + 'px');
       viewport.height = window.innerHeight;
+      viewport.width = window.innerWidth;
+      viewport.offsetTop = 0;
+      viewport.offsetLeft = 0;
       viewport.dispatchEvent(new Event('resize'));
       await new Promise(requestAnimationFrame);
       expect(backdrop.hasAttribute('data-keyboard')).toBe(false);
+      expect(backdrop.style.height).toBe('');
+      expect(backdrop.style.width).toBe('');
       fixture.destroy();
       expect(remove).toHaveBeenCalledWith('resize', expect.any(Function));
       expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function));
