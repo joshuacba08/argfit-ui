@@ -4,9 +4,11 @@ import {
   Component,
   contentChild,
   input,
+  ViewEncapsulation,
 } from '@angular/core';
 
-import type { AfFieldDensity, AfFieldLabelMode, AfFieldState } from '@argfit-ui/core';
+import { AfIconComponent } from '@argfit-ui/primitives';
+import type { AfFieldDensity, AfFieldLabelMode, AfFieldState, AfIconName } from '@argfit-ui/core';
 
 import { AfFieldComponent } from '../field/af-field.component';
 import {
@@ -17,8 +19,9 @@ import {
 
 @Component({
   selector: 'af-icon-field',
-  imports: [AfFieldComponent],
+  imports: [AfFieldComponent, AfIconComponent],
   templateUrl: './af-icon-field.component.html',
+  encapsulation: ViewEncapsulation.None,
   styleUrl: './af-icon-field.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -26,6 +29,8 @@ import {
   },
 })
 export class AfIconFieldComponent {
+  /** A projected prefix takes precedence over this decorative icon. */
+  readonly prefixIcon = input<AfIconName>();
   readonly label = input<string | undefined>(undefined);
   readonly helperText = input<string | undefined>(undefined);
   readonly errorText = input<string | undefined>(undefined);

@@ -281,6 +281,7 @@ function createComponentRecord(component, story) {
     id,
     name: exportName,
     className: component.name,
+    ...(component.extends?.some(base => base.startsWith('AfControlValueAccessor<')) ? { formField: true } : {}),
     selector: component.selector,
     package: componentPackage,
     importStatement: `import { ${exportName} } from '${componentPackage}';`,

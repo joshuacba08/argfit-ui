@@ -13,7 +13,9 @@
     (focus)="onFocus()"
     (blur)="onBlur()"
   />
-  <span class="af-checkbox-mobile__box" aria-hidden="true"></span>
+  <span class="af-checkbox-mobile__box" aria-hidden="true">
+    <af-icon name="check" size="sm" [strokeWidth]="3" decorative />
+  </span>
   <span class="af-checkbox-mobile__copy">
     @if (label(); as labelText) {
       <span class="af-checkbox-mobile__text">{{ labelText }}</span>

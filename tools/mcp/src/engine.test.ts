@@ -70,6 +70,20 @@ describe('ArgFit catalog engine', () => {
     expect(validateUsage(catalog, usage.template)).toEqual([]);
   });
 
+  it('imports projected controls and slots in the search field example', () => {
+    const usage = generateUsage(catalog, ['AfIconField']);
+    expect(usage.imports).toContain('AfButton, AfIconField, AfIconFieldControlDirective, AfIconFieldSuffixDirective');
+    expect(validateUsage(catalog, usage.template)).toEqual([]);
+  });
+
+  it('accepts formField on the 15 accessors and rejects it on non-controls', () => {
+    expect(catalog.components.filter(component => component.formField)).toHaveLength(15);
+    expect(validateUsage(catalog, '<af-input label="Alias" [formField]="profile.alias" />')).toEqual([]);
+    expect(validateUsage(catalog, '<af-button [formField]="profile.alias" />')).toContainEqual(
+      expect.objectContaining({ code: 'AF006' }),
+    );
+  });
+
   it('groups generated imports by documented entry point', () => {
     const chart = findComponent(catalog, 'AfChart');
     expect(chart?.package).toBe('@argfit-ui/adaptive/chart');

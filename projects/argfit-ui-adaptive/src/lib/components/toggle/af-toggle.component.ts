@@ -1,16 +1,16 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   forwardRef,
   inject,
   input,
   linkedSignal,
   output,
-  signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+
+import { AfControlValueAccessor } from '../af-control-value-accessor';
 
 import { AfPlatformService, type AfControlSize, type AfValidationState } from '@argfit-ui/core';
 import { AfToggleDesktopComponent } from '@argfit-ui/desktop';
@@ -30,9 +30,8 @@ import { AfToggleMobileComponent } from '@argfit-ui/mobile';
     },
   ],
 })
-export class AfToggleComponent implements ControlValueAccessor {
+export class AfToggleComponent extends AfControlValueAccessor<boolean> {
   private readonly platform = inject(AfPlatformService);
-  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly checked = input(false, { transform: booleanAttribute });
   readonly label = input<string | undefined>(undefined);
@@ -51,27 +50,13 @@ export class AfToggleComponent implements ControlValueAccessor {
   protected readonly isMobile = this.platform.isMobile;
   /** Sigue a `checked` y se deja pisar por el usuario o por el formulario. */
   private readonly internalChecked = linkedSignal(() => this.checked());
-  protected readonly cvaDisabled = signal(false);
-
-  private onChange: (value: boolean) => void = () => {
-    /* noop */
-  };
-  private onTouched: () => void = () => {
-    /* noop */
-  };
 
   protected resolvedChecked(): boolean {
     return this.internalChecked();
   }
 
-  protected resolvedDisabled(): boolean {
-    return this.disabled() || this.cvaDisabled();
-  }
-
   protected onInternalCheckedChange(next: boolean): void {
-    this.internalChecked.set(next);
-    this.onChange(next);
-    this.checkedChange.emit(next);
+    this.commitFromView(this.internalChecked, next, this.checkedChange);
   }
 
   protected onInternalFocusChange(focused: boolean): void {
@@ -83,19 +68,6 @@ export class AfToggleComponent implements ControlValueAccessor {
 
   writeValue(value: boolean | null | undefined): void {
     this.internalChecked.set(Boolean(value));
-    this.cdr.markForCheck();
-  }
-
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.cvaDisabled.set(isDisabled);
     this.cdr.markForCheck();
   }
 }

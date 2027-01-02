@@ -1,7 +1,6 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   forwardRef,
@@ -9,9 +8,10 @@ import {
   input,
   linkedSignal,
   output,
-  signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+
+import { AfControlValueAccessor } from '../af-control-value-accessor';
 
 import {
   AfPlatformService,
@@ -37,9 +37,8 @@ import { AfListboxMobileComponent } from '@argfit-ui/mobile';
     },
   ],
 })
-export class AfListboxComponent implements ControlValueAccessor {
+export class AfListboxComponent extends AfControlValueAccessor<AfListboxValue> {
   private readonly platform = inject(AfPlatformService);
-  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly options = input<readonly unknown[]>([]);
   readonly value = input<AfListboxValue>(null);
@@ -72,24 +71,15 @@ export class AfListboxComponent implements ControlValueAccessor {
    * ignorado para siempre.
    */
   private readonly internalValue = linkedSignal<AfListboxValue>(() => this.value());
-  protected readonly cvaDisabled = signal(false);
 
   protected readonly resolvedValue = computed<AfListboxValue>(() =>
     this.normalizeSelection(this.internalValue()),
   );
-  protected readonly resolvedDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly resolvedOptions = computed<readonly AfResolvedListboxOption[]>(() => {
     const selectedValue = this.resolvedValue();
 
     return this.options().map((option, index) => this.resolveOption(option, index, selectedValue));
   });
-
-  private onChange: (value: AfListboxValue) => void = () => {
-    /* noop */
-  };
-  private onTouched: () => void = () => {
-    /* noop */
-  };
 
   protected onToggleValue(value: unknown): void {
     if (this.resolvedDisabled() || this.readonly()) {
@@ -116,24 +106,9 @@ export class AfListboxComponent implements ControlValueAccessor {
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: (value: AfListboxValue) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.cvaDisabled.set(isDisabled);
-    this.cdr.markForCheck();
-  }
-
   private commitValue(next: AfListboxValue): void {
     const normalized = this.normalizeSelection(next);
-    this.internalValue.set(normalized);
-    this.onChange(normalized);
-    this.valueChange.emit(normalized);
+    this.commitFromView(this.internalValue, normalized, this.valueChange);
     this.cdr.markForCheck();
   }
 

@@ -774,42 +774,12 @@ app-docs-component-preview {
   background: color-mix(in srgb, var(--docs-lab-accent) 22%, transparent);
 }
 
-.docs-icon-field-demo__affordance {
-  align-items: center;
-  color: var(--af-text-soft);
-  display: inline-flex;
-  justify-content: center;
-  min-width: 2.75rem;
+.docs-live-lab__actual .docs-icon-field-demo af-field {
+  max-width: none;
 }
 
-.docs-icon-field-demo__input {
+.docs-icon-field-demo__input::-webkit-search-cancel-button {
   appearance: none;
-  background: transparent;
-  border: 0;
-  color: var(--af-text-main);
-  font: inherit;
-  min-height: 52px;
-  outline: 0;
-  padding: 0 var(--af-space-2);
-  width: 100%;
-}
-
-.docs-icon-field-demo__button {
-  appearance: none;
-  background: color-mix(in srgb, var(--docs-lab-accent) 18%, transparent);
-  border: 0;
-  color: var(--af-text-main);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--af-text-sm);
-  font-weight: var(--af-font-weight-bold);
-  min-height: 52px;
-  padding: 0 var(--af-space-3);
-}
-
-.docs-icon-field-demo__button:disabled {
-  cursor: not-allowed;
-  opacity: 0.62;
 }
 
 .docs-divider-demo__stack {

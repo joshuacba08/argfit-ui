@@ -329,8 +329,12 @@ export const appConfig: ApplicationConfig = {
 function createAppComponentSource() {
   return `import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { form, FormField, required } from '@angular/forms/signals';
 import {
   AfAccordion,
+  AfInput,
+  AfCheckbox,
+  afFormFeedback,
   AfAvatar,
   AfCard,
   AfCardContentDirective,
@@ -391,6 +395,9 @@ import {
   selector: 'app-root',
   imports: [
     ReactiveFormsModule,
+    FormField,
+    AfInput,
+    AfCheckbox,
     AfAccordion,
     AfAvatar,
     AfCard,
@@ -440,6 +447,9 @@ export class App {
   protected readonly popoverOpen = signal(false);
   protected readonly drawerOpen = signal(false);
 
+  protected readonly profile = signal({ alias: '', notify: false });
+  protected readonly fields = form(this.profile, schema => required(schema.alias));
+  protected readonly feedback = afFormFeedback(this.fields.alias, { required: 'Alias requerido' });
   protected readonly athleteAge = new FormControl<number>(18, { nonNullable: true });
   protected readonly sessionDate = new FormControl<string>('2026-05-22', { nonNullable: true });
   protected readonly selectedTests = new FormControl<readonly string[]>(['cmj'], { nonNullable: true });
@@ -858,6 +868,8 @@ function createAppTemplateSource() {
     </header>
 
     <div afCardContent class="form-grid">
+      <af-input label="Alias" [formField]="fields.alias" [error]="feedback().error" />
+      <af-checkbox label="Avisos" [formField]="fields.notify" />
       <div data-qa="input-count-control">
         <af-input-count
           label="Edad"

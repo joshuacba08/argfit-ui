@@ -19,7 +19,7 @@ const meta: Meta<AfCheckboxComponent> = {
     },
     docs: {
       description: {
-        component: 'Control booleano accesible para aceptar, activar o seleccionar una opción independiente.',
+        component: 'Control booleano con checked y checkedChange. Con [formField] o [formControl], el formulario controla el valor. Un restablecimiento a false no emite checkedChange. Ver Input → Formularios.',
       },
     },
   },

@@ -1,7 +1,6 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   forwardRef,
   inject,
@@ -9,9 +8,10 @@ import {
   linkedSignal,
   numberAttribute,
   output,
-  signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+
+import { AfControlValueAccessor } from '../af-control-value-accessor';
 
 import {
   AfPlatformService,
@@ -47,9 +47,8 @@ import { AfSliderMobileComponent } from '@argfit-ui/mobile';
     },
   ],
 })
-export class AfSliderComponent implements ControlValueAccessor {
+export class AfSliderComponent extends AfControlValueAccessor<number> {
   private readonly platform = inject(AfPlatformService);
-  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly label = input<string | undefined>(undefined);
   readonly value = input(0, { transform: numberAttribute });
@@ -80,27 +79,13 @@ export class AfSliderComponent implements ControlValueAccessor {
   protected readonly isMobile = this.platform.isMobile;
   /** Sigue a `value` y se deja pisar por el usuario o por el formulario. */
   private readonly internalValue = linkedSignal(() => this.value());
-  protected readonly cvaDisabled = signal(false);
-
-  private onChange: (value: number) => void = () => {
-    /* noop */
-  };
-  private onTouched: () => void = () => {
-    /* noop */
-  };
 
   protected resolvedValue(): number {
     return this.internalValue();
   }
 
-  protected resolvedDisabled(): boolean {
-    return this.disabled() || this.cvaDisabled();
-  }
-
   protected onInternalValueChange(next: number): void {
-    this.internalValue.set(next);
-    this.onChange(next);
-    this.valueChange.emit(next);
+    this.commitFromView(this.internalValue, next, this.valueChange);
   }
 
   protected onInternalFocusChange(focused: boolean): void {
@@ -112,19 +97,6 @@ export class AfSliderComponent implements ControlValueAccessor {
 
   writeValue(value: number | null | undefined): void {
     this.internalValue.set(typeof value === 'number' && Number.isFinite(value) ? value : this.min());
-    this.cdr.markForCheck();
-  }
-
-  registerOnChange(fn: (value: number) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.cvaDisabled.set(isDisabled);
     this.cdr.markForCheck();
   }
 }

@@ -145,15 +145,25 @@ export function generateUsage(
   for (const component of usable) {
     const names = importsByPackage.get(component.package) ?? new Set<string>();
     names.add(component.name);
-    // Standalone consumers must import projected template directives as well.
-    const templates = component.example?.template.match(/<ng-template\b[^>]*>/g) ?? [];
-    for (const directive of component.directives) {
-      const attr = /^ng-template\[(\w+)\]$/.exec(directive.selector)?.[1];
-      if (!attr) continue;
-      const binding = new RegExp('\\s(?:' + attr + '|\\[' + attr + '\\])(?=[\\s=>/])');
-      if (templates.some(tag => binding.test(tag))) names.add(directive.name);
-    }
     importsByPackage.set(component.package, names);
+    const tags = component.example?.template.match(/<[a-z][^>]*>/gi) ?? [];
+    for (const tag of tags) {
+      // Standalone templates may project a second control and attribute directives.
+      const selector = /^<(af-[\w-]+)/.exec(tag)?.[1];
+      const child = selector && catalog.components.find(item => item.selector === selector);
+      if (child) {
+        const imports = importsByPackage.get(child.package) ?? new Set<string>();
+        imports.add(child.name);
+        importsByPackage.set(child.package, imports);
+      }
+      for (const directive of component.directives) {
+        const match = /^(ng-template)?\[(\w+)\]$/.exec(directive.selector);
+        if (!match || (match[1] && !tag.startsWith('<ng-template'))) continue;
+        const attr = match[2];
+        const binding = new RegExp('\\s(?:' + attr + '|\\[' + attr + '\\])(?=[\\s=>/])');
+        if (binding.test(tag)) names.add(directive.name);
+      }
+    }
   }
   const imports = [...importsByPackage.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
@@ -229,6 +239,7 @@ export function validateUsage(catalog: ArgfitCatalog, snippet: string): UsageDia
     }
     const attributes = tag[2] ?? '';
     const allowedInputs = new Set(component.api.inputs.map((input) => normalize(input.name).replaceAll(' ', '')));
+    if (component.formField) allowedInputs.add('formfield');
     const allowedOutputs = new Set(component.api.outputs.map((output) => normalize(output.name).replaceAll(' ', '')));
     for (const binding of attributes.matchAll(/\[([^\]]+)\]/g)) {
       const name = normalize(binding[1] ?? '').replaceAll(' ', '');

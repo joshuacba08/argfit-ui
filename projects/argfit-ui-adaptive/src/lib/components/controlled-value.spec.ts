@@ -7,6 +7,7 @@ import { provideArgfitUi } from '@argfit-ui/core';
 
 import { AfCheckboxComponent } from './checkbox/af-checkbox.component';
 import { AfDatePickerComponent } from './date-picker/af-date-picker.component';
+import { AfInputComponent } from './input/af-input.component';
 import { AfInputCountComponent } from './input-count/af-input-count.component';
 import { AfMultiSelectComponent } from './multi-select/af-multi-select.component';
 import { AfPasswordComponent } from './password/af-password.component';
@@ -64,6 +65,7 @@ const flag = (name: string, component: Type<ControlValueAccessor>): Case => ({
 });
 
 const CASES: readonly Case[] = [
+  text('input', AfInputComponent, ['base', 'edit', '']),
   flag('checkbox', AfCheckboxComponent),
   text('date-picker', AfDatePickerComponent, ['2026-01-01', '2026-02-02', '2026-03-03']),
   { ...text('input-count', AfInputCountComponent), initial: 1, typed: 5, reset: 2 },

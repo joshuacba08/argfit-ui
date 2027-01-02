@@ -1,7 +1,6 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   forwardRef,
@@ -11,7 +10,9 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+
+import { AfControlValueAccessor } from '../af-control-value-accessor';
 
 import {
   AfPlatformService,
@@ -35,9 +36,8 @@ import { AfMultiSelectMobileComponent } from '@argfit-ui/mobile';
     },
   ],
 })
-export class AfMultiSelectComponent implements ControlValueAccessor {
+export class AfMultiSelectComponent extends AfControlValueAccessor<readonly unknown[]> {
   private readonly platform = inject(AfPlatformService);
-  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly options = input<readonly unknown[]>([]);
   readonly value = input<readonly unknown[]>([]);
@@ -67,12 +67,10 @@ export class AfMultiSelectComponent implements ControlValueAccessor {
   protected readonly searchValue = signal('');
   /** Sigue a `value` y se deja pisar por el usuario o por el formulario. */
   private readonly internalValue = linkedSignal(() => this.value());
-  protected readonly cvaDisabled = signal(false);
 
   protected readonly resolvedValue = computed(() =>
     this.normalizeSelection(this.internalValue()),
   );
-  protected readonly resolvedDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly resolvedPlaceholder = computed(() => this.placeholder() ?? 'Selecciona opciones');
   protected readonly resolvedOptions = computed<readonly AfResolvedMultiSelectOption[]>(() => {
     const selectedValues = this.resolvedValue();
@@ -101,13 +99,6 @@ export class AfMultiSelectComponent implements ControlValueAccessor {
 
     return `${labels.length} seleccionados`;
   });
-
-  private onChange: (value: readonly unknown[]) => void = () => {
-    /* noop */
-  };
-  private onTouched: () => void = () => {
-    /* noop */
-  };
 
   protected onToggleValue(value: unknown): void {
     if (this.resolvedDisabled() || this.readonly()) {
@@ -164,24 +155,9 @@ export class AfMultiSelectComponent implements ControlValueAccessor {
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: (value: readonly unknown[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.cvaDisabled.set(isDisabled);
-    this.cdr.markForCheck();
-  }
-
   private commitValue(next: readonly unknown[]): void {
     const normalized = this.normalizeSelection(next);
-    this.internalValue.set(normalized);
-    this.onChange(normalized);
-    this.valueChange.emit(normalized);
+    this.commitFromView(this.internalValue, normalized, this.valueChange);
     this.cdr.markForCheck();
   }
 

@@ -3,9 +3,9 @@
   "library": {
     "name": "ArgFit UI",
     "version": "3.0.0",
-    "gitSha": "fe6170cd1fab",
-    "generatedAt": "2027-01-02T17:06:10+09:00",
-    "sourceDigest": "c4140c84de51e90dbf3f8384aabadb4778e269198dfa977d3bef32d6ef71bc7f",
+    "gitSha": "0673d4bbd9e0",
+    "generatedAt": "2027-01-02T18:04:01+09:00",
+    "sourceDigest": "4836754fc785d8f11f32ad4e08afbf5eb31efcf8c4938a13f261eacb9d1be2b8",
     "storybookBaseUrl": "/storybook"
   },
   "components": [
@@ -465,6 +465,7 @@
       "id": "autocomplete",
       "name": "AfAutocomplete",
       "className": "AfAutocompleteComponent",
+      "formField": true,
       "selector": "af-autocomplete",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfAutocomplete } from '@argfit-ui/adaptive';",
@@ -5183,13 +5184,14 @@
       "id": "checkbox",
       "name": "AfCheckbox",
       "className": "AfCheckboxComponent",
+      "formField": true,
       "selector": "af-checkbox",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfCheckbox } from '@argfit-ui/adaptive';",
       "title": "Components/Forms/Checkbox",
       "category": "Forms",
       "status": "documented",
-      "description": "Control booleano accesible para aceptar, activar o seleccionar una opción independiente.",
+      "description": "Control booleano con checked y checkedChange. Con [formField] o [formControl], el formulario controla el valor. Un restablecimiento a false no emite checkedChange. Ver Input → Formularios.",
       "platforms": [
         "desktop",
         "mobile"
@@ -6125,6 +6127,7 @@
       "id": "date-picker",
       "name": "AfDatePicker",
       "className": "AfDatePickerComponent",
+      "formField": true,
       "selector": "af-date-picker",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfDatePicker } from '@argfit-ui/adaptive';",
@@ -7423,7 +7426,7 @@
       "title": "Components/Forms/IconField",
       "category": "Forms",
       "status": "documented",
-      "description": "Campo compuesto con slots explícitos para prefijo, control y sufijo.",
+      "description": "Campo compuesto con slots explícitos para prefijo, control y sufijo. Usa prefixIcon para una lupa decorativa. Si proyectas afIconFieldPrefix, ese contenido tiene prioridad.",
       "platforms": [
         "desktop",
         "mobile"
@@ -7501,6 +7504,14 @@
             "deprecated": false
           },
           {
+            "name": "prefixIcon",
+            "type": "AfIconName",
+            "required": false,
+            "defaultValue": null,
+            "description": "<p>A projected prefix takes precedence over this decorative icon.</p>\n",
+            "deprecated": false
+          },
+          {
             "name": "readonly",
             "type": "boolean",
             "required": false,
@@ -7528,9 +7539,12 @@
         "outputs": []
       },
       "typeNames": [
+        "AfBuiltInIconName",
+        "AfExternalIconName",
         "AfFieldDensity",
         "AfFieldLabelMode",
-        "AfFieldState"
+        "AfFieldState",
+        "AfIconName"
       ],
       "directives": [
         {
@@ -7559,13 +7573,18 @@
           "id": "components-forms-iconfield--with-error",
           "name": "WithError",
           "url": "/storybook/?path=/story/components-forms-iconfield--with-error"
+        },
+        {
+          "id": "components-forms-iconfield--clear",
+          "name": "Clear",
+          "url": "/storybook/?path=/story/components-forms-iconfield--clear"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-forms-iconfield--docs",
       "example": {
         "story": "Default",
         "typescript": "import { AfIconField } from '@argfit-ui/adaptive';",
-        "template": "<af-icon-field [label]=\"label\" [helperText]=\"helperText\" [errorText]=\"errorText\" [inputId]=\"inputId\"><span afIconFieldPrefix aria-hidden=\"true\">⌕</span><input afIconFieldControl id=\"player-search\" placeholder=\"Ej. Lucía García\" /><span afIconFieldSuffix aria-hidden=\"true\">⌘K</span></af-icon-field>"
+        "template": "<af-icon-field prefixIcon=\"search\" [label]=\"label\" [helperText]=\"helperText\" [errorText]=\"errorText\"\n  [state]=\"state\" [density]=\"density\" [disabled]=\"disabled\" [inputId]=\"inputId\">\n  <input afIconFieldControl #search [id]=\"inputId\" [disabled]=\"disabled\" [value]=\"query\"\n    [attr.aria-invalid]=\"errorText ? 'true' : null\"\n    [attr.aria-describedby]=\"inputId + (errorText ? '-error' : '-hint')\"\n    (input)=\"query = search.value\" placeholder=\"Ej. Lucía García\" />\n  <af-button afIconFieldSuffix icon=\"x\" variant=\"ghost\" ariaLabel=\"Limpiar búsqueda\"\n    [disabled]=\"disabled || !query\" (pressed)=\"query = ''; search.focus()\" />\n</af-icon-field>"
       }
     },
     {
@@ -7874,13 +7893,14 @@
       "id": "input",
       "name": "AfInput",
       "className": "AfInputComponent",
+      "formField": true,
       "selector": "af-input",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfInput } from '@argfit-ui/adaptive';",
       "title": "Components/Forms/Input",
       "category": "Forms",
       "status": "documented",
-      "description": "Accessible text input supporting labels, hints, errors and affixes.",
+      "description": "Campo de texto con etiqueta, ayuda y error. Admite [formField] o [formControl]. Usa una sola fuente de valor. La historia Formularios compara ambos modos.",
       "platforms": [
         "desktop",
         "mobile"
@@ -8095,6 +8115,11 @@
           "id": "components-forms-input--with-prefix-and-suffix",
           "name": "WithPrefixAndSuffix",
           "url": "/storybook/?path=/story/components-forms-input--with-prefix-and-suffix"
+        },
+        {
+          "id": "components-forms-input--forms",
+          "name": "Forms",
+          "url": "/storybook/?path=/story/components-forms-input--forms"
         }
       ],
       "docsUrl": "/storybook/?path=/docs/components-forms-input--docs",
@@ -8108,6 +8133,7 @@
       "id": "input-count",
       "name": "AfInputCount",
       "className": "AfInputCountComponent",
+      "formField": true,
       "selector": "af-input-count",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfInputCount } from '@argfit-ui/adaptive';",
@@ -8789,6 +8815,7 @@
       "id": "listbox",
       "name": "AfListbox",
       "className": "AfListboxComponent",
+      "formField": true,
       "selector": "af-listbox",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfListbox } from '@argfit-ui/adaptive';",
@@ -9325,6 +9352,7 @@
       "id": "multi-select",
       "name": "AfMultiSelect",
       "className": "AfMultiSelectComponent",
+      "formField": true,
       "selector": "af-multi-select",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfMultiSelect } from '@argfit-ui/adaptive';",
@@ -10479,6 +10507,7 @@
       "id": "password",
       "name": "AfPassword",
       "className": "AfPasswordComponent",
+      "formField": true,
       "selector": "af-password",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfPassword } from '@argfit-ui/adaptive';",
@@ -11314,6 +11343,7 @@
       "id": "radio-group",
       "name": "AfRadioGroup",
       "className": "AfRadioGroupComponent",
+      "formField": true,
       "selector": "af-radio-group",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfRadioGroup } from '@argfit-ui/adaptive';",
@@ -11567,6 +11597,7 @@
       "id": "segmented-control",
       "name": "AfSegmentedControl",
       "className": "AfSegmentedControlComponent",
+      "formField": true,
       "selector": "af-segmented-control",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfSegmentedControl } from '@argfit-ui/adaptive';",
@@ -11726,6 +11757,7 @@
       "id": "select",
       "name": "AfSelect",
       "className": "AfSelectComponent",
+      "formField": true,
       "selector": "af-select",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfSelect } from '@argfit-ui/adaptive';",
@@ -12162,6 +12194,7 @@
       "id": "slider",
       "name": "AfSlider",
       "className": "AfSliderComponent",
+      "formField": true,
       "selector": "af-slider",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfSlider } from '@argfit-ui/adaptive';",
@@ -12821,6 +12854,7 @@
       "id": "textarea",
       "name": "AfTextarea",
       "className": "AfTextareaComponent",
+      "formField": true,
       "selector": "af-textarea",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfTextarea } from '@argfit-ui/adaptive';",
@@ -13164,6 +13198,7 @@
       "id": "time-picker",
       "name": "AfTimePicker",
       "className": "AfTimePickerComponent",
+      "formField": true,
       "selector": "af-time-picker",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfTimePicker } from '@argfit-ui/adaptive';",
@@ -13580,6 +13615,7 @@
       "id": "toggle",
       "name": "AfToggle",
       "className": "AfToggleComponent",
+      "formField": true,
       "selector": "af-toggle",
       "package": "@argfit-ui/adaptive",
       "importStatement": "import { AfToggle } from '@argfit-ui/adaptive';",

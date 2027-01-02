@@ -3656,7 +3656,7 @@
       "selector": "af-checkbox",
       "package": "@argfit-ui/adaptive",
       "category": "Forms",
-      "description": "Control booleano accesible para aceptar, activar o seleccionar una opción independiente.",
+      "description": "Control booleano con checked y checkedChange. Con [formField] o [formControl], el formulario controla el valor. Un restablecimiento a false no emite checkedChange. Ver Input → Formularios.",
       "docsUrl": "/storybook/?path=/docs/components-forms-checkbox--docs",
       "template": "<af-checkbox [label]=\"label\" [hint]=\"hint\" [checked]=\"checked\" [disabled]=\"disabled\" [required]=\"required\" [size]=\"size\" (checkedChange)=\"checkedChange($event)\" />",
       "directives": [],
@@ -5335,9 +5335,9 @@
       "selector": "af-icon-field",
       "package": "@argfit-ui/adaptive",
       "category": "Forms",
-      "description": "Campo compuesto con slots explícitos para prefijo, control y sufijo.",
+      "description": "Campo compuesto con slots explícitos para prefijo, control y sufijo. Usa prefixIcon para una lupa decorativa. Si proyectas afIconFieldPrefix, ese contenido tiene prioridad.",
       "docsUrl": "/storybook/?path=/docs/components-forms-iconfield--docs",
-      "template": "<af-icon-field [label]=\"label\" [helperText]=\"helperText\" [errorText]=\"errorText\" [inputId]=\"inputId\"><span afIconFieldPrefix aria-hidden=\"true\">⌕</span><input afIconFieldControl id=\"player-search\" placeholder=\"Ej. Lucía García\" /><span afIconFieldSuffix aria-hidden=\"true\">⌘K</span></af-icon-field>",
+      "template": "<af-icon-field prefixIcon=\"search\" [label]=\"label\" [helperText]=\"helperText\" [errorText]=\"errorText\"\n  [state]=\"state\" [density]=\"density\" [disabled]=\"disabled\" [inputId]=\"inputId\">\n  <input afIconFieldControl #search [id]=\"inputId\" [disabled]=\"disabled\" [value]=\"query\"\n    [attr.aria-invalid]=\"errorText ? 'true' : null\"\n    [attr.aria-describedby]=\"inputId + (errorText ? '-error' : '-hint')\"\n    (input)=\"query = search.value\" placeholder=\"Ej. Lucía García\" />\n  <af-button afIconFieldSuffix icon=\"x\" variant=\"ghost\" ariaLabel=\"Limpiar búsqueda\"\n    [disabled]=\"disabled || !query\" (pressed)=\"query = ''; search.focus()\" />\n</af-icon-field>",
       "directives": [
         {
           "name": "AfIconFieldPrefixDirective",
@@ -5425,6 +5425,15 @@
             "float",
             "ifta"
           ]
+        },
+        {
+          "name": "prefixIcon",
+          "type": "AfIconName",
+          "required": false,
+          "defaultValue": null,
+          "description": "<p>A projected prefix takes precedence over this decorative icon.</p>\n",
+          "deprecated": false,
+          "values": []
         },
         {
           "name": "readonly",
@@ -5696,7 +5705,7 @@
       "selector": "af-input",
       "package": "@argfit-ui/adaptive",
       "category": "Forms",
-      "description": "Accessible text input supporting labels, hints, errors and affixes.",
+      "description": "Campo de texto con etiqueta, ayuda y error. Admite [formField] o [formControl]. Usa una sola fuente de valor. La historia Formularios compara ambos modos.",
       "docsUrl": "/storybook/?path=/docs/components-forms-input--docs",
       "template": "<af-input\n  [label]=\"label\"\n  [placeholder]=\"placeholder\"\n  [hint]=\"hint\"\n  [error]=\"error\"\n  [type]=\"type\"\n  [size]=\"size\"\n  [tone]=\"tone\"\n  [required]=\"required\"\n  [disabled]=\"disabled\"\n  [readonly]=\"readonly\"\n  [prefix]=\"prefix\"\n  [suffix]=\"suffix\"\n  [prefixIcon]=\"prefixIcon\"\n  (valueChange)=\"valueChange($event)\"\n></af-input>",
       "directives": [],

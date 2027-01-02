@@ -33,9 +33,9 @@ import {
     AfDialogFooterDirective,
     AfDivider,
     AfDrawer,
+    AfButton,
     AfIconField,
     AfIconFieldControlDirective,
-    AfIconFieldPrefixDirective,
     AfIconFieldSuffixDirective,
     AfInputGroup,
     AfInputGroupControlDirective,
@@ -728,8 +728,8 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
     AfDialogContentDirective,
     AfDialogFooterDirective,
     AfDrawer,
+    AfButton,
     AfIconField,
-    AfIconFieldPrefixDirective,
     AfIconFieldControlDirective,
     AfIconFieldSuffixDirective,
     AfInputGroup,
@@ -1483,20 +1483,24 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
                 <div class="docs-icon-field-demo" (click)="$event.stopPropagation()">
                   <af-icon-field
                     label="Search workbench"
+                    prefixIcon="search"
                     [helperText]="iconFieldHelperText()"
                     [errorText]="iconFieldErrorText()"
                     [density]="iconFieldDensity()"
                     [labelMode]="iconFieldLabelMode()"
                     [state]="iconFieldState()"
-                    inputId="docs-icon-field-query"
+                    [inputId]="iconFieldId"
                     [required]="booleanValue('required')"
                     [disabled]="booleanValue('disabled')"
                     [readonly]="booleanValue('readonly')"
                   >
-                    <span afIconFieldPrefix class="docs-icon-field-demo__affordance" aria-hidden="true">⌕</span>
                     <input
                       afIconFieldControl
-                      id="docs-icon-field-query"
+                      #queryInput
+                      [id]="iconFieldId"
+                      [attr.aria-describedby]="iconFieldErrorText() ? iconFieldId + '-error' : iconFieldHelperText() ? iconFieldId + '-hint' : null"
+                      [attr.aria-invalid]="iconFieldErrorText() ? 'true' : null"
+                      [required]="booleanValue('required')"
                       class="docs-icon-field-demo__input"
                       type="search"
                       placeholder="Search preview surfaces"
@@ -1506,15 +1510,14 @@ const SAMPLE_CROPPER_SVG_DATA_URL =
                       (click)="$event.stopPropagation()"
                       (input)="setIconFieldValue($event)"
                     />
-                    <button
+                    <af-button
                       afIconFieldSuffix
-                      type="button"
-                      class="docs-icon-field-demo__button"
-                      [disabled]="booleanValue('disabled') || booleanValue('readonly') || iconFieldValue().length === 0"
-                      (click)="clearIconFieldValue($event)"
-                    >
-                      Clear
-                    </button>
+                      icon="x"
+                      variant="ghost"
+                      ariaLabel="Clear search"
+                      [disabled]="booleanValue('disabled') || booleanValue('readonly') || !iconFieldValue()"
+                      (pressed)="clearIconFieldValue($event); queryInput.focus()"
+                    />
                   </af-icon-field>
 
                   <div class="docs-icon-field-demo__status" aria-live="polite">
@@ -2357,6 +2360,8 @@ export class DocsComponentPreviewComponent {
   protected readonly dialogAction = signal('Ready to open');
   protected readonly drawerOpen = signal(false);
   protected readonly drawerAction = signal('Open the preview drawer to inspect the overlay contract.');
+  private static nextSearchId = 0;
+  protected readonly iconFieldId = 'docs-search-' + DocsComponentPreviewComponent.nextSearchId++;
   protected readonly iconFieldValue = signal('adaptive');
   protected readonly iconFieldAction = signal('Search query ready for the current preview.');
   protected readonly inputGroupValue = signal('92');

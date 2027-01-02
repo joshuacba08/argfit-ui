@@ -1,37 +1,84 @@
-:host {
+.af-icon-field {
   display: block;
+  min-inline-size: 0;
 }
 
 .af-icon-field__shell {
+  display: flex;
   align-items: center;
-  background: color-mix(in srgb, var(--af-bg-surface) 82%, transparent);
-  border: 1px solid color-mix(in srgb, var(--af-primary) 26%, var(--af-border-soft));
-  border-radius: var(--af-radius-xl);
-  display: grid;
   gap: var(--af-space-2);
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  min-height: 52px;
-  padding: 0 var(--af-space-3);
+  background: var(--af-input-bg);
+  border: 1px solid var(--af-input-border);
+  border-radius: var(--af-radius-lg);
+  min-block-size: var(--af-button-height-lg);
+  padding: var(--af-space-1) var(--af-space-3);
 }
 
-.af-icon-field__shell:focus-within {
+.af-icon-field__shell:has(.af-icon-field__slot--suffix) {
+  padding-inline-end: var(--af-space-1);
+}
+
+.af-icon-field > af-field[data-density='compact'] .af-icon-field__shell {
+  min-block-size: var(--af-button-height-md);
+  padding-block: 0;
+}
+
+.af-icon-field__shell:has(> .af-icon-field__control:focus-within) {
+  border-color: var(--af-border-focus);
   box-shadow: var(--af-focus-ring);
 }
 
+.af-icon-field > af-field[data-state='error'] .af-icon-field__shell {
+  border-color: var(--af-danger);
+}
+
+.af-icon-field > af-field[data-state='success'] .af-icon-field__shell {
+  border-color: var(--af-success);
+}
+
 .af-icon-field__slot {
+  display: inline-flex;
   align-items: center;
   color: var(--af-text-soft);
-  display: inline-flex;
+  flex: none;
 }
 
 .af-icon-field__control {
-  min-width: 0;
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 
 .af-icon-field__control[data-empty] {
-  min-height: 1.5rem;
+  min-block-size: 1.5rem;
 }
 
-.af-icon-field__control ::ng-deep > * {
+.af-icon-field__control > * {
+  box-sizing: border-box;
   width: 100%;
+}
+
+.af-icon-field__control > input {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--af-text-main);
+  font: inherit;
+  padding: 0;
+  min-block-size: var(--af-button-height-md);
+  // The shell owns focus, including when a consumer styles :focus-visible.
+  box-shadow: none;
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  .af-icon-field__shell:has(> .af-icon-field__control:focus-within) {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .af-icon-field__shell {
+    transition: border-color var(--af-duration-normal) var(--af-motion-ease),
+      box-shadow var(--af-duration-normal) var(--af-motion-ease);
+  }
 }

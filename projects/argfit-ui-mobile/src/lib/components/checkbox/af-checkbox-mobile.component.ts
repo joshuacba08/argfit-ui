@@ -9,12 +9,14 @@ import {
     ViewEncapsulation,
 } from '@angular/core';
 
+import { AfIconComponent } from '@argfit-ui/primitives';
 import type { AfControlSize, AfValidationState } from '@argfit-ui/core';
 
 let nextAfMobileCheckboxId = 0;
 
 @Component({
   selector: 'af-checkbox-mobile',
+  imports: [AfIconComponent],
   templateUrl: './af-checkbox-mobile.component.html',
   styleUrl: './af-checkbox-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

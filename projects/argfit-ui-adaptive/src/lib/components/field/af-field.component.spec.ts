@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { AfIconComponent } from '@argfit-ui/primitives';
 import { AfFieldComponent } from './af-field.component';
 import { AfIconFieldComponent } from '../icon-field/af-icon-field.component';
 import {
@@ -18,6 +19,7 @@ import {
 @Component({
   imports: [
     AfFieldComponent,
+    AfIconComponent,
     AfIconFieldComponent,
     AfIconFieldPrefixDirective,
     AfIconFieldControlDirective,
@@ -33,10 +35,10 @@ import {
       <input id="base-field" />
     </af-field>
 
-    <af-icon-field label="Buscar atleta" helperText="Con iconos" inputId="search-field">
+    <af-icon-field label="Buscar atleta" prefixIcon="search" helperText="Con iconos" inputId="search-field">
       <span afIconFieldPrefix>#</span>
       <input afIconFieldControl id="search-field" />
-      <span afIconFieldSuffix>⌕</span>
+      <af-icon afIconFieldSuffix name="search" />
     </af-icon-field>
 
     <af-input-group label="Carga" errorText="Revision requerida" inputId="load-field">
@@ -70,7 +72,8 @@ describe('AfField composition components', () => {
     expect(field?.getAttribute('data-label-mode')).toBe('ifta');
     expect(field?.textContent).toContain('Campo base');
     expect(iconField?.querySelector('.af-icon-field__slot--prefix')?.textContent).toContain('#');
-    expect(iconField?.querySelector('.af-icon-field__slot--suffix')?.textContent).toContain('⌕');
+    expect(iconField?.querySelector('.af-icon-field__slot--prefix ng-icon')).toBeNull();
+    expect(iconField?.querySelector('.af-icon-field__slot--suffix ng-icon svg')).toBeTruthy();
     expect(inputGroup?.querySelector('.af-input-group__slot--prefix')?.textContent).toContain('kg');
     expect(inputGroup?.textContent).toContain('Revision requerida');
   });

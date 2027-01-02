@@ -920,7 +920,7 @@ for (const platform of ['desktop', 'mobile']) {
 
 // El input manda cuando la aplicacion lo cambia: con una bandera de «ya hay valor
 // interno», tras el primer cambio del usuario quedaba ignorado para siempre.
-for (const name of ['checkbox', 'date-picker', 'input-count', 'listbox', 'multi-select', 'password', 'radio-group', 'segmented-control', 'select', 'slider', 'textarea', 'time-picker', 'toggle']) {
+for (const name of ['autocomplete', 'checkbox', 'date-picker', 'input', 'input-count', 'listbox', 'multi-select', 'password', 'radio-group', 'segmented-control', 'select', 'slider', 'textarea', 'time-picker', 'toggle']) {
   const component = `projects/argfit-ui-adaptive/src/lib/components/${name}/af-${name}.component.ts`;
   expectIncludes(component, ['= linkedSignal']);
   expectNotIncludes(component, ['hasInternal']);

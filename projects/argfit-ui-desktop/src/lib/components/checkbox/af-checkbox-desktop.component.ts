@@ -8,12 +8,14 @@ import {
     ViewEncapsulation,
 } from '@angular/core';
 
+import { AfIconComponent } from '@argfit-ui/primitives';
 import type { AfControlSize, AfValidationState } from '@argfit-ui/core';
 
 let nextAfDesktopCheckboxId = 0;
 
 @Component({
   selector: 'af-checkbox-desktop',
+  imports: [AfIconComponent],
   templateUrl: './af-checkbox-desktop.component.html',
   styleUrl: './af-checkbox-desktop.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

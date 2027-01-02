@@ -25,6 +25,8 @@ const canonicalStoryIds = [
   ...layoutStories.keys(),
   'components-foundation-icon--built-in-gallery',
   'components-foundation-icon--external-collections',
+  'components-forms-input--forms',
+  'components-forms-iconfield--clear',
   'components-surfaces-accordion--keyboard',
   'components-actions-button--primary',
   'components-surfaces-card--default',
@@ -112,6 +114,8 @@ const criticalA11yStories = new Set([
   ...layoutStories.keys(),
   'components-foundation-icon--built-in-gallery',
   'components-foundation-icon--external-collections',
+  'components-forms-input--forms',
+  'components-forms-iconfield--clear',
   'components-surfaces-accordion--keyboard',
   'components-actions-button--primary',
   'components-forms-input--primary',
@@ -279,6 +283,29 @@ async function validateStory(browserInstance, baseUrl, storyId, matrix) {
       const phase = window.__STORYBOOK_PREVIEW__?.currentRender?.phase;
       return phase === 'finished' || phase === 'errored';
     }, undefined, { timeout: 15_000 });
+
+    if (storyId === 'components-forms-input--forms' &&
+        await page.evaluate(() => window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored')) {
+      failures.push(label + ': Signal Forms / Reactive Forms interaction failed.');
+    }
+    if (storyId === 'components-forms-iconfield--clear') {
+      // Mirror the portal's global focus rule and check the actual focus owner.
+      await page.addStyleTag({ content: ':focus-visible { box-shadow: var(--af-focus-ring); }' });
+      const search = page.getByRole('textbox');
+      await search.focus();
+      await search.evaluate(async input => {
+        const shell = input.closest('.af-icon-field__shell');
+        await Promise.all(shell.getAnimations().map(animation => animation.finished));
+        const style = getComputedStyle(input);
+        if (style.boxShadow !== 'none' || style.outlineStyle !== 'none' ||
+            getComputedStyle(shell).boxShadow === 'none') {
+          throw new Error('IconField must show one focus ring around the shell.');
+        }
+        if (window.__STORYBOOK_PREVIEW__.currentRender.phase === 'errored') {
+          throw new Error('IconField clear or focus restoration failed.');
+        }
+      });
+    }
 
     if (storyId.startsWith('components-foundation-icon--')) {
       const icons = page.locator('#storybook-root af-icon');

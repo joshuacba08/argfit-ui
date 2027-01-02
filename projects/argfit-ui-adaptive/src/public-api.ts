@@ -420,3 +420,5 @@ export {
 export {
     AfVirtualScrollerComponent as AfVirtualScroller, AfVirtualScrollerComponent
 } from './lib/components/virtual-scroller/af-virtual-scroller.component';
+
+export { afFormFeedback, type AfFormFeedback } from './lib/forms/af-form-feedback';

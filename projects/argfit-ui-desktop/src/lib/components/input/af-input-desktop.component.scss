@@ -44,14 +44,14 @@
   min-width: 0;
   padding: 0 var(--af-space-3);
   transition:
-    background-color var(--af-duration-fast) var(--af-ease-out),
-    border-color var(--af-duration-fast) var(--af-ease-out),
-    box-shadow var(--af-duration-fast) var(--af-ease-out);
+    background-color var(--af-duration-fast) var(--af-motion-ease),
+    border-color var(--af-duration-fast) var(--af-motion-ease),
+    box-shadow var(--af-duration-fast) var(--af-motion-ease);
 }
 
 .af-input-desktop__control:focus-within {
   border-color: var(--af-primary);
-  box-shadow: 0 0 0 3px rgba(37, 153, 213, 0.18);
+  box-shadow: var(--af-focus-ring);
 }
 
 .af-input-desktop[data-tone='success'] .af-input-desktop__control {
@@ -174,4 +174,16 @@
 
 .af-input-desktop__message--error {
   color: var(--af-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-input-desktop__control {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .af-input-desktop__control:focus-within {
+    outline: 2px solid Highlight;
+  }
 }

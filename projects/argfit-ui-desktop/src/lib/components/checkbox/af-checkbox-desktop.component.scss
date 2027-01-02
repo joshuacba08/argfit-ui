@@ -22,38 +22,34 @@
 
 .af-checkbox-desktop__box {
   align-items: center;
-  border: 2px solid var(--af-color-neutral-600, #486581);
+  border: 2px solid var(--af-text-muted);
   border-radius: var(--af-radius-sm);
   display: inline-flex;
   flex: 0 0 18px;
   height: 18px;
   justify-content: center;
   margin-top: 1px;
-  transition: background-color var(--af-duration-fast) var(--af-ease-out), border-color var(--af-duration-fast) var(--af-ease-out), box-shadow var(--af-duration-fast) var(--af-ease-out);
   width: 18px;
 }
 
-.af-checkbox-desktop__box::after {
-  border: solid #fff;
-  border-width: 0 2px 2px 0;
-  content: '';
-  height: 8px;
+.af-checkbox-desktop__box af-icon {
   opacity: 0;
-  transform: translateY(-1px) rotate(45deg);
-  width: 4px;
+  transform: scale(0.6);
 }
 
 .af-checkbox-desktop__input:checked + .af-checkbox-desktop__box {
+  color: var(--af-primary-contrast);
   background: var(--af-primary);
   border-color: var(--af-primary);
 }
 
-.af-checkbox-desktop__input:checked + .af-checkbox-desktop__box::after {
+.af-checkbox-desktop__input:checked + .af-checkbox-desktop__box af-icon {
   opacity: 1;
+  transform: scale(1);
 }
 
 .af-checkbox-desktop__input:focus-visible + .af-checkbox-desktop__box {
-  box-shadow: 0 0 0 3px rgba(37, 153, 213, 0.2);
+  box-shadow: var(--af-focus-ring);
 }
 
 .af-checkbox-desktop__copy {
@@ -89,4 +85,23 @@
 
 .af-checkbox-desktop[data-disabled] .af-checkbox-desktop__label {
   cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .af-checkbox-desktop__box {
+    transition: background-color var(--af-duration-fast) var(--af-motion-ease),
+      border-color var(--af-duration-fast) var(--af-motion-ease);
+  }
+
+  .af-checkbox-desktop__box af-icon {
+    transition: transform var(--af-duration-normal) var(--af-motion-ease),
+      opacity var(--af-duration-fast) var(--af-motion-ease);
+  }
+}
+
+@media (forced-colors: active) {
+  .af-checkbox-desktop__input:focus-visible + .af-checkbox-desktop__box {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }

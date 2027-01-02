@@ -1,16 +1,16 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   forwardRef,
   inject,
   input,
   linkedSignal,
   output,
-  signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+
+import { AfControlValueAccessor } from '../af-control-value-accessor';
 
 import {
   AfPlatformService,
@@ -34,9 +34,8 @@ import { AfInputCountMobileComponent } from '@argfit-ui/mobile';
     },
   ],
 })
-export class AfInputCountComponent implements ControlValueAccessor {
+export class AfInputCountComponent extends AfControlValueAccessor<number> {
   private readonly platform = inject(AfPlatformService);
-  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly label = input<string | undefined>(undefined);
   readonly value = input(0);
@@ -64,28 +63,14 @@ export class AfInputCountComponent implements ControlValueAccessor {
   protected readonly isMobile = this.platform.isMobile;
   /** Sigue a `value` y se deja pisar por el usuario o por el formulario. */
   private readonly internalValue = linkedSignal(() => this.value());
-  protected readonly cvaDisabled = signal(false);
-
-  private onChange: (value: number) => void = () => {
-    /* noop */
-  };
-  private onTouched: () => void = () => {
-    /* noop */
-  };
 
   protected resolvedValue(): number {
     return this.normalizeValue(this.internalValue());
   }
 
-  protected resolvedDisabled(): boolean {
-    return this.disabled() || this.cvaDisabled();
-  }
-
   protected onInternalValueChange(next: number): void {
     const normalized = this.normalizeValue(next);
-    this.internalValue.set(normalized);
-    this.onChange(normalized);
-    this.valueChange.emit(normalized);
+    this.commitFromView(this.internalValue, normalized, this.valueChange);
   }
 
   protected onInternalIncrement(next: number): void {
@@ -105,19 +90,6 @@ export class AfInputCountComponent implements ControlValueAccessor {
 
   writeValue(value: number | null | undefined): void {
     this.internalValue.set(this.normalizeValue(value ?? this.min() ?? 0));
-    this.cdr.markForCheck();
-  }
-
-  registerOnChange(fn: (value: number) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.cvaDisabled.set(isDisabled);
     this.cdr.markForCheck();
   }
 

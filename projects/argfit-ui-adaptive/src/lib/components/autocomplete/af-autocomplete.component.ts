@@ -1,7 +1,6 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   contentChild,
@@ -10,9 +9,10 @@ import {
   input,
   linkedSignal,
   output,
-  signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+
+import { AfControlValueAccessor } from '../af-control-value-accessor';
 
 import {
   AfPlatformService,
@@ -57,9 +57,8 @@ import {
     },
   ],
 })
-export class AfAutocompleteComponent implements ControlValueAccessor {
+export class AfAutocompleteComponent extends AfControlValueAccessor<string> {
   private readonly platform = inject(AfPlatformService);
-  private readonly cdr = inject(ChangeDetectorRef);
 
   /** Etiqueta visible accesible. */
   readonly label = input<string | undefined>(undefined);
@@ -139,27 +138,13 @@ export class AfAutocompleteComponent implements ControlValueAccessor {
 
   /** Sigue a `value` y se deja pisar por el usuario o por el formulario. */
   private readonly internalValue = linkedSignal(() => this.value());
-  private readonly cvaDisabled = signal(false);
-
-  private onChange: (value: string) => void = () => {
-    /* noop */
-  };
-  private onTouched: () => void = () => {
-    /* noop */
-  };
 
   protected resolvedValue(): string {
     return this.internalValue();
   }
 
-  protected resolvedDisabled(): boolean {
-    return this.disabled() || this.cvaDisabled();
-  }
-
   protected onInternalValueChange(next: string): void {
-    this.internalValue.set(next);
-    this.onChange(next);
-    this.valueChange.emit(next);
+    this.commitFromView(this.internalValue, next, this.valueChange);
   }
 
   protected onInternalFocusChange(focused: boolean): void {
@@ -171,19 +156,6 @@ export class AfAutocompleteComponent implements ControlValueAccessor {
 
   writeValue(value: string | null | undefined): void {
     this.internalValue.set(value ?? '');
-    this.cdr.markForCheck();
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.cvaDisabled.set(isDisabled);
     this.cdr.markForCheck();
   }
 }

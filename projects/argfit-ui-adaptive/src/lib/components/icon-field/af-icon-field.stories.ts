@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect, userEvent } from 'storybook/test';
+import { AfButtonComponent } from '../button/af-button.component';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AfIconFieldControlDirective, AfIconFieldPrefixDirective, AfIconFieldSuffixDirective } from './af-icon-field-slots.directive';
 
@@ -9,7 +10,7 @@ const meta: Meta<AfIconFieldComponent> = {
   title: 'Components/Forms/IconField',
   component: AfIconFieldComponent,
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [AfIconFieldControlDirective, AfIconFieldPrefixDirective, AfIconFieldSuffixDirective] })],
+  decorators: [moduleMetadata({ imports: [AfButtonComponent, AfIconFieldControlDirective, AfIconFieldPrefixDirective, AfIconFieldSuffixDirective] })],
   parameters: {
     argfit: {
       category: 'Forms',
@@ -20,16 +21,25 @@ const meta: Meta<AfIconFieldComponent> = {
       tokens: ["--af-input-border","--af-border-focus"],
       related: ["AfInput","AfInputGroup"],
     },
-    docs: { description: { component: 'Campo compuesto con slots explícitos para prefijo, control y sufijo.' } },
+    docs: { description: { component: 'Campo compuesto con slots explícitos para prefijo, control y sufijo. Usa prefixIcon para una lupa decorativa. Si proyectas afIconFieldPrefix, ese contenido tiene prioridad.' } },
   },
   argTypes: {
     state: { control: 'select', options: ['default', 'error', 'success'] },
     density: { control: 'select', options: ['compact', 'comfortable'] },
     disabled: { control: 'boolean' },
   },
+  args: { label: 'Buscar jugador', inputId: 'player-search', density: 'comfortable', disabled: false, state: 'default' },
   render: (args) => ({
-    props: args,
-    template: `<af-icon-field [label]="label" [helperText]="helperText" [errorText]="errorText" [inputId]="inputId"><span afIconFieldPrefix aria-hidden="true">⌕</span><input afIconFieldControl id="player-search" placeholder="Ej. Lucía García" /><span afIconFieldSuffix aria-hidden="true">⌘K</span></af-icon-field>`,
+    props: { ...args, query: 'Lucía' },
+    template: `<af-icon-field prefixIcon="search" [label]="label" [helperText]="helperText" [errorText]="errorText"
+      [state]="state" [density]="density" [disabled]="disabled" [inputId]="inputId">
+      <input afIconFieldControl #search [id]="inputId" [disabled]="disabled" [value]="query"
+        [attr.aria-invalid]="errorText ? 'true' : null"
+        [attr.aria-describedby]="inputId + (errorText ? '-error' : '-hint')"
+        (input)="query = search.value" placeholder="Ej. Lucía García" />
+      <af-button afIconFieldSuffix icon="x" variant="ghost" ariaLabel="Limpiar búsqueda"
+        [disabled]="disabled || !query" (pressed)="query = ''; search.focus()" />
+    </af-icon-field>`,
   }),
 };
 
@@ -45,5 +55,19 @@ export const Default: Story = {
 };
 
 export const WithError: Story = {
-  args: { errorText: 'No se pudo completar la búsqueda.', state: 'error' },
+  args: { inputId: 'player-search-error', errorText: 'No se pudo completar la búsqueda.', state: 'error' },
+};
+
+export const Clear: Story = {
+  args: { ...Default.args, inputId: 'player-search-clear' },
+  play: async ({ canvas, canvasElement }) => {
+    const input = canvas.getByRole('textbox');
+    const button = canvasElement.querySelector<HTMLElement>('button, ion-button')!;
+    const native = button.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button;
+    await expect(native).toHaveAccessibleName('Limpiar búsqueda');
+    await userEvent.click(native);
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveFocus();
+    await userEvent.type(input, 'Lucía');
+  },
 };

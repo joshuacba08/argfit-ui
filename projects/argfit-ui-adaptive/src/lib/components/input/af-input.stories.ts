@@ -1,4 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { expect, userEvent, waitFor } from 'storybook/test';
+import { AfFormsExample } from './af-input-forms.example';
 import { AfInputComponent } from './af-input.component';
 
 const meta: Meta<AfInputComponent> = {
@@ -17,7 +19,7 @@ const meta: Meta<AfInputComponent> = {
     },
     docs: {
       description: {
-        component: 'Accessible text input supporting labels, hints, errors and affixes.',
+        component: 'Campo de texto con etiqueta, ayuda y error. Admite [formField] o [formControl]. Usa una sola fuente de valor. La historia Formularios compara ambos modos.',
       },
     },
   },
@@ -113,5 +115,52 @@ export const WithPrefixAndSuffix: Story = {
     prefix: '$',
     suffix: '.00',
     type: 'number',
+  },
+};
+
+export const Forms: Story = {
+  name: 'Formularios',
+  decorators: [moduleMetadata({ imports: [AfFormsExample] })],
+  render: () => ({ template: '<af-forms-example />' }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Los dos formularios son independientes. Escribe «equipo» y sal del campo para simular un alias ocupado. Restablecer cancela la comprobación, devuelve las plazas a cero y desmarca los avisos. Crea afFormFeedback en el contexto de inyección y enlaza error o errorText según el control. El validador y los textos pertenecen a la aplicación.',
+      },
+      source: {
+        code: `import { Component, signal } from '@angular/core';
+import { form, FormField, required } from '@angular/forms/signals';
+import { AfCheckbox, AfInput, afFormFeedback } from '@argfit-ui/adaptive';
+
+@Component({
+  selector: 'app-profile',
+  imports: [FormField, AfInput, AfCheckbox],
+  template: \`
+    <af-input label="Alias" [formField]="fields.alias" [error]="feedback().error" />
+    <af-checkbox label="Recibir avisos" [formField]="fields.notify" />
+  \`,
+})
+export class Profile {
+  readonly model = signal({ alias: '', notify: false });
+  readonly fields = form(this.model, schema => required(schema.alias));
+  readonly feedback = afFormFeedback(this.fields.alias, { required: 'Escribe un alias.' });
+}`,
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const inputs = canvas.getAllByRole('textbox');
+    await expect(inputs).toHaveLength(2);
+    for (const input of inputs) {
+      await userEvent.type(input, 'equipo');
+      await userEvent.tab();
+      await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'), { timeout: 5000 });
+      await userEvent.clear(input);
+      await userEvent.type(input, 'libre');
+      await userEvent.tab();
+      await waitFor(() => expect(input.closest('af-input')).toHaveAttribute('aria-busy', 'false'), { timeout: 5000 });
+      await expect(input).not.toHaveAttribute('aria-invalid');
+    }
   },
 };

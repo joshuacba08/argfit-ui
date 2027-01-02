@@ -36,6 +36,7 @@ export interface CatalogDirective {
 }
 
 export interface CatalogComponent {
+  readonly formField?: boolean;
   readonly id: string;
   readonly name: string;
   readonly className: string;

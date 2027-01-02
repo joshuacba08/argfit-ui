@@ -13,7 +13,9 @@
     (focus)="onFocus()"
     (blur)="onBlur()"
   />
-  <span class="af-checkbox-desktop__box" aria-hidden="true"></span>
+  <span class="af-checkbox-desktop__box" aria-hidden="true">
+    <af-icon name="check" size="sm" [strokeWidth]="3" decorative />
+  </span>
   <span class="af-checkbox-desktop__copy">
     @if (label(); as labelText) {
       <span class="af-checkbox-desktop__text">{{ labelText }}</span>

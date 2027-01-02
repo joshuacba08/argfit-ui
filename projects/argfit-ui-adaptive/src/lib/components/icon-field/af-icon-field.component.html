@@ -11,9 +11,13 @@
   [inputId]="inputId()"
 >
   <div class="af-icon-field__shell">
-    @if (prefix()) {
+    @if (prefix() || prefixIcon()) {
       <span class="af-icon-field__slot af-icon-field__slot--prefix">
-        <ng-content select="[afIconFieldPrefix]" />
+        @if (prefix()) {
+          <ng-content select="[afIconFieldPrefix]" />
+        } @else if (prefixIcon(); as icon) {
+          <af-icon [name]="icon" tone="muted" size="lg" decorative />
+        }
       </span>
     }
 
